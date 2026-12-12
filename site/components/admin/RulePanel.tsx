@@ -1,0 +1,99 @@
+import { Table } from 'react-bootstrap';
+
+import { formatLevels, formatSpan } from '@/lib/cadre/format';
+import type { RuleRead } from '@/lib/cadre/types';
+import styles from '@/styles/admin/RulePanel.module.scss';
+
+/**
+ * Show one rule of a regime: its text, the officials it covers and for how long.
+ *
+ * `sameAs` names an earlier rule that quotes the same text, shown in place of the quote.
+ */
+export default function RulePanel({
+  rule,
+  sameAs,
+  typeLabels,
+}: {
+  rule: RuleRead;
+  sameAs?: string;
+  typeLabels: Map<string, string>;
+}) {
+  return (
+    <section
+      id={rule.code}
+      className={styles.panel}
+      aria-labelledby={`${rule.code}-title`}
+    >
+      <h3 id={`${rule.code}-title`} className={styles.header}>
+        <span className={styles.code}>{rule.code}</span>
+        {rule.label}
+      </h3>
+      <div className={styles.text}>
+        {sameAs ? (
+          <p className={styles.quote}>
+            Same text as{' '}
+            <a href={`#${sameAs}`} className={styles.mono}>
+              {sameAs}
+            </a>
+            .
+          </p>
+        ) : (
+          rule.quote && <p className={styles.quote}>“{rule.quote}”</p>
+        )}
+        {rule.citation && (
+          <span className={styles.citation}>{rule.citation}</span>
+        )}
+      </div>
+      <dl className={styles.fields}>
+        <div>
+          <dt>Levels</dt>
+          <dd className={styles.mono} title={rule.levels.join(', ')}>
+            {formatLevels(rule.levels)}
+          </dd>
+        </div>
+        <div>
+          <dt>Min. population</dt>
+          <dd>
+            {rule.min_population === null
+              ? 'none'
+              : rule.min_population.toLocaleString('en-US')}
+          </dd>
+        </div>
+        <div>
+          <dt>Scope</dt>
+          <dd className={styles.mono}>{rule.scope}</dd>
+        </div>
+        <div>
+          <dt>Required after office</dt>
+          <dd>{formatSpan(rule.after_office_minimum)}</dd>
+        </div>
+        <div>
+          <dt>Retention</dt>
+          <dd>{formatSpan(rule.max_retention)}</dd>
+        </div>
+      </dl>
+      {rule.position_types.length > 0 ? (
+        <Table size="sm" responsive className={styles.types}>
+          <thead>
+            <tr>
+              <th>Position type</th>
+              <th>Label</th>
+              <th>Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rule.position_types.map((link) => (
+              <tr key={link.type}>
+                <td className={styles.mono}>{link.type}</td>
+                <td>{typeLabels.get(link.type)}</td>
+                <td className={styles.note}>{link.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      ) : (
+        <p className={styles.empty}>No position types linked.</p>
+      )}
+    </section>
+  );
+}

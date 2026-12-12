@@ -50,6 +50,10 @@ Screens
   accounts, changes roles, rotates secrets and disables or enables accounts, and any
   signed-in user makes their personal secret there. Each write carries an optional
   note for its audit event.
+- Regimes (`/admin/regimes/{code}`), opened from a menu in the app bar: any account
+  that reads data sees a regime's issuer, source and rules, and the position types
+  each rule links. It is read-only, since the regime data job writes regimes from
+  `jobs/data/regimes/`.
 
 Releases
 

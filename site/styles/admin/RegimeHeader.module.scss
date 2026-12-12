@@ -1,0 +1,56 @@
+@import './variables';
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: $sp-12;
+  padding: $sp-16;
+  border-bottom: $border-width solid $border;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(px-to-rem($field-min-width), 1fr)
+  );
+  gap: $sp-16;
+  margin: 0;
+
+  dt {
+    font-size: $font-size-sm;
+    font-weight: $type-body-weight;
+    color: $fg-muted;
+  }
+
+  dd {
+    margin: 0;
+    min-width: 0;
+  }
+}
+
+.mono {
+  @include code-font;
+  font-size: px-to-rem($type-mono-size);
+}
+
+.source {
+  @include code-font;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: px-to-rem($type-mono-size);
+}
+
+.summary {
+  max-width: $prose-width;
+  margin: 0;
+}
+
+.scope {
+  max-width: $prose-width;
+  margin: 0;
+  font-size: $font-size-sm;
+  color: $fg-muted;
+}

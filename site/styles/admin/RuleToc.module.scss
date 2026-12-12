@@ -1,0 +1,43 @@
+@import './variables';
+
+.toc {
+  display: flex;
+  flex-direction: column;
+  gap: $sp-2;
+  padding: $sp-12 $sp-8;
+  background: $bg-muted;
+  border-bottom: $border-width solid $border;
+
+  @include media-breakpoint-up(lg) {
+    flex: none;
+    width: px-to-rem($toc-width);
+    align-self: stretch;
+    border-bottom: 0;
+    border-right: $border-width solid $border;
+  }
+}
+
+.title {
+  margin: 0;
+  padding: $sp-4 $sp-8;
+  font-size: $font-size-sm;
+  font-weight: $weight-strong;
+  color: $fg-muted;
+}
+
+.count {
+  color: $fg-subtle;
+}
+
+.link {
+  @include code-font;
+  padding: $sp-2 $sp-8;
+  border-radius: $radius-sm;
+  color: $fg;
+  font-size: px-to-rem($type-mono-sm-size);
+
+  &:hover {
+    background: $bg-inset;
+    text-decoration: none;
+  }
+}

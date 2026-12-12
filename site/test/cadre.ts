@@ -1,8 +1,8 @@
 /**
- * Test fixtures - cadre's account responses for behaviour tests.
+ * Test fixtures - cadre's responses for behaviour tests.
  * These mock data at the system boundary (fetch, server actions).
  */
-import type { Account } from '@/lib/cadre/types';
+import type { Account, Regime, RuleLink, RuleRead } from '@/lib/cadre/types';
 
 const T = '2026-12-07T10:00:00Z';
 
@@ -35,3 +35,66 @@ export const accounts: Account[] = [
   account(4, 'job', 'regime-data', ['data-viewer', 'policy-editor']),
   account(5, 'job', 'abgeordnetenwatch', ['data-viewer'], { disabled: true }),
 ];
+
+function rule(
+  code: string,
+  quote: string | null,
+  position_types: RuleLink[],
+  extra: Partial<RuleRead> = {},
+): RuleRead {
+  return {
+    code,
+    regime_code: 'EU-AMLR',
+    label: `Rule ${code}`,
+    citation: null,
+    quote,
+    levels: ['national'],
+    min_population: null,
+    after_office_minimum: 365,
+    max_retention: null,
+    scope: 'domestic',
+    created_at: T,
+    updated_at: T,
+    changed_at: T,
+    position_types,
+    ...extra,
+  };
+}
+
+export const regimes: Regime[] = [
+  {
+    code: 'EU-AMLR',
+    label: 'EU Anti-Money Laundering Regulation',
+    summary: null,
+    description: null,
+    issuer_id: 7,
+    source_url: 'https://eur-lex.europa.eu/eli/reg/2024/1624/oj',
+    created_at: T,
+    updated_at: T,
+    changed_at: T,
+  },
+  {
+    code: 'FATF',
+    label: 'FATF Recommendation 12',
+    summary: null,
+    description: null,
+    issuer_id: 8,
+    source_url: null,
+    created_at: T,
+    updated_at: T,
+    changed_at: T,
+  },
+];
+
+export const rules: RuleRead[] = [
+  rule('EU-AMLR-EXECUTIVE', 'heads of State, ministers;', [
+    { type: 'government.minister', note: 'deputy ministers too' },
+    { type: 'head_of_state', note: null },
+  ]),
+  rule('EU-AMLR-DEPUTY', 'heads of State, ministers;', []),
+];
+
+export const typeLabels = new Map([
+  ['government.minister', 'Minister'],
+  ['head_of_state', 'Head of state'],
+]);

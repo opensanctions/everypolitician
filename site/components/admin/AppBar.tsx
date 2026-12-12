@@ -2,12 +2,19 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import NavLink from '@/components/admin/NavLink';
+import RegimesMenu from '@/components/admin/RegimesMenu';
 import { ADMIN } from '@/lib/cadre/roles';
-import type { Account } from '@/lib/cadre/types';
+import type { Account, Regime } from '@/lib/cadre/types';
 import styles from '@/styles/admin/AppBar.module.scss';
 
 /** Render the 40px admin top bar: the mark, the sections the user may open, and who is signed in, linking to their account. */
-export default function AppBar({ me }: { me: Account | null }) {
+export default function AppBar({
+  me,
+  regimes,
+}: {
+  me: Account | null;
+  regimes: Regime[];
+}) {
   return (
     <header className={styles.bar}>
       <Link href="/admin/" className={styles.brand}>
@@ -20,6 +27,7 @@ export default function AppBar({ me }: { me: Account | null }) {
         EveryPolitician admin
       </Link>
       <nav className={styles.nav} aria-label="Main">
+        {regimes.length > 0 && <RegimesMenu regimes={regimes} />}
         {me?.roles.includes(ADMIN) && (
           <NavLink href="/admin/accounts/">Accounts</NavLink>
         )}

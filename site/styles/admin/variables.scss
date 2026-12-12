@@ -258,6 +258,10 @@ $mark-size: 20px; // the EveryPolitician mark in the AppBar
 $avatar-size: 24px; // the signed-in user's initial in the AppBar
 $field-min-width: 160px; // a label-over-value field in a panel's grid
 $search-width: 280px; // a list's search box
+$menu-width: 440px; // a nav menu that lists codes and labels
+$menu-code-width: 92px; // the code column in such a menu
+$toc-width: 260px; // a page's side table of contents
+$prose-width: 60em; // the longest line of running text
 
 // ── Mixins ───────────────────────────────────────────────────────────────────
 

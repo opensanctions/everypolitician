@@ -2,18 +2,14 @@ import 'server-only';
 
 import { cache } from 'react';
 
-import { cadreFetch } from '@/lib/cadre/client';
+import { cadreFetch, listAll } from '@/lib/cadre/client';
 import type {
   Account,
   AccountCreate,
   AccountCreated,
-  AccountPage,
   AccountSecret,
   AccountWrite,
 } from '@/lib/cadre/types';
-
-// The most cadre lists in one page.
-const LIST_LIMIT = 1000;
 
 function audit(note: string | undefined) {
   return note ? { note } : undefined;
@@ -23,16 +19,8 @@ function audit(note: string | undefined) {
 export const getMe = cache(() => cadreFetch<Account>('/me'));
 
 /** Return every account, for the Accounts screen to search and filter in the browser. */
-export async function listAccounts(): Promise<Account[]> {
-  const page = await cadreFetch<AccountPage>('/accounts', {
-    query: { limit: LIST_LIMIT },
-  });
-  if (page.total > page.results.length) {
-    throw new Error(
-      `cadre holds ${page.total} accounts, more than one page lists`,
-    );
-  }
-  return page.results;
+export function listAccounts(): Promise<Account[]> {
+  return listAll<Account>('/accounts');
 }
 
 export async function createJob(

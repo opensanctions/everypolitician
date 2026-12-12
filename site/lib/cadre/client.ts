@@ -52,3 +52,22 @@ export async function cadreFetch<T>(
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
+
+// The most cadre lists in one page.
+const LIST_LIMIT = 1000;
+
+/** Return every item of a cadre list in one call, failing loudly rather than truncating. */
+export async function listAll<T>(
+  path: string,
+  query: Query = {},
+): Promise<T[]> {
+  const page = await cadreFetch<{ results: T[]; total: number }>(path, {
+    query: { ...query, limit: LIST_LIMIT },
+  });
+  if (page.total > page.results.length) {
+    throw new Error(
+      `cadre holds ${page.total} items at ${path}, more than one page lists`,
+    );
+  }
+  return page.results;
+}

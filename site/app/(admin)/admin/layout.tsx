@@ -5,6 +5,8 @@ import NotSignedIn from '@/components/admin/NotSignedIn';
 import FontPreload from '@/components/FontPreload';
 import { getMe } from '@/lib/cadre/accounts';
 import { CadreError } from '@/lib/cadre/errors';
+import { listRegimes } from '@/lib/cadre/regimes';
+import { canRead } from '@/lib/cadre/roles';
 
 import '@/styles/admin/globals.scss';
 
@@ -30,13 +32,14 @@ export default async function AdminLayout({
     if (!(error instanceof CadreError && error.status === 401)) throw error;
     refusal = error.detail;
   }
+  const regimes = me && canRead(me) ? await listRegimes() : [];
   return (
     <html lang="en">
       <head>
         <FontPreload />
       </head>
       <body>
-        <AdminShell me={me}>
+        <AdminShell me={me} regimes={regimes}>
           {refusal ? <NotSignedIn detail={refusal} /> : children}
         </AdminShell>
       </body>
