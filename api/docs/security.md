@@ -16,10 +16,14 @@ Authentication
 - An account is a user or a job. A job sends its secret, which is shown once and then
   only rotated. A user signs in through Google IAP on an EveryPolitician site, which
   forwards the IAP assertion of each request. cadre issues no tokens of its own.
+- Any account may replace its own secret at `/me/_rotate`, so a user can hold one too.
+  It acts as them, with their roles, for scripts and for running the site locally
+  without IAP (`ui.md`).
 - The assertion's audience is a site backend, not the API, so whoever holds one acts as
   its user until it expires, minutes after IAP issued it. That exposure is accepted.
-- A user maps to an account by email, so an admin can provision a user before they
-  sign in. A new user becomes admin while no account holds it, so that someone can
+- A user maps to an account by email. Through the API a user's account is made on
+  their first sign-in; operators can make one ahead of it through the CLI, with the
+  roles it should start with. A new user becomes admin while no account holds it, so that someone can
   grant the rest, and `data-viewer` otherwise.
 - Accounts are disabled, never deleted: they author the audit log. A disabled account's
   credentials are refused, and signing in does not bring it back.
@@ -70,7 +74,3 @@ Roles
 Deployment
 
 - Rate limiting: both deployments are on public hostnames.
-
-Accounts
-
-- Whether a user account may hold a secret (`ui.md`, Development).

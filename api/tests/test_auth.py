@@ -187,3 +187,24 @@ async def test_rotation_replaces_a_secret(
         select(account_table.c.secret).where(account_table.c.id == account.id)
     )
     assert stored == hash_secret(rotated)
+
+
+@pytest.mark.asyncio
+async def test_a_user_makes_a_secret_of_their_own_that_acts_as_them(
+    app: FastAPI, account: Account
+) -> None:
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        me = (await client.get("/api/1/me", headers=assertion())).json()
+        made = await client.post("/api/1/me/_rotate", headers=assertion())
+        assert made.status_code == 200, made.text
+        as_secret = bearer(made.json()["secret"])
+        read = (await client.get("/api/1/me", headers=as_secret)).json()
+        assert (read["id"], read["kind"], read["roles"]) == (
+            me["id"],
+            "user",
+            ["data-viewer"],
+        )
+        replaced = await client.post("/api/1/me/_rotate", headers=as_secret)
+        assert replaced.status_code == 200, replaced.text
+        assert (await client.get("/api/1/me", headers=as_secret)).status_code == 401

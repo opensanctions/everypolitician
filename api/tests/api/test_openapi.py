@@ -74,6 +74,7 @@ async def test_openapi_lists_the_routes(client: AsyncClient) -> None:
         "/api/1/accounts/{account_id}",
         "/api/1/accounts/{account_id}/_rotate",
         "/api/1/me",
+        "/api/1/me/_rotate",
     }
     assert "ErrorResponse" in spec["components"]["schemas"]
     assert {"HTTPBearer", "IAP"} <= set(spec["components"]["securitySchemes"])

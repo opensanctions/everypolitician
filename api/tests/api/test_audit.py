@@ -259,6 +259,7 @@ ROWS: list[Any] = [
         [("account", "self")],
         [],
     ),
+    ("POST", "/me/_rotate", {}, None, [("account", "self")], []),
 ]
 
 

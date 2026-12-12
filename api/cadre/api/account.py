@@ -37,6 +37,24 @@ async def get_me(account: AccountDep) -> Account:
     return account
 
 
+@me_router.post(
+    "/me/_rotate",
+    summary="Replace the calling account's secret",
+    description=(
+        "A new secret for the caller, shown only this once; the old one stops working. "
+        "A user's secret acts as them, with their roles, for scripts and for running "
+        "the site locally without IAP."
+    ),
+)
+async def rotate_my_secret(
+    conn: ConnDep, op: OperationDep, account: AccountDep
+) -> AccountSecret:
+    secret = await logic.rotate_secret(conn, account.id)
+    op.touch(Resource.account, account.id)
+    await commit(conn, op)
+    return AccountSecret(secret=secret)
+
+
 @router.get("", summary="List accounts", dependencies=[ACCOUNT_READ])
 async def list_accounts(
     conn: ConnDep, limit: LimitQuery = 100, offset: OffsetQuery = 0

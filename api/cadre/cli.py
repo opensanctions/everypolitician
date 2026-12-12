@@ -1,6 +1,7 @@
 """Command line entry point."""
 
 import asyncio
+import json
 import sys
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
@@ -49,6 +50,12 @@ def serve(host: str, port: int) -> None:
 def reprocess() -> None:
     """Fold duplicate tenures, bring statuses up to date and refresh the index."""
     in_transaction(lambda conn: reprocess_logic(conn, datetime.now(UTC)))
+
+
+@cli.command()
+def openapi() -> None:
+    """Print the OpenAPI document, which the site generates its API types from."""
+    click.echo(json.dumps(create_app().openapi(), indent=2))
 
 
 @cli.command()

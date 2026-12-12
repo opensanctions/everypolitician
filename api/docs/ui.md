@@ -33,6 +33,10 @@ Access
 - The Next server makes every API call, never the browser: the IAP assertion reaches
   only the site backend, and the browser never holds it. The site keeps one origin,
   its CSP stays `connect-src 'self'`, and the API needs no CORS.
+- Run locally, the site has no IAP in front of it. In development only, it sends the
+  developer's personal secret from `CADRE_DEV_SECRET` in place of the assertion
+  (`security.md`). It never sends its own job token for an admin call, which would
+  make the site the author of the admin's writes.
 
 Public pages
 
@@ -49,19 +53,13 @@ Releases
 
 API contract
 
-- TypeScript types generated from `/openapi.json`, whether they are generated in the
-  site's build or checked in, and what catches drift, as cadet's drift test does for
-  jobs.
+- What catches drift between cadre and the site's checked-in types
+  (`npm run cadre-types`), as cadet's drift test does for jobs.
 
 Deployment
 
 - Whether two backend services can share the prod site's serverless NEG, one with IAP
   and one without, or admin needs a second Cloud Run service from the same image.
-
-Development
-
-- How admin runs locally without IAP: a dev user holding a secret, which the API does
-  not rule out today, or something else.
 
 Scope
 
