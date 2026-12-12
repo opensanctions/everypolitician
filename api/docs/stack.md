@@ -67,15 +67,16 @@ tags: [stack, python, fastapi, postgres, auth, config, architecture, deployment]
   through Cloud SQL connectors, so reaching it needs IAM access to the instance as
   well as the password. Access to the API is cadre's own auth, not network
   placement, so jobs can run anywhere and choose their target.
-- **Migrations and reprocessing.** CI runs `alembic upgrade head` as a Cloud Run job
-  before deploying a new image, so migrations land on test first. `cadre reprocess`
-  is a Cloud Run job a scheduler starts hourly.
+- **Migrations and scheduled jobs.** CI runs `alembic upgrade head` as a Cloud Run
+  job before deploying a new image, so migrations land on test first. `cadre
+  reprocess` runs hourly as a scheduled Cloud Run job. `cadre export` runs nightly,
+  streaming the statement CSV into `everypolitician/ep-test-latest.csv` in the
+  internal-data bucket, overwritten each time.
 
 ## Decided, not built
 
 - **cadre-prod.** At `api.everypolitician.org`, deployed from `main` like cadre-test
   is from `develop`, accepting IAP assertions from the prod site's `/admin` backend.
-- **Streaming export.** Exports stream rather than materialise.
 - **Admin UI.** Pages under `/admin` of the everypolitician.org Next.js site in
   `site/`, with stylesheets of their own, behind Google IAP, calling this API as the
   signed-in user (`ui.md`).

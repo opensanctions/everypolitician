@@ -126,9 +126,11 @@ jobs:
           service: everypolitician-api-test
           image: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
       # A job pins its image digest when updated, so the tag alone would not move it.
-      - name: Update the reprocess job
+      - name: Update the scheduled jobs
         if: env.DEPLOY == 'true' && env.ENVIRONMENT == 'test'
-        run: >-
-          gcloud run jobs update everypolitician-api-test-reprocess
-          --region=europe-west3
-          --image=${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+        run: |
+          for job in reprocess export; do
+            gcloud run jobs update "everypolitician-api-test-$job" \
+              --region=europe-west3 \
+              --image=${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+          done
