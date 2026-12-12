@@ -1,0 +1,47 @@
+@import './variables';
+
+.panel {
+  border: $border-width solid $border;
+  border-radius: $radius-md;
+}
+
+.header {
+  @include strip;
+  height: px-to-rem($panel-header);
+  margin: 0;
+  background: $bg-muted;
+  border-bottom: $border-width solid $border;
+  font-size: $font-size-lg;
+  font-weight: $type-subheading-weight;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(px-to-rem($field-min-width), 1fr)
+  );
+  gap: $sp-16;
+  margin: 0;
+  padding: $sp-12;
+
+  dt {
+    font-size: $font-size-sm;
+    font-weight: $type-body-weight;
+    color: $fg-muted;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.mono,
+.id {
+  @include code-font;
+  font-size: px-to-rem($type-mono-size);
+}
+
+.id {
+  color: $fg-subtle;
+}

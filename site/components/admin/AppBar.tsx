@@ -1,10 +1,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
+import NavLink from '@/components/admin/NavLink';
+import { ADMIN } from '@/lib/cadre/roles';
+import type { Account } from '@/lib/cadre/types';
 import styles from '@/styles/admin/AppBar.module.scss';
 
-/** Render the 40px admin top bar with the mark, the tool name and a way back to the public site. */
-export default function AppBar() {
+/** Render the 40px admin top bar: the mark, the sections the user may open, and who is signed in, linking to their account. */
+export default function AppBar({ me }: { me: Account | null }) {
   return (
     <header className={styles.bar}>
       <Link href="/admin/" className={styles.brand}>
@@ -16,8 +19,23 @@ export default function AppBar() {
         />
         EveryPolitician admin
       </Link>
+      <nav className={styles.nav} aria-label="Main">
+        {me?.roles.includes(ADMIN) && (
+          <NavLink href="/admin/accounts/">Accounts</NavLink>
+        )}
+      </nav>
       <div className={styles.end}>
         <Link href="/">View site</Link>
+        {me && (
+          <Link
+            href="/admin/accounts/"
+            className={styles.avatar}
+            title={me.email ?? me.name}
+            aria-label={`Signed in as ${me.name}`}
+          >
+            {me.name.charAt(0).toUpperCase()}
+          </Link>
+        )}
       </div>
     </header>
   );

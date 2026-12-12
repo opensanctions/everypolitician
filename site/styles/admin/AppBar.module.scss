@@ -27,9 +27,34 @@
   }
 }
 
+.nav {
+  display: flex;
+  align-items: center;
+  gap: $sp-4;
+}
+
 .end {
   margin-left: auto;
   display: flex;
   align-items: center;
   gap: $sp-8;
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: px-to-rem($avatar-size);
+  height: px-to-rem($avatar-size);
+  border-radius: $radius-pill;
+  background: $accent-fill;
+  color: $on-accent;
+  font-size: $font-size-sm;
+  font-weight: $weight-strong;
+
+  &:hover {
+    color: $on-accent;
+    background: $accent-fill-hover;
+    text-decoration: none;
+  }
 }

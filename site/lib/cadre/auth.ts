@@ -2,6 +2,8 @@ import 'server-only';
 
 import { headers } from 'next/headers';
 
+import { CadreError } from '@/lib/cadre/errors';
+
 const IAP_HEADER = 'x-goog-iap-jwt-assertion';
 
 /**
@@ -22,7 +24,8 @@ export async function userCredential(): Promise<Record<string, string>> {
   if (process.env.NODE_ENV === 'development' && devSecret) {
     return { Authorization: `Bearer ${devSecret}` };
   }
-  throw new Error(
+  throw new CadreError(
+    401,
     'No IAP assertion on this request, and no CADRE_DEV_SECRET in development',
   );
 }

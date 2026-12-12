@@ -255,6 +255,9 @@ $tooltip-padding-x: $sp-8;
 
 // ── Admin layout tokens ──────────────────────────────────────────────────────
 $mark-size: 20px; // the EveryPolitician mark in the AppBar
+$avatar-size: 24px; // the signed-in user's initial in the AppBar
+$field-min-width: 160px; // a label-over-value field in a panel's grid
+$search-width: 280px; // a list's search box
 
 // ── Mixins ───────────────────────────────────────────────────────────────────
 

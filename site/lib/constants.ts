@@ -1,4 +1,6 @@
 export const BASE_URL = 'https://www.everypolitician.org';
+// cadre, the API that owns EP's data; CADRE_API_URL overrides it, as for cadet.
+export const CADRE_URL = 'https://api.everypolitician.org';
 // OpenSanctions as a data source: drop once the site reads only from cadre.
 export const DATA_URL = 'https://data.opensanctions.org';
 // OpenSanctions as publisher and asset host (privacy, licensing, flags), not as data.

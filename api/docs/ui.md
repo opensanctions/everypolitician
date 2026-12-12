@@ -44,6 +44,13 @@ Public pages
   as its coverage allows, until the site makes no calls to OpenSanctions. Admin does
   not depend on it.
 
+Screens
+
+- Accounts (`/admin/accounts`) is the first: admin lists accounts, creates job
+  accounts, changes roles, rotates secrets and disables or enables accounts, and any
+  signed-in user makes their personal secret there. Each write carries an optional
+  note for its audit event.
+
 Releases
 
 - Admin ships with the site, not with the API. Like a job, it tracks the API as built,
@@ -63,7 +70,7 @@ Deployment
 
 Scope
 
-- Which screens come first. Candidates are the alignment queue
+- Which screens follow Accounts. Candidates are the alignment queue
   (`/positions?aligned=false`) and the position-page queue (`/position-pages?status=`).
 - In which order the public page types move to this API, and the coverage each needs
   first.

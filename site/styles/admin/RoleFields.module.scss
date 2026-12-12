@@ -1,0 +1,27 @@
+@import './variables';
+
+.roles {
+  display: flex;
+  flex-direction: column;
+  gap: $sp-8;
+}
+
+.legend {
+  margin-bottom: $sp-4;
+  font-size: $font-size-base;
+  font-weight: $weight-strong;
+}
+
+.role {
+  margin: 0;
+
+  label {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.code {
+  @include code-font;
+  font-size: px-to-rem($type-mono-size);
+}

@@ -1,0 +1,54 @@
+import 'server-only';
+
+import { userCredential } from '@/lib/cadre/auth';
+import { CadreError } from '@/lib/cadre/errors';
+import type { ErrorResponse } from '@/lib/cadre/types';
+import { CADRE_URL } from '@/lib/constants';
+
+export type Query = Record<string, string | number | undefined>;
+
+function cadreUrl(path: string, query: Query): URL {
+  const base = process.env.CADRE_API_URL || CADRE_URL;
+  const url = new URL(`${base.replace(/\/$/, '')}/api/1${path}`);
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined) url.searchParams.set(key, String(value));
+  }
+  return url;
+}
+
+async function readError(response: Response): Promise<CadreError> {
+  try {
+    const body = (await response.json()) as ErrorResponse;
+    return new CadreError(response.status, body.detail, body.errors);
+  } catch {
+    const detail = `cadre answered ${response.status} ${response.statusText}`;
+    return new CadreError(response.status, detail);
+  }
+}
+
+/**
+ * Call cadre as the admin user behind this request.
+ *
+ * Every admin page and action reaches cadre through this, so cadre authorizes and
+ * audits the person. Nothing is cached: admin always shows the data as it is now.
+ */
+export async function cadreFetch<T>(
+  path: string,
+  {
+    method = 'GET',
+    body,
+    query = {},
+  }: { method?: string; body?: unknown; query?: Query } = {},
+): Promise<T> {
+  const headers: Record<string, string> = await userCredential();
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const response = await fetch(cadreUrl(path, query), {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+    cache: 'no-store',
+  });
+  if (!response.ok) throw await readError(response);
+  if (response.status === 204) return undefined as T;
+  return (await response.json()) as T;
+}

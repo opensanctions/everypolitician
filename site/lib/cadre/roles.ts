@@ -1,0 +1,21 @@
+/** What each role lets an account do, as admin picks roles. Keep in step with `ROLES` in cadre's `authz.py`. */
+export const ROLES = [
+  {
+    code: 'data-viewer',
+    text: 'Reads every resource except accounts and the audit log. Jobs that reconcile need it beside their editor role.',
+  },
+  {
+    code: 'data-editor',
+    text: 'Writes persons, positions, bodies and tenures. No territories.',
+  },
+  {
+    code: 'policy-editor',
+    text: 'Writes territories, regimes, rules, body types and position types.',
+  },
+  {
+    code: 'admin',
+    text: 'Every permission: accounts, the audit log, and removal decisions on persons.',
+  },
+] as const;
+
+export const ADMIN = 'admin';
