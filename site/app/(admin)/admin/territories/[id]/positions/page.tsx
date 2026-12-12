@@ -12,11 +12,7 @@ import {
   type SearchValue,
 } from '@/lib/admin/view';
 import { labelsFor, positionTypeLabels } from '@/lib/cadre/labels';
-import {
-  listPositions,
-  parsePositionsView,
-  positionsHref,
-} from '@/lib/cadre/positions';
+import { listPositions, positionsHref } from '@/lib/cadre/positions';
 import { loadTerritory } from '@/lib/cadre/territories';
 import styles from '@/styles/admin/DetailPage.module.scss';
 
@@ -33,7 +29,7 @@ export default async function TerritoryPositionsPage({
   if ('refused' in loaded) return null;
   const territory = loaded.item;
   const offset = readOffset((await searchParams).offset);
-  const view = { ...parsePositionsView({}), territory: [territory.id], offset };
+  const view = { territory: [territory.id], offset };
   const [page, typeLabels] = await Promise.all([
     listPositions(view),
     positionTypeLabels(),

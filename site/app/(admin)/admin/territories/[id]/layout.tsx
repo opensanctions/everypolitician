@@ -25,7 +25,7 @@ const PARENT = { href: TERRITORIES_PATH, label: 'Territories' };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const loaded = await loadTerritory((await params).id);
-  return { title: 'item' in loaded ? loaded.item.label : 'Territory' };
+  return { title: 'refused' in loaded ? 'Territory' : loaded.item.label };
 }
 
 export default async function TerritoryLayout({ params, children }: Props) {

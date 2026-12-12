@@ -53,7 +53,7 @@ export function parsePositionsView(
 }
 
 /** Build the URL of a positions list view; the first page leaves out its offset. */
-export function positionsHref(view: PositionsView): string {
+export function positionsHref(view: Partial<PositionsView>): string {
   return viewHref(POSITIONS_PATH, {
     q: view.q,
     type: view.type,
@@ -67,7 +67,7 @@ export function positionsHref(view: PositionsView): string {
 
 /** Return the page of positions a list view shows, and how many match in all. */
 export function listPositions(
-  view: PositionsView,
+  view: Partial<PositionsView>,
 ): Promise<{ results: PositionRead[]; total: number }> {
   return cadreFetch('/positions', {
     query: {

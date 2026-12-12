@@ -1,5 +1,3 @@
-'use client';
-
 import { Button } from 'react-bootstrap';
 import { PencilFill } from 'react-bootstrap-icons';
 

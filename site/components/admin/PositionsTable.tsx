@@ -26,7 +26,7 @@ export default function PositionsTable({
   bodies,
 }: {
   positions: PositionRead[];
-  view: PositionsView;
+  view: Partial<PositionsView>;
   typeLabels: Map<string, string>;
   territories: Map<number, TerritoryDetail>;
   bodies: Map<number, BodyDetail>;

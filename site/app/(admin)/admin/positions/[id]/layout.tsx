@@ -17,18 +17,8 @@ import Toolbar from '@/components/admin/Toolbar';
 import { POSITIONS_PATH, positionHref } from '@/lib/admin/paths';
 import { getMe } from '@/lib/cadre/accounts';
 import { countAll } from '@/lib/cadre/client';
-import {
-  getBody,
-  getTerritory,
-  listPositionTypes,
-  positionTypeLabels,
-} from '@/lib/cadre/labels';
-import {
-  loadPosition,
-  positionsHref,
-  parsePositionsView,
-  type PositionsView,
-} from '@/lib/cadre/positions';
+import { getBody, getTerritory, listPositionTypes } from '@/lib/cadre/labels';
+import { loadPosition, positionsHref } from '@/lib/cadre/positions';
 import { canEditData, isAdmin } from '@/lib/cadre/roles';
 import styles from '@/styles/admin/DetailPage.module.scss';
 
@@ -38,7 +28,7 @@ const PARENT = { href: POSITIONS_PATH, label: 'Positions' };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const loaded = await loadPosition((await params).id);
-  return { title: 'item' in loaded ? loaded.item.label : 'Position' };
+  return { title: 'refused' in loaded ? 'Position' : loaded.item.label };
 }
 
 export default async function PositionLayout({ params, children }: Props) {
@@ -57,16 +47,13 @@ export default async function PositionLayout({ params, children }: Props) {
   if (String(position.id) !== id) redirect(positionHref(position.id));
 
   const me = await getMe();
-  const [territory, body, typeLabels, types, history] = await Promise.all([
+  const [territory, body, types, history] = await Promise.all([
     getTerritory(position.territory_id),
     position.body_id === null ? null : getBody(position.body_id),
-    positionTypeLabels(),
     listPositionTypes(),
     isAdmin(me) ? countAll(`/positions/${position.id}/history`) : null,
   ]);
   const editable = canEditData(me);
-  const listed = (change: Partial<PositionsView>) =>
-    positionsHref({ ...parsePositionsView({}), ...change });
   const typeCode = position.position_type_code;
   const facts = Object.values(position.facts).flat().length;
   const base = positionHref(position.id);
@@ -86,15 +73,15 @@ export default async function PositionLayout({ params, children }: Props) {
         <Fields>
           <Field
             label="Type"
-            sub={typeCode === null ? undefined : typeLabels.get(typeCode)}
+            sub={types.find((t) => t.code === typeCode)?.label}
           >
             <span className={styles.editable}>
               {typeCode === null ? (
-                <Link href={listed({ aligned: 'false' })}>
+                <Link href={positionsHref({ aligned: 'false' })}>
                   <PositionTypeName code={null} />
                 </Link>
               ) : (
-                <Link href={listed({ type: [typeCode] })}>
+                <Link href={positionsHref({ type: [typeCode] })}>
                   <PositionTypeName code={typeCode} />
                 </Link>
               )}
@@ -126,7 +113,9 @@ export default async function PositionLayout({ params, children }: Props) {
           </Field>
           <Field label="Body">
             {body ? (
-              <Link href={listed({ body: [body.id] })}>{body.label}</Link>
+              <Link href={positionsHref({ body: [body.id] })}>
+                {body.label}
+              </Link>
             ) : (
               <Missing>none</Missing>
             )}

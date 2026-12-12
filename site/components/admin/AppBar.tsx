@@ -27,12 +27,12 @@ export default function AppBar({
         EveryPolitician Cadre
       </Link>
       <nav className={styles.nav} aria-label="Main">
-        {me && canRead(me) && <NavLink href="/admin/people/">People</NavLink>}
         {me && canRead(me) && (
-          <NavLink href="/admin/positions/">Positions</NavLink>
-        )}
-        {me && canRead(me) && (
-          <NavLink href="/admin/territories/">Territories</NavLink>
+          <>
+            <NavLink href="/admin/people/">People</NavLink>
+            <NavLink href="/admin/positions/">Positions</NavLink>
+            <NavLink href="/admin/territories/">Territories</NavLink>
+          </>
         )}
         {regimes.length > 0 && <RegimesMenu regimes={regimes} />}
         {me && isAdmin(me) && (

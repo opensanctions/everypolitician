@@ -15,7 +15,11 @@ import { PAGE_SIZE, type SearchValue } from '@/lib/admin/view';
 import { POSITIONS_PATH } from '@/lib/admin/paths';
 import { CadreError } from '@/lib/cadre/errors';
 import { formatNumber } from '@/lib/cadre/format';
-import { labelsFor, listPositionTypes } from '@/lib/cadre/labels';
+import {
+  labelsFor,
+  listPositionTypes,
+  positionTypeLabels,
+} from '@/lib/cadre/labels';
 import {
   STATUSES,
   listPositions,
@@ -30,9 +34,10 @@ export const metadata: Metadata = { title: 'Positions' };
 type Props = { searchParams: Promise<Record<string, SearchValue>> };
 
 async function load(view: PositionsView) {
-  const [page, types] = await Promise.all([
+  const [page, types, typeLabels] = await Promise.all([
     listPositions(view),
     listPositionTypes(),
+    positionTypeLabels(),
   ]);
   const labels = await labelsFor({
     territories: [
@@ -41,7 +46,7 @@ async function load(view: PositionsView) {
     ],
     bodies: [...page.results.map((p) => p.body_id), ...view.body],
   });
-  return { page, types, labels };
+  return { page, types, typeLabels, labels };
 }
 
 export default async function PositionsPage({ searchParams }: Props) {
@@ -58,10 +63,9 @@ export default async function PositionsPage({ searchParams }: Props) {
       </>
     );
   }
-  const { page, types, labels } = data;
+  const { page, types, typeLabels, labels } = data;
   const go = (change: Partial<PositionsView>) =>
     positionsHref({ ...view, ...change, offset: 0 });
-  const typeLabels = new Map(types.map((t) => [t.code, t.label]));
   const unaligned = view.aligned === 'false' && view.type.length === 0;
 
   return (
