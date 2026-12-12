@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre import auth, settings
 from cadre.app import HANDLERS
-from cadre.auth import IAP_HEADER, IAP_ISSUER, AccountDep, OptionalAccountDep
+from cadre.auth import IAP_ISSUER, IAP_SCHEME, AccountDep, OptionalAccountDep
 from cadre.logic.account import get_account_by_email, hash_secret, rotate_secret
 from cadre.model import Account, account_table
 
@@ -47,7 +47,7 @@ def assertion(
     }
     payload = {k: v for k, v in payload.items() if v is not None}
     token = jwt.encode(payload, key, algorithm="ES256", headers={"kid": kid})
-    return {IAP_HEADER: token}
+    return {"Authorization": f"{IAP_SCHEME} {token}"}
 
 
 @pytest.fixture(autouse=True)
@@ -113,8 +113,8 @@ async def test_the_first_user_becomes_admin_and_later_ones_data_viewers(
         ("/optional", lambda secret: bearer("cadre_"), None),
         ("/optional", lambda secret: bearer("not-a-token"), None),
         ("/optional", lambda secret: {"Authorization": "Basic dXNlcjpwdw=="}, None),
-        ("/optional", lambda secret: {**bearer(secret), **assertion()}, None),
-        ("/optional", lambda secret: {IAP_HEADER: "garbage"}, None),
+        ("/optional", lambda secret: {"Authorization": IAP_SCHEME}, None),
+        ("/optional", lambda secret: {"Authorization": "IAP garbage"}, None),
         ("/optional", lambda secret: assertion(aud="/projects/9"), None),
         ("/optional", lambda secret: assertion(iss="https://example.org"), None),
         ("/optional", lambda secret: assertion(exp=int(time.time()) - 60), None),
@@ -129,7 +129,7 @@ async def test_the_first_user_becomes_admin_and_later_ones_data_viewers(
         "bare-prefix",
         "garbage",
         "not-bearer",
-        "both",
+        "iap-empty",
         "iap-garbage",
         "iap-wrong-audience",
         "iap-wrong-issuer",

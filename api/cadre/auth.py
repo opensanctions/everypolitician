@@ -2,9 +2,10 @@
 
 A job sends its secret as `Authorization: Bearer cadre_…`, looked up by its digest. A
 user signs in through Google IAP on an EveryPolitician site, which forwards the IAP
-assertion of each request as `x-goog-iap-jwt-assertion`; the assertion names the user
-by email, and a user seen for the first time gets an account. A call sends one
-credential or none, and a disabled account's credentials are refused.
+assertion of each request as `Authorization: IAP …`; the assertion names the user by
+email, and a user seen for the first time gets an account. The load balancer strips
+`x-goog-*` headers a client sends, so the assertion cannot travel under IAP's own
+header name. A disabled account's credentials are refused.
 
 The assertion's audience is a site backend, not this API: whoever holds one acts as its
 user until it expires, minutes after IAP issued it. Verifying it is local work, against
@@ -22,7 +23,8 @@ from typing import Annotated
 import jwt
 from fastapi import Depends, Request
 from fastapi.concurrency import run_in_threadpool
-from fastapi.security import APIKeyHeader, HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.security.http import HTTPBase
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre import settings
@@ -31,13 +33,14 @@ from cadre.exc import Unauthorized
 from cadre.logic import account as account_logic
 from cadre.model import Account
 
-IAP_HEADER = "x-goog-iap-jwt-assertion"
+IAP_SCHEME = "IAP"
 IAP_ISSUER = "https://cloud.google.com/iap"
 IAP_KEYS_URL = "https://www.gstatic.com/iap/verify/public_key-jwk"
 IAP_ALGORITHM = "ES256"
 
 bearer = HTTPBearer(auto_error=False)
-iap = APIKeyHeader(name=IAP_HEADER, auto_error=False, scheme_name="IAP")
+# HTTPBase hands back any scheme, so it parses the header for both kinds of credential.
+iap = HTTPBase(scheme=IAP_SCHEME, scheme_name="IAP", auto_error=False)
 
 
 class IapKeys:
@@ -96,16 +99,17 @@ async def read_assertion(assertion: str) -> str:
 
 
 async def resolve_credential(
-    conn: AsyncConnection, secret: str | None, assertion: str | None
+    conn: AsyncConnection, credentials: HTTPAuthorizationCredentials
 ) -> Account:
     """Return the account a job secret or an IAP assertion names, or raise `Unauthorized`."""
-    if secret is not None and assertion is not None:
-        raise Unauthorized("Send a bearer token or an IAP assertion, not both")
-    if assertion is not None:
-        email = await read_assertion(assertion)
+    scheme, token = credentials.scheme.lower(), credentials.credentials
+    if scheme == IAP_SCHEME.lower():
+        email = await read_assertion(token)
         account: Account | None = await account_logic.sign_in_user(conn, email)
-    elif secret is not None and secret.startswith(account_logic.SECRET_PREFIX):
-        account = await account_logic.get_account_by_secret(conn, secret)
+    elif scheme != "bearer":
+        raise Unauthorized("Malformed Authorization header")
+    elif token.startswith(account_logic.SECRET_PREFIX):
+        account = await account_logic.get_account_by_secret(conn, token)
     else:
         raise Unauthorized("Invalid bearer token")
     if account is None:
@@ -118,17 +122,16 @@ async def resolve_credential(
 async def get_account(
     request: Request,
     conn: ConnDep,
-    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
-    assertion: Annotated[str | None, Depends(iap)],
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(iap)],
+    _: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
 ) -> Account | None:
     """Return the account the call's credential names, or None when it sends none."""
     if credentials is None and request.headers.get("authorization"):
         # The scheme hands back None for a header it cannot parse as well as for none.
         raise Unauthorized("Malformed Authorization header")
-    secret = None if credentials is None else credentials.credentials
-    if secret is None and assertion is None:
+    if credentials is None:
         return None
-    return await resolve_credential(conn, secret, assertion)
+    return await resolve_credential(conn, credentials)
 
 
 OptionalAccountDep = Annotated[Account | None, Depends(get_account)]

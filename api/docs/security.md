@@ -15,7 +15,8 @@ Authentication
 
 - An account is a user or a job. A job sends its secret, which is shown once and then
   only rotated. A user signs in through Google IAP on an EveryPolitician site, which
-  forwards the IAP assertion of each request. cadre issues no tokens of its own.
+  forwards the IAP assertion of each request as `Authorization: IAP`, since the load
+  balancer strips `x-goog-*` headers a client sends. cadre issues no tokens of its own.
 - Any account may replace its own secret at `/me/_rotate`, so a user can hold one too.
   It acts as them, with their roles, for scripts and for running the site locally
   without IAP (`ui.md`).

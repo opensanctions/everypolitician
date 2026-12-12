@@ -75,5 +75,5 @@ merge or a call by the id of a merged-away resource.
 
 **Authentication.** Every call needs an account. A job sends `Authorization: Bearer`
 with its secret (`cadre_…`); a user signs in through Google IAP on an EveryPolitician
-site, which forwards the `x-goog-iap-jwt-assertion` header. A call sends one or the
-other, never both. The account's roles decide what it may read and write."""
+site, which forwards the user's IAP assertion as `Authorization: IAP`. The account's
+roles decide what it may read and write."""
