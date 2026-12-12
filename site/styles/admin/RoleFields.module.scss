@@ -23,5 +23,4 @@
 
 .code {
   @include code-font;
-  font-size: px-to-rem($type-mono-size);
 }

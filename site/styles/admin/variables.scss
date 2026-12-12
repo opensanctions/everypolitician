@@ -272,13 +272,27 @@ $prose-width: 60em; // the longest line of running text
 // The identity monospace for identifiers, dates, counts and kbd, with the
 // platform's default smoothing to keep the mono face crisp. A code never breaks
 // across lines: "ge-ab" split at its hyphen reads as two codes.
-@mixin code-font {
+@mixin code-font($size: $type-mono-size) {
   font-family: $font-family-monospace;
+  font-size: px-to-rem($size);
   white-space: nowrap;
   -webkit-font-smoothing: auto;
   -moz-osx-font-smoothing: auto;
   text-rendering: optimizeLegibility;
   font-feature-settings: 'kern' 1;
+}
+
+// The secondary line beside or under a value: field labels, sub lines, citations,
+// table feet.
+@mixin secondary-text {
+  font-size: $font-size-sm;
+  color: $fg-muted;
+}
+
+// The heading of a dialog or panel: one step below the view's title.
+@mixin subheading {
+  font-size: $font-size-lg;
+  font-weight: $type-subheading-weight;
 }
 
 // A horizontal strip of controls: toolbars, filter rows and footers.
@@ -309,4 +323,20 @@ $prose-width: 60em; // the longest line of running text
   td {
     vertical-align: middle;
   }
+}
+
+// A bordered box that groups one thing's fields or rows, under a panel-header.
+@mixin panel {
+  border: $border-width solid $border;
+  border-radius: $radius-md;
+}
+
+// The 36px muted strip naming a panel.
+@mixin panel-header {
+  @include strip;
+  @include subheading;
+  min-height: px-to-rem($panel-header);
+  margin: 0;
+  background: $bg-muted;
+  border-bottom: $border-width solid $border;
 }

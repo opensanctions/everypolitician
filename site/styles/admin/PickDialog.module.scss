@@ -1,8 +1,7 @@
 @import './variables';
 
 .title {
-  font-size: $font-size-lg;
-  font-weight: $type-subheading-weight;
+  @include subheading;
 }
 
 .body {
@@ -64,12 +63,10 @@
 
 .code {
   @include code-font;
-  font-size: px-to-rem($type-mono-size);
 }
 
 .detail {
-  font-size: $font-size-sm;
-  color: $fg-muted;
+  @include secondary-text;
 }
 
 .empty {

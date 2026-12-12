@@ -1,5 +1,6 @@
 import AccountId from '@/components/admin/AccountId';
 import Code from '@/components/admin/Code';
+import { Field, Fields } from '@/components/admin/Fields';
 import MySecretButton from '@/components/admin/MySecretButton';
 import Stamp from '@/components/admin/Stamp';
 import type { Account } from '@/lib/cadre/types';
@@ -12,36 +13,23 @@ export default function SignedInPanel({ me }: { me: Account }) {
       <h2 id="signed-in-title" className={styles.header}>
         Signed in as
       </h2>
-      <dl className={styles.fields}>
-        <div>
-          <dt>Name</dt>
-          <dd>
+      <div className={styles.body}>
+        <Fields>
+          <Field label="Name">
             {me.name} <AccountId id={me.id} />
-          </dd>
-        </div>
-        <div>
-          <dt>Email</dt>
-          <dd>{me.email && <Code>{me.email}</Code>}</dd>
-        </div>
-        <div>
-          <dt>Roles</dt>
-          <dd>
+          </Field>
+          <Field label="Email">{me.email && <Code>{me.email}</Code>}</Field>
+          <Field label="Roles">
             <Code>{me.roles.join(', ')}</Code>
-          </dd>
-        </div>
-        <div>
-          <dt>Created</dt>
-          <dd>
+          </Field>
+          <Field label="Created">
             <Stamp at={me.created_at} />
-          </dd>
-        </div>
-        <div>
-          <dt>Personal secret</dt>
-          <dd>
+          </Field>
+          <Field label="Personal secret">
             <MySecretButton name={me.name} />
-          </dd>
-        </div>
-      </dl>
+          </Field>
+        </Fields>
+      </div>
     </section>
   );
 }

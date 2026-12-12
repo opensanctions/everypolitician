@@ -28,10 +28,9 @@
 }
 
 .count {
-  @include code-font;
+  @include code-font($type-mono-sm-size);
   padding: 0 $sp-6;
   border-radius: $radius-pill;
   background: $bg-inset;
-  font-size: px-to-rem($type-mono-sm-size);
   color: $fg-muted;
 }

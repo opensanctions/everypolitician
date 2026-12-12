@@ -14,9 +14,8 @@
   min-width: 0;
 
   dt {
-    font-size: $font-size-sm;
+    @include secondary-text;
     font-weight: $type-body-weight;
-    color: $fg-muted;
   }
 
   dd {
@@ -26,6 +25,5 @@
 }
 
 .field .sub {
-  font-size: $font-size-sm;
-  color: $fg-muted;
+  @include secondary-text;
 }

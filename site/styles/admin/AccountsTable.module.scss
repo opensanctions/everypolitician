@@ -18,8 +18,7 @@
 }
 
 .count {
-  @include code-font;
-  font-size: px-to-rem($type-mono-sm-size);
+  @include code-font($type-mono-sm-size);
   color: $fg-subtle;
 }
 
@@ -56,6 +55,5 @@
   min-height: px-to-rem($row-compact);
   border-top: $border-width solid $border;
   background: $bg-muted;
-  font-size: $font-size-sm;
-  color: $fg-muted;
+  @include secondary-text;
 }

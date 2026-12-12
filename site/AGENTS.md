@@ -56,6 +56,9 @@ comments of `styles/admin/variables.scss`:
   empty states.
 - Status is a word first; colour marks only the exception, never a healthy state.
 - Nothing casts a shadow at rest, and nothing is larger than the view's one title.
+- Reach for the mixins before writing their declarations by hand: `code-font($size)`,
+  `secondary-text`, `subheading`, `panel`/`panel-header`, `strip`,
+  `table-frame`/`admin-table`, and Bootstrap's `text-truncate`.
 
 Admin kit (`components/admin/`). Screens are written out of small parts that each
 render one kind of thing; props are values, never other components. No screen styles

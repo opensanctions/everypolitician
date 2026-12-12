@@ -6,8 +6,7 @@
   min-height: px-to-rem($bar-height);
   border-top: $border-width solid $border;
   background: $bg-muted;
-  font-size: $font-size-sm;
-  color: $fg-muted;
+  @include secondary-text;
 }
 
 .range {

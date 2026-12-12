@@ -9,8 +9,7 @@
   border: $border-width solid $border-strong;
   border-radius: $radius-pill;
   background: $bg-selected;
-  font-size: $font-size-sm;
-  color: $fg-muted;
+  @include secondary-text;
 }
 
 .value {

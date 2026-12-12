@@ -1,19 +1,12 @@
 @import './variables';
 
 .panel {
-  border: $border-width solid $border;
-  border-radius: $radius-md;
+  @include panel;
   scroll-margin-top: $sp-16;
 }
 
 .header {
-  @include strip;
-  min-height: px-to-rem($panel-header);
-  margin: 0;
-  background: $bg-muted;
-  border-bottom: $border-width solid $border;
-  font-size: $font-size-lg;
-  font-weight: $type-subheading-weight;
+  @include panel-header;
 }
 
 .text {
@@ -30,29 +23,11 @@
 }
 
 .citation {
-  font-size: $font-size-sm;
-  color: $fg-muted;
+  @include secondary-text;
 }
 
 .fields {
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(px-to-rem($field-min-width), 1fr)
-  );
-  gap: $sp-12;
-  margin: 0;
   padding: $sp-12;
-
-  dt {
-    font-size: $font-size-sm;
-    font-weight: $type-body-weight;
-    color: $fg-muted;
-  }
-
-  dd {
-    margin: 0;
-  }
 }
 
 .types {

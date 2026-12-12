@@ -9,8 +9,7 @@
 }
 
 .changed {
-  font-size: $font-size-sm;
-  color: $fg-muted;
+  @include secondary-text;
 }
 
 .editable {
