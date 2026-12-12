@@ -102,6 +102,27 @@ def search(table: Table, text: str) -> ColumnElement[bool] | None:
     )
 
 
+def in_territories(table: Table, territory_ids: Collection[int]) -> ColumnElement[bool]:
+    """Build a list filter keeping the resources indexed with any of these territories.
+
+    For a list's territory filter on resources with no territory column of their own:
+    a person's index row holds the territories of the positions they held. Unlike a
+    reconcile query, a row without territories never passes. The caller widens the
+    territories along the hierarchy first. Tenure writes refresh their holder's row;
+    a position moved to another territory reaches its holders' rows with the sweep.
+    """
+    index = reconcile_table
+    return (
+        select(index.c.key)
+        .where(
+            index.c.resource == table.name,
+            index.c.key == cast(table.c.id, Text),
+            index.c.territory_ids.overlap(sorted(set(territory_ids))),
+        )
+        .exists()
+    )
+
+
 def weighted(parts: Weighted) -> ColumnElement[Any]:
     """Build the tsvector expression of a row from its texts by weight."""
     vector: ColumnElement[Any] | None = None

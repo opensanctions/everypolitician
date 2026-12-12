@@ -6951,6 +6951,10 @@ export interface operations {
         offset?: number;
         /** @description Every word prefixes a word of what reconcile searches: names in every language, record keys and the labels of neighbours. Filters, in id order; it does not rank. */
         q?: string | null;
+        /** @description In any of these statuses */
+        status?: components['schemas']['PersonStatus'][] | null;
+        /** @description Held a position in any of these territories or below them, by id, as the reconcile index records it */
+        territory?: number[] | null;
       };
       header?: never;
       path?: never;

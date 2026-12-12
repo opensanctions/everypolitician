@@ -12,7 +12,12 @@ from cadre.logic import dates
 from cadre.logic.fact import facts_of, repick, save_with_facts
 from cadre.logic.merge import merge_by_refs, resolve_target
 from cadre.logic.operation import Operation
-from cadre.logic.reconcile import index_person, reconcile_rows, search
+from cadre.logic.reconcile import (
+    in_territories,
+    index_person,
+    reconcile_rows,
+    search,
+)
 from cadre.logic.record import (
     delete_resource,
     get_resource,
@@ -33,7 +38,7 @@ from cadre.model import (
 )
 from cadre.shapes.common import RecordRef
 from cadre.shapes.person import PersonDetail, PersonHit, PersonRead, PersonWrite
-from cadre.shapes.reconcile import ReconcileQuery
+from cadre.shapes.reconcile import ReconcileQuery, TerritoryScope
 
 RESOURCE = person_table.name
 # How many persons the repick sweep reads at once.
@@ -54,14 +59,26 @@ async def list_persons(
     offset: int,
     withhold_restricted: bool = False,
     query: str | None = None,
+    statuses: list[PersonStatus] | None = None,
+    territories: list[int] | None = None,
 ) -> tuple[list[Person], int]:
-    """List persons, optionally filtered by a search of the reconcile index, leaving
-    out restricted ones when the caller may not see them."""
+    """List persons, optionally filtered by a search of the reconcile index, status
+    and the territories they held office in, leaving out restricted ones when the
+    caller may not see them.
+
+    A territory reaches every territory below it, so a country lists everyone who
+    held a position anywhere in it.
+    """
     conditions = []
     if withhold_restricted:
         conditions.append(person_table.c.status != PersonStatus.restricted.value)
     if query and (found := search(person_table, query)) is not None:
         conditions.append(found)
+    if statuses:
+        conditions.append(person_table.c.status.in_(statuses))
+    if territories:
+        below = await expand_territories(conn, territories, TerritoryScope.below)
+        conditions.append(in_territories(person_table, below))
     rows, total = await page_resources(conn, person_table, conditions, limit, offset)
     return [Person(**row) for row in rows], total
 

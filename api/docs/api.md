@@ -95,7 +95,10 @@ Resources
 - Bodies and positions: `aligned=false` on positions is the queue of positions without
   a type; positions also filter by `status`. A position's successors and pages hang off it under `/successors` and
   `/pages`; `/position-pages?status=` is the paged queue of the page workflow.
-- Persons: no filters beyond `q`. Only admin restricts, suppresses or releases a person
+- Persons: `status`, and `territory`, which lists everyone who held a position in a
+  territory or below it. It reads the territories the reconcile index records for a
+  person, so a position moved to another territory reaches its holders with the
+  sweep. Only admin restricts, suppresses or releases a person
   (`removal.md`).
 - Tenures: dates are written as Occupancy facts and read as picked columns; a write
   with a new key folds into its one structural match (`tenures.md`).

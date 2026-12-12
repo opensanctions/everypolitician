@@ -19,7 +19,7 @@ from cadre.db import ConnDep
 from cadre.logic import exposure, removal
 from cadre.logic import person as logic
 from cadre.logic.operation import commit
-from cadre.model import Person, person_table
+from cadre.model import Person, PersonStatus, person_table
 from cadre.shapes.common import MergeWrite, Page
 from cadre.shapes.exposure import PersonExposure
 from cadre.shapes.person import PersonDetail, PersonHit, PersonRead, PersonWrite
@@ -48,10 +48,31 @@ async def list_persons(
     limit: LimitQuery = 100,
     offset: OffsetQuery = 0,
     q: SearchQuery = None,
+    person_status: Annotated[
+        list[PersonStatus] | None,
+        Query(alias="status", description="In any of these statuses"),
+    ] = None,
+    territory: Annotated[
+        list[int] | None,
+        Query(
+            description=(
+                "Held a position in any of these territories or below them, by id, "
+                "as the reconcile index records it"
+            )
+        ),
+    ] = None,
 ) -> Page[PersonRead]:
     """Restricted persons are listed only to callers who may decide about them."""
     withhold = not authz.can(Resource.person, Action.remove)
-    rows, total = await logic.list_persons(conn, limit, offset, withhold, q)
+    rows, total = await logic.list_persons(
+        conn,
+        limit,
+        offset,
+        withhold,
+        q,
+        statuses=person_status,
+        territories=territory,
+    )
     results = await logic.read_persons(conn, rows)
     return Page(results=results, total=total, limit=limit, offset=offset)
 

@@ -1,4 +1,7 @@
+from typing import Any
+
 import pytest
+from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.exc import InvalidWrite, NotFound
@@ -11,11 +14,17 @@ from cadre.logic.person import (
     read_person,
     write_person,
 )
+from cadre.logic.position import write_position
 from cadre.logic.retire import retire_facts
-from cadre.model import Account, Rank
+from cadre.logic.tenure import write_tenure
+from cadre.logic.territory import get_territory_by_key, write_territory
+from cadre.model import Account, Level, PersonStatus, Rank, person_table
 from cadre.shapes.common import RecordRef
 from cadre.shapes.fact import FactWrite
 from cadre.shapes.person import PersonWrite
+from cadre.shapes.position import PositionWrite
+from cadre.shapes.tenure import TenureWrite
+from cadre.shapes.territory import TerritoryWrite
 
 
 @pytest.mark.asyncio
@@ -128,25 +137,91 @@ async def test_delete_frees_the_keys(conn: AsyncConnection, op: Operation) -> No
 
 
 @pytest.mark.parametrize(
-    ("query", "expected"),
+    ("filters", "expected"),
     [
-        (None, ["Q1", "Q2"]),
-        ("ANGELA", ["Q1"]),
-        ("kasner", ["Q1"]),
-        ("q2", ["Q2"]),
-        ("angela q2", []),
+        ({}, ["Q1", "Q2", "Q3"]),
+        ({"query": "ANGELA"}, ["Q1"]),
+        ({"query": "kasner"}, ["Q1"]),
+        ({"query": "q2"}, ["Q2"]),
+        ({"query": "angela q2"}, []),
+        ({"query": "chancellor"}, ["Q1"]),
+        ({"statuses": [PersonStatus.lapsed]}, ["Q3"]),
+        ({"statuses": [PersonStatus.active, PersonStatus.lapsed]}, ["Q1", "Q2", "Q3"]),
+        ({"territories": ["de-by"]}, ["Q1"]),
+        ({"territories": ["de"]}, ["Q1"]),
+        ({"territories": ["de", "fr"]}, ["Q1", "Q2"]),
+        ({"territories": ["fr"], "query": "angela"}, []),
+        ({"territories": ["it"]}, []),
     ],
-    ids=["none", "label", "name fact", "record key", "every word"],
+    ids=[
+        "none",
+        "label",
+        "name fact",
+        "record key",
+        "every word",
+        "held position",
+        "one status",
+        "statuses widen",
+        "territory held",
+        "territory reaches below",
+        "territories widen",
+        "filters narrow",
+        "no one held office there",
+    ],
 )
 @pytest.mark.asyncio
-async def test_list_searches_names_and_record_keys(
-    conn: AsyncConnection, op: Operation, query: str | None, expected: list[str]
+async def test_list_filters_by_search_status_and_territory(
+    conn: AsyncConnection, op: Operation, filters: dict[str, Any], expected: list[str]
 ) -> None:
+    for code, label, level, parent in [
+        ("de", "Germany", Level.national, None),
+        ("de-by", "Bavaria", Level.regional, "de"),
+        ("fr", "France", Level.national, None),
+        ("it", "Italy", Level.national, None),
+    ]:
+        data = TerritoryWrite(
+            code=code,
+            label=label,
+            level=level,
+            parent=None
+            if parent is None
+            else RecordRef(namespace="rigour", key=parent),
+        )
+        await write_territory(conn, "rigour", code, data, op)
+    for key, label, territory in [
+        ("Q101", "Bavarian Chancellor", "de-by"),
+        ("Q102", "Mayor of Paris", "fr"),
+    ]:
+        territory_ref = RecordRef(namespace="rigour", key=territory)
+        position = PositionWrite(label=label, territory=territory_ref)
+        await write_position(conn, "wikidata", key, position, op)
     names = {"name": [FactWrite(value="Angela Dorothea Kasner")]}
     merkel = PersonWrite(label="Angela Merkel", facts=names)
     await write_person(conn, "wikidata", "Q1", merkel, op)
     await write_person(conn, "wikidata", "Q2", PersonWrite(label="Olaf Scholz"), op)
-    results, total = await list_persons(conn, 10, 0, query=query)
+    lapsed, _ = await write_person(
+        conn, "wikidata", "Q3", PersonWrite(label="Alice Weidel"), op
+    )
+    await conn.execute(
+        update(person_table)
+        .where(person_table.c.id == lapsed.id)
+        .values(status=PersonStatus.lapsed.value)
+    )
+    for key, holder, office in [("T1", "Q1", "Q101"), ("T2", "Q2", "Q102")]:
+        held = TenureWrite(
+            person=RecordRef(namespace="wikidata", key=holder),
+            position=RecordRef(namespace="wikidata", key=office),
+        )
+        await write_tenure(conn, "test", key, held, op)
+    if "territories" in filters:
+        filters = {
+            **filters,
+            "territories": [
+                (await get_territory_by_key(conn, "rigour", code)).id
+                for code in filters["territories"]
+            ],
+        }
+    results, total = await list_persons(conn, 10, 0, **filters)
     keys = [(await get_person_by_key(conn, "wikidata", k)).id for k in expected]
     assert [p.id for p in results] == keys
     assert total == len(expected)
