@@ -69,7 +69,10 @@ Screens
 - Territories (`/admin/territories`): any account that reads data searches the
   territories and filters them by level and by parent, the territories directly
   below. A territory's page shows its fields and tabs for its facts, children,
-  positions, bodies and records, each paged, and its history for admin. Read-only.
+  positions, bodies and records, each paged, and its history for admin. A data
+  editor moves it below another territory, picked from a search as a position's
+  territory is, and sets its code, level and status together in one dialog with a
+  note for its history; cadre refuses a change that breaks the hierarchy.
 - A list keeps its search, filters and page in the URL, so every view can be linked
   and the back button steps through it. A detail view's tabs are routes of their own
   under the resource's path.

@@ -74,6 +74,9 @@ a stamp, code, number, status or missing value itself.
   per row; `log` for facts and records), `EmptyState`, `Notice` (a refusal),
   `Toolbar`, `Fields`/`Field`, `DetailTabs`, `Pager`, `ListSearch`, `FilterPill`,
   `FilterMenu`.
+- Dialogs: `EditButton` (a header field's pencil), `PickDialog` (one value from a
+  list), `TerritoryPickDialog` (a territory, searched as the user types) and
+  `ActionDialog` (a form of fields with a note).
 - A list page and a detail layout are composed of these in the page file; there is no
   screen-level wrapper component, and no column-config table.
 - Every listing pages by `PAGE_SIZE` (`lib/admin/view.ts`); a detail page's URL comes

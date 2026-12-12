@@ -1,4 +1,4 @@
-import type { Level } from '@/lib/cadre/types';
+import type { Level, Status } from '@/lib/cadre/types';
 
 /** rigour's levels of government plus `submunicipal`, from the widest down. */
 export const LEVELS: readonly Level[] = [
@@ -9,6 +9,13 @@ export const LEVELS: readonly Level[] = [
   'subregional',
   'municipal',
   'submunicipal',
+];
+
+/** cadre's statuses for territories and the other resources, the living one first. */
+export const TERRITORY_STATUSES: readonly Status[] = [
+  'active',
+  'dissolved',
+  'historical',
 ];
 
 /** Show a rule's period in days as a reader says it: none, no end, years or months. */

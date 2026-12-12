@@ -21,7 +21,7 @@ type Action = (form: FormData) => Promise<ActionResult>;
 /**
  * Ask for one write to cadre in a dialog, with a note for the audit log.
  *
- * Every account dialog is one of these: its fields, its button, and the action that
+ * Every form dialog is one of these: its fields, its button, and the action that
  * makes the write. cadre's refusal (a 409, a 400) shows in the dialog as cadre's
  * sentence; on success `onDone` gets the result, with any secret to show once.
  */

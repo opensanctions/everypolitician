@@ -9,13 +9,15 @@ import Notice from '@/components/admin/Notice';
 import Num from '@/components/admin/Num';
 import Stamp from '@/components/admin/Stamp';
 import StatusText from '@/components/admin/StatusText';
+import TerritoryAttributesEdit from '@/components/admin/TerritoryAttributesEdit';
 import TerritoryLink from '@/components/admin/TerritoryLink';
+import TerritoryParentEdit from '@/components/admin/TerritoryParentEdit';
 import Toolbar from '@/components/admin/Toolbar';
 import { TERRITORIES_PATH, territoryHref } from '@/lib/admin/paths';
 import { getMe } from '@/lib/cadre/accounts';
 import { countAll } from '@/lib/cadre/client';
 import { getTerritory } from '@/lib/cadre/labels';
-import { isAdmin } from '@/lib/cadre/roles';
+import { canEditData, isAdmin } from '@/lib/cadre/roles';
 import { loadTerritory } from '@/lib/cadre/territories';
 import styles from '@/styles/admin/DetailPage.module.scss';
 
@@ -53,6 +55,19 @@ export default async function TerritoryLayout({ params, children }: Props) {
       countAll('/bodies', { territory: territory.id }),
       isAdmin(me) ? countAll(`/territories/${territory.id}/history`) : null,
     ]);
+  const editable = canEditData(me);
+  const attributes = (focus: 'code' | 'level' | 'status') =>
+    editable && (
+      <TerritoryAttributesEdit
+        territory={{
+          id: territory.id,
+          code: territory.code,
+          level: territory.level,
+          status: territory.status,
+        }}
+        focus={focus}
+      />
+    );
   const facts = Object.values(territory.facts).flat().length;
   const base = territoryHref(territory.id);
 
@@ -70,30 +85,47 @@ export default async function TerritoryLayout({ params, children }: Props) {
       <div className={styles.header}>
         <Fields>
           <Field label="Code">
-            {territory.code ? (
-              <Code>{territory.code}</Code>
-            ) : (
-              <Missing>none</Missing>
-            )}
+            <span className={styles.editable}>
+              {territory.code ? (
+                <Code>{territory.code}</Code>
+              ) : (
+                <Missing>none</Missing>
+              )}
+              {attributes('code')}
+            </span>
           </Field>
           <Field
             label="Level"
             sub={territory.is_country ? 'country' : undefined}
           >
-            <Code>{territory.level}</Code>
+            <span className={styles.editable}>
+              <Code>{territory.level}</Code>
+              {attributes('level')}
+            </span>
           </Field>
           <Field label="Parent">
-            {parent ? (
-              <TerritoryLink territory={parent} />
-            ) : (
-              <Missing>top level</Missing>
-            )}
+            <span className={styles.editable}>
+              {parent ? (
+                <TerritoryLink territory={parent} />
+              ) : (
+                <Missing>top level</Missing>
+              )}
+              {editable && (
+                <TerritoryParentEdit
+                  territoryId={territory.id}
+                  current={territory.parent_id}
+                />
+              )}
+            </span>
           </Field>
           <Field label="Population">
             <Num value={territory.population} />
           </Field>
           <Field label="Status">
-            <StatusText status={territory.status} />
+            <span className={styles.editable}>
+              <StatusText status={territory.status} />
+              {attributes('status')}
+            </span>
           </Field>
           <Field label="Created">
             <Stamp at={territory.created_at} />

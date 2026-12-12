@@ -35,3 +35,4 @@ export type TenureStatus = Schemas['TenureStatus'];
 export type TerritoryDetail = Schemas['TerritoryDetail'];
 export type TerritoryHit = Schemas['TerritoryHit'];
 export type TerritoryRead = Schemas['TerritoryRead'];
+export type TerritoryWrite = Schemas['TerritoryWrite'];

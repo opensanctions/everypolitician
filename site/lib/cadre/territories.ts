@@ -19,6 +19,7 @@ import type {
   TerritoryDetail,
   TerritoryHit,
   TerritoryRead,
+  TerritoryWrite,
 } from '@/lib/cadre/types';
 
 /** The search, filters and page of the territories list, as its URL carries them. */
@@ -93,4 +94,20 @@ export async function searchTerritories(
     if (error instanceof CadreError && error.status === 400) return [];
     throw error;
   }
+}
+
+/** Change the given fields of a territory, with a note for its history. */
+export function writeTerritory(
+  id: number,
+  change: Partial<Pick<TerritoryWrite, 'code' | 'level' | 'status' | 'parent'>>,
+  note?: string,
+): Promise<TerritoryDetail> {
+  const body: Partial<TerritoryWrite> = {
+    ...change,
+    audit: note ? { note } : undefined,
+  };
+  return cadreFetch<TerritoryDetail>(`/territories/r/ep/${id}`, {
+    method: 'PATCH',
+    body,
+  });
 }

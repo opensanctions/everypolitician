@@ -100,13 +100,7 @@ export default async function PositionLayout({ params, children }: Props) {
               {editable && (
                 <PositionTerritoryEdit
                   positionId={position.id}
-                  current={{
-                    id: territory.id,
-                    code: territory.code,
-                    label: territory.label,
-                    level: territory.level,
-                    status: territory.status,
-                  }}
+                  current={territory.id}
                 />
               )}
             </span>
