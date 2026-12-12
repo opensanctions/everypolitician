@@ -12,8 +12,8 @@ import '@/styles/admin/globals.scss';
 
 export const metadata: Metadata = {
   title: {
-    template: '%s – EP admin',
-    default: 'EP admin',
+    template: '%s – Cadre',
+    default: 'Cadre',
   },
   robots: { index: false, follow: false },
   icons: {

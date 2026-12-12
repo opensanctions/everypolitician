@@ -24,7 +24,7 @@ export default function AppBar({
           width={20}
           height={20}
         />
-        EveryPolitician admin
+        EveryPolitician Cadre
       </Link>
       <nav className={styles.nav} aria-label="Main">
         {regimes.length > 0 && <RegimesMenu regimes={regimes} />}
@@ -33,7 +33,6 @@ export default function AppBar({
         )}
       </nav>
       <div className={styles.end}>
-        <Link href="/">View site</Link>
         {me && (
           <Link
             href="/admin/accounts/"
