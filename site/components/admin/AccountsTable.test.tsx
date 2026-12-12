@@ -1,7 +1,9 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import AccountsTable from '@/components/admin/AccountsTable';
+import AccountsTable, {
+  type AccountsView,
+} from '@/components/admin/AccountsTable';
 import { accounts } from '@/test/cadre';
 
 const actions = vi.hoisted(() => ({
@@ -11,6 +13,15 @@ const actions = vi.hoisted(() => ({
 }));
 
 vi.mock('@/app/(admin)/admin/accounts/actions', () => actions);
+
+const replace = vi.hoisted(() => vi.fn());
+vi.mock('next/navigation', () => ({ useRouter: () => ({ replace }) }));
+
+const ALL: AccountsView = { kind: 'all', disabled: false };
+
+function renderTable(view: AccountsView = ALL) {
+  render(<AccountsTable accounts={accounts} view={view} />);
+}
 
 function names(): string[] {
   const rows = screen.getAllByRole('row').slice(1);
@@ -22,33 +33,43 @@ function openMenu(name: string) {
 }
 
 describe('AccountsTable', () => {
-  it('lists the accounts the search, kind and disabled filters match', () => {
-    render(<AccountsTable accounts={accounts} />);
-    expect(names()).toEqual([
-      'ada #1',
-      'bob #2',
-      'wd-persons #3',
-      'regime-data #4',
-    ]);
-    fireEvent.click(screen.getByLabelText('Show disabled'));
-    expect(names()).toContain('abgeordnetenwatch #5');
-    fireEvent.click(screen.getByRole('button', { name: /Jobs/ }));
-    expect(names()).toEqual([
-      'wd-persons #3',
-      'regime-data #4',
-      'abgeordnetenwatch #5',
-    ]);
+  it.each<[AccountsView, string[]]>([
+    [ALL, ['ada #1', 'bob #2', 'wd-persons #3', 'regime-data #4']],
+    [
+      { kind: 'job', disabled: true },
+      ['wd-persons #3', 'regime-data #4', 'abgeordnetenwatch #5'],
+    ],
+    [{ q: 'WD-', kind: 'job', disabled: true }, ['wd-persons #3']],
+  ])('lists the accounts the URL view matches (%o)', (view, listed) => {
+    renderTable(view);
+    expect(names()).toEqual(listed);
+  });
+
+  it('links each filter to the view it switches to', () => {
+    renderTable({ q: 'wd', kind: 'all', disabled: false });
+    expect(screen.getByRole('link', { name: /Jobs/ })).toHaveAttribute(
+      'href',
+      '/admin/accounts?q=wd&kind=job',
+    );
+    expect(screen.getByRole('link', { name: /Jobs/ })).toHaveTextContent('2');
+    expect(screen.getByRole('link', { name: 'Show disabled' })).toHaveAttribute(
+      'href',
+      '/admin/accounts?q=wd&disabled=1',
+    );
     fireEvent.change(screen.getByLabelText('Search accounts'), {
-      target: { value: 'WD-' },
+      target: { value: 'regime' },
     });
-    expect(names()).toEqual(['wd-persons #3']);
+    expect(names()).toEqual(['regime-data #4']);
+    expect(replace).toHaveBeenCalledWith('/admin/accounts?q=regime', {
+      scroll: false,
+    });
   });
 
   it.each([
     ['wd-persons', true],
     ['bob', false],
   ])('offers Rotate secret… only for jobs (%s)', (name, offered) => {
-    render(<AccountsTable accounts={accounts} />);
+    renderTable();
     openMenu(name);
     const row = screen.getByText(name).closest('tr')!;
     const rotate = within(row).queryByRole('button', {
@@ -62,7 +83,7 @@ describe('AccountsTable', () => {
       ok: false,
       detail: 'The change would leave no enabled admin',
     });
-    render(<AccountsTable accounts={accounts} />);
+    renderTable();
     openMenu('ada');
     fireEvent.click(screen.getByRole('button', { name: 'Edit roles…' }));
     fireEvent.click(screen.getByLabelText(/^admin/));

@@ -1,6 +1,8 @@
 import { Metadata } from 'next';
 
-import AccountsTable from '@/components/admin/AccountsTable';
+import AccountsTable, {
+  type AccountsView,
+} from '@/components/admin/AccountsTable';
 import NewJobButton from '@/components/admin/NewJobButton';
 import SignedInPanel from '@/components/admin/SignedInPanel';
 import Toolbar from '@/components/admin/Toolbar';
@@ -10,7 +12,20 @@ import styles from '@/styles/admin/AccountsPage.module.scss';
 
 export const metadata: Metadata = { title: 'Accounts' };
 
-export default async function AccountsPage() {
+type Props = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+function parseView(params: Awaited<Props['searchParams']>): AccountsView {
+  const { q, kind, disabled } = params;
+  return {
+    q: typeof q === 'string' && q.trim() ? q.trim() : undefined,
+    kind: kind === 'user' || kind === 'job' ? kind : 'all',
+    disabled: disabled === '1',
+  };
+}
+
+export default async function AccountsPage({ searchParams }: Props) {
   const me = await getMe();
   if (!me.roles.includes(ADMIN)) {
     return (
@@ -31,7 +46,10 @@ export default async function AccountsPage() {
       </Toolbar>
       <div className={styles.page}>
         <SignedInPanel me={me} />
-        <AccountsTable accounts={accounts} />
+        <AccountsTable
+          accounts={accounts}
+          view={parseView(await searchParams)}
+        />
       </div>
     </>
   );

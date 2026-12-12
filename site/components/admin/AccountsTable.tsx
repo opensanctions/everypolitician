@@ -1,15 +1,15 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useCallback, useState, useTransition } from 'react';
 import {
-  Button,
   ButtonGroup,
   Dropdown,
   DropdownDivider,
   DropdownItem,
   DropdownMenu,
   DropdownToggle,
-  FormCheck,
   FormControl,
   Table,
 } from 'react-bootstrap';
@@ -28,6 +28,9 @@ import type { Account, AccountKind } from '@/lib/cadre/types';
 import styles from '@/styles/admin/AccountsTable.module.scss';
 
 type Kind = AccountKind | 'all';
+
+/** The search and filters the Accounts screen shows, as its URL carries them. */
+export type AccountsView = { q?: string; kind: Kind; disabled: boolean };
 type Dialog = {
   type: 'roles' | 'disable' | 'rotate' | 'secret';
   account: Account;
@@ -39,6 +42,15 @@ const KINDS: [Kind, string][] = [
   ['job', 'Jobs'],
 ];
 
+function accountsHref(view: AccountsView): string {
+  const query = new URLSearchParams();
+  if (view.q) query.set('q', view.q);
+  if (view.kind !== 'all') query.set('kind', view.kind);
+  if (view.disabled) query.set('disabled', '1');
+  const qs = query.toString();
+  return qs ? `/admin/accounts?${qs}` : '/admin/accounts';
+}
+
 function matches(account: Account, query: string): boolean {
   const text = `${account.name} ${account.email ?? ''}`.toLowerCase();
   return text.includes(query.trim().toLowerCase());
@@ -47,13 +59,19 @@ function matches(account: Account, query: string): boolean {
 /**
  * List every account for admin to search, filter and manage.
  *
- * The list is small, so search and the filters run in the browser over what cadre
- * returned. Each row's menu opens the dialog for one write.
+ * The search and filters live in the URL; the list is small, so they run in the
+ * browser over what cadre returned. Each row's menu opens the dialog for one write.
  */
-export default function AccountsTable({ accounts }: { accounts: Account[] }) {
-  const [query, setQuery] = useState('');
-  const [kind, setKind] = useState<Kind>('all');
-  const [showDisabled, setShowDisabled] = useState(false);
+export default function AccountsTable({
+  accounts,
+  view,
+}: {
+  accounts: Account[];
+  view: AccountsView;
+}) {
+  const router = useRouter();
+  const [query, setQuery] = useState(view.q ?? '');
+  const [searching, startTransition] = useTransition();
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [secret, setSecret] = useState('');
 
@@ -66,13 +84,21 @@ export default function AccountsTable({ accounts }: { accounts: Account[] }) {
     setDialog((d) => d && { ...d, type: 'secret' });
   }, []);
 
+  // Adopt the URL only when it changed from outside the box (back button); while our
+  // own navigation is in flight, an older query can land and must not overwrite newer typing.
+  const [seenQ, setSeenQ] = useState(view.q);
+  if (seenQ !== view.q && !searching) {
+    setSeenQ(view.q);
+    if ((view.q ?? '') !== query.trim()) setQuery(view.q ?? '');
+  }
+
+  const go = (next: Partial<AccountsView>) =>
+    accountsHref({ ...view, q: query.trim() || undefined, ...next });
+  const shown = accounts.filter((a) => view.disabled || !a.disabled);
   const count = (k: Kind) =>
-    accounts.filter((a) => k === 'all' || a.kind === k).length;
-  const rows = accounts.filter(
-    (a) =>
-      (showDisabled || !a.disabled) &&
-      (kind === 'all' || a.kind === kind) &&
-      matches(a, query),
+    shown.filter((a) => k === 'all' || a.kind === k).length;
+  const rows = shown.filter(
+    (a) => (view.kind === 'all' || a.kind === view.kind) && matches(a, query),
   );
   const users = count('user');
   const jobs = count('job');
@@ -88,28 +114,36 @@ export default function AccountsTable({ accounts }: { accounts: Account[] }) {
           aria-label="Search accounts"
           placeholder="Search names and emails"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            const next = e.target.value;
+            setQuery(next);
+            if (next.trim() === query.trim()) return;
+            startTransition(() =>
+              router.replace(go({ q: next.trim() || undefined }), {
+                scroll: false,
+              }),
+            );
+          }}
         />
         <ButtonGroup size="sm" aria-label="Kind">
           {KINDS.map(([k, label]) => (
-            <Button
+            <Link
               key={k}
-              variant="outline-secondary"
-              active={kind === k}
-              aria-pressed={kind === k}
-              onClick={() => setKind(k)}
+              href={go({ kind: k })}
+              className={`btn btn-outline-secondary${view.kind === k ? ' active' : ''}`}
+              aria-current={view.kind === k ? 'page' : undefined}
             >
               {label} <span className={styles.count}>{count(k)}</span>
-            </Button>
+            </Link>
           ))}
         </ButtonGroup>
-        <FormCheck
-          id="show-disabled"
-          type="checkbox"
-          label="Show disabled"
-          checked={showDisabled}
-          onChange={() => setShowDisabled(!showDisabled)}
-        />
+        <Link
+          href={go({ disabled: !view.disabled })}
+          className={`btn btn-sm btn-outline-secondary${view.disabled ? ' active' : ''}`}
+          aria-current={view.disabled ? 'page' : undefined}
+        >
+          Show disabled
+        </Link>
         <span className={styles.summary}>
           {users} users · {jobs} jobs · {disabled} disabled
         </span>
