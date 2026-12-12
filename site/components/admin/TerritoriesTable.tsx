@@ -56,12 +56,16 @@ export default function TerritoriesTable({
                 <Code>{territory.level}</Code>
               </td>
               <td>
-                {parent ? (
-                  <FilterLink href={parentHref(parent.id)}>
-                    <TerritoryName territory={parent} />
-                  </FilterLink>
-                ) : (
+                {territory.parent_id === null ? (
                   <Missing>top level</Missing>
+                ) : (
+                  <FilterLink href={parentHref(territory.parent_id)}>
+                    {parent ? (
+                      <TerritoryName territory={parent} />
+                    ) : (
+                      `#${territory.parent_id}`
+                    )}
+                  </FilterLink>
                 )}
               </td>
               <td className={styles.number}>

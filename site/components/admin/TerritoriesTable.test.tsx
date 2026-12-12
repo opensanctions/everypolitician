@@ -38,12 +38,13 @@ describe('TerritoriesTable', () => {
         territories={[
           territory(1, { code: 'de', label: 'Germany', population: 83445000 }),
           territory(2, { label: 'Bavaria', parent_id: 1 }),
+          territory(3, { label: 'Upper Bavaria', parent_id: 9 }),
         ]}
         parents={new Map([[1, germany]])}
         parentHref={(id) => `/admin/territories/?parent=${id}`}
       />,
     );
-    const [top, child] = screen.getAllByRole('row').slice(1);
+    const [top, child, unlabelled] = screen.getAllByRole('row').slice(1);
     expect(top).toHaveTextContent('top level');
     expect(top).toHaveTextContent('83,445,000');
     expect(
@@ -53,5 +54,7 @@ describe('TerritoriesTable', () => {
       expect.stringMatching(/^\/admin\/territories\/?\?parent=1$/),
     );
     expect(child).toHaveTextContent('unknown');
+    expect(unlabelled).toHaveTextContent('#9');
+    expect(unlabelled).not.toHaveTextContent('top level');
   });
 });
