@@ -19,7 +19,7 @@ import {
   positionsHref,
   type PositionsView,
 } from '@/lib/cadre/positions';
-import styles from '@/styles/admin/PositionsPage.module.scss';
+import styles from '@/styles/admin/ListPage.module.scss';
 
 export const metadata: Metadata = { title: 'Positions' };
 

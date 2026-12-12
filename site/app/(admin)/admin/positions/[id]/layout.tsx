@@ -25,7 +25,8 @@ import {
   type PositionsView,
 } from '@/lib/cadre/positions';
 import { canEditData } from '@/lib/cadre/roles';
-import styles from '@/styles/admin/PositionPage.module.scss';
+import { TERRITORIES_PATH } from '@/lib/cadre/territories';
+import styles from '@/styles/admin/DetailPage.module.scss';
 
 type Props = React.PropsWithChildren<{ params: Promise<{ id: string }> }>;
 
@@ -103,7 +104,7 @@ export default async function PositionLayout({ params, children }: Props) {
           </Field>
           <Field label="Territory" sub={territory.level}>
             <span className={styles.editable}>
-              <Link href={listed({ territory: [territory.id] })}>
+              <Link href={`${TERRITORIES_PATH}${territory.id}/`}>
                 <TerritoryName territory={territory} />
               </Link>
               {editable && (

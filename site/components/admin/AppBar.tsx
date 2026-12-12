@@ -30,6 +30,9 @@ export default function AppBar({
         {me && canRead(me) && (
           <NavLink href="/admin/positions/">Positions</NavLink>
         )}
+        {me && canRead(me) && (
+          <NavLink href="/admin/territories/">Territories</NavLink>
+        )}
         {regimes.length > 0 && <RegimesMenu regimes={regimes} />}
         {me?.roles.includes(ADMIN) && (
           <NavLink href="/admin/accounts/">Accounts</NavLink>

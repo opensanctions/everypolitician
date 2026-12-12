@@ -1,0 +1,48 @@
+@import './variables';
+
+.table {
+  @include admin-table;
+}
+
+.label {
+  width: 30%; // literal: the territory's name gets the widest column
+}
+
+.name {
+  font-weight: $weight-strong;
+}
+
+// A cell that narrows the list reads as a value, not as a link, until hovered.
+.filter {
+  color: $fg;
+}
+
+.mono {
+  @include code-font;
+  font-size: px-to-rem($type-mono-size);
+}
+
+.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.none {
+  color: $fg-subtle;
+  font-style: italic;
+}
+
+.unknown {
+  color: $warning;
+}
+
+.muted {
+  color: $fg-muted;
+}
+
+.stamp {
+  @include code-font;
+  font-size: px-to-rem($type-mono-size);
+  color: $fg-muted;
+  white-space: nowrap;
+}

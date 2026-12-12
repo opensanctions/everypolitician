@@ -60,6 +60,10 @@ Screens
   aligned" is the alignment queue. A data editor aligns a position to a type, or
   clears it, and links it to another territory from the header; each is a dialog
   that picks from a search and writes through the position's `ep` record.
+- Territories (`/admin/territories`): any account that reads data searches the
+  territories and filters them by level and by parent, the territories directly
+  below. A territory's page shows its fields and tabs for its facts, children,
+  positions, bodies and records, each paged, and its history for admin. Read-only.
 - A list keeps its search, filters and page in the URL, so every view can be linked
   and the back button steps through it. A detail view's tabs are routes of their own
   under the resource's path.
@@ -86,6 +90,8 @@ Scope
 - Which screens follow Positions. Candidates are the remaining writes on a position
   (body, facts), its remaining tabs (holders, successors, pages, exposure, history),
   People, and the position-page queue (`/position-pages?status=`).
+- Whether territories list "all below" a parent, and positions "and below" a
+  territory, which needs a recursive scope on the lists.
 - Whether a fact's author shows by name, since reading accounts needs admin.
 - In which order the public page types move to this API, and the coverage each needs
   first.

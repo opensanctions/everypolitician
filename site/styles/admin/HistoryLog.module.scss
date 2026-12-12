@@ -1,0 +1,69 @@
+@import './variables';
+
+.log {
+  @include table-frame;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event {
+  display: flex;
+  gap: $sp-16;
+  padding: $sp-8 $sp-12;
+
+  & + & {
+    border-top: $border-width solid $border;
+  }
+}
+
+.time {
+  @include code-font;
+  flex: none;
+  font-size: px-to-rem($type-mono-size);
+  color: $fg-muted;
+}
+
+.what {
+  display: flex;
+  flex-direction: column;
+  gap: $sp-2;
+  min-width: 0;
+}
+
+.actor {
+  @include code-font;
+  font-weight: $weight-strong;
+}
+
+.action {
+  @include code-font;
+  font-size: px-to-rem($type-mono-size);
+  color: $fg-muted;
+}
+
+.note {
+  color: $fg-muted;
+}
+
+.summary {
+  font-size: $font-size-sm;
+  color: $accent;
+  cursor: pointer;
+}
+
+.body {
+  @include code-font;
+  margin: $sp-4 0 0;
+  padding: $sp-8;
+  max-height: px-to-rem($menu-max-height);
+  overflow: auto;
+  background: $bg-muted;
+  border-radius: $radius-sm;
+  font-size: px-to-rem($type-mono-sm-size);
+}
+
+.empty {
+  margin: 0;
+  color: $fg-muted;
+}

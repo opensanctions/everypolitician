@@ -33,3 +33,27 @@
   padding: $sp-16;
   color: $fg-muted;
 }
+
+// A tab's content: an optional strip of links above its table.
+.tab {
+  display: flex;
+  flex-direction: column;
+  gap: $sp-8;
+}
+
+.strip {
+  display: flex;
+  justify-content: flex-end;
+  font-size: $font-size-sm;
+}
+
+.frame {
+  @include table-frame;
+}
+
+.empty {
+  margin: 0;
+  padding: $sp-16;
+  color: $fg-muted;
+  text-align: center;
+}

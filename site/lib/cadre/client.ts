@@ -77,3 +77,14 @@ export async function listAll<T>(
   }
   return page.results;
 }
+
+/** Return how many items a cadre list holds for a query, as a tab's counter, without reading them. */
+export async function countOf(
+  path: string,
+  query: Query = {},
+): Promise<number> {
+  const page = await cadreFetch<{ total: number }>(path, {
+    query: { ...query, limit: 1 },
+  });
+  return page.total;
+}
