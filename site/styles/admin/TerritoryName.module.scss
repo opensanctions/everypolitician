@@ -8,6 +8,7 @@
 
 .code {
   @include code-font;
+  flex: none;
   font-size: px-to-rem($type-mono-sm-size);
   color: $fg-muted;
 }

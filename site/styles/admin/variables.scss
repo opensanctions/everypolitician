@@ -269,9 +269,11 @@ $prose-width: 60em; // the longest line of running text
 // ── Mixins ───────────────────────────────────────────────────────────────────
 
 // The identity monospace for identifiers, dates, counts and kbd, with the
-// platform's default smoothing to keep the mono face crisp.
+// platform's default smoothing to keep the mono face crisp. A code never breaks
+// across lines: "ge-ab" split at its hyphen reads as two codes.
 @mixin code-font {
   font-family: $font-family-monospace;
+  white-space: nowrap;
   -webkit-font-smoothing: auto;
   -moz-osx-font-smoothing: auto;
   text-rendering: optimizeLegibility;

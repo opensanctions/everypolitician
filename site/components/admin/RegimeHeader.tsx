@@ -1,5 +1,8 @@
+import Link from 'next/link';
+
 import { Field, Fields } from '@/components/admin/Fields';
 import TerritoryName from '@/components/admin/TerritoryName';
+import { TERRITORIES_PATH } from '@/lib/cadre/territories';
 import type { Regime, RuleRead, TerritoryDetail } from '@/lib/cadre/types';
 import styles from '@/styles/admin/RegimeHeader.module.scss';
 
@@ -24,7 +27,9 @@ export default function RegimeHeader({
           <span className={styles.mono}>{regime.code}</span>
         </Field>
         <Field label="Issuer">
-          <TerritoryName territory={{ ...issuer, code: issuerCode }} />
+          <Link href={`${TERRITORIES_PATH}${issuer.id}/`}>
+            <TerritoryName territory={{ ...issuer, code: issuerCode }} />
+          </Link>
         </Field>
         <Field label="Source">
           {regime.source_url ? (

@@ -9,6 +9,7 @@ import {
   positionsHref,
   type PositionsView,
 } from '@/lib/cadre/positions';
+import { TERRITORIES_PATH } from '@/lib/cadre/territories';
 import type {
   BodyDetail,
   PositionRead,
@@ -19,8 +20,8 @@ import styles from '@/styles/admin/PositionsTable.module.scss';
 /**
  * List one page of positions with their type, territory, body and status.
  *
- * A territory or body links to the list narrowed to it, keeping the view's other
- * filters, so a row is also a way into the filters.
+ * A territory links to its page. A body links to the list narrowed to it, keeping
+ * the view's other filters, so a row is also a way into the filters.
  */
 export default function PositionsTable({
   positions,
@@ -76,14 +77,7 @@ export default function PositionsTable({
               </td>
               <td>
                 {territory && (
-                  <Link
-                    href={positionsHref({
-                      ...view,
-                      territory: [territory.id],
-                      offset: 0,
-                    })}
-                    className={styles.filter}
-                  >
+                  <Link href={`${TERRITORIES_PATH}${territory.id}/`}>
                     <TerritoryName territory={territory} />
                   </Link>
                 )}

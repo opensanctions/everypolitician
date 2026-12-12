@@ -54,6 +54,7 @@
 
 .body {
   @include code-font;
+  white-space: pre;
   margin: $sp-4 0 0;
   padding: $sp-8;
   max-height: px-to-rem($menu-max-height);
