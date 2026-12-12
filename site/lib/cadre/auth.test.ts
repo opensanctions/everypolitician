@@ -19,7 +19,7 @@ describe('userCredential', () => {
       env: 'production',
       devSecret: 'cadre_dev',
       assertion: 'jwt',
-      expected: { 'x-goog-iap-jwt-assertion': 'jwt' },
+      expected: { Authorization: 'IAP jwt' },
     },
     {
       name: 'sends the dev secret in development without IAP',
