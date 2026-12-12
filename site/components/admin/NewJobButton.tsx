@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { Button, FormControl, FormLabel, FormText } from 'react-bootstrap';
 
 import { createJobAction } from '@/app/(admin)/admin/accounts/actions';
@@ -13,14 +13,14 @@ export default function NewJobButton() {
   const [step, setStep] = useState<'closed' | 'form' | 'secret'>('closed');
   const [name, setName] = useState('');
   const [secret, setSecret] = useState('');
-  const close = useCallback(() => {
+  const close = () => {
     setStep('closed');
     setSecret('');
-  }, []);
-  const created = useCallback((result: { secret?: string }) => {
+  };
+  const created = (result: { secret?: string }) => {
     setSecret(result.secret ?? '');
     setStep('secret');
-  }, []);
+  };
 
   return (
     <>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { Button } from 'react-bootstrap';
 
 import { rotateMySecretAction } from '@/app/(admin)/admin/accounts/actions';
@@ -11,14 +11,14 @@ import SecretDialog from '@/components/admin/SecretDialog';
 export default function MySecretButton({ name }: { name: string }) {
   const [step, setStep] = useState<'closed' | 'confirm' | 'secret'>('closed');
   const [secret, setSecret] = useState('');
-  const close = useCallback(() => {
+  const close = () => {
     setStep('closed');
     setSecret('');
-  }, []);
-  const made = useCallback((result: { secret?: string }) => {
+  };
+  const made = (result: { secret?: string }) => {
     setSecret(result.secret ?? '');
     setStep('secret');
-  }, []);
+  };
 
   return (
     <>

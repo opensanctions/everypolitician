@@ -1,6 +1,6 @@
 'use client';
 
-import { startTransition, useActionState, useEffect } from 'react';
+import { useState, useTransition } from 'react';
 import {
   Alert,
   Button,
@@ -16,7 +16,7 @@ import {
 import type { ActionResult } from '@/lib/admin/actions';
 import styles from '@/styles/admin/ActionDialog.module.scss';
 
-type Action = (state: ActionResult, form: FormData) => Promise<ActionResult>;
+type Action = (form: FormData) => Promise<ActionResult>;
 
 /**
  * Ask for one write to cadre in a dialog, with a note for the audit log.
@@ -47,11 +47,8 @@ export default function ActionDialog({
   onDone: (result: { secret?: string }) => void;
   onCancel: () => void;
 }>) {
-  const [state, formAction, pending] = useActionState(action, null);
-
-  useEffect(() => {
-    if (state?.ok) onDone(state);
-  }, [state, onDone]);
+  const [refusal, setRefusal] = useState<string>();
+  const [pending, startTransition] = useTransition();
 
   return (
     <Modal show onHide={onCancel} aria-labelledby="action-dialog-title">
@@ -60,7 +57,11 @@ export default function ActionDialog({
           // A form `action` resets its fields, which would lose them on a refusal.
           event.preventDefault();
           const form = new FormData(event.currentTarget);
-          startTransition(() => formAction(form));
+          startTransition(async () => {
+            const result = await action(form);
+            if (result?.ok) onDone(result);
+            else if (result) setRefusal(result.detail);
+          });
         }}
       >
         {Object.entries(hidden).map(([name, value]) => (
@@ -84,9 +85,9 @@ export default function ActionDialog({
               placeholder={notePlaceholder}
             />
           </div>
-          {state?.ok === false && (
+          {refusal && (
             <Alert variant="danger" className="mb-0">
-              {state.detail}
+              {refusal}
             </Alert>
           )}
         </ModalBody>

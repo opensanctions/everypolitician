@@ -91,7 +91,7 @@ describe('AccountsTable', () => {
     expect(
       await screen.findByText('The change would leave no enabled admin'),
     ).toBeVisible();
-    const form = actions.setRolesAction.mock.calls[0][1] as FormData;
+    const form = actions.setRolesAction.mock.calls[0][0] as FormData;
     expect(form.get('id')).toBe('1');
     expect(form.getAll('role')).toEqual([]);
   });

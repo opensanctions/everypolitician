@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import {
   ButtonGroup,
   Dropdown,
@@ -78,14 +78,14 @@ export default function AccountsTable({
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [secret, setSecret] = useState('');
 
-  const close = useCallback(() => {
+  const close = () => {
     setDialog(null);
     setSecret('');
-  }, []);
-  const rotated = useCallback((result: { secret?: string }) => {
+  };
+  const rotated = (result: { secret?: string }) => {
     setSecret(result.secret ?? '');
     setDialog((d) => d && { ...d, type: 'secret' });
-  }, []);
+  };
 
   const go = (next: Partial<AccountsView>) =>
     accountsHref({ ...view, q: query.trim() || undefined, ...next });
