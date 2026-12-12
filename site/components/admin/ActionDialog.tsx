@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
+import { startTransition, useActionState, useEffect } from 'react';
 import {
   Alert,
   Button,
@@ -55,7 +55,14 @@ export default function ActionDialog({
 
   return (
     <Modal show onHide={onCancel} aria-labelledby="action-dialog-title">
-      <form action={formAction}>
+      <form
+        onSubmit={(event) => {
+          // A form `action` resets its fields, which would lose them on a refusal.
+          event.preventDefault();
+          const form = new FormData(event.currentTarget);
+          startTransition(() => formAction(form));
+        }}
+      >
         {Object.entries(hidden).map(([name, value]) => (
           <input key={name} type="hidden" name={name} value={value} />
         ))}

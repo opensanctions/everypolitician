@@ -16,10 +16,11 @@ export type ActionResult =
 
 async function attempt(
   write: () => Promise<string | void>,
+  { refreshPage = true } = {},
 ): Promise<ActionResult> {
   try {
     const secret = (await write()) || undefined;
-    refresh();
+    if (refreshPage) refresh();
     return { ok: true, secret };
   } catch (error) {
     if (error instanceof CadreError) return { ok: false, detail: error.detail };
@@ -80,5 +81,9 @@ export async function rotateMineAction(
   _: ActionResult,
   form: FormData,
 ): Promise<ActionResult> {
-  return attempt(() => rotateMySecret(text(form, 'note')));
+  // Nothing on the page changes, and run locally the old secret was the one this
+  // request came with: a refresh would sign out before the new one is shown.
+  return attempt(() => rotateMySecret(text(form, 'note')), {
+    refreshPage: false,
+  });
 }
