@@ -10,6 +10,7 @@ from cadre.api.params import (
     LimitQuery,
     OffsetQuery,
     OperationDep,
+    SearchQuery,
 )
 from cadre.authz import Action, Resource, requires
 from cadre.db import ConnDep
@@ -40,6 +41,7 @@ async def list_bodies(
     parent: Annotated[
         list[int] | None, Query(description="Part of any of these bodies, by id")
     ] = None,
+    q: SearchQuery = None,
 ) -> Page[BodyRead]:
     rows, total = await logic.list_bodies(
         conn,
@@ -48,6 +50,7 @@ async def list_bodies(
         territories=territory,
         body_types=body_type,
         parents=parent,
+        query=q,
     )
     results = await logic.read_bodies(conn, rows)
     return Page(results=results, total=total, limit=limit, offset=offset)

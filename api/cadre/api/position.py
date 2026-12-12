@@ -10,13 +10,14 @@ from cadre.api.params import (
     LimitQuery,
     OffsetQuery,
     OperationDep,
+    SearchQuery,
 )
 from cadre.authz import Action, Resource, requires
 from cadre.db import ConnDep
 from cadre.logic import exposure
 from cadre.logic import position as logic
 from cadre.logic.operation import commit
-from cadre.model import PositionSuccessor, position_table
+from cadre.model import PositionSuccessor, Status, position_table
 from cadre.shapes.common import MergeWrite, Page
 from cadre.shapes.exposure import PositionExposure
 from cadre.shapes.position import (
@@ -51,6 +52,10 @@ async def list_positions(
     aligned: Annotated[
         bool | None, Query(description="With a position type, or without one")
     ] = None,
+    status: Annotated[
+        list[Status] | None, Query(description="In any of these statuses")
+    ] = None,
+    q: SearchQuery = None,
 ) -> Page[PositionRead]:
     rows, total = await logic.list_positions(
         conn,
@@ -60,6 +65,8 @@ async def list_positions(
         bodies=body,
         position_types=position_type,
         aligned=aligned,
+        statuses=status,
+        query=q,
     )
     results = await logic.read_positions(conn, rows)
     return Page(results=results, total=total, limit=limit, offset=offset)

@@ -20,7 +20,7 @@ from cadre.logic.fact import (
 )
 from cadre.logic.merge import merge_by_refs, resolve_target
 from cadre.logic.operation import Operation
-from cadre.logic.reconcile import index_position, reconcile_rows
+from cadre.logic.reconcile import index_position, reconcile_rows, search
 from cadre.logic.record import (
     delete_resource,
     get_resource,
@@ -82,8 +82,11 @@ async def list_positions(
     bodies: list[int] | None = None,
     position_types: list[str] | None = None,
     aligned: bool | None = None,
+    statuses: list[Status] | None = None,
+    query: str | None = None,
 ) -> tuple[list[Position], int]:
-    """List positions, optionally filtered by territory, body, type and alignment.
+    """List positions, optionally filtered by territory, body, type, alignment,
+    status and a search of the reconcile index.
 
     Several values of one filter widen the match; different filters narrow it.
     `aligned` keeps the positions that have a type, or with false those that do not.
@@ -99,6 +102,10 @@ async def list_positions(
     if aligned is not None:
         type_code = table.c.position_type_code
         conditions.append(type_code.is_not(None) if aligned else type_code.is_(None))
+    if statuses:
+        conditions.append(table.c.status.in_(statuses))
+    if query and (found := search(table, query)) is not None:
+        conditions.append(found)
     rows, total = await page_resources(conn, table, conditions, limit, offset)
     return [Position(**row) for row in rows], total
 

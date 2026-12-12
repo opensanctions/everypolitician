@@ -125,3 +125,28 @@ async def test_delete_frees_the_keys(conn: AsyncConnection, op: Operation) -> No
         conn, "wikidata", "Q1", PersonWrite(label="A"), op
     )
     assert is_new and again.id != person.id
+
+
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [
+        (None, ["Q1", "Q2"]),
+        ("ANGELA", ["Q1"]),
+        ("kasner", ["Q1"]),
+        ("q2", ["Q2"]),
+        ("angela q2", []),
+    ],
+    ids=["none", "label", "name fact", "record key", "every word"],
+)
+@pytest.mark.asyncio
+async def test_list_searches_names_and_record_keys(
+    conn: AsyncConnection, op: Operation, query: str | None, expected: list[str]
+) -> None:
+    names = {"name": [FactWrite(value="Angela Dorothea Kasner")]}
+    merkel = PersonWrite(label="Angela Merkel", facts=names)
+    await write_person(conn, "wikidata", "Q1", merkel, op)
+    await write_person(conn, "wikidata", "Q2", PersonWrite(label="Olaf Scholz"), op)
+    results, total = await list_persons(conn, 10, 0, query=query)
+    keys = [(await get_person_by_key(conn, "wikidata", k)).id for k in expected]
+    assert [p.id for p in results] == keys
+    assert total == len(expected)

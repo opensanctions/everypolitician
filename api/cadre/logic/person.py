@@ -12,7 +12,7 @@ from cadre.logic import dates
 from cadre.logic.fact import facts_of, repick, save_with_facts
 from cadre.logic.merge import merge_by_refs, resolve_target
 from cadre.logic.operation import Operation
-from cadre.logic.reconcile import index_person, reconcile_rows
+from cadre.logic.reconcile import index_person, reconcile_rows, search
 from cadre.logic.record import (
     delete_resource,
     get_resource,
@@ -49,12 +49,19 @@ async def get_person_by_key(conn: AsyncConnection, namespace: str, key: str) -> 
 
 
 async def list_persons(
-    conn: AsyncConnection, limit: int, offset: int, withhold_restricted: bool = False
+    conn: AsyncConnection,
+    limit: int,
+    offset: int,
+    withhold_restricted: bool = False,
+    query: str | None = None,
 ) -> tuple[list[Person], int]:
-    """List persons, leaving out restricted ones when the caller may not see them."""
+    """List persons, optionally filtered by a search of the reconcile index, leaving
+    out restricted ones when the caller may not see them."""
     conditions = []
     if withhold_restricted:
         conditions.append(person_table.c.status != PersonStatus.restricted.value)
+    if query and (found := search(person_table, query)) is not None:
+        conditions.append(found)
     rows, total = await page_resources(conn, person_table, conditions, limit, offset)
     return [Person(**row) for row in rows], total
 

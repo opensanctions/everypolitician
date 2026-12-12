@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Any
 
 import pytest
 import pytest_asyncio
@@ -85,8 +86,22 @@ async def positions(
                 body=ref("wikidata", "Q154353"),
             ),
         ),
-        ("Q3", position("Mayor of Munich")),
-        ("Q4", position("Prime Minister", "fr", position_type_code="government.head")),
+        (
+            "Q3",
+            position(
+                "Mayor of Munich",
+                facts={"name": [FactWrite(value="Oberbürgermeister", lang="deu")]},
+            ),
+        ),
+        (
+            "Q4",
+            position(
+                "Prime Minister",
+                "fr",
+                position_type_code="government.head",
+                status=Status.dissolved,
+            ),
+        ),
     ]:
         await write_position(conn, "wikidata", key, data, op)
 
@@ -176,45 +191,68 @@ async def test_delete_removes_the_position(
 
 
 @pytest.mark.parametrize(
-    ("territories", "bodies", "position_types", "aligned", "expected"),
+    ("filters", "expected"),
     [
-        (None, None, None, None, ["Q1", "Q2", "Q3", "Q4"]),
-        (["de"], None, None, None, ["Q1", "Q2", "Q3"]),
-        (["de"], None, ["government.head"], None, ["Q1"]),
+        ({}, ["Q1", "Q2", "Q3", "Q4"]),
+        ({"territories": ["de"]}, ["Q1", "Q2", "Q3"]),
+        ({"territories": ["de"], "position_types": ["government.head"]}, ["Q1"]),
         (
-            None,
-            None,
-            ["government.head", "government.minister"],
-            None,
+            {"position_types": ["government.head", "government.minister"]},
             ["Q1", "Q2", "Q4"],
         ),
-        (None, ["Q154353"], None, None, ["Q1", "Q2"]),
-        (None, None, None, True, ["Q1", "Q2", "Q4"]),
-        (None, None, None, False, ["Q3"]),
-        (["fr"], None, None, False, []),
+        ({"bodies": ["Q154353"]}, ["Q1", "Q2"]),
+        ({"aligned": True}, ["Q1", "Q2", "Q4"]),
+        ({"aligned": False}, ["Q3"]),
+        ({"territories": ["fr"], "aligned": False}, []),
+        ({"statuses": [Status.dissolved]}, ["Q4"]),
+        ({"statuses": [Status.active, Status.dissolved]}, ["Q1", "Q2", "Q3", "Q4"]),
+        ({"query": "minis"}, ["Q2", "Q4"]),
+        ({"query": "MINISTER finance"}, ["Q2"]),
+        ({"query": "Oberbürgermeister"}, ["Q3"]),
+        ({"query": "q4"}, ["Q4"]),
+        ({"query": "bundesregierung"}, ["Q1", "Q2"]),
+        ({"query": "minister", "territories": ["de"]}, ["Q2"]),
+        ({"query": " – "}, ["Q1", "Q2", "Q3", "Q4"]),
+        ({"query": "nothing"}, []),
+    ],
+    ids=[
+        "none",
+        "territory",
+        "territory and type",
+        "either type",
+        "body",
+        "aligned",
+        "not aligned",
+        "nothing in both",
+        "status",
+        "either status",
+        "label prefix",
+        "every word, any case",
+        "name fact",
+        "record key",
+        "neighbour label",
+        "search and territory",
+        "no words",
+        "no match",
     ],
 )
 @pytest.mark.asyncio
-async def test_list_filters_by_territory_body_type_and_alignment(
+async def test_list_filters_by_territory_body_type_alignment_status_and_search(
     conn: AsyncConnection,
     positions: None,
-    territories: list[str] | None,
-    bodies: list[str] | None,
-    position_types: list[str] | None,
-    aligned: bool | None,
+    filters: dict[str, Any],
     expected: list[str],
 ) -> None:
-    territory_ids = None
-    if territories is not None:
-        territory_ids = [
-            (await get_territory_by_key(conn, "rigour", t)).id for t in territories
+    if "territories" in filters:
+        filters["territories"] = [
+            (await get_territory_by_key(conn, "rigour", t)).id
+            for t in filters["territories"]
         ]
-    body_ids = None
-    if bodies is not None:
-        body_ids = [(await get_body_by_key(conn, "wikidata", b)).id for b in bodies]
-    results, total = await list_positions(
-        conn, 10, 0, territory_ids, body_ids, position_types, aligned
-    )
+    if "bodies" in filters:
+        filters["bodies"] = [
+            (await get_body_by_key(conn, "wikidata", b)).id for b in filters["bodies"]
+        ]
+    results, total = await list_positions(conn, 10, 0, **filters)
     ids = [(await get_position_by_key(conn, "wikidata", k)).id for k in expected]
     assert [p.id for p in results] == ids
     assert total == len(expected)

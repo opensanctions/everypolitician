@@ -72,6 +72,9 @@ Reads
   ID order. A list filter is a query parameter that can repeat: values of one parameter
   are alternatives, different parameters must all hold. A code nothing holds matches
   nothing, an empty page rather than 404.
+- Positions, bodies and persons take `q`, a search of the reconcile index
+  (`reconcile.md`): every word must prefix a word of its names, record keys or
+  neighbours' labels. It filters and does not rank, so the list stays in ID order.
 
 Errors
 
@@ -89,9 +92,9 @@ Resources
 - Territories: `jobs/territory_base` writes rigour's set and is the truth for their
   names; its docstring says how. No list filters yet.
 - Bodies and positions: `aligned=false` on positions is the queue of positions without
-  a type. A position's successors and pages hang off it under `/successors` and
+  a type; positions also filter by `status`. A position's successors and pages hang off it under `/successors` and
   `/pages`; `/position-pages?status=` is the paged queue of the page workflow.
-- Persons: no filters. Only admin restricts, suppresses or releases a person
+- Persons: no filters beyond `q`. Only admin restricts, suppresses or releases a person
   (`removal.md`).
 - Tenures: dates are written as Occupancy facts and read as picked columns; a write
   with a new key folds into its one structural match (`tenures.md`).

@@ -28,7 +28,9 @@ intersect.
 3. A person on import. Is this person already in the system? The importing job calls
    reconciliation before it creates anyone, to avoid a duplicate.
 4. A search box in the UI, and "resources like this one" on a resource's page, the
-   input of a manual merge in dedupe review.
+   input of a manual merge in dedupe review. The search box is `q` on the position,
+   body and person lists: the same index and folding, every word a prefix that must
+   match, filtering without ranking.
 
 ## Prior art
 

@@ -11,6 +11,16 @@ from cadre.logic.operation import Operation
 
 LimitQuery = Annotated[int, Query(ge=1, le=1000)]
 OffsetQuery = Annotated[int, Query(ge=0)]
+SearchQuery = Annotated[
+    str | None,
+    Query(
+        description=(
+            "Every word prefixes a word of what reconcile searches: names in every "
+            "language, record keys and the labels of neighbours. Filters, in id "
+            "order; it does not rank."
+        )
+    ),
+]
 AsOfQuery = Annotated[
     date | None, Query(description="The day the answer is for; today when absent.")
 ]

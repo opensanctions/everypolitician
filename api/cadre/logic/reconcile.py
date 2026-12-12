@@ -78,6 +78,30 @@ def tsquery(terms: Sequence[str], match: Match) -> str:
     return joiner.join(f"{term}:*" for term in dict.fromkeys(terms))
 
 
+def search(table: Table, text: str) -> ColumnElement[bool] | None:
+    """Build a list filter keeping the resources whose index row matches every word.
+
+    For the `q` of a list: it searches what reconcile searches, names in every
+    language, record keys and neighbours' labels, but filters without ranking. A
+    resource's write refreshes its own row, so only neighbours' labels may lag until
+    the sweep. None when the text folds to no words, which filters nothing.
+    """
+    terms = fold(text)
+    if not terms:
+        return None
+    index = reconcile_table
+    query = func.to_tsquery("simple", tsquery(terms, Match.all))
+    return (
+        select(index.c.key)
+        .where(
+            index.c.resource == table.name,
+            index.c.key == cast(table.c.id, Text),
+            index.c.text.op("@@")(query),
+        )
+        .exists()
+    )
+
+
 def weighted(parts: Weighted) -> ColumnElement[Any]:
     """Build the tsvector expression of a row from its texts by weight."""
     vector: ColumnElement[Any] | None = None

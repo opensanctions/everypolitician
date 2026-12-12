@@ -161,24 +161,28 @@ async def test_delete_waits_for_child_bodies(
 
 
 @pytest.mark.parametrize(
-    ("territories", "body_types", "parents", "expected"),
+    ("territories", "body_types", "parents", "query", "expected"),
     [
-        (None, None, None, ["Q1", "Q2", "Q3", "Q4", "Q5"]),
-        (["de"], None, None, ["Q1", "Q2", "Q3"]),
-        (["de", "fr"], ["central_bank"], None, ["Q3", "Q4"]),
-        (["fr"], ["legislature"], None, []),
-        (None, ["legislature", "central_bank"], None, ["Q1", "Q2", "Q3", "Q4"]),
-        (None, None, ["Q1"], ["Q2"]),
-        (None, ["nothing"], None, []),
+        (None, None, None, None, ["Q1", "Q2", "Q3", "Q4", "Q5"]),
+        (["de"], None, None, None, ["Q1", "Q2", "Q3"]),
+        (["de", "fr"], ["central_bank"], None, None, ["Q3", "Q4"]),
+        (["fr"], ["legislature"], None, None, []),
+        (None, ["legislature", "central_bank"], None, None, ["Q1", "Q2", "Q3", "Q4"]),
+        (None, None, ["Q1"], None, ["Q2"]),
+        (None, ["nothing"], None, None, []),
+        (None, None, None, "bundes", ["Q1", "Q2", "Q3"]),
+        (None, None, None, "Budgets", ["Q2"]),
+        (["fr"], None, None, "central", ["Q4"]),
     ],
 )
 @pytest.mark.asyncio
-async def test_list_filters_by_territory_type_and_parent(
+async def test_list_filters_by_territory_type_parent_and_search(
     conn: AsyncConnection,
     bodies: None,
     territories: list[str] | None,
     body_types: list[str] | None,
     parents: list[str] | None,
+    query: str | None,
     expected: list[str],
 ) -> None:
     territory_ids = None
@@ -190,7 +194,7 @@ async def test_list_filters_by_territory_type_and_parent(
     if parents is not None:
         parent_ids = [(await get_body_by_key(conn, "wikidata", p)).id for p in parents]
     results, total = await list_bodies(
-        conn, 10, 0, territory_ids, body_types, parent_ids
+        conn, 10, 0, territory_ids, body_types, parent_ids, query
     )
     keys = [(await get_body_by_key(conn, "wikidata", k)).id for k in expected]
     assert [b.id for b in results] == keys

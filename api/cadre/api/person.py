@@ -12,6 +12,7 @@ from cadre.api.params import (
     LimitQuery,
     OffsetQuery,
     OperationDep,
+    SearchQuery,
 )
 from cadre.authz import Action, Authz, AuthzDep, Resource, requires
 from cadre.db import ConnDep
@@ -42,11 +43,15 @@ async def answer(conn: AsyncConnection, authz: Authz, person: Person) -> PersonD
 
 @router.get("", summary="List persons", dependencies=[PERSON_READ])
 async def list_persons(
-    conn: ConnDep, authz: AuthzDep, limit: LimitQuery = 100, offset: OffsetQuery = 0
+    conn: ConnDep,
+    authz: AuthzDep,
+    limit: LimitQuery = 100,
+    offset: OffsetQuery = 0,
+    q: SearchQuery = None,
 ) -> Page[PersonRead]:
     """Restricted persons are listed only to callers who may decide about them."""
     withhold = not authz.can(Resource.person, Action.remove)
-    rows, total = await logic.list_persons(conn, limit, offset, withhold)
+    rows, total = await logic.list_persons(conn, limit, offset, withhold, q)
     results = await logic.read_persons(conn, rows)
     return Page(results=results, total=total, limit=limit, offset=offset)
 

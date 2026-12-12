@@ -12,7 +12,7 @@ from cadre.logic import coded
 from cadre.logic.fact import facts_of, save_with_facts
 from cadre.logic.merge import merge_by_refs, resolve_target
 from cadre.logic.operation import Operation
-from cadre.logic.reconcile import index_body, reconcile_rows
+from cadre.logic.reconcile import index_body, reconcile_rows, search
 from cadre.logic.record import (
     delete_resource,
     get_resource,
@@ -47,8 +47,10 @@ async def list_bodies(
     territories: list[int] | None = None,
     body_types: list[str] | None = None,
     parents: list[int] | None = None,
+    query: str | None = None,
 ) -> tuple[list[Body], int]:
-    """List bodies, optionally filtered by territory, body type and parent.
+    """List bodies, optionally filtered by territory, body type, parent and a search
+    of the reconcile index.
 
     Several values of one filter widen the match; different filters narrow it.
     """
@@ -59,6 +61,8 @@ async def list_bodies(
         conditions.append(body_table.c.body_type_code.in_(body_types))
     if parents:
         conditions.append(body_table.c.parent_id.in_(parents))
+    if query and (found := search(body_table, query)) is not None:
+        conditions.append(found)
     rows, total = await page_resources(conn, body_table, conditions, limit, offset)
     return [Body(**row) for row in rows], total
 
