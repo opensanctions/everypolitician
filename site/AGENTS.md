@@ -64,10 +64,11 @@ Admin kit (`components/admin/`). Screens are written out of small parts that eac
 render one kind of thing; props are values, never other components. No screen styles
 a stamp, code, number, status or missing value itself.
 
-- Values: `Stamp` (a time), `Num` (a count, grouped), `Code` (an identifier, never
-  wrapping), `Missing` ("none", "unknown", "top level"), `StatusText` (muted while
-  active), `Population`, `AccountId` (`#id`), `TerritoryName` / `TerritoryLink`,
-  `PositionTypeName`, `FilterLink` (a cell that narrows the list).
+- Values: `Stamp` (a time), `Num` (a count, grouped; null says `missing`), `Code`
+  (an identifier, never wrapping), `Missing` ("none", "unknown", "top level"),
+  `StatusText` (muted while active), `AccountId` (`#id`), `TerritoryName` /
+  `TerritoryLink`, `PositionTypeName`, `FilterLink` (a cell that narrows the list).
+  An absent value is always `Missing`, never a warning colour.
 - Layout: `Frame` around a table and its pager, `DataTable` (`list` names a resource
   per row; `log` for facts and records), `EmptyState`, `Notice` (a refusal),
   `Toolbar`, `Fields`/`Field`, `DetailTabs`, `Pager`, `ListSearch`, `FilterPill`,

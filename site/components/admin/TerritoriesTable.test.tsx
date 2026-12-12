@@ -28,7 +28,7 @@ function territory(
 }
 
 describe('TerritoriesTable', () => {
-  it('links a parent to its children and marks the top level and unknown population', () => {
+  it('links a parent to its children and marks the top level and an unknown population', () => {
     const germany = {
       ...territory(1, { code: 'de', label: 'Germany', level: 'national' }),
       facts: {},

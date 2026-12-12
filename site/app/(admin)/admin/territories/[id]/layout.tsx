@@ -6,7 +6,7 @@ import DetailTabs from '@/components/admin/DetailTabs';
 import { Field, Fields } from '@/components/admin/Fields';
 import Missing from '@/components/admin/Missing';
 import Notice from '@/components/admin/Notice';
-import Population from '@/components/admin/Population';
+import Num from '@/components/admin/Num';
 import Stamp from '@/components/admin/Stamp';
 import StatusText from '@/components/admin/StatusText';
 import TerritoryLink from '@/components/admin/TerritoryLink';
@@ -88,7 +88,7 @@ export default async function TerritoryLayout({ params, children }: Props) {
             )}
           </Field>
           <Field label="Population">
-            <Population value={territory.population} />
+            <Num value={territory.population} />
           </Field>
           <Field label="Status">
             <StatusText status={territory.status} />

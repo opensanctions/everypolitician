@@ -4,7 +4,7 @@ import Code from '@/components/admin/Code';
 import DataTable from '@/components/admin/DataTable';
 import FilterLink from '@/components/admin/FilterLink';
 import Missing from '@/components/admin/Missing';
-import Population from '@/components/admin/Population';
+import Num from '@/components/admin/Num';
 import Stamp from '@/components/admin/Stamp';
 import StatusText from '@/components/admin/StatusText';
 import TerritoryName from '@/components/admin/TerritoryName';
@@ -69,7 +69,7 @@ export default function TerritoriesTable({
                 )}
               </td>
               <td className={styles.number}>
-                <Population value={territory.population} />
+                <Num value={territory.population} />
               </td>
               <td>
                 <StatusText status={territory.status} />

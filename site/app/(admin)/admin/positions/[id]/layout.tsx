@@ -133,11 +133,7 @@ export default async function PositionLayout({ params, children }: Props) {
             <StatusText status={position.status} />
           </Field>
           <Field label="Expected size">
-            {position.expected_size === null ? (
-              <Missing>unknown</Missing>
-            ) : (
-              <Num value={position.expected_size} />
-            )}
+            <Num value={position.expected_size} />
           </Field>
           <Field label="Created">
             <Stamp at={position.created_at} />

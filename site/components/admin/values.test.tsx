@@ -2,7 +2,6 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import Num from '@/components/admin/Num';
-import Population from '@/components/admin/Population';
 import Stamp from '@/components/admin/Stamp';
 import StatusText from '@/components/admin/StatusText';
 import TerritoryLink from '@/components/admin/TerritoryLink';
@@ -21,11 +20,12 @@ describe('value parts', () => {
     expect(screen.getByText(status).className !== '').toBe(muted);
   });
 
-  it.each<[number | null, string]>([
-    [1500, '1,500'],
-    [null, 'unknown'],
-  ])('shows the population %s as %s', (value, text) => {
-    render(<Population value={value} />);
+  it.each<[number | null, string | undefined, string]>([
+    [1500, undefined, '1,500'],
+    [null, undefined, 'unknown'],
+    [null, 'none', 'none'],
+  ])('shows %s as %s', (value, missing, text) => {
+    render(<Num value={value} missing={missing} />);
     expect(screen.getByText(text)).toBeInTheDocument();
   });
 

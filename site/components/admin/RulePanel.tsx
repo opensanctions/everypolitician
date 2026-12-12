@@ -3,7 +3,6 @@ import { Table } from 'react-bootstrap';
 
 import Code from '@/components/admin/Code';
 import { Field, Fields } from '@/components/admin/Fields';
-import Missing from '@/components/admin/Missing';
 import Num from '@/components/admin/Num';
 import { POSITIONS_PATH } from '@/lib/admin/paths';
 import { viewHref } from '@/lib/admin/view';
@@ -59,11 +58,7 @@ export default function RulePanel({
             </Code>
           </Field>
           <Field label="Min. population">
-            {rule.min_population === null ? (
-              <Missing>none</Missing>
-            ) : (
-              <Num value={rule.min_population} />
-            )}
+            <Num value={rule.min_population} missing="none" />
           </Field>
           <Field label="Scope">
             <Code>{rule.scope}</Code>
