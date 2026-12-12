@@ -20,8 +20,14 @@ export const ROLES = [
 
 export const ADMIN = 'admin';
 export const DATA_VIEWER = 'data-viewer';
+export const DATA_EDITOR = 'data-editor';
 
 /** Whether an account reads cadre's data, as admin's views of it need. */
 export function canRead(account: { roles: string[] }): boolean {
   return account.roles.some((role) => role === ADMIN || role === DATA_VIEWER);
+}
+
+/** Whether an account writes persons, positions, bodies and tenures, as admin's edit dialogs need. */
+export function canEditData(account: { roles: string[] }): boolean {
+  return account.roles.some((role) => role === ADMIN || role === DATA_EDITOR);
 }

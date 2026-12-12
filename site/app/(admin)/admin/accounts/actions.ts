@@ -1,32 +1,12 @@
 'use server';
 
-import { refresh } from 'next/cache';
-
+import { attempt, type ActionResult } from '@/lib/admin/actions';
 import {
   createJob,
   rotateMySecret,
   rotateSecret,
   updateAccount,
 } from '@/lib/cadre/accounts';
-import { CadreError } from '@/lib/cadre/errors';
-
-/** The outcome a dialog shows: done, with a secret to show once, or cadre's refusal. */
-export type ActionResult =
-  { ok: true; secret?: string } | { ok: false; detail: string } | null;
-
-async function attempt(
-  write: () => Promise<string | void>,
-  { refreshPage = true } = {},
-): Promise<ActionResult> {
-  try {
-    const secret = (await write()) || undefined;
-    if (refreshPage) refresh();
-    return { ok: true, secret };
-  } catch (error) {
-    if (error instanceof CadreError) return { ok: false, detail: error.detail };
-    throw error;
-  }
-}
 
 function text(form: FormData, key: string): string {
   return String(form.get(key) ?? '').trim();

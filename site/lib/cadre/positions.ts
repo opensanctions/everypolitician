@@ -13,7 +13,12 @@ import {
 } from '@/lib/admin/view';
 import { cadreFetch } from '@/lib/cadre/client';
 import { CadreError } from '@/lib/cadre/errors';
-import type { PositionDetail, PositionRead, Status } from '@/lib/cadre/types';
+import type {
+  PositionDetail,
+  PositionRead,
+  PositionWrite,
+  Status,
+} from '@/lib/cadre/types';
 
 export const POSITIONS_PATH = '/admin/positions/';
 export const PAGE_SIZE = 50;
@@ -107,3 +112,19 @@ export const loadPosition = cache(
     }
   },
 );
+
+/**
+ * Change a position's type or territory, as the detail view's dialogs do.
+ *
+ * The write addresses the position by its `ep` record and changes only the fields
+ * given: a null type takes the position back to the alignment queue.
+ */
+export function writePosition(
+  id: number,
+  change: Pick<PositionWrite, 'position_type_code' | 'territory'>,
+): Promise<PositionDetail> {
+  return cadreFetch<PositionDetail>(`/positions/r/ep/${id}`, {
+    method: 'PATCH',
+    body: change,
+  });
+}

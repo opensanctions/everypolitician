@@ -4,11 +4,19 @@ import { redirect } from 'next/navigation';
 
 import DetailTabs from '@/components/admin/DetailTabs';
 import { Field, Fields } from '@/components/admin/Fields';
+import PositionTerritoryEdit from '@/components/admin/PositionTerritoryEdit';
+import PositionTypeEdit from '@/components/admin/PositionTypeEdit';
 import PositionTypeName from '@/components/admin/PositionTypeName';
 import TerritoryName from '@/components/admin/TerritoryName';
 import Toolbar from '@/components/admin/Toolbar';
+import { getMe } from '@/lib/cadre/accounts';
 import { formatStamp } from '@/lib/cadre/format';
-import { getBody, getTerritory, positionTypeLabels } from '@/lib/cadre/labels';
+import {
+  getBody,
+  getTerritory,
+  listPositionTypes,
+  positionTypeLabels,
+} from '@/lib/cadre/labels';
 import {
   POSITIONS_PATH,
   loadPosition,
@@ -16,6 +24,7 @@ import {
   parsePositionsView,
   type PositionsView,
 } from '@/lib/cadre/positions';
+import { canEditData } from '@/lib/cadre/roles';
 import styles from '@/styles/admin/PositionPage.module.scss';
 
 type Props = React.PropsWithChildren<{ params: Promise<{ id: string }> }>;
@@ -42,11 +51,14 @@ export default async function PositionLayout({ params, children }: Props) {
   // cadre answers a merged-away id with the survivor; show it at its own address.
   if (String(position.id) !== id) redirect(`${POSITIONS_PATH}${position.id}/`);
 
-  const [territory, body, typeLabels] = await Promise.all([
+  const [territory, body, typeLabels, types, me] = await Promise.all([
     getTerritory(position.territory_id),
     position.body_id === null ? null : getBody(position.body_id),
     positionTypeLabels(),
+    listPositionTypes(),
+    getMe(),
   ]);
+  const editable = canEditData(me);
   const listed = (change: Partial<PositionsView>) =>
     positionsHref({ ...parsePositionsView({}), ...change });
   const typeCode = position.position_type_code;
@@ -70,20 +82,43 @@ export default async function PositionLayout({ params, children }: Props) {
             label="Type"
             sub={typeCode === null ? undefined : typeLabels.get(typeCode)}
           >
-            {typeCode === null ? (
-              <Link href={listed({ aligned: 'false' })}>
-                <PositionTypeName code={null} />
-              </Link>
-            ) : (
-              <Link href={listed({ type: [typeCode] })}>
-                <PositionTypeName code={typeCode} />
-              </Link>
-            )}
+            <span className={styles.editable}>
+              {typeCode === null ? (
+                <Link href={listed({ aligned: 'false' })}>
+                  <PositionTypeName code={null} />
+                </Link>
+              ) : (
+                <Link href={listed({ type: [typeCode] })}>
+                  <PositionTypeName code={typeCode} />
+                </Link>
+              )}
+              {editable && (
+                <PositionTypeEdit
+                  positionId={position.id}
+                  current={typeCode}
+                  types={types.map(({ code, label }) => ({ code, label }))}
+                />
+              )}
+            </span>
           </Field>
           <Field label="Territory" sub={territory.level}>
-            <Link href={listed({ territory: [territory.id] })}>
-              <TerritoryName territory={territory} />
-            </Link>
+            <span className={styles.editable}>
+              <Link href={listed({ territory: [territory.id] })}>
+                <TerritoryName territory={territory} />
+              </Link>
+              {editable && (
+                <PositionTerritoryEdit
+                  positionId={position.id}
+                  current={{
+                    id: territory.id,
+                    code: territory.code,
+                    label: territory.label,
+                    level: territory.level,
+                    status: territory.status,
+                  }}
+                />
+              )}
+            </span>
           </Field>
           <Field label="Body">
             {body ? (

@@ -13,7 +13,7 @@ import {
   ModalTitle,
 } from 'react-bootstrap';
 
-import type { ActionResult } from '@/app/(admin)/admin/accounts/actions';
+import type { ActionResult } from '@/lib/admin/actions';
 import styles from '@/styles/admin/ActionDialog.module.scss';
 
 type Action = (state: ActionResult, form: FormData) => Promise<ActionResult>;

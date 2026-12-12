@@ -56,8 +56,10 @@ Screens
   `jobs/data/regimes/`.
 - Positions (`/admin/positions`): any account that reads data searches and filters
   positions by type, alignment, status, territory and body, and opens one to see its
-  fields, its facts with their rank, source and author, and its records. Read-only
-  for now. Type "not aligned" is the alignment queue.
+  fields, its facts with their rank, source and author, and its records. Type "not
+  aligned" is the alignment queue. A data editor aligns a position to a type, or
+  clears it, and links it to another territory from the header; each is a dialog
+  that picks from a search and writes through the position's `ep` record.
 - A list keeps its search, filters and page in the URL, so every view can be linked
   and the back button steps through it. A detail view's tabs are routes of their own
   under the resource's path.
@@ -81,8 +83,8 @@ Deployment
 
 Scope
 
-- Which screens follow Positions. Candidates are writes on a position (alignment,
-  body, facts), its remaining tabs (holders, successors, pages, exposure, history),
+- Which screens follow Positions. Candidates are the remaining writes on a position
+  (body, facts), its remaining tabs (holders, successors, pages, exposure, history),
   People, and the position-page queue (`/position-pages?status=`).
 - Whether a fact's author shows by name, since reading accounts needs admin.
 - In which order the public page types move to this API, and the coverage each needs
