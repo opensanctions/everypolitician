@@ -1,0 +1,13 @@
+@import './variables';
+
+.name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: $sp-6;
+}
+
+.code {
+  @include code-font;
+  font-size: px-to-rem($type-mono-sm-size);
+  color: $fg-muted;
+}

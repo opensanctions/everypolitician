@@ -2,7 +2,14 @@
  * Test fixtures - cadre's responses for behaviour tests.
  * These mock data at the system boundary (fetch, server actions).
  */
-import type { Account, Regime, RuleLink, RuleRead } from '@/lib/cadre/types';
+import type {
+  Account,
+  FactRead,
+  FactsRead,
+  Regime,
+  RuleLink,
+  RuleRead,
+} from '@/lib/cadre/types';
 
 const T = '2026-12-07T10:00:00Z';
 
@@ -98,3 +105,42 @@ export const typeLabels = new Map([
   ['government.minister', 'Minister'],
   ['head_of_state', 'Head of state'],
 ]);
+
+function fact(
+  id: number,
+  value: string,
+  extra: Partial<FactRead> = {},
+): FactRead {
+  return {
+    id,
+    namespace: 'mysociety-ep',
+    key: 'member-bundestag',
+    value,
+    original_value: null,
+    lang: null,
+    source_url: null,
+    origin: null,
+    rank: 'unsourced',
+    author: 3,
+    created_at: T,
+    updated_at: T,
+    ...extra,
+  };
+}
+
+export const positionFacts: FactsRead = {
+  name: [
+    fact(1, 'Member of the Bundestag', {
+      lang: 'eng',
+      rank: 'authority',
+      source_url: 'https://www.bundestag.de/abgeordnete',
+    }),
+    fact(2, 'Mitglied des Deutschen Bundestages', {
+      lang: 'deu',
+      original_value: 'Mitglied des  Deutschen Bundestages ',
+    }),
+    fact(3, 'MdB', { rank: 'deprecated' }),
+  ],
+  country: [fact(4, 'de', { rank: 'derived', namespace: 'ep', key: '1204' })],
+  alias: [],
+};

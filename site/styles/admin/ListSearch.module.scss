@@ -1,0 +1,20 @@
+@import './variables';
+
+// The icon sits inside the input: absolutely placed, centred by the flex box.
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: px-to-rem($list-search-width);
+}
+
+.icon {
+  position: absolute;
+  left: $sp-12;
+  color: $fg-subtle;
+  pointer-events: none;
+}
+
+.input {
+  padding-left: $sp-32;
+}

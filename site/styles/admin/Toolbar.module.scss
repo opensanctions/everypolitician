@@ -6,6 +6,11 @@
   border-bottom: $border-width solid $border;
 }
 
+.parent,
+.separator {
+  color: $fg-muted;
+}
+
 .title {
   margin: 0;
   font-size: $font-size-lg;

@@ -258,6 +258,9 @@ $mark-size: 20px; // the EveryPolitician mark in the AppBar
 $avatar-size: 24px; // the signed-in user's initial in the AppBar
 $field-min-width: 160px; // a label-over-value field in a panel's grid
 $search-width: 280px; // a list's search box
+$list-search-width: 640px; // the one main search of a paged list
+$menu-max-height: 400px; // a filter menu with many options scrolls
+$tab-underline: 2px; // the current tab of a detail view
 $menu-width: 440px; // a nav menu that lists codes and labels
 $menu-code-width: 92px; // the code column in such a menu
 $toc-width: 260px; // a page's side table of contents
@@ -281,4 +284,26 @@ $prose-width: 60em; // the longest line of running text
   align-items: center;
   gap: $sp-8;
   padding: 0 $sp-12;
+}
+
+// A framed table: the hairline and radius around a list's table and its foot.
+@mixin table-frame {
+  overflow-x: auto;
+  border: $border-width solid $border;
+  border-radius: $radius-md;
+}
+
+// The admin table inside a frame: muted header cells, one-line rows.
+@mixin admin-table {
+  margin: 0;
+
+  th {
+    background: $bg-muted;
+    font-size: $font-size-sm;
+    white-space: nowrap;
+  }
+
+  td {
+    vertical-align: middle;
+  }
 }

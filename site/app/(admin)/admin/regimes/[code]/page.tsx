@@ -6,12 +6,8 @@ import RuleToc from '@/components/admin/RuleToc';
 import Toolbar from '@/components/admin/Toolbar';
 import { CadreError } from '@/lib/cadre/errors';
 import { sameTextAs } from '@/lib/cadre/format';
-import {
-  getRegime,
-  getTerritory,
-  listLinkedTypes,
-  listRules,
-} from '@/lib/cadre/regimes';
+import { getTerritory } from '@/lib/cadre/labels';
+import { getRegime, listLinkedTypes, listRules } from '@/lib/cadre/regimes';
 import styles from '@/styles/admin/RegimePage.module.scss';
 
 type Props = { params: Promise<{ code: string }> };

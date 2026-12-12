@@ -52,3 +52,12 @@ export function sameTextAs(
 export function formatStamp(iso: string): string {
   return new Date(iso).toISOString().slice(0, 16).replace('T', ' ');
 }
+
+/** Name the site a source URL is on, without its scheme or `www.`. */
+export function sourceHost(url: string): string {
+  try {
+    return new URL(url).host.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+}

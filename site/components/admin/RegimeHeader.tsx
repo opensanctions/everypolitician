@@ -1,3 +1,5 @@
+import { Field, Fields } from '@/components/admin/Fields';
+import TerritoryName from '@/components/admin/TerritoryName';
 import type { Regime, RuleRead, TerritoryDetail } from '@/lib/cadre/types';
 import styles from '@/styles/admin/RegimeHeader.module.scss';
 
@@ -17,44 +19,31 @@ export default function RegimeHeader({
   const issuerCode = issuer.code ?? `#${issuer.id}`;
   return (
     <div className={styles.header}>
-      <dl className={styles.fields}>
-        <div>
-          <dt>Code</dt>
-          <dd className={styles.mono}>{regime.code}</dd>
-        </div>
-        <div>
-          <dt>Issuer</dt>
-          <dd>
-            <span className={styles.mono}>{issuerCode}</span> {issuer.label}
-          </dd>
-        </div>
-        <div>
-          <dt>Source</dt>
-          <dd>
-            {regime.source_url ? (
-              <a
-                href={regime.source_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={regime.source_url}
-                className={styles.source}
-              >
-                {regime.source_url.replace(/^https?:\/\/(www\.)?/, '')}
-              </a>
-            ) : (
-              'none'
-            )}
-          </dd>
-        </div>
-        <div>
-          <dt>Rules</dt>
-          <dd>{rules.length}</dd>
-        </div>
-        <div>
-          <dt>Position types linked</dt>
-          <dd>{types.size}</dd>
-        </div>
-      </dl>
+      <Fields>
+        <Field label="Code">
+          <span className={styles.mono}>{regime.code}</span>
+        </Field>
+        <Field label="Issuer">
+          <TerritoryName territory={{ ...issuer, code: issuerCode }} />
+        </Field>
+        <Field label="Source">
+          {regime.source_url ? (
+            <a
+              href={regime.source_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={regime.source_url}
+              className={styles.source}
+            >
+              {regime.source_url.replace(/^https?:\/\/(www\.)?/, '')}
+            </a>
+          ) : (
+            'none'
+          )}
+        </Field>
+        <Field label="Rules">{rules.length}</Field>
+        <Field label="Position types linked">{types.size}</Field>
+      </Fields>
       {regime.summary && <p className={styles.summary}>{regime.summary}</p>}
       <p className={styles.scope}>
         Scope is read against the issuer{' '}

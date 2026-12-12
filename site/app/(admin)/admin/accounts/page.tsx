@@ -6,6 +6,7 @@ import AccountsTable, {
 import NewJobButton from '@/components/admin/NewJobButton';
 import SignedInPanel from '@/components/admin/SignedInPanel';
 import Toolbar from '@/components/admin/Toolbar';
+import { among, text } from '@/lib/admin/view';
 import { getMe, listAccounts } from '@/lib/cadre/accounts';
 import { ADMIN } from '@/lib/cadre/roles';
 import styles from '@/styles/admin/AccountsPage.module.scss';
@@ -17,11 +18,10 @@ type Props = {
 };
 
 function parseView(params: Awaited<Props['searchParams']>): AccountsView {
-  const { q, kind, disabled } = params;
   return {
-    q: typeof q === 'string' && q.trim() ? q.trim() : undefined,
-    kind: kind === 'user' || kind === 'job' ? kind : 'all',
-    disabled: disabled === '1',
+    q: text(params.q),
+    kind: among(params.kind, ['user', 'job'] as const)[0] ?? 'all',
+    disabled: text(params.disabled) === '1',
   };
 }
 

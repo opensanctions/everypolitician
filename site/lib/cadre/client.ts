@@ -5,13 +5,19 @@ import { CadreError } from '@/lib/cadre/errors';
 import type { ErrorResponse } from '@/lib/cadre/types';
 import { CADRE_URL } from '@/lib/constants';
 
-export type Query = Record<string, string | number | undefined>;
+export type Query = Record<
+  string,
+  string | number | boolean | readonly (string | number)[] | undefined
+>;
 
 function cadreUrl(path: string, query: Query): URL {
   const base = process.env.CADRE_API_URL || CADRE_URL;
   const url = new URL(`${base.replace(/\/$/, '')}/api/1${path}`);
   for (const [key, value] of Object.entries(query)) {
-    if (value !== undefined) url.searchParams.set(key, String(value));
+    // A repeated key is how cadre's list filters take several values.
+    for (const item of [value].flat()) {
+      if (item !== undefined) url.searchParams.append(key, String(item));
+    }
   }
   return url;
 }

@@ -1,0 +1,54 @@
+@import './variables';
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: $sp-4;
+  height: px-to-rem($control-sm);
+  padding: 0 $sp-8;
+  border: $border-width dashed $border-strong;
+  border-radius: $radius-pill;
+  background: $bg;
+  font-size: $font-size-sm;
+  color: $fg-muted;
+
+  &:hover {
+    background: $bg-muted;
+    color: $fg;
+  }
+
+  &::after {
+    display: none;
+  }
+}
+
+.menu {
+  width: px-to-rem($menu-width);
+  max-width: calc(100vw - #{$sp-32}); // literal: stay inside a phone screen
+  max-height: px-to-rem($menu-max-height);
+  overflow-y: auto;
+  box-shadow: $shadow-md;
+}
+
+.menu .item {
+  display: flex;
+  align-items: baseline;
+  gap: $sp-8;
+}
+
+.code {
+  @include code-font;
+  flex: none;
+  width: px-to-rem($menu-code-width);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: px-to-rem($type-mono-size);
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

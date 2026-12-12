@@ -8,27 +8,6 @@
   border-bottom: $border-width solid $border;
 }
 
-.fields {
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(px-to-rem($field-min-width), 1fr)
-  );
-  gap: $sp-16;
-  margin: 0;
-
-  dt {
-    font-size: $font-size-sm;
-    font-weight: $type-body-weight;
-    color: $fg-muted;
-  }
-
-  dd {
-    margin: 0;
-    min-width: 0;
-  }
-}
-
 .mono {
   @include code-font;
   font-size: px-to-rem($type-mono-size);

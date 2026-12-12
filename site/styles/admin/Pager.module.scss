@@ -1,0 +1,15 @@
+@import './variables';
+
+.foot {
+  @include strip;
+  justify-content: space-between;
+  min-height: px-to-rem($bar-height);
+  border-top: $border-width solid $border;
+  background: $bg-muted;
+  font-size: $font-size-sm;
+  color: $fg-muted;
+}
+
+.range {
+  font-variant-numeric: tabular-nums;
+}

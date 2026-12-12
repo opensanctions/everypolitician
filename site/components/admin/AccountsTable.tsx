@@ -1,8 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useCallback, useState, useTransition } from 'react';
+import { useCallback, useState } from 'react';
 import {
   ButtonGroup,
   Dropdown,
@@ -23,6 +22,8 @@ import {
 import ActionDialog from '@/components/admin/ActionDialog';
 import RoleFields from '@/components/admin/RoleFields';
 import SecretDialog from '@/components/admin/SecretDialog';
+import useUrlQuery from '@/components/admin/useUrlQuery';
+import { viewHref } from '@/lib/admin/view';
 import { formatStamp } from '@/lib/cadre/format';
 import type { Account, AccountKind } from '@/lib/cadre/types';
 import styles from '@/styles/admin/AccountsTable.module.scss';
@@ -43,12 +44,11 @@ const KINDS: [Kind, string][] = [
 ];
 
 function accountsHref(view: AccountsView): string {
-  const query = new URLSearchParams();
-  if (view.q) query.set('q', view.q);
-  if (view.kind !== 'all') query.set('kind', view.kind);
-  if (view.disabled) query.set('disabled', '1');
-  const qs = query.toString();
-  return qs ? `/admin/accounts?${qs}` : '/admin/accounts';
+  return viewHref('/admin/accounts', {
+    q: view.q,
+    kind: view.kind === 'all' ? undefined : view.kind,
+    disabled: view.disabled ? '1' : undefined,
+  });
 }
 
 function matches(account: Account, query: string): boolean {
@@ -69,9 +69,9 @@ export default function AccountsTable({
   accounts: Account[];
   view: AccountsView;
 }) {
-  const router = useRouter();
-  const [query, setQuery] = useState(view.q ?? '');
-  const [searching, startTransition] = useTransition();
+  const [query, search] = useUrlQuery(view.q, (q) =>
+    accountsHref({ ...view, q }),
+  );
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [secret, setSecret] = useState('');
 
@@ -83,14 +83,6 @@ export default function AccountsTable({
     setSecret(result.secret ?? '');
     setDialog((d) => d && { ...d, type: 'secret' });
   }, []);
-
-  // Adopt the URL only when it changed from outside the box (back button); while our
-  // own navigation is in flight, an older query can land and must not overwrite newer typing.
-  const [seenQ, setSeenQ] = useState(view.q);
-  if (seenQ !== view.q && !searching) {
-    setSeenQ(view.q);
-    if ((view.q ?? '') !== query.trim()) setQuery(view.q ?? '');
-  }
 
   const go = (next: Partial<AccountsView>) =>
     accountsHref({ ...view, q: query.trim() || undefined, ...next });
@@ -114,16 +106,7 @@ export default function AccountsTable({
           aria-label="Search accounts"
           placeholder="Search names and emails"
           value={query}
-          onChange={(e) => {
-            const next = e.target.value;
-            setQuery(next);
-            if (next.trim() === query.trim()) return;
-            startTransition(() =>
-              router.replace(go({ q: next.trim() || undefined }), {
-                scroll: false,
-              }),
-            );
-          }}
+          onChange={(e) => search(e.target.value)}
         />
         <ButtonGroup size="sm" aria-label="Kind">
           {KINDS.map(([k, label]) => (

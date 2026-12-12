@@ -4317,6 +4317,8 @@ export interface operations {
         body_type?: string[] | null;
         /** @description Part of any of these bodies, by id */
         parent?: number[] | null;
+        /** @description Every word prefixes a word of what reconcile searches: names in every language, record keys and the labels of neighbours. Filters, in id order; it does not rank. */
+        q?: string | null;
       };
       header?: never;
       path?: never;
@@ -5195,6 +5197,10 @@ export interface operations {
         position_type?: string[] | null;
         /** @description With a position type, or without one */
         aligned?: boolean | null;
+        /** @description In any of these statuses */
+        status?: components['schemas']['Status'][] | null;
+        /** @description Every word prefixes a word of what reconcile searches: names in every language, record keys and the labels of neighbours. Filters, in id order; it does not rank. */
+        q?: string | null;
       };
       header?: never;
       path?: never;
@@ -6937,6 +6943,8 @@ export interface operations {
       query?: {
         limit?: number;
         offset?: number;
+        /** @description Every word prefixes a word of what reconcile searches: names in every language, record keys and the labels of neighbours. Filters, in id order; it does not rank. */
+        q?: string | null;
       };
       header?: never;
       path?: never;
