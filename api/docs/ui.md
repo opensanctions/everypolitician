@@ -60,6 +60,11 @@ Screens
   aligned" is the alignment queue. A data editor aligns a position to a type, or
   clears it, and links it to another territory from the header; each is a dialog
   that picks from a search and writes through the position's `ep` record.
+- People (`/admin/people`): any account that reads data searches persons by name,
+  record key or a position they held, and opens one to see their status, dates, facts,
+  tenures with the positions held and where, and records; admin also sees history. A
+  restricted person's details are withheld from anyone but admin, who decides on
+  removals. Read-only.
 - Territories (`/admin/territories`): any account that reads data searches the
   territories and filters them by level and by parent, the territories directly
   below. A territory's page shows its fields and tabs for its facts, children,
@@ -87,9 +92,10 @@ Deployment
 
 Scope
 
-- Which screens follow Positions. Candidates are the remaining writes on a position
-  (body, facts), its remaining tabs (holders, successors, pages, exposure, history),
-  People, and the position-page queue (`/position-pages?status=`).
+- Which screens follow. Candidates are the remaining writes on a position (body,
+  facts), its remaining tabs (holders, successors, pages, exposure), a person's
+  exposure and similar people, and the position-page queue
+  (`/position-pages?status=`).
 - Whether territories list "all below" a parent, and positions "and below" a
   territory, which needs a recursive scope on the lists.
 - Whether a fact's author shows by name, since reading accounts needs admin.

@@ -27,6 +27,7 @@ export default function AppBar({
         EveryPolitician Cadre
       </Link>
       <nav className={styles.nav} aria-label="Main">
+        {me && canRead(me) && <NavLink href="/admin/people/">People</NavLink>}
         {me && canRead(me) && (
           <NavLink href="/admin/positions/">Positions</NavLink>
         )}

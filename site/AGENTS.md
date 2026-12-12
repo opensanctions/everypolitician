@@ -64,7 +64,8 @@ Admin kit (`components/admin/`). Screens are written out of small parts that eac
 render one kind of thing; props are values, never other components. No screen styles
 a stamp, code, number, status or missing value itself.
 
-- Values: `Stamp` (a time), `Num` (a count, grouped; null says `missing`), `Code`
+- Values: `Stamp` (a time), `Num` (a count, grouped; null says `missing`),
+  `PartialDate` (a year, month or day; null says `missing`), `Code`
   (an identifier, never wrapping), `Missing` ("none", "unknown", "top level"),
   `StatusText` (muted in its healthy state), `Id` (`#id`), `TerritoryName` /
   `TerritoryLink`, `PositionLink`, `PersonLink`, `PositionTypeName`, `FilterLink` (a cell that narrows the list).

@@ -1,0 +1,104 @@
+import { Metadata } from 'next';
+import { redirect } from 'next/navigation';
+
+import DetailTabs from '@/components/admin/DetailTabs';
+import { Field, Fields } from '@/components/admin/Fields';
+import Notice from '@/components/admin/Notice';
+import PartialDate from '@/components/admin/PartialDate';
+import Stamp from '@/components/admin/Stamp';
+import StatusText from '@/components/admin/StatusText';
+import Toolbar from '@/components/admin/Toolbar';
+import { PERSONS_PATH, personHref } from '@/lib/admin/paths';
+import { getMe } from '@/lib/cadre/accounts';
+import { countAll } from '@/lib/cadre/client';
+import { loadPerson } from '@/lib/cadre/persons';
+import { isAdmin } from '@/lib/cadre/roles';
+import styles from '@/styles/admin/DetailPage.module.scss';
+
+type Props = React.PropsWithChildren<{ params: Promise<{ id: string }> }>;
+
+const PARENT = { href: PERSONS_PATH, label: 'People' };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const loaded = await loadPerson((await params).id);
+  if ('refused' in loaded) return { title: 'Person' };
+  return { title: loaded.item.label ?? `Person #${loaded.item.id}` };
+}
+
+export default async function PersonLayout({ params, children }: Props) {
+  const { id } = await params;
+  const loaded = await loadPerson(id);
+  if ('refused' in loaded) {
+    return (
+      <>
+        <Toolbar title="Person" parent={PARENT} />
+        <Notice>{loaded.refused}</Notice>
+      </>
+    );
+  }
+  const person = loaded.item;
+  // cadre answers a merged-away id with the survivor; show it at its own address.
+  if (String(person.id) !== id) redirect(personHref(person.id));
+
+  const me = await getMe();
+  const [tenures, history] = await Promise.all([
+    countAll('/tenures', { person: person.id }),
+    isAdmin(me) ? countAll(`/persons/${person.id}/history`) : null,
+  ]);
+  // cadre withholds all but the id, status and records of a restricted person from
+  // anyone but admin, who alone decides about removals.
+  const withheld = person.status === 'restricted' && !isAdmin(me);
+  const facts = Object.values(person.facts).flat().length;
+  const base = personHref(person.id);
+
+  return (
+    <>
+      <Toolbar
+        title={person.label ?? `Person #${person.id}`}
+        parent={PARENT}
+        meta={`ep/${person.id}`}
+      >
+        <span className={styles.changed}>
+          changed <Stamp at={person.changed_at} />
+        </span>
+      </Toolbar>
+      <div className={styles.header}>
+        <Fields>
+          <Field label="Status">
+            <StatusText status={person.status} />
+          </Field>
+          <Field label="Born">
+            <PartialDate value={person.birth_date} />
+          </Field>
+          <Field label="Died">
+            <PartialDate value={person.death_date} missing="no date" />
+          </Field>
+          <Field label="Created">
+            <Stamp at={person.created_at} />
+          </Field>
+        </Fields>
+      </div>
+      {withheld && (
+        <Notice>
+          This person is restricted: their details are withheld while the
+          dispute is open.
+        </Notice>
+      )}
+      <DetailTabs
+        tabs={[
+          { label: 'Facts', href: base, count: facts },
+          { label: 'Tenures', href: `${base}tenures/`, count: tenures },
+          {
+            label: 'Records',
+            href: `${base}records/`,
+            count: person.records.length,
+          },
+          ...(history === null
+            ? []
+            : [{ label: 'History', href: `${base}history/`, count: history }]),
+        ]}
+      />
+      <div className={styles.body}>{children}</div>
+    </>
+  );
+}
