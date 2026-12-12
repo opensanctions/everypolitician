@@ -68,6 +68,11 @@ Rules and territories
   - `io`: a territory at the international or supranational level, such as `zz`, `un`
     and `eu`.
   - `any`: no territory constraint. This is the logic for now and likely needs fixing.
+- `domestic` and `foreign` are measured from the issuer, so a regime issued at the
+  international level, such as FATF under `zz`, has neither: no territory lies within
+  `zz`. Its rules use `any` and `io`, and cadre refuses the other two. FATF's own split
+  is measured from the jurisdiction that applies the standard, which cadre does not
+  know.
 
 Tenures
 
@@ -117,7 +122,11 @@ Territories
 - Overseas territories: Greenland sits under Denmark, so the chain makes it
   EU-domestic; the membership constant does not change that.
 - Whether the EU step moves into rigour as a parent, or into the territory job.
-- What scope `any` should become.
+- Whether exposure tags each window domestic, foreign or international organisation
+  relative to a jurisdiction the customer passes in, as FATF's treatment split needs
+  (foreign PEPs always get enhanced measures, domestic and international organisation
+  PEPs only in higher-risk relationships), and what scope `any` becomes once that is
+  decided.
 - "Position types may have a territory or inherit that of their body": is this a
   position whose territory falls back to its body's, which would make
   `position.territory_id` optional, or a territory on the position type?

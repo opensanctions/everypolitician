@@ -14,10 +14,11 @@ from cadre.logic.regime import (
     write_regime,
     write_rule,
 )
-from cadre.logic.territory import get_territory_by_key
+from cadre.logic.territory import get_territory_by_key, write_territory
 from cadre.model import Level, Scope
 from cadre.shapes.common import RecordRef
 from cadre.shapes.regime import RegimeWrite, RuleLink, RuleWrite
+from cadre.shapes.territory import TerritoryWrite
 
 
 def rule(regime: str = "A", *types: str, note: str | None = None) -> RuleWrite:
@@ -104,8 +105,14 @@ async def test_rule_changes_with_its_links_and_keeps_them_when_not_given(
             InvalidWrite,
             ("body", "position_types", 1, "type"),
         ),
+        (rule("Z"), InvalidWrite, ("body", "scope")),
     ],
-    ids=["unknown regime", "unknown position type", "position type twice"],
+    ids=[
+        "unknown regime",
+        "unknown position type",
+        "position type twice",
+        "foreign scope under a global issuer",
+    ],
 )
 @pytest.mark.asyncio
 async def test_rule_write_checks_its_references(
@@ -116,6 +123,10 @@ async def test_rule_write_checks_its_references(
     loc: tuple[str | int, ...],
     op: Operation,
 ) -> None:
+    zz = TerritoryWrite(code="zz", label="Global", level=Level.international)
+    await write_territory(conn, "rigour", "zz", zz, op)
+    issuer = RecordRef(namespace="rigour", key="zz")
+    await write_regime(conn, "Z", RegimeWrite(label="Z", issuer=issuer), op)
     with pytest.raises(error) as exc:
         await write_rule(conn, "A-3", data, op)
     assert exc.value.loc == loc

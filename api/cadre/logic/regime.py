@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 from collections.abc import Sequence
+from typing import Any
 
 from sqlalchemy import ColumnElement, delete, func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -13,8 +14,10 @@ from cadre.logic.operation import Operation
 from cadre.logic.record import resolve_refs
 from cadre.logic.world import bump_world
 from cadre.model import (
+    Level,
     Regime,
     Rule,
+    Scope,
     position_type_rule_table,
     position_type_table,
     regime_table,
@@ -79,6 +82,7 @@ async def write_rule(
     creating = not await coded.exists(conn, rule_table, code)
     columns = data.given(creating)
     await coded.check_codes(conn, columns, {"regime_code": regime_table})
+    await check_scope(conn, code, columns)
     replace_links = creating or "position_types" in data.model_fields_set
     wanted = {link.type: link.note for link in data.position_types or []}
     changed = False
@@ -90,6 +94,33 @@ async def write_rule(
         await replace_rule_links(conn, code, wanted)
     await bump_world(conn)
     return Rule(**row), created
+
+
+async def check_scope(
+    conn: AsyncConnection, code: str, columns: dict[str, Any]
+) -> None:
+    """Refuse a domestic or foreign rule in a regime issued at the international level.
+
+    Both scopes are measured from the issuer, and no territory lies within an
+    international one such as zz: domestic would cover only the issuer itself and
+    foreign every country, which is never what a standard-setter like FATF means.
+    """
+    regime_code = columns.get("regime_code")
+    scope = columns.get("scope")
+    if regime_code is None or scope is None:
+        stored = await get_rule(conn, code)
+        regime_code = regime_code or stored.regime_code
+        scope = scope or stored.scope
+    if scope not in (Scope.domestic, Scope.foreign):
+        return
+    stmt = (
+        select(territory_table.c.level)
+        .join(regime_table, regime_table.c.issuer_id == territory_table.c.id)
+        .where(regime_table.c.code == regime_code)
+    )
+    if await conn.scalar(stmt) == Level.international:
+        msg = f"A regime issued at the international level has no {scope} scope"
+        raise InvalidWrite(msg, loc=("body", "scope"))
 
 
 async def check_links(conn: AsyncConnection, links: list[RuleLink]) -> None:
