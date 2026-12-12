@@ -7,6 +7,7 @@ async def test_openapi_lists_the_routes(client: AsyncClient) -> None:
     spec = (await client.get("/openapi.json")).json()
     assert set(spec["paths"]) == {
         "/api/1/territories",
+        "/api/1/territories/_levels",
         "/api/1/territories/_merge",
         "/api/1/territories/_reconcile",
         "/api/1/territories/{territory_id}",
@@ -56,6 +57,7 @@ async def test_openapi_lists_the_routes(client: AsyncClient) -> None:
         "/api/1/tenures/r/{namespace}/{key}/facts",
         "/api/1/facts/{fact_id}",
         "/api/1/facts/_delete",
+        "/api/1/facts/_languages",
         "/api/1/body-types",
         "/api/1/body-types/_reconcile",
         "/api/1/body-types/{code}",

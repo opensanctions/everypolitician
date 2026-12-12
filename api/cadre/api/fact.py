@@ -2,10 +2,12 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, Depends, Query, status
+from followthemoney.types import registry
 from sqlalchemy import Table
 
 from cadre.api.params import NOTE, OperationDep
+from cadre.auth import require_account
 from cadre.authz import Action, AuthzDep, Resource, requires
 from cadre.db import ConnDep
 from cadre.logic import fact as logic
@@ -13,9 +15,21 @@ from cadre.logic import removal, retire
 from cadre.logic.operation import commit
 from cadre.logic.person import get_person
 from cadre.model import person_table
-from cadre.shapes.fact import FactIds, RecordFactRead
+from cadre.shapes.fact import FactIds, Language, RecordFactRead
 
 router = APIRouter(prefix="/facts", tags=["Facts"])
+
+
+@router.get(
+    "/_languages",
+    summary="List the languages a fact may be in",
+    dependencies=[Depends(require_account)],
+)
+async def list_languages() -> list[Language]:
+    """List every language a fact's `lang` may name, by label, to any account; a
+    fixed list, so it is not paged."""
+    languages = [Language(code=c, label=n) for c, n in registry.language.names.items()]
+    return sorted(languages, key=lambda language: language.label)
 
 
 def add_fact_routes(router: APIRouter, table: Table) -> None:

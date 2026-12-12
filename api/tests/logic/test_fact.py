@@ -96,6 +96,14 @@ def test_values_are_cleaned_and_keep_what_was_sent(
 
 
 @pytest.mark.parametrize(
+    ("sent", "lang"), [("de", "deu"), ("deu", "deu"), ("German", "deu"), (None, None)]
+)
+def test_langs_are_normalised_to_one_code(sent: str | None, lang: str | None) -> None:
+    (row,) = clean_facts("territory", facts(name=[{"value": "X", "lang": sent}]))
+    assert row["lang"] == lang
+
+
+@pytest.mark.parametrize(
     ("sent", "loc"),
     [
         ({"country": ["de", "Atlantis"]}, ("body", "facts", "country", 1)),
@@ -104,8 +112,12 @@ def test_values_are_cleaned_and_keep_what_was_sent(
             {"name": [{"value": "Germany", "rank": "derived"}]},
             ("body", "facts", "name", 0),
         ),
+        (
+            {"alias": ["BRD", {"value": "Germany", "lang": "xx"}]},
+            ("body", "facts", "alias", 1),
+        ),
     ],
-    ids=["fails cleaning", "fails its format", "rank derived"],
+    ids=["fails cleaning", "fails its format", "rank derived", "unknown lang"],
 )
 @pytest.mark.asyncio
 async def test_an_invalid_fact_rejects_the_write(

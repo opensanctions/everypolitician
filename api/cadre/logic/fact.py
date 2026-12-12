@@ -100,7 +100,8 @@ def get_property(resource: str, name: str) -> Property:
 def clean_facts(resource: str, facts: FactsWrite) -> list[dict[str, Any]]:
     """Check and clean the facts of a write into column values, rejecting it whole.
 
-    `original_value` is the value as sent unless the fact gives one, and null when it
+    A lang is normalised to one of FollowTheMoney's language codes, so `de` and
+    `deu` make one claim; a lang outside that list is refused. `original_value` is the value as sent unless the fact gives one, and null when it
     equals the cleaned value, so it only marks values that cleaning changed.
     """
     rows: list[dict[str, Any]] = []
@@ -114,13 +115,17 @@ def clean_facts(resource: str, facts: FactsWrite) -> list[dict[str, Any]]:
             if cleaned is None:
                 msg = f"Not a valid {prop.type.name} for {name!r}: {fact.value!r}"
                 raise InvalidWrite(msg, loc=("body", "facts", name, i))
+            lang = registry.language.clean(fact.lang) if fact.lang else None
+            if fact.lang and lang is None:
+                msg = f"Not a known language for {name!r}: {fact.lang!r}"
+                raise InvalidWrite(msg, loc=("body", "facts", name, i))
             original = fact.original_value or fact.value
             rows.append(
                 {
                     "property": name,
                     "value": cleaned,
                     "original_value": None if original == cleaned else original,
-                    "lang": fact.lang,
+                    "lang": lang,
                     "source_url": fact.source_url,
                     "origin": fact.origin,
                     "rank": fact.rank.value,

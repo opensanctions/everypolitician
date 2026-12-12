@@ -40,6 +40,13 @@ class FactWrite(BaseModel):
     )
 
 
+class Language(BaseModel):
+    """A language a fact's `lang` may name, as FollowTheMoney lists them."""
+
+    code: str = Field(examples=["deu"])
+    label: str = Field(examples=["German"])
+
+
 class FactRead(BaseModel):
     id: int
     namespace: str = Field(description="The record the fact is attached to.")

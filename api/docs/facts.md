@@ -29,7 +29,8 @@ routes are in the OpenAPI document; `cadre/logic/fact.py` holds the rules.
   author's fact.
 - Values are cleaned by their property type, and a value that fails rejects the write
   whole, so a job cleans before it sends. `original_value` keeps what was sent when
-  cleaning changed it.
+  cleaning changed it. A `lang` is normalised to one of FollowTheMoney's language
+  codes, so `de` and `deu` are one claim, and one outside that list is refused.
 - A fact is a claim and its support. The claim, property, value and lang, is its
   identity within a record and author; the support, source URL, origin, rank and
   original value, is what the latest write of the claim sent. A claim never changes: a

@@ -91,7 +91,8 @@ Resources
 
 - Territories: `jobs/territory_base` writes rigour's set and is the truth for their
   names; its docstring says how. The list filters by `level` and by `parent`, the
-  territories directly below, not every one under it.
+  territories directly below, not every one under it. `/territories/_levels` lists the
+  levels from the widest down.
 - Bodies and positions: `aligned=false` on positions is the queue of positions without
   a type; positions also filter by `status`. A position's successors and pages hang off it under `/successors` and
   `/pages`; `/position-pages?status=` is the paged queue of the page workflow.
@@ -103,7 +104,8 @@ Resources
 - Tenures: dates are written as Occupancy facts and read as picked columns; a write
   with a new key folds into its one structural match (`tenures.md`).
 - Facts: the inline block on every record-addressed write, the per-record listing and
-  the retire routes (`facts.md`).
+  the retire routes (`facts.md`). `/facts/_languages` lists the languages a fact's
+  `lang` may name, with their labels, to any account.
 - Reference resources: `jobs/regime_data` owns their data, writing `jobs/data/` whole and
   deleting what the files no longer list.
 

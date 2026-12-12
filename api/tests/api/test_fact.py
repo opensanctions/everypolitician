@@ -71,3 +71,11 @@ async def test_retiring_answers_no_content_and_lists_show_retired_facts(
     aliases = listed.json()["alias"]
     assert len(aliases) == 3 and all(f["deleted_at"] for f in aliases)
     assert (await client.get(PATH)).json()["facts"] == {}
+
+
+@pytest.mark.asyncio
+async def test_languages_are_listed_by_label(client: AsyncClient) -> None:
+    languages = (await client.get("/api/1/facts/_languages")).json()
+    assert {"code": "deu", "label": "German"} in languages
+    labels = [lang["label"] for lang in languages]
+    assert labels == sorted(labels)

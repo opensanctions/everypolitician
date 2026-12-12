@@ -53,6 +53,15 @@ async def list_territories(
     return Page(results=results, total=total, limit=limit, offset=offset)
 
 
+@router.get(
+    "/_levels", summary="List the levels of government", dependencies=[TERRITORY_READ]
+)
+async def list_levels() -> list[Level]:
+    """List the levels a territory may have, from the widest down: a territory's
+    level is never above its parent's."""
+    return list(Level)
+
+
 @router.post(
     "/_merge",
     summary="Merge territories into one",

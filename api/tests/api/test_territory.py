@@ -52,3 +52,9 @@ async def test_list_pages(client: AsyncClient) -> None:
     assert (
         await client.get("/api/1/territories", params={"limit": 0})
     ).status_code == 400
+
+
+@pytest.mark.asyncio
+async def test_levels_are_listed_from_the_widest_down(client: AsyncClient) -> None:
+    levels = (await client.get("/api/1/territories/_levels")).json()
+    assert levels[0] == "international" and levels[-1] == "submunicipal"
