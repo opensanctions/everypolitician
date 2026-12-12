@@ -10,11 +10,40 @@ import type {
   TenureRead,
   TerritoryDetail,
 } from '@/lib/cadre/types';
+import styles from '@/styles/admin/TenuresTable.module.scss';
+
+// Most sources give only the term an office-holder served in; its date stands in
+// for the tenure's own, marked so a reader can tell the two apart.
+function TenureDate({
+  own,
+  term,
+  missing,
+}: {
+  own: string | null;
+  term: string | null;
+  missing?: string;
+}) {
+  if (own !== null || term === null) {
+    return <PartialDate value={own} missing={missing} />;
+  }
+  return (
+    <>
+      <PartialDate value={term} />{' '}
+      <span
+        className={styles.term}
+        title="The term's date: the tenure gives none of its own"
+      >
+        term
+      </span>
+    </>
+  );
+}
 
 /**
  * List one page of a person's tenures: the position held, where, and when.
  *
- * A current tenure's missing end reads "open". A position cadre does not resolve
+ * Start and end fall back to the term's, marked as such. A current tenure's
+ * missing end reads "open". A position cadre does not resolve
  * shows as the record the tenure names it by.
  */
 export default function TenuresTable({
@@ -59,11 +88,12 @@ export default function TenuresTable({
               </td>
               <td>{territory && <TerritoryLink territory={territory} />}</td>
               <td>
-                <PartialDate value={tenure.start_date} />
+                <TenureDate own={tenure.start_date} term={tenure.term_start} />
               </td>
               <td>
-                <PartialDate
-                  value={tenure.end_date}
+                <TenureDate
+                  own={tenure.end_date}
+                  term={tenure.term_end}
                   missing={tenure.status === 'current' ? 'open' : 'unknown'}
                 />
               </td>

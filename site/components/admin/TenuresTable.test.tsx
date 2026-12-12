@@ -40,7 +40,7 @@ const chancellor = {
 const germany = { id: 190, code: 'de', label: 'Germany' } as TerritoryDetail;
 
 describe('TenuresTable', () => {
-  it('links the position held and its territory, and shows when', () => {
+  it('links the position held and its territory, and shows when, by term if need be', () => {
     render(
       <TenuresTable
         tenures={[
@@ -50,6 +50,7 @@ describe('TenuresTable', () => {
             status: 'ended',
           }),
           tenure(2, { start_date: '2025-05-06', status: 'current' }),
+          tenure(4, { term_start: '2015-03-23' }),
           tenure(3, {
             position_id: null,
             position: { namespace: 'wikidata', key: 'Q4970706' },
@@ -59,7 +60,9 @@ describe('TenuresTable', () => {
         territories={new Map([[190, germany]])}
       />,
     );
-    const [ended, current, unresolved] = screen.getAllByRole('row').slice(1);
+    const [ended, current, term, unresolved] = screen
+      .getAllByRole('row')
+      .slice(1);
     expect(
       within(ended).getByRole('link', { name: 'Federal Chancellor' }),
     ).toHaveAttribute(
@@ -72,6 +75,8 @@ describe('TenuresTable', () => {
     expect(ended).toHaveTextContent('2005-11-22');
     expect(ended).toHaveTextContent('2021-12-08');
     expect(current).toHaveTextContent('open');
+    expect(ended).not.toHaveTextContent('term');
+    expect(term).toHaveTextContent('2015-03-23 term');
     expect(unresolved).toHaveTextContent('wikidata/Q4970706');
     expect(unresolved).toHaveTextContent('unknown');
   });

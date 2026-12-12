@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import {
   searchTerritoriesAction,
@@ -24,20 +24,21 @@ function TerritoryDialog({
   const [query, setQuery] = useState('');
   const [found, setFound] = useState<{ q: string; hits: TerritoryOption[] }>();
 
-  useEffect(() => {
-    const q = query.trim();
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const latest = useRef('');
+
+  const search = (next: string) => {
+    setQuery(next);
+    const q = next.trim();
+    latest.current = q;
+    clearTimeout(timer.current);
     if (!q) return;
-    // An answer to an older query, arriving late, must not replace a newer one.
-    let stale = false;
-    const timer = setTimeout(async () => {
+    timer.current = setTimeout(async () => {
       const hits = await searchTerritoriesAction(q);
-      if (!stale) setFound({ q, hits });
+      // An answer to an older query, arriving late, must not replace a newer one.
+      if (latest.current === q) setFound({ q, hits });
     }, DEBOUNCE_MS);
-    return () => {
-      stale = true;
-      clearTimeout(timer);
-    };
-  }, [query]);
+  };
 
   const q = query.trim();
   // While a search runs, the previous answer stays on screen.
@@ -53,7 +54,7 @@ function TerritoryDialog({
       title="Territory"
       searchLabel="Search territories"
       query={query}
-      onQuery={setQuery}
+      onQuery={search}
       options={shown.map((t) => ({
         key: String(t.id),
         code: t.code,
