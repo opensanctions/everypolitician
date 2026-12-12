@@ -3441,6 +3441,12 @@ export interface operations {
       query?: {
         limit?: number;
         offset?: number;
+        /** @description At any of these levels */
+        level?: components['schemas']['Level'][] | null;
+        /** @description Directly below any of these territories, by id */
+        parent?: number[] | null;
+        /** @description Every word prefixes a word of what reconcile searches: names in every language, record keys and the labels of neighbours. Filters, in id order; it does not rank. */
+        q?: string | null;
       };
       header?: never;
       path?: never;

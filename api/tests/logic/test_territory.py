@@ -178,6 +178,68 @@ async def test_list_pages_in_id_order(conn: AsyncConnection, op: Operation) -> N
     assert [r.code for r in rows] == ["fr", "it"]
 
 
+@pytest.mark.parametrize(
+    ("levels", "parents", "query", "expected"),
+    [
+        (None, None, None, ["de", "fr", "de-bw", "de-by"]),
+        ([Level.regional], None, None, ["de-bw", "de-by"]),
+        ([Level.national, Level.regional], None, None, ["de", "fr", "de-bw", "de-by"]),
+        (None, ["de"], None, ["de-bw", "de-by"]),
+        (None, ["fr"], None, []),
+        ([Level.national], ["de"], None, []),
+        (None, None, "bav", ["de-by"]),
+        (None, None, "Q985", ["de-bw"]),
+        ([Level.national], None, "germany", ["de"]),
+        (None, None, "!!", ["de", "fr", "de-bw", "de-by"]),
+    ],
+    ids=[
+        "all",
+        "one level",
+        "two levels widen",
+        "children of a parent",
+        "parent without children",
+        "level and parent narrow",
+        "name prefix",
+        "record key",
+        "search and level narrow",
+        "search with nothing to search for",
+    ],
+)
+@pytest.mark.asyncio
+async def test_list_filters_by_level_parent_and_search(
+    conn: AsyncConnection,
+    op: Operation,
+    levels: list[Level] | None,
+    parents: list[str] | None,
+    query: str | None,
+    expected: list[str],
+) -> None:
+    await write_territory(conn, "rigour", "de", germany(), op)
+    await write_territory(conn, "rigour", "fr", germany(code="fr", label="France"), op)
+    for code, label, same_as in [
+        ("de-bw", "Baden-Württemberg", [ref("wikidata", "Q985")]),
+        ("de-by", "Bavaria", []),
+    ]:
+        data = germany(
+            code=code,
+            label=label,
+            level=Level.regional,
+            parent=ref("rigour", "de"),
+            same_as=same_as,
+        )
+        await write_territory(conn, "rigour", code, data, op)
+    parent_ids = None
+    if parents is not None:
+        parent_ids = [
+            (await get_territory_by_key(conn, "rigour", p)).id for p in parents
+        ]
+    rows, total = await list_territories(
+        conn, 10, 0, levels=levels, parents=parent_ids, query=query
+    )
+    assert [r.code for r in rows] == expected
+    assert total == len(expected)
+
+
 @pytest.mark.asyncio
 async def test_changed_at_moves_on_new_values_and_records(
     conn: AsyncConnection,

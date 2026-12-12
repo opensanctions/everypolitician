@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Response, status
+from typing import Annotated
+
+from fastapi import APIRouter, Query, Response, status
 
 from cadre.api.audit import add_history_route
 from cadre.api.fact import add_fact_routes
@@ -8,12 +10,13 @@ from cadre.api.params import (
     LimitQuery,
     OffsetQuery,
     OperationDep,
+    SearchQuery,
 )
 from cadre.authz import Action, Resource, requires
 from cadre.db import ConnDep
 from cadre.logic import territory as logic
 from cadre.logic.operation import commit
-from cadre.model import territory_table
+from cadre.model import Level, territory_table
 from cadre.shapes.common import MergeWrite, Page
 from cadre.shapes.reconcile import ReconcileQuery
 from cadre.shapes.territory import (
@@ -31,9 +34,21 @@ router = APIRouter(prefix="/territories", tags=["Territories"])
 
 @router.get("", summary="List territories", dependencies=[TERRITORY_READ])
 async def list_territories(
-    conn: ConnDep, limit: LimitQuery = 100, offset: OffsetQuery = 0
+    conn: ConnDep,
+    limit: LimitQuery = 100,
+    offset: OffsetQuery = 0,
+    level: Annotated[
+        list[Level] | None, Query(description="At any of these levels")
+    ] = None,
+    parent: Annotated[
+        list[int] | None,
+        Query(description="Directly below any of these territories, by id"),
+    ] = None,
+    q: SearchQuery = None,
 ) -> Page[TerritoryRead]:
-    rows, total = await logic.list_territories(conn, limit, offset)
+    rows, total = await logic.list_territories(
+        conn, limit, offset, levels=level, parents=parent, query=q
+    )
     results = await logic.read_territories(conn, rows)
     return Page(results=results, total=total, limit=limit, offset=offset)
 

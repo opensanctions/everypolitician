@@ -5,7 +5,7 @@ from typing import Any, NamedTuple
 
 from rigour.langs import LangStr
 from rigour.territories import get_territory as get_rigour_territory
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.exc import Conflict, InvalidWrite
@@ -13,7 +13,7 @@ from cadre.keys import NAMESPACE_RIGOUR
 from cadre.logic.fact import facts_of, save_with_facts
 from cadre.logic.merge import merge_by_refs, resolve_target
 from cadre.logic.operation import Operation
-from cadre.logic.reconcile import index_territory, reconcile_rows
+from cadre.logic.reconcile import index_territory, reconcile_rows, search
 from cadre.logic.record import (
     delete_resource,
     get_resource,
@@ -68,9 +68,27 @@ async def get_territory_by_key(
 
 
 async def list_territories(
-    conn: AsyncConnection, limit: int, offset: int
+    conn: AsyncConnection,
+    limit: int,
+    offset: int,
+    levels: list[Level] | None = None,
+    parents: list[int] | None = None,
+    query: str | None = None,
 ) -> tuple[list[Territory], int]:
-    rows, total = await page_resources(conn, territory_table, [], limit, offset)
+    """List territories, optionally filtered by level, parent and a search of the
+    reconcile index.
+
+    Several values of one filter widen the match; different filters narrow it. A
+    parent filter lists direct children only.
+    """
+    conditions: list[ColumnElement[bool]] = []
+    if levels:
+        conditions.append(territory_table.c.level.in_(levels))
+    if parents:
+        conditions.append(territory_table.c.parent_id.in_(parents))
+    if query and (found := search(territory_table, query)) is not None:
+        conditions.append(found)
+    rows, total = await page_resources(conn, territory_table, conditions, limit, offset)
     return [Territory(**row) for row in rows], total
 
 
