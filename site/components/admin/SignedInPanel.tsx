@@ -1,6 +1,7 @@
 import Id from '@/components/admin/Id';
 import Code from '@/components/admin/Code';
 import { Field, Fields } from '@/components/admin/Fields';
+import Missing from '@/components/admin/Missing';
 import MySecretButton from '@/components/admin/MySecretButton';
 import Stamp from '@/components/admin/Stamp';
 import type { Account } from '@/lib/cadre/types';
@@ -18,7 +19,9 @@ export default function SignedInPanel({ me }: { me: Account }) {
           <Field label="Name">
             {me.name} <Id id={me.id} />
           </Field>
-          <Field label="Email">{me.email && <Code>{me.email}</Code>}</Field>
+          <Field label="Email">
+            {me.email ? <Code>{me.email}</Code> : <Missing>none</Missing>}
+          </Field>
           <Field label="Roles">
             <Code>{me.roles.join(', ')}</Code>
           </Field>

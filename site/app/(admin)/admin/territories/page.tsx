@@ -4,6 +4,7 @@ import EmptyState from '@/components/admin/EmptyState';
 import FilterMenu from '@/components/admin/FilterMenu';
 import FilterPill from '@/components/admin/FilterPill';
 import Frame from '@/components/admin/Frame';
+import Id from '@/components/admin/Id';
 import ListSearch from '@/components/admin/ListSearch';
 import Notice from '@/components/admin/Notice';
 import Pager from '@/components/admin/Pager';
@@ -77,7 +78,7 @@ export default async function TerritoriesPage({ searchParams }: Props) {
                   parent: view.parent.filter((p) => p !== id),
                 })}
               >
-                {parent ? <TerritoryName territory={parent} /> : `#${id}`}
+                {parent ? <TerritoryName territory={parent} /> : <Id id={id} />}
               </FilterPill>
             );
           })}

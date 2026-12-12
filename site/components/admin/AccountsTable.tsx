@@ -23,6 +23,7 @@ import ActionDialog from '@/components/admin/ActionDialog';
 import Code from '@/components/admin/Code';
 import DataTable from '@/components/admin/DataTable';
 import Frame from '@/components/admin/Frame';
+import Missing from '@/components/admin/Missing';
 import RoleFields from '@/components/admin/RoleFields';
 import SecretActionDialog from '@/components/admin/SecretActionDialog';
 import Stamp from '@/components/admin/Stamp';
@@ -159,7 +160,9 @@ export default function AccountsTable({
                   <Id id={a.id} />
                 </td>
                 <td className={styles.muted}>{a.kind}</td>
-                <td>{a.email && <Code>{a.email}</Code>}</td>
+                <td>
+                  {a.email ? <Code>{a.email}</Code> : <Missing>none</Missing>}
+                </td>
                 <td>
                   <Code>{a.roles.join(', ')}</Code>
                 </td>

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Code from '@/components/admin/Code';
 import DataTable from '@/components/admin/DataTable';
 import FilterLink from '@/components/admin/FilterLink';
+import Id from '@/components/admin/Id';
 import Missing from '@/components/admin/Missing';
 import Num from '@/components/admin/Num';
 import Stamp from '@/components/admin/Stamp';
@@ -63,7 +64,7 @@ export default function TerritoriesTable({
                     {parent ? (
                       <TerritoryName territory={parent} />
                     ) : (
-                      `#${territory.parent_id}`
+                      <Id id={territory.parent_id} />
                     )}
                   </FilterLink>
                 )}

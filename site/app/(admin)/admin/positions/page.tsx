@@ -3,6 +3,7 @@ import { Metadata } from 'next';
 import EmptyState from '@/components/admin/EmptyState';
 import FilterMenu from '@/components/admin/FilterMenu';
 import FilterPill from '@/components/admin/FilterPill';
+import Id from '@/components/admin/Id';
 import Frame from '@/components/admin/Frame';
 import ListSearch from '@/components/admin/ListSearch';
 import Notice from '@/components/admin/Notice';
@@ -93,7 +94,11 @@ export default async function PositionsPage({ searchParams }: Props) {
                   territory: view.territory.filter((t) => t !== id),
                 })}
               >
-                {territory ? <TerritoryName territory={territory} /> : `#${id}`}
+                {territory ? (
+                  <TerritoryName territory={territory} />
+                ) : (
+                  <Id id={id} />
+                )}
               </FilterPill>
             );
           })}
@@ -103,7 +108,7 @@ export default async function PositionsPage({ searchParams }: Props) {
               name="Body"
               removeHref={go({ body: view.body.filter((b) => b !== id) })}
             >
-              {labels.bodies.get(id)?.label ?? `#${id}`}
+              {labels.bodies.get(id)?.label ?? <Id id={id} />}
             </FilterPill>
           ))}
           {view.type.map((code) => (

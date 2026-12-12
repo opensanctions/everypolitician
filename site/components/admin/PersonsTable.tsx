@@ -28,7 +28,7 @@ export default function PersonsTable({ persons }: { persons: PersonRead[] }) {
               <PartialDate value={person.birth_date} />
             </td>
             <td>
-              {person.death_date && <PartialDate value={person.death_date} />}
+              <PartialDate value={person.death_date} missing="no date" />
             </td>
             <td>
               <StatusText status={person.status} />
