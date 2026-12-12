@@ -46,6 +46,6 @@ class AccountCreated(Account):
 
 
 class AccountSecret(BaseModel):
-    """A job account's new secret, shown only this once; the old one stops working."""
+    """An account's new secret, shown only this once; the old one stops working."""
 
     secret: str

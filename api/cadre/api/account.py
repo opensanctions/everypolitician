@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, status
 
-from cadre.api.params import LimitQuery, OffsetQuery, OperationDep
+from cadre.api.params import NOTE, LimitQuery, OffsetQuery, OperationDep
 from cadre.auth import AccountDep
 from cadre.authz import Action, Resource, requires
 from cadre.db import ConnDep
@@ -45,6 +45,7 @@ async def get_me(account: AccountDep) -> Account:
         "A user's secret acts as them, with their roles, for scripts and for running "
         "the site locally without IAP."
     ),
+    dependencies=[NOTE],
 )
 async def rotate_my_secret(
     conn: ConnDep, op: OperationDep, account: AccountDep
@@ -108,7 +109,7 @@ async def update_account(
 @router.post(
     "/{account_id}/_rotate",
     summary="Replace an account's secret",
-    dependencies=[ACCOUNT_WRITE],
+    dependencies=[ACCOUNT_WRITE, NOTE],
 )
 async def rotate_secret(
     conn: ConnDep, op: OperationDep, account_id: int

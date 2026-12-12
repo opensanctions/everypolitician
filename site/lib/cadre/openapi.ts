@@ -1428,7 +1428,7 @@ export interface components {
     AccountKind: 'user' | 'job';
     /**
      * AccountSecret
-     * @description A job account's new secret, shown only this once; the old one stops working.
+     * @description An account's new secret, shown only this once; the old one stops working.
      */
     AccountSecret: {
       /** Secret */
@@ -11217,7 +11217,10 @@ export interface operations {
   };
   rotate_secret_api_1_accounts__account_id___rotate_post: {
     parameters: {
-      query?: never;
+      query?: {
+        /** @description Why the write was made, for its audit event: the `audit.note` of a call that has no body. */
+        note?: string | null;
+      };
       header?: never;
       path: {
         account_id: number;
@@ -11358,7 +11361,10 @@ export interface operations {
   };
   rotate_my_secret_api_1_me__rotate_post: {
     parameters: {
-      query?: never;
+      query?: {
+        /** @description Why the write was made, for its audit event: the `audit.note` of a call that has no body. */
+        note?: string | null;
+      };
       header?: never;
       path?: never;
       cookie?: never;
@@ -11417,6 +11423,15 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
         };
       };
     };
