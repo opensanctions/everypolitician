@@ -4,37 +4,27 @@ import { useState } from 'react';
 import { Button, FormControl, FormLabel, FormText } from 'react-bootstrap';
 
 import { createJobAction } from '@/app/(admin)/admin/accounts/actions';
-import ActionDialog from '@/components/admin/ActionDialog';
 import RoleFields from '@/components/admin/RoleFields';
-import SecretDialog from '@/components/admin/SecretDialog';
+import SecretActionDialog from '@/components/admin/SecretActionDialog';
 
 /** Create a job account and show its secret once. */
 export default function NewJobButton() {
-  const [step, setStep] = useState<'closed' | 'form' | 'secret'>('closed');
+  const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
-  const [secret, setSecret] = useState('');
-  const close = () => {
-    setStep('closed');
-    setSecret('');
-  };
-  const created = (result: { secret?: string }) => {
-    setSecret(result.secret ?? '');
-    setStep('secret');
-  };
-
   return (
     <>
-      <Button size="sm" variant="primary" onClick={() => setStep('form')}>
+      <Button size="sm" variant="primary" onClick={() => setOpen(true)}>
         New job account
       </Button>
-      {step === 'form' && (
-        <ActionDialog
+      {open && (
+        <SecretActionDialog
           title="New job account"
           submit="Create account"
           notePlaceholder="Why the account is created; saved on its creation event"
           action={createJobAction}
-          onDone={created}
-          onCancel={close}
+          secretTitle="Account created"
+          secretSubject={name}
+          onClose={() => setOpen(false)}
         >
           <div>
             <FormLabel htmlFor="job-name">Name</FormLabel>
@@ -52,15 +42,7 @@ export default function NewJobButton() {
             </FormText>
           </div>
           <RoleFields checked={['data-viewer', 'data-editor']} />
-        </ActionDialog>
-      )}
-      {step === 'secret' && (
-        <SecretDialog
-          title="Account created"
-          subject={name}
-          secret={secret}
-          onClose={close}
-        />
+        </SecretActionDialog>
       )}
     </>
   );

@@ -24,7 +24,7 @@ import Code from '@/components/admin/Code';
 import DataTable from '@/components/admin/DataTable';
 import Frame from '@/components/admin/Frame';
 import RoleFields from '@/components/admin/RoleFields';
-import SecretDialog from '@/components/admin/SecretDialog';
+import SecretActionDialog from '@/components/admin/SecretActionDialog';
 import Stamp from '@/components/admin/Stamp';
 import useUrlQuery from '@/components/admin/useUrlQuery';
 import { viewHref } from '@/lib/admin/view';
@@ -36,7 +36,7 @@ type Kind = AccountKind | 'all';
 /** The search and filters the Accounts screen shows, as its URL carries them. */
 export type AccountsView = { q?: string; kind: Kind; disabled: boolean };
 type Dialog = {
-  type: 'roles' | 'disable' | 'rotate' | 'secret';
+  type: 'roles' | 'disable' | 'rotate';
   account: Account;
 };
 
@@ -76,16 +76,7 @@ export default function AccountsTable({
     accountsHref({ ...view, q }),
   );
   const [dialog, setDialog] = useState<Dialog | null>(null);
-  const [secret, setSecret] = useState('');
-
-  const close = () => {
-    setDialog(null);
-    setSecret('');
-  };
-  const rotated = (result: { secret?: string }) => {
-    setSecret(result.secret ?? '');
-    setDialog((d) => d && { ...d, type: 'secret' });
-  };
+  const close = () => setDialog(null);
 
   const go = (next: Partial<AccountsView>) =>
     accountsHref({ ...view, q: query.trim() || undefined, ...next });
@@ -266,29 +257,22 @@ export default function AccountsTable({
         </ActionDialog>
       )}
       {dialog?.type === 'rotate' && (
-        <ActionDialog
+        <SecretActionDialog
           title="Rotate secret"
           subject={dialog.account.name}
           submit="Rotate secret"
           notePlaceholder="Why the secret is replaced"
           hidden={{ id: String(dialog.account.id) }}
           action={rotateSecretAction}
-          onDone={rotated}
-          onCancel={close}
+          secretTitle="Secret rotated"
+          secretSubject={dialog.account.name}
+          onClose={close}
         >
           <p className="mb-0">
             The current secret stops working at once; the job needs the new one
             before its next run.
           </p>
-        </ActionDialog>
-      )}
-      {dialog?.type === 'secret' && (
-        <SecretDialog
-          title="Secret rotated"
-          subject={dialog.account.name}
-          secret={secret}
-          onClose={close}
-        />
+        </SecretActionDialog>
       )}
     </div>
   );
