@@ -1,12 +1,10 @@
-import Link from 'next/link';
-
 import DataTable from '@/components/admin/DataTable';
 import FilterLink from '@/components/admin/FilterLink';
+import PositionLink from '@/components/admin/PositionLink';
 import PositionTypeName from '@/components/admin/PositionTypeName';
 import Stamp from '@/components/admin/Stamp';
 import StatusText from '@/components/admin/StatusText';
 import TerritoryLink from '@/components/admin/TerritoryLink';
-import { positionHref } from '@/lib/admin/paths';
 import { positionsHref, type PositionsView } from '@/lib/cadre/positions';
 import type {
   BodyDetail,
@@ -56,7 +54,7 @@ export default function PositionsTable({
           return (
             <tr key={position.id}>
               <td>
-                <Link href={positionHref(position.id)}>{position.label}</Link>
+                <PositionLink position={position} />
               </td>
               <td>
                 <PositionTypeName

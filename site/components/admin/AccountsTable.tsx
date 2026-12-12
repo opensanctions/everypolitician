@@ -18,7 +18,7 @@ import {
   setRolesAction,
   setDisabledAction,
 } from '@/app/(admin)/admin/accounts/actions';
-import AccountId from '@/components/admin/AccountId';
+import Id from '@/components/admin/Id';
 import ActionDialog from '@/components/admin/ActionDialog';
 import Code from '@/components/admin/Code';
 import DataTable from '@/components/admin/DataTable';
@@ -156,7 +156,7 @@ export default function AccountsTable({
               <tr key={a.id} className={a.disabled ? styles.off : undefined}>
                 <td>
                   {a.kind === 'job' ? <Code>{a.name}</Code> : a.name}{' '}
-                  <AccountId id={a.id} />
+                  <Id id={a.id} />
                 </td>
                 <td className={styles.muted}>{a.kind}</td>
                 <td>{a.email && <Code>{a.email}</Code>}</td>

@@ -5,11 +5,12 @@ import { cache } from 'react';
 import { cadreFetch, listAll } from '@/lib/cadre/client';
 import type {
   BodyDetail,
+  PositionDetail,
   PositionType,
   TerritoryDetail,
 } from '@/lib/cadre/types';
 
-// cadre's reads name territories and bodies by id and types by code. These look them
+// cadre's reads name territories, bodies and positions by id and types by code. These look them
 // up for display, each at most once per request however many rows, headers and
 // filter pills ask; nothing is kept across requests, since every call carries the
 // signed-in user's credential.
@@ -20,6 +21,10 @@ export const getTerritory = cache((id: number): Promise<TerritoryDetail> =>
 
 export const getBody = cache((id: number): Promise<BodyDetail> =>
   cadreFetch<BodyDetail>(`/bodies/${id}`),
+);
+
+export const getPosition = cache((id: number): Promise<PositionDetail> =>
+  cadreFetch<PositionDetail>(`/positions/${id}`),
 );
 
 export const listPositionTypes = cache(() =>
@@ -42,7 +47,7 @@ async function byId<T>(
 }
 
 /**
- * Fetch the territories and bodies a page of rows names, to label them.
+ * Fetch the territories, bodies and positions a page of rows names, to label them.
  *
  * A list page passes every id its rows and filter pills show; each distinct one is
  * fetched once, in parallel.
@@ -50,16 +55,20 @@ async function byId<T>(
 export async function labelsFor({
   territories = [],
   bodies = [],
+  positions = [],
 }: {
   territories?: (number | null | undefined)[];
   bodies?: (number | null | undefined)[];
+  positions?: (number | null | undefined)[];
 }): Promise<{
   territories: Map<number, TerritoryDetail>;
   bodies: Map<number, BodyDetail>;
+  positions: Map<number, PositionDetail>;
 }> {
-  const [t, b] = await Promise.all([
+  const [t, b, p] = await Promise.all([
     byId(territories, getTerritory),
     byId(bodies, getBody),
+    byId(positions, getPosition),
   ]);
-  return { territories: t, bodies: b };
+  return { territories: t, bodies: b, positions: p };
 }

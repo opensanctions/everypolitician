@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import Num from '@/components/admin/Num';
+import PersonLink from '@/components/admin/PersonLink';
 import Stamp from '@/components/admin/Stamp';
 import StatusText from '@/components/admin/StatusText';
 import TerritoryLink from '@/components/admin/TerritoryLink';
@@ -14,8 +15,11 @@ describe('value parts', () => {
 
   it.each([
     ['active', true],
+    ['current', true],
     ['dissolved', false],
-  ] as const)('mutes the status %s only when active', (status, muted) => {
+    ['lapsed', false],
+    ['ended', false],
+  ] as const)('mutes the status %s only when healthy', (status, muted) => {
     render(<StatusText status={status} />);
     expect(screen.getByText(status).className !== '').toBe(muted);
   });
@@ -41,6 +45,17 @@ describe('value parts', () => {
     expect(screen.getByRole('link', { name: /UAE/ })).toHaveAttribute(
       'href',
       expect.stringMatching(/^\/admin\/territories\/4\/?$/),
+    );
+  });
+
+  it.each<[string | null, RegExp]>([
+    ['Angela Merkel', /^Angela Merkel$/],
+    [null, /no label #88/],
+  ])('links a person labelled %s to their page', (label, name) => {
+    render(<PersonLink person={{ id: 88, label }} />);
+    expect(screen.getByRole('link', { name })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^\/admin\/people\/88\/?$/),
     );
   });
 });

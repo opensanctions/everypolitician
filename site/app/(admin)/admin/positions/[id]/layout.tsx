@@ -16,6 +16,7 @@ import TerritoryLink from '@/components/admin/TerritoryLink';
 import Toolbar from '@/components/admin/Toolbar';
 import { POSITIONS_PATH, positionHref } from '@/lib/admin/paths';
 import { getMe } from '@/lib/cadre/accounts';
+import { countAll } from '@/lib/cadre/client';
 import {
   getBody,
   getTerritory,
@@ -28,7 +29,7 @@ import {
   parsePositionsView,
   type PositionsView,
 } from '@/lib/cadre/positions';
-import { canEditData } from '@/lib/cadre/roles';
+import { canEditData, isAdmin } from '@/lib/cadre/roles';
 import styles from '@/styles/admin/DetailPage.module.scss';
 
 type Props = React.PropsWithChildren<{ params: Promise<{ id: string }> }>;
@@ -55,12 +56,13 @@ export default async function PositionLayout({ params, children }: Props) {
   // cadre answers a merged-away id with the survivor; show it at its own address.
   if (String(position.id) !== id) redirect(positionHref(position.id));
 
-  const [territory, body, typeLabels, types, me] = await Promise.all([
+  const me = await getMe();
+  const [territory, body, typeLabels, types, history] = await Promise.all([
     getTerritory(position.territory_id),
     position.body_id === null ? null : getBody(position.body_id),
     positionTypeLabels(),
     listPositionTypes(),
-    getMe(),
+    isAdmin(me) ? countAll(`/positions/${position.id}/history`) : null,
   ]);
   const editable = canEditData(me);
   const listed = (change: Partial<PositionsView>) =>
@@ -148,6 +150,9 @@ export default async function PositionLayout({ params, children }: Props) {
             href: `${base}records/`,
             count: position.records.length,
           },
+          ...(history === null
+            ? []
+            : [{ label: 'History', href: `${base}history/`, count: history }]),
         ]}
       />
       <div className={styles.body}>{children}</div>

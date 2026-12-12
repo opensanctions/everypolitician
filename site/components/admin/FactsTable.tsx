@@ -1,4 +1,4 @@
-import AccountId from '@/components/admin/AccountId';
+import Id from '@/components/admin/Id';
 import Code from '@/components/admin/Code';
 import DataTable from '@/components/admin/DataTable';
 import EmptyState from '@/components/admin/EmptyState';
@@ -46,7 +46,7 @@ function FactRow({
         )}
       </td>
       <td title={`On the record ${fact.namespace}/${fact.key}`}>
-        <AccountId id={fact.author} />
+        <Id id={fact.author} />
       </td>
       <td>
         <Stamp at={fact.updated_at} />

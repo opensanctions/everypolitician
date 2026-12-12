@@ -1,4 +1,4 @@
-import AccountId from '@/components/admin/AccountId';
+import Id from '@/components/admin/Id';
 import EmptyState from '@/components/admin/EmptyState';
 import Stamp from '@/components/admin/Stamp';
 import type { EventRead } from '@/lib/cadre/types';
@@ -21,7 +21,7 @@ export default function HistoryLog({ events }: { events: EventRead[] }) {
           </span>
           <div className={styles.what}>
             <span>
-              <AccountId id={event.account_id} />{' '}
+              <Id id={event.account_id} />{' '}
               <span className={styles.action}>{event.action}</span>
             </span>
             {event.note && <span className={styles.note}>{event.note}</span>}

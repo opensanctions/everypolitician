@@ -1,4 +1,4 @@
-import AccountId from '@/components/admin/AccountId';
+import Id from '@/components/admin/Id';
 import Code from '@/components/admin/Code';
 import { Field, Fields } from '@/components/admin/Fields';
 import MySecretButton from '@/components/admin/MySecretButton';
@@ -16,7 +16,7 @@ export default function SignedInPanel({ me }: { me: Account }) {
       <div className={styles.body}>
         <Fields>
           <Field label="Name">
-            {me.name} <AccountId id={me.id} />
+            {me.name} <Id id={me.id} />
           </Field>
           <Field label="Email">{me.email && <Code>{me.email}</Code>}</Field>
           <Field label="Roles">
