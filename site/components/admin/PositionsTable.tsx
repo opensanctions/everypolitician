@@ -36,7 +36,7 @@ export default function PositionsTable({
   bodies: Map<number, BodyDetail>;
 }) {
   return (
-    <Table size="sm" hover className={styles.table}>
+    <Table hover className={styles.table}>
       <thead>
         <tr>
           <th className={styles.label}>Position</th>

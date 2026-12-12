@@ -64,19 +64,21 @@ export default async function PositionsPage({ searchParams }: Props) {
     <>
       <Toolbar title="Positions" meta={page.total.toLocaleString('en')} />
       <div className={styles.filters}>
-        <ListSearch
-          label="Search positions"
-          placeholder="Search names, aliases and record keys"
-          path={POSITIONS_PATH}
-          q={view.q}
-          params={{
-            type: view.type,
-            aligned: view.aligned,
-            status: view.status,
-            territory: view.territory,
-            body: view.body,
-          }}
-        />
+        <div className={styles.search}>
+          <ListSearch
+            label="Search positions"
+            placeholder="Search names, aliases and record keys"
+            path={POSITIONS_PATH}
+            q={view.q}
+            params={{
+              type: view.type,
+              aligned: view.aligned,
+              status: view.status,
+              territory: view.territory,
+              body: view.body,
+            }}
+          />
+        </div>
         <div className={styles.chips}>
           {view.territory.map((id) => {
             const territory = labels.territories.get(id);

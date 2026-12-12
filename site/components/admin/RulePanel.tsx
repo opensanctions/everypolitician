@@ -1,6 +1,9 @@
+import Link from 'next/link';
 import { Table } from 'react-bootstrap';
 
+import { viewHref } from '@/lib/admin/view';
 import { formatLevels, formatSpan } from '@/lib/cadre/format';
+import { POSITIONS_PATH } from '@/lib/cadre/positions';
 import type { RuleRead } from '@/lib/cadre/types';
 import styles from '@/styles/admin/RulePanel.module.scss';
 
@@ -84,7 +87,11 @@ export default function RulePanel({
           <tbody>
             {rule.position_types.map((link) => (
               <tr key={link.type}>
-                <td className={styles.mono}>{link.type}</td>
+                <td className={styles.mono}>
+                  <Link href={viewHref(POSITIONS_PATH, { type: link.type })}>
+                    {link.type}
+                  </Link>
+                </td>
                 <td>{typeLabels.get(link.type)}</td>
                 <td className={styles.note}>{link.note}</td>
               </tr>

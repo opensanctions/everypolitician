@@ -2,9 +2,15 @@
 
 .filters {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
   gap: $sp-8;
   padding: $sp-12 $sp-16;
+}
+
+.search {
+  flex: 1 1 px-to-rem($search-width);
+  max-width: px-to-rem($list-search-width);
 }
 
 .chips {

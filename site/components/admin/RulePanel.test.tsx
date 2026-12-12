@@ -12,6 +12,14 @@ describe('RulePanel', () => {
       'government.ministerMinisterdeputy ministers too',
       'head_of_stateHead of state',
     ]);
+    expect(
+      screen.getByRole('link', { name: 'government.minister' }),
+    ).toHaveAttribute(
+      'href',
+      expect.stringMatching(
+        /^\/admin\/positions\/?\?type=government\.minister$/,
+      ),
+    );
   });
 
   it('says when a rule links no position types', () => {
