@@ -14,9 +14,6 @@ const actions = vi.hoisted(() => ({
 
 vi.mock('@/app/(admin)/admin/accounts/actions', () => actions);
 
-const replace = vi.hoisted(() => vi.fn());
-vi.mock('next/navigation', () => ({ useRouter: () => ({ replace }) }));
-
 const ALL: AccountsView = { kind: 'all', disabled: false };
 
 function renderTable(view: AccountsView = ALL) {
@@ -60,9 +57,7 @@ describe('AccountsTable', () => {
       target: { value: 'regime' },
     });
     expect(names()).toEqual(['regime-data #4']);
-    expect(replace).toHaveBeenCalledWith('/admin/accounts?q=regime', {
-      scroll: false,
-    });
+    expect(window.location.search).toBe('?q=regime');
   });
 
   it.each([

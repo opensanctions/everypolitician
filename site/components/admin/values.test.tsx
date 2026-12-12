@@ -19,6 +19,8 @@ describe('value parts', () => {
     ['dissolved', false],
     ['lapsed', false],
     ['ended', false],
+    ['enabled', true],
+    ['disabled', false],
   ] as const)('mutes the status %s only when healthy', (status, muted) => {
     render(<StatusText status={status} />);
     expect(screen.getByText(status).className !== '').toBe(muted);

@@ -17,7 +17,9 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-function parseView(params: Awaited<Props['searchParams']>): AccountsView {
+function parseAccountsView(
+  params: Awaited<Props['searchParams']>,
+): AccountsView {
   return {
     q: text(params.q),
     kind: among(params.kind, ['user', 'job'] as const)[0] ?? 'all',
@@ -39,6 +41,7 @@ export default async function AccountsPage({ searchParams }: Props) {
     );
   }
   const accounts = await listAccounts();
+  const view = parseAccountsView(await searchParams);
   return (
     <>
       <Toolbar title="Accounts" meta={String(accounts.length)}>
@@ -46,10 +49,7 @@ export default async function AccountsPage({ searchParams }: Props) {
       </Toolbar>
       <div className={styles.page}>
         <SignedInPanel me={me} />
-        <AccountsTable
-          accounts={accounts}
-          view={parseView(await searchParams)}
-        />
+        <AccountsTable key={view.q} accounts={accounts} view={view} />
       </div>
     </>
   );

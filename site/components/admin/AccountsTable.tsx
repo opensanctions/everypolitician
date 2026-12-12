@@ -26,7 +26,7 @@ import Frame from '@/components/admin/Frame';
 import RoleFields from '@/components/admin/RoleFields';
 import SecretActionDialog from '@/components/admin/SecretActionDialog';
 import Stamp from '@/components/admin/Stamp';
-import useUrlQuery from '@/components/admin/useUrlQuery';
+import StatusText from '@/components/admin/StatusText';
 import { viewHref } from '@/lib/admin/view';
 import type { Account, AccountKind } from '@/lib/cadre/types';
 import styles from '@/styles/admin/AccountsTable.module.scss';
@@ -63,7 +63,8 @@ function matches(account: Account, query: string): boolean {
  * List every account for admin to search, filter and manage.
  *
  * The search and filters live in the URL; the list is small, so they run in the
- * browser over what cadre returned. Each row's menu opens the dialog for one write.
+ * browser over what cadre returned. Mount it keyed by `view.q`, so stepping back
+ * through history to another search starts from that search. Each row's menu opens the dialog for one write.
  */
 export default function AccountsTable({
   accounts,
@@ -72,11 +73,19 @@ export default function AccountsTable({
   accounts: Account[];
   view: AccountsView;
 }) {
-  const [query, search] = useUrlQuery(view.q, (q) =>
-    accountsHref({ ...view, q }),
-  );
+  const [query, setQuery] = useState(view.q ?? '');
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const close = () => setDialog(null);
+  // The whole list is already here, so the URL only records the search: a
+  // navigation would refetch every account to filter the same rows again.
+  const search = (next: string) => {
+    setQuery(next);
+    window.history.replaceState(
+      null,
+      '',
+      accountsHref({ ...view, q: next.trim() || undefined }),
+    );
+  };
 
   const go = (next: Partial<AccountsView>) =>
     accountsHref({ ...view, q: query.trim() || undefined, ...next });
@@ -163,8 +172,8 @@ export default function AccountsTable({
                 <td>
                   <Stamp at={a.updated_at} />
                 </td>
-                <td className={a.disabled ? undefined : styles.muted}>
-                  {a.disabled ? 'disabled' : 'enabled'}
+                <td>
+                  <StatusText status={a.disabled ? 'disabled' : 'enabled'} />
                 </td>
                 <td className={styles.actions}>
                   <Dropdown align="end">
