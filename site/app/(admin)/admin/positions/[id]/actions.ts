@@ -31,7 +31,7 @@ export async function setPositionTerritoryAction(
   });
 }
 
-export async function findTerritoriesAction(
+export async function searchTerritoriesAction(
   q: string,
 ): Promise<TerritoryOption[]> {
   const hits = await searchTerritories(q);

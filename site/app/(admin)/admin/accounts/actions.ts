@@ -5,7 +5,7 @@ import {
   createJob,
   rotateMySecret,
   rotateSecret,
-  updateAccount,
+  writeAccount,
 } from '@/lib/cadre/accounts';
 
 function text(form: FormData, key: string): string {
@@ -31,12 +31,12 @@ export async function createJobAction(
   );
 }
 
-export async function saveRolesAction(
+export async function setRolesAction(
   _: ActionResult,
   form: FormData,
 ): Promise<ActionResult> {
   return attempt(async () => {
-    await updateAccount(id(form), { roles: roles(form) }, text(form, 'note'));
+    await writeAccount(id(form), { roles: roles(form) }, text(form, 'note'));
   });
 }
 
@@ -46,18 +46,18 @@ export async function setDisabledAction(
 ): Promise<ActionResult> {
   const disabled = form.get('disabled') === 'true';
   return attempt(async () => {
-    await updateAccount(id(form), { disabled }, text(form, 'note'));
+    await writeAccount(id(form), { disabled }, text(form, 'note'));
   });
 }
 
-export async function rotateAction(
+export async function rotateSecretAction(
   _: ActionResult,
   form: FormData,
 ): Promise<ActionResult> {
   return attempt(() => rotateSecret(id(form), text(form, 'note')));
 }
 
-export async function rotateMineAction(
+export async function rotateMySecretAction(
   _: ActionResult,
   form: FormData,
 ): Promise<ActionResult> {

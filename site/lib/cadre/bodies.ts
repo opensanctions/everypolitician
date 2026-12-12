@@ -1,9 +1,8 @@
 import 'server-only';
 
+import { PAGE_SIZE } from '@/lib/admin/view';
 import { cadreFetch } from '@/lib/cadre/client';
 import type { BodyRead } from '@/lib/cadre/types';
-
-export const PAGE_SIZE = 50;
 
 /** Return a page of the bodies in a territory, in id order, and how many there are. */
 export function listBodies({

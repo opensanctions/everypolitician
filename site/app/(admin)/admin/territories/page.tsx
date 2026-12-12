@@ -1,19 +1,21 @@
 import { Metadata } from 'next';
 
+import EmptyState from '@/components/admin/EmptyState';
 import FilterMenu from '@/components/admin/FilterMenu';
 import FilterPill from '@/components/admin/FilterPill';
+import Frame from '@/components/admin/Frame';
 import ListSearch from '@/components/admin/ListSearch';
+import Notice from '@/components/admin/Notice';
 import Pager from '@/components/admin/Pager';
 import TerritoriesTable from '@/components/admin/TerritoriesTable';
 import TerritoryName from '@/components/admin/TerritoryName';
 import Toolbar from '@/components/admin/Toolbar';
-import type { SearchValue } from '@/lib/admin/view';
+import { PAGE_SIZE, type SearchValue } from '@/lib/admin/view';
+import { TERRITORIES_PATH } from '@/lib/admin/paths';
 import { CadreError } from '@/lib/cadre/errors';
 import { labelsFor } from '@/lib/cadre/labels';
+import { LEVELS, formatNumber } from '@/lib/cadre/format';
 import {
-  LEVELS,
-  PAGE_SIZE,
-  TERRITORIES_PATH,
   listTerritories,
   parseTerritoriesView,
   territoriesHref,
@@ -43,7 +45,7 @@ export default async function TerritoriesPage({ searchParams }: Props) {
     return (
       <>
         <Toolbar title="Territories" />
-        <p className={styles.notice}>Reading territories needs data-viewer.</p>
+        <Notice>Reading territories needs data-viewer.</Notice>
       </>
     );
   }
@@ -53,7 +55,7 @@ export default async function TerritoriesPage({ searchParams }: Props) {
 
   return (
     <>
-      <Toolbar title="Territories" meta={page.total.toLocaleString('en')} />
+      <Toolbar title="Territories" meta={formatNumber(page.total)} />
       <div className={styles.filters}>
         <div className={styles.search}>
           <ListSearch
@@ -99,20 +101,17 @@ export default async function TerritoriesPage({ searchParams }: Props) {
         </div>
       </div>
       <div className={styles.list}>
-        <div className={styles.frame}>
+        <Frame>
           <TerritoriesTable
             territories={page.results}
             parents={parents}
             parentHref={(id) => go({ parent: [id] })}
           />
           {page.results.length === 0 && (
-            <div className={styles.empty}>
-              <strong>No territories match.</strong>
-              <span>
-                Search covers names in every language, codes such as de-bw and
-                record keys such as Q985.
-              </span>
-            </div>
+            <EmptyState title="No territories match.">
+              Search covers names in every language, codes such as de-bw and
+              record keys such as Q985.
+            </EmptyState>
           )}
           <Pager
             offset={view.offset}
@@ -120,7 +119,7 @@ export default async function TerritoriesPage({ searchParams }: Props) {
             total={page.total}
             hrefFor={(offset) => territoriesHref({ ...view, offset })}
           />
-        </div>
+        </Frame>
       </div>
     </>
   );

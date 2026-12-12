@@ -7,9 +7,9 @@ import AccountsTable, {
 import { accounts } from '@/test/cadre';
 
 const actions = vi.hoisted(() => ({
-  saveRolesAction: vi.fn(),
+  setRolesAction: vi.fn(),
   setDisabledAction: vi.fn(),
-  rotateAction: vi.fn(),
+  rotateSecretAction: vi.fn(),
 }));
 
 vi.mock('@/app/(admin)/admin/accounts/actions', () => actions);
@@ -79,7 +79,7 @@ describe('AccountsTable', () => {
   });
 
   it("shows cadre's refusal of a write in its dialog", async () => {
-    actions.saveRolesAction.mockResolvedValue({
+    actions.setRolesAction.mockResolvedValue({
       ok: false,
       detail: 'The change would leave no enabled admin',
     });
@@ -91,7 +91,7 @@ describe('AccountsTable', () => {
     expect(
       await screen.findByText('The change would leave no enabled admin'),
     ).toBeVisible();
-    const form = actions.saveRolesAction.mock.calls[0][1] as FormData;
+    const form = actions.setRolesAction.mock.calls[0][1] as FormData;
     expect(form.get('id')).toBe('1');
     expect(form.getAll('role')).toEqual([]);
   });

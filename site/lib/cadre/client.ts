@@ -79,7 +79,7 @@ export async function listAll<T>(
 }
 
 /** Return how many items a cadre list holds for a query, as a tab's counter, without reading them. */
-export async function countOf(
+export async function countAll(
   path: string,
   query: Query = {},
 ): Promise<number> {

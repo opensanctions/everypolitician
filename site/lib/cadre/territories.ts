@@ -1,8 +1,8 @@
 import 'server-only';
 
-import { cache } from 'react';
-
+import { TERRITORIES_PATH } from '@/lib/admin/paths';
 import {
+  PAGE_SIZE,
   among,
   ints,
   offset,
@@ -12,25 +12,14 @@ import {
 } from '@/lib/admin/view';
 import { cadreFetch } from '@/lib/cadre/client';
 import { CadreError } from '@/lib/cadre/errors';
+import { LEVELS } from '@/lib/cadre/format';
+import { resourceLoader } from '@/lib/cadre/load';
 import type {
-  EventRead,
   Level,
   TerritoryDetail,
   TerritoryHit,
   TerritoryRead,
 } from '@/lib/cadre/types';
-
-export const TERRITORIES_PATH = '/admin/territories/';
-export const PAGE_SIZE = 50;
-export const LEVELS: readonly Level[] = [
-  'international',
-  'supranational',
-  'national',
-  'regional',
-  'subregional',
-  'municipal',
-  'submunicipal',
-];
 
 /** The search, filters and page of the territories list, as its URL carries them. */
 export type TerritoriesView = {
@@ -77,42 +66,10 @@ export function listTerritories(
   });
 }
 
-/** Return one page of a territory's history, newest first; admin only. */
-export function territoryHistory(
-  id: number,
-  offset: number,
-): Promise<{ results: EventRead[]; total: number }> {
-  return cadreFetch(`/territories/${id}/history`, {
-    query: { limit: PAGE_SIZE, offset },
-  });
-}
-
-const REFUSALS: Record<number, (id: string) => string> = {
-  403: () => 'Reading territories needs data-viewer.',
-  404: (id) => `No territory ${id}.`,
-};
-
-/**
- * Load one territory for its detail view, or say why it cannot be shown.
- *
- * The view's layout and its tab share one call per request. A refusal is a sentence
- * for the page, never a thrown error, so no tab renders half a territory.
- */
-export const loadTerritory = cache(
-  async (
-    id: string,
-  ): Promise<{ territory: TerritoryDetail } | { refused: string }> => {
-    if (!/^\d+$/.test(id)) return { refused: REFUSALS[404](id) };
-    try {
-      return {
-        territory: await cadreFetch<TerritoryDetail>(`/territories/${id}`),
-      };
-    } catch (error) {
-      const refusal = error instanceof CadreError && REFUSALS[error.status];
-      if (!refusal) throw error;
-      return { refused: refusal(id) };
-    }
-  },
+/** Load one territory for its detail view, or say why it cannot be shown. */
+export const loadTerritory = resourceLoader<TerritoryDetail>(
+  '/territories',
+  'territory',
 );
 
 /**

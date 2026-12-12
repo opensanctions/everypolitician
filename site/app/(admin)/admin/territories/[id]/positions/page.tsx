@@ -1,20 +1,23 @@
 import Link from 'next/link';
 
+import EmptyState from '@/components/admin/EmptyState';
+import Frame from '@/components/admin/Frame';
 import Pager from '@/components/admin/Pager';
 import PositionsTable from '@/components/admin/PositionsTable';
+import { territoryHref } from '@/lib/admin/paths';
 import {
+  PAGE_SIZE,
   offset as readOffset,
-  viewHref,
+  offsetHref,
   type SearchValue,
 } from '@/lib/admin/view';
 import { labelsFor, positionTypeLabels } from '@/lib/cadre/labels';
 import {
-  PAGE_SIZE,
   listPositions,
   parsePositionsView,
   positionsHref,
 } from '@/lib/cadre/positions';
-import { TERRITORIES_PATH, loadTerritory } from '@/lib/cadre/territories';
+import { loadTerritory } from '@/lib/cadre/territories';
 import styles from '@/styles/admin/DetailPage.module.scss';
 
 type Props = {
@@ -28,7 +31,7 @@ export default async function TerritoryPositionsPage({
 }: Props) {
   const loaded = await loadTerritory((await params).id);
   if ('refused' in loaded) return null;
-  const { territory } = loaded;
+  const territory = loaded.item;
   const offset = readOffset((await searchParams).offset);
   const view = { ...parsePositionsView({}), territory: [territory.id], offset };
   const [page, typeLabels] = await Promise.all([
@@ -39,7 +42,6 @@ export default async function TerritoryPositionsPage({
     territories: [territory.id],
     bodies: page.results.map((p) => p.body_id),
   });
-  const base = `${TERRITORIES_PATH}${territory.id}/positions/`;
 
   return (
     <div className={styles.tab}>
@@ -48,7 +50,7 @@ export default async function TerritoryPositionsPage({
           Open in Positions
         </Link>
       </div>
-      <div className={styles.frame}>
+      <Frame>
         <PositionsTable
           positions={page.results}
           view={view}
@@ -57,15 +59,15 @@ export default async function TerritoryPositionsPage({
           bodies={labels.bodies}
         />
         {page.results.length === 0 && (
-          <p className={styles.empty}>No positions in this territory.</p>
+          <EmptyState title="No positions in this territory." />
         )}
         <Pager
           offset={offset}
           limit={PAGE_SIZE}
           total={page.total}
-          hrefFor={(next) => viewHref(base, { offset: next || undefined })}
+          hrefFor={offsetHref(`${territoryHref(territory.id)}positions/`)}
         />
-      </div>
+      </Frame>
     </div>
   );
 }

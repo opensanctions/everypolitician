@@ -1,18 +1,21 @@
 import { Metadata } from 'next';
 
+import EmptyState from '@/components/admin/EmptyState';
 import FilterMenu from '@/components/admin/FilterMenu';
 import FilterPill from '@/components/admin/FilterPill';
+import Frame from '@/components/admin/Frame';
 import ListSearch from '@/components/admin/ListSearch';
+import Notice from '@/components/admin/Notice';
 import Pager from '@/components/admin/Pager';
 import PositionsTable from '@/components/admin/PositionsTable';
 import TerritoryName from '@/components/admin/TerritoryName';
 import Toolbar from '@/components/admin/Toolbar';
-import type { SearchValue } from '@/lib/admin/view';
+import { PAGE_SIZE, type SearchValue } from '@/lib/admin/view';
+import { POSITIONS_PATH } from '@/lib/admin/paths';
 import { CadreError } from '@/lib/cadre/errors';
+import { formatNumber } from '@/lib/cadre/format';
 import { labelsFor, listPositionTypes } from '@/lib/cadre/labels';
 import {
-  PAGE_SIZE,
-  POSITIONS_PATH,
   STATUSES,
   listPositions,
   parsePositionsView,
@@ -50,7 +53,7 @@ export default async function PositionsPage({ searchParams }: Props) {
     return (
       <>
         <Toolbar title="Positions" />
-        <p className={styles.notice}>Reading positions needs data-viewer.</p>
+        <Notice>Reading positions needs data-viewer.</Notice>
       </>
     );
   }
@@ -62,7 +65,7 @@ export default async function PositionsPage({ searchParams }: Props) {
 
   return (
     <>
-      <Toolbar title="Positions" meta={page.total.toLocaleString('en')} />
+      <Toolbar title="Positions" meta={formatNumber(page.total)} />
       <div className={styles.filters}>
         <div className={styles.search}>
           <ListSearch
@@ -155,7 +158,7 @@ export default async function PositionsPage({ searchParams }: Props) {
         </div>
       </div>
       <div className={styles.list}>
-        <div className={styles.frame}>
+        <Frame>
           <PositionsTable
             positions={page.results}
             view={view}
@@ -164,13 +167,10 @@ export default async function PositionsPage({ searchParams }: Props) {
             bodies={labels.bodies}
           />
           {page.results.length === 0 && (
-            <div className={styles.empty}>
-              <strong>No positions match.</strong>
-              <span>
-                Search covers names in every language, record keys such as
-                Q1939555, and the names of a position&apos;s body and type.
-              </span>
-            </div>
+            <EmptyState title="No positions match.">
+              Search covers names in every language, record keys such as
+              Q1939555, and the names of a position&apos;s body and type.
+            </EmptyState>
           )}
           <Pager
             offset={view.offset}
@@ -178,7 +178,7 @@ export default async function PositionsPage({ searchParams }: Props) {
             total={page.total}
             hrefFor={(offset) => positionsHref({ ...view, offset })}
           />
-        </div>
+        </Frame>
       </div>
     </>
   );

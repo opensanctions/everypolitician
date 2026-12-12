@@ -2,6 +2,9 @@
 // linked, reloaded and stepped through with the back button. These build those URLs
 // and read them back from Next's `searchParams`.
 
+/** How many rows every admin list, tab and history shows per page. */
+export const PAGE_SIZE = 20;
+
 /** A value of Next's `searchParams`: absent, once, or repeated. */
 export type SearchValue = string | string[] | undefined;
 
@@ -60,4 +63,9 @@ export function among<T extends string>(
   allowed: readonly T[],
 ): T[] {
   return texts(value).filter((v): v is T => allowed.includes(v as T));
+}
+
+/** Return the pager's links for a view whose only state is its offset, such as a tab. */
+export function offsetHref(path: string): (offset: number) => string {
+  return (offset) => viewHref(path, { offset: offset || undefined });
 }

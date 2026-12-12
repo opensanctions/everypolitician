@@ -10,21 +10,24 @@ import {
   DropdownMenu,
   DropdownToggle,
   FormControl,
-  Table,
 } from 'react-bootstrap';
 import { ThreeDots } from 'react-bootstrap-icons';
 
 import {
-  rotateAction,
-  saveRolesAction,
+  rotateSecretAction,
+  setRolesAction,
   setDisabledAction,
 } from '@/app/(admin)/admin/accounts/actions';
+import AccountId from '@/components/admin/AccountId';
 import ActionDialog from '@/components/admin/ActionDialog';
+import Code from '@/components/admin/Code';
+import DataTable from '@/components/admin/DataTable';
+import Frame from '@/components/admin/Frame';
 import RoleFields from '@/components/admin/RoleFields';
 import SecretDialog from '@/components/admin/SecretDialog';
+import Stamp from '@/components/admin/Stamp';
 import useUrlQuery from '@/components/admin/useUrlQuery';
 import { viewHref } from '@/lib/admin/view';
-import { formatStamp } from '@/lib/cadre/format';
 import type { Account, AccountKind } from '@/lib/cadre/types';
 import styles from '@/styles/admin/AccountsTable.module.scss';
 
@@ -131,8 +134,8 @@ export default function AccountsTable({
           {users} users · {jobs} jobs · {disabled} disabled
         </span>
       </div>
-      <div className={styles.frame}>
-        <Table size="sm" hover className={styles.table}>
+      <Frame>
+        <DataTable>
           <thead>
             <tr>
               <th>Name</th>
@@ -152,19 +155,23 @@ export default function AccountsTable({
             {rows.map((a) => (
               <tr key={a.id} className={a.disabled ? styles.off : undefined}>
                 <td>
-                  <span className={a.kind === 'job' ? styles.mono : undefined}>
-                    {a.name}
-                  </span>{' '}
-                  <span className={styles.id}>#{a.id}</span>
+                  {a.kind === 'job' ? <Code>{a.name}</Code> : a.name}{' '}
+                  <AccountId id={a.id} />
                 </td>
                 <td className={styles.muted}>{a.kind}</td>
-                <td className={styles.mono}>{a.email}</td>
-                <td className={styles.mono}>{a.roles.join(', ')}</td>
+                <td>{a.email && <Code>{a.email}</Code>}</td>
+                <td>
+                  <Code>{a.roles.join(', ')}</Code>
+                </td>
                 <td className={styles.muted}>
                   {a.kind === 'user' ? 'Google IAP' : 'secret'}
                 </td>
-                <td className={styles.stamp}>{formatStamp(a.created_at)}</td>
-                <td className={styles.stamp}>{formatStamp(a.updated_at)}</td>
+                <td>
+                  <Stamp at={a.created_at} />
+                </td>
+                <td>
+                  <Stamp at={a.updated_at} />
+                </td>
                 <td className={a.disabled ? undefined : styles.muted}>
                   {a.disabled ? 'disabled' : 'enabled'}
                 </td>
@@ -211,11 +218,11 @@ export default function AccountsTable({
               </tr>
             ))}
           </tbody>
-        </Table>
+        </DataTable>
         <div className={styles.foot}>
           Accounts are disabled, never deleted: they author the audit log.
         </div>
-      </div>
+      </Frame>
 
       {dialog?.type === 'roles' && (
         <ActionDialog
@@ -224,7 +231,7 @@ export default function AccountsTable({
           submit="Save roles"
           notePlaceholder="Why the roles change"
           hidden={{ id: String(dialog.account.id) }}
-          action={saveRolesAction}
+          action={setRolesAction}
           onDone={close}
           onCancel={close}
         >
@@ -265,7 +272,7 @@ export default function AccountsTable({
           submit="Rotate secret"
           notePlaceholder="Why the secret is replaced"
           hidden={{ id: String(dialog.account.id) }}
-          action={rotateAction}
+          action={rotateSecretAction}
           onDone={rotated}
           onCancel={close}
         >

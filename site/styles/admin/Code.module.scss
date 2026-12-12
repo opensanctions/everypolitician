@@ -4,8 +4,3 @@
   @include code-font;
   font-size: px-to-rem($type-mono-size);
 }
-
-.none {
-  font-style: italic;
-  color: $fg-subtle;
-}

@@ -1,14 +1,17 @@
 import BodiesTable from '@/components/admin/BodiesTable';
+import EmptyState from '@/components/admin/EmptyState';
+import Frame from '@/components/admin/Frame';
 import Pager from '@/components/admin/Pager';
+import { territoryHref } from '@/lib/admin/paths';
 import {
+  PAGE_SIZE,
   offset as readOffset,
-  viewHref,
+  offsetHref,
   type SearchValue,
 } from '@/lib/admin/view';
-import { PAGE_SIZE, listBodies } from '@/lib/cadre/bodies';
+import { listBodies } from '@/lib/cadre/bodies';
 import { labelsFor } from '@/lib/cadre/labels';
-import { TERRITORIES_PATH, loadTerritory } from '@/lib/cadre/territories';
-import styles from '@/styles/admin/DetailPage.module.scss';
+import { loadTerritory } from '@/lib/cadre/territories';
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -21,26 +24,25 @@ export default async function TerritoryBodiesPage({
 }: Props) {
   const loaded = await loadTerritory((await params).id);
   if ('refused' in loaded) return null;
-  const { territory } = loaded;
+  const territory = loaded.item;
   const offset = readOffset((await searchParams).offset);
   const page = await listBodies({ territory: territory.id, offset });
   const labels = await labelsFor({
     bodies: page.results.map((b) => b.parent_id),
   });
-  const base = `${TERRITORIES_PATH}${territory.id}/bodies/`;
 
   return (
-    <div className={styles.frame}>
+    <Frame>
       <BodiesTable bodies={page.results} parents={labels.bodies} />
       {page.results.length === 0 && (
-        <p className={styles.empty}>No bodies in this territory.</p>
+        <EmptyState title="No bodies in this territory." />
       )}
       <Pager
         offset={offset}
         limit={PAGE_SIZE}
         total={page.total}
-        hrefFor={(next) => viewHref(base, { offset: next || undefined })}
+        hrefFor={offsetHref(`${territoryHref(territory.id)}bodies/`)}
       />
-    </div>
+    </Frame>
   );
 }

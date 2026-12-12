@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 import NavLink from '@/components/admin/NavLink';
 import RegimesMenu from '@/components/admin/RegimesMenu';
-import { ADMIN, canRead } from '@/lib/cadre/roles';
+import { canRead, isAdmin } from '@/lib/cadre/roles';
 import type { Account, Regime } from '@/lib/cadre/types';
 import styles from '@/styles/admin/AppBar.module.scss';
 
@@ -34,7 +34,7 @@ export default function AppBar({
           <NavLink href="/admin/territories/">Territories</NavLink>
         )}
         {regimes.length > 0 && <RegimesMenu regimes={regimes} />}
-        {me?.roles.includes(ADMIN) && (
+        {me && isAdmin(me) && (
           <NavLink href="/admin/accounts/">Accounts</NavLink>
         )}
       </nav>

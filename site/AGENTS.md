@@ -57,6 +57,35 @@ comments of `styles/admin/variables.scss`:
 - Status is a word first; colour marks only the exception, never a healthy state.
 - Nothing casts a shadow at rest, and nothing is larger than the view's one title.
 
+Admin kit (`components/admin/`). Screens are written out of small parts that each
+render one kind of thing; props are values, never other components. No screen styles
+a stamp, code, number, status or missing value itself.
+
+- Values: `Stamp` (a time), `Num` (a count, grouped), `Code` (an identifier, never
+  wrapping), `Missing` ("none", "unknown", "top level"), `StatusText` (muted while
+  active), `Population`, `AccountId` (`#id`), `TerritoryName` / `TerritoryLink`,
+  `PositionTypeName`, `FilterLink` (a cell that narrows the list).
+- Layout: `Frame` around a table and its pager, `DataTable` (`list` names a resource
+  per row; `log` for facts and records), `EmptyState`, `Notice` (a refusal),
+  `Toolbar`, `Fields`/`Field`, `DetailTabs`, `Pager`, `ListSearch`, `FilterPill`,
+  `FilterMenu`.
+- A list page and a detail layout are composed of these in the page file; there is no
+  screen-level wrapper component, and no column-config table.
+- Every listing pages by `PAGE_SIZE` (`lib/admin/view.ts`); a detail page's URL comes
+  from `lib/admin/paths.ts`.
+
+Function names in `lib/` follow one verb per kind of call:
+
+- `get*` one item, throws; `load*` one item for a page, returning `{item}` or
+  `{refused}` (built with `resourceLoader`); `list*` a page or all of a list;
+  `count*` a list's total; `search*` a ranked reconcile search.
+- `write*` a PATCH of the fields given; `create*` and `rotate*` as cadre names them.
+- A server action is the `lib` function's name plus `Action`, or `set<Field>Action`
+  for a one-field dialog.
+- `can*`/`is*` role predicates; `format*` a value to display text.
+- `parse*View` reads a list's URL, `<plural>Href(view)` builds it, and
+  `<singular>Href(id)` is a resource's page.
+
 ### Testing
 
 **Strategy: Behavior-focused, minimal tests**

@@ -1,8 +1,8 @@
-import { Table } from 'react-bootstrap';
-
-import { formatStamp } from '@/lib/cadre/format';
+import Code from '@/components/admin/Code';
+import DataTable from '@/components/admin/DataTable';
+import Frame from '@/components/admin/Frame';
+import Stamp from '@/components/admin/Stamp';
 import type { RecordRead } from '@/lib/cadre/types';
-import styles from '@/styles/admin/RecordsTable.module.scss';
 
 /**
  * List the records of a resource: the keys jobs address it by.
@@ -18,8 +18,8 @@ export default function RecordsTable({
   apiPath: string;
 }) {
   return (
-    <div className={styles.frame}>
-      <Table size="sm" className={styles.table}>
+    <Frame>
+      <DataTable kind="log">
         <thead>
           <tr>
             <th>Namespace</th>
@@ -32,17 +32,27 @@ export default function RecordsTable({
         <tbody>
           {records.map((record) => (
             <tr key={`${record.namespace}/${record.key}`}>
-              <td className={styles.mono}>{record.namespace}</td>
-              <td className={styles.mono}>{record.key}</td>
-              <td className={styles.stamp}>{formatStamp(record.created_at)}</td>
-              <td className={styles.stamp}>{formatStamp(record.updated_at)}</td>
-              <td className={styles.stamp}>
-                {apiPath}/r/{record.namespace}/{record.key}
+              <td>
+                <Code>{record.namespace}</Code>
+              </td>
+              <td>
+                <Code>{record.key}</Code>
+              </td>
+              <td>
+                <Stamp at={record.created_at} />
+              </td>
+              <td>
+                <Stamp at={record.updated_at} />
+              </td>
+              <td>
+                <Code>
+                  {apiPath}/r/{record.namespace}/{record.key}
+                </Code>
               </td>
             </tr>
           ))}
         </tbody>
-      </Table>
-    </div>
+      </DataTable>
+    </Frame>
   );
 }

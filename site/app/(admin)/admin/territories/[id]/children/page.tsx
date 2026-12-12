@@ -1,15 +1,17 @@
 import Link from 'next/link';
 
+import EmptyState from '@/components/admin/EmptyState';
+import Frame from '@/components/admin/Frame';
 import Pager from '@/components/admin/Pager';
 import TerritoriesTable from '@/components/admin/TerritoriesTable';
+import { territoryHref } from '@/lib/admin/paths';
 import {
+  PAGE_SIZE,
   offset as readOffset,
-  viewHref,
+  offsetHref,
   type SearchValue,
 } from '@/lib/admin/view';
 import {
-  PAGE_SIZE,
-  TERRITORIES_PATH,
   listTerritories,
   loadTerritory,
   territoriesHref,
@@ -27,11 +29,9 @@ export default async function TerritoryChildrenPage({
 }: Props) {
   const loaded = await loadTerritory((await params).id);
   if ('refused' in loaded) return null;
-  const { territory } = loaded;
+  const territory = loaded.item;
   const offset = readOffset((await searchParams).offset);
   const page = await listTerritories({ parent: [territory.id], offset });
-  const parents = new Map([[territory.id, territory]]);
-  const base = `${TERRITORIES_PATH}${territory.id}/children/`;
 
   return (
     <div className={styles.tab}>
@@ -40,22 +40,22 @@ export default async function TerritoryChildrenPage({
           Open in list
         </Link>
       </div>
-      <div className={styles.frame}>
+      <Frame>
         <TerritoriesTable
           territories={page.results}
-          parents={parents}
+          parents={new Map([[territory.id, territory]])}
           parentHref={(id) => territoriesHref({ parent: [id] })}
         />
         {page.results.length === 0 && (
-          <p className={styles.empty}>No territories below this one.</p>
+          <EmptyState title="No territories below this one." />
         )}
         <Pager
           offset={offset}
           limit={PAGE_SIZE}
           total={page.total}
-          hrefFor={(next) => viewHref(base, { offset: next || undefined })}
+          hrefFor={offsetHref(`${territoryHref(territory.id)}children/`)}
         />
-      </div>
+      </Frame>
     </div>
   );
 }

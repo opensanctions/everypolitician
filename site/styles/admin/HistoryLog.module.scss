@@ -18,10 +18,7 @@
 }
 
 .time {
-  @include code-font;
   flex: none;
-  font-size: px-to-rem($type-mono-size);
-  color: $fg-muted;
 }
 
 .what {
@@ -29,11 +26,6 @@
   flex-direction: column;
   gap: $sp-2;
   min-width: 0;
-}
-
-.actor {
-  @include code-font;
-  font-weight: $weight-strong;
 }
 
 .action {
@@ -62,9 +54,4 @@
   background: $bg-muted;
   border-radius: $radius-sm;
   font-size: px-to-rem($type-mono-sm-size);
-}
-
-.empty {
-  margin: 0;
-  color: $fg-muted;
 }

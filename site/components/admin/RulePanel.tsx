@@ -1,9 +1,12 @@
 import Link from 'next/link';
 import { Table } from 'react-bootstrap';
 
+import Code from '@/components/admin/Code';
+import Missing from '@/components/admin/Missing';
+import Num from '@/components/admin/Num';
+import { POSITIONS_PATH } from '@/lib/admin/paths';
 import { viewHref } from '@/lib/admin/view';
 import { formatLevels, formatSpan } from '@/lib/cadre/format';
-import { POSITIONS_PATH } from '@/lib/cadre/positions';
 import type { RuleRead } from '@/lib/cadre/types';
 import styles from '@/styles/admin/RulePanel.module.scss';
 
@@ -28,15 +31,15 @@ export default function RulePanel({
       aria-labelledby={`${rule.code}-title`}
     >
       <h3 id={`${rule.code}-title`} className={styles.header}>
-        <span className={styles.code}>{rule.code}</span>
+        <Code>{rule.code}</Code>
         {rule.label}
       </h3>
       <div className={styles.text}>
         {sameAs ? (
           <p className={styles.quote}>
             Same text as{' '}
-            <a href={`#${sameAs}`} className={styles.mono}>
-              {sameAs}
+            <a href={`#${sameAs}`}>
+              <Code>{sameAs}</Code>
             </a>
             .
           </p>
@@ -50,21 +53,27 @@ export default function RulePanel({
       <dl className={styles.fields}>
         <div>
           <dt>Levels</dt>
-          <dd className={styles.mono} title={rule.levels.join(', ')}>
-            {formatLevels(rule.levels)}
+          <dd>
+            <Code title={rule.levels.join(', ')}>
+              {formatLevels(rule.levels)}
+            </Code>
           </dd>
         </div>
         <div>
           <dt>Min. population</dt>
           <dd>
-            {rule.min_population === null
-              ? 'none'
-              : rule.min_population.toLocaleString('en-US')}
+            {rule.min_population === null ? (
+              <Missing>none</Missing>
+            ) : (
+              <Num value={rule.min_population} />
+            )}
           </dd>
         </div>
         <div>
           <dt>Scope</dt>
-          <dd className={styles.mono}>{rule.scope}</dd>
+          <dd>
+            <Code>{rule.scope}</Code>
+          </dd>
         </div>
         <div>
           <dt>Required after office</dt>
@@ -87,9 +96,9 @@ export default function RulePanel({
           <tbody>
             {rule.position_types.map((link) => (
               <tr key={link.type}>
-                <td className={styles.mono}>
+                <td>
                   <Link href={viewHref(POSITIONS_PATH, { type: link.type })}>
-                    {link.type}
+                    <Code>{link.type}</Code>
                   </Link>
                 </td>
                 <td>{typeLabels.get(link.type)}</td>

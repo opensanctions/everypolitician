@@ -1,8 +1,8 @@
-import Link from 'next/link';
-
+import Code from '@/components/admin/Code';
 import { Field, Fields } from '@/components/admin/Fields';
-import TerritoryName from '@/components/admin/TerritoryName';
-import { TERRITORIES_PATH } from '@/lib/cadre/territories';
+import Missing from '@/components/admin/Missing';
+import Num from '@/components/admin/Num';
+import TerritoryLink from '@/components/admin/TerritoryLink';
 import type { Regime, RuleRead, TerritoryDetail } from '@/lib/cadre/types';
 import styles from '@/styles/admin/RegimeHeader.module.scss';
 
@@ -24,12 +24,10 @@ export default function RegimeHeader({
     <div className={styles.header}>
       <Fields>
         <Field label="Code">
-          <span className={styles.mono}>{regime.code}</span>
+          <Code>{regime.code}</Code>
         </Field>
         <Field label="Issuer">
-          <Link href={`${TERRITORIES_PATH}${issuer.id}/`}>
-            <TerritoryName territory={{ ...issuer, code: issuerCode }} />
-          </Link>
+          <TerritoryLink territory={{ ...issuer, code: issuerCode }} />
         </Field>
         <Field label="Source">
           {regime.source_url ? (
@@ -43,21 +41,22 @@ export default function RegimeHeader({
               {regime.source_url.replace(/^https?:\/\/(www\.)?/, '')}
             </a>
           ) : (
-            'none'
+            <Missing>none</Missing>
           )}
         </Field>
-        <Field label="Rules">{rules.length}</Field>
-        <Field label="Position types linked">{types.size}</Field>
+        <Field label="Rules">
+          <Num value={rules.length} />
+        </Field>
+        <Field label="Position types linked">
+          <Num value={types.size} />
+        </Field>
       </Fields>
       {regime.summary && <p className={styles.summary}>{regime.summary}</p>}
       <p className={styles.scope}>
-        Scope is read against the issuer{' '}
-        <span className={styles.mono}>{issuerCode}</span>:{' '}
-        <span className={styles.mono}>domestic</span> the issuer and the
-        territories within it, <span className={styles.mono}>foreign</span> any
-        other territory, <span className={styles.mono}>io</span> international
-        and supranational bodies, <span className={styles.mono}>any</span> no
-        constraint.
+        Scope is read against the issuer <Code>{issuerCode}</Code>:{' '}
+        <Code>domestic</Code> the issuer and the territories within it,{' '}
+        <Code>foreign</Code> any other territory, <Code>io</Code> international
+        and supranational bodies, <Code>any</Code> no constraint.
       </p>
     </div>
   );

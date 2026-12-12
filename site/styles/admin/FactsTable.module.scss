@@ -1,20 +1,10 @@
 @import './variables';
 
-.frame {
-  @include table-frame;
-}
-
-.table {
-  @include admin-table;
-}
-
 .group td {
   border-top: $border-width solid $border-strong;
 }
 
 .property {
-  @include code-font;
-  font-size: px-to-rem($type-mono-size);
   color: $fg-muted;
 }
 
@@ -28,20 +18,6 @@
   color: $fg-muted;
 }
 
-.mono,
-.stamp {
-  @include code-font;
-  font-size: px-to-rem($type-mono-size);
-}
-
-.stamp,
-.muted {
-  color: $fg-muted;
-}
-
-.empty {
-  margin: 0;
-  padding: $sp-32;
-  text-align: center;
+.derived {
   color: $fg-muted;
 }

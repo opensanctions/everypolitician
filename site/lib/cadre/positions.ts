@@ -1,8 +1,8 @@
 import 'server-only';
 
-import { cache } from 'react';
-
+import { POSITIONS_PATH } from '@/lib/admin/paths';
 import {
+  PAGE_SIZE,
   among,
   ints,
   offset,
@@ -12,7 +12,7 @@ import {
   type SearchValue,
 } from '@/lib/admin/view';
 import { cadreFetch } from '@/lib/cadre/client';
-import { CadreError } from '@/lib/cadre/errors';
+import { resourceLoader } from '@/lib/cadre/load';
 import type {
   PositionDetail,
   PositionRead,
@@ -20,8 +20,6 @@ import type {
   Status,
 } from '@/lib/cadre/types';
 
-export const POSITIONS_PATH = '/admin/positions/';
-export const PAGE_SIZE = 50;
 export const STATUSES: readonly Status[] = [
   'active',
   'dissolved',
@@ -85,32 +83,10 @@ export function listPositions(
   });
 }
 
-const REFUSALS: Record<number, (id: string) => string> = {
-  403: () => 'Reading positions needs data-viewer.',
-  404: (id) => `No position ${id}.`,
-};
-
-/**
- * Load one position for its detail view, or say why it cannot be shown.
- *
- * The view's layout and its tab share one call per request. A refusal is a sentence
- * for the page, never a thrown error, so no tab renders half a position.
- */
-export const loadPosition = cache(
-  async (
-    id: string,
-  ): Promise<{ position: PositionDetail } | { refused: string }> => {
-    if (!/^\d+$/.test(id)) return { refused: REFUSALS[404](id) };
-    try {
-      return {
-        position: await cadreFetch<PositionDetail>(`/positions/${id}`),
-      };
-    } catch (error) {
-      const refusal = error instanceof CadreError && REFUSALS[error.status];
-      if (!refusal) throw error;
-      return { refused: refusal(id) };
-    }
-  },
+/** Load one position for its detail view, or say why it cannot be shown. */
+export const loadPosition = resourceLoader<PositionDetail>(
+  '/positions',
+  'position',
 );
 
 /**

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { formatNumber } from '@/lib/cadre/format';
 import styles from '@/styles/admin/Pager.module.scss';
 
 function Step({ href, label }: { href: string | null; label: string }) {
@@ -34,8 +35,8 @@ export default function Pager({
   const last = Math.min(offset + limit, total);
   const range =
     total > 0 && offset < total
-      ? `${(offset + 1).toLocaleString('en')}–${last.toLocaleString('en')} of ${total.toLocaleString('en')}`
-      : `0 of ${total.toLocaleString('en')}`;
+      ? `${formatNumber(offset + 1)}–${formatNumber(last)} of ${formatNumber(total)}`
+      : `0 of ${formatNumber(total)}`;
   return (
     <div className={styles.foot}>
       <span className={styles.range}>{range}</span>

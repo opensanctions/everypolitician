@@ -1,4 +1,6 @@
-import { formatStamp } from '@/lib/cadre/format';
+import AccountId from '@/components/admin/AccountId';
+import EmptyState from '@/components/admin/EmptyState';
+import Stamp from '@/components/admin/Stamp';
 import type { EventRead } from '@/lib/cadre/types';
 import styles from '@/styles/admin/HistoryLog.module.scss';
 
@@ -9,19 +11,17 @@ import styles from '@/styles/admin/HistoryLog.module.scss';
  * request body it sent folds out under "Show request".
  */
 export default function HistoryLog({ events }: { events: EventRead[] }) {
-  if (events.length === 0) {
-    return <p className={styles.empty}>No history.</p>;
-  }
+  if (events.length === 0) return <EmptyState title="No history." />;
   return (
     <ul className={styles.log}>
       {events.map((event) => (
         <li key={event.id} className={styles.event}>
-          <time className={styles.time} dateTime={event.created_at}>
-            {formatStamp(event.created_at)}
-          </time>
+          <span className={styles.time}>
+            <Stamp at={event.created_at} />
+          </span>
           <div className={styles.what}>
             <span>
-              <span className={styles.actor}>#{event.account_id}</span>{' '}
+              <AccountId id={event.account_id} />{' '}
               <span className={styles.action}>{event.action}</span>
             </span>
             {event.note && <span className={styles.note}>{event.note}</span>}

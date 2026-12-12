@@ -1,9 +1,14 @@
 import Link from 'next/link';
-import { Table } from 'react-bootstrap';
 
+import Code from '@/components/admin/Code';
+import DataTable from '@/components/admin/DataTable';
+import FilterLink from '@/components/admin/FilterLink';
+import Missing from '@/components/admin/Missing';
+import Population from '@/components/admin/Population';
+import Stamp from '@/components/admin/Stamp';
+import StatusText from '@/components/admin/StatusText';
 import TerritoryName from '@/components/admin/TerritoryName';
-import { formatStamp } from '@/lib/cadre/format';
-import { TERRITORIES_PATH } from '@/lib/cadre/territories';
+import { territoryHref } from '@/lib/admin/paths';
 import type { TerritoryDetail, TerritoryRead } from '@/lib/cadre/types';
 import styles from '@/styles/admin/TerritoriesTable.module.scss';
 
@@ -23,10 +28,10 @@ export default function TerritoriesTable({
   parentHref: (id: number) => string;
 }) {
   return (
-    <Table hover className={styles.table}>
+    <DataTable>
       <thead>
         <tr>
-          <th className={styles.label}>Territory</th>
+          <th>Territory</th>
           <th>Level</th>
           <th>Parent</th>
           <th className={styles.number}>Population</th>
@@ -43,49 +48,35 @@ export default function TerritoriesTable({
           return (
             <tr key={territory.id}>
               <td>
-                <Link
-                  href={`${TERRITORIES_PATH}${territory.id}/`}
-                  className={styles.name}
-                >
+                <Link href={territoryHref(territory.id)}>
                   <TerritoryName territory={territory} />
                 </Link>
               </td>
-              <td className={styles.mono}>{territory.level}</td>
+              <td>
+                <Code>{territory.level}</Code>
+              </td>
               <td>
                 {parent ? (
-                  <Link href={parentHref(parent.id)} className={styles.filter}>
+                  <FilterLink href={parentHref(parent.id)}>
                     <TerritoryName territory={parent} />
-                  </Link>
+                  </FilterLink>
                 ) : (
-                  <span className={styles.none}>top level</span>
+                  <Missing>top level</Missing>
                 )}
               </td>
               <td className={styles.number}>
-                {territory.population === null ? (
-                  <span
-                    className={styles.unknown}
-                    title="Rules with a minimum population skip a territory whose population is unknown"
-                  >
-                    unknown
-                  </span>
-                ) : (
-                  territory.population.toLocaleString('en')
-                )}
+                <Population value={territory.population} />
               </td>
-              <td
-                className={
-                  territory.status === 'active' ? styles.muted : undefined
-                }
-              >
-                {territory.status}
+              <td>
+                <StatusText status={territory.status} />
               </td>
-              <td className={styles.stamp}>
-                {formatStamp(territory.changed_at)}
+              <td>
+                <Stamp at={territory.changed_at} />
               </td>
             </tr>
           );
         })}
       </tbody>
-    </Table>
+    </DataTable>
   );
 }

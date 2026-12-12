@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import { formatNumber } from '@/lib/cadre/format';
 import styles from '@/styles/admin/DetailTabs.module.scss';
 
 /** One tab of a detail view: a route of its own under the resource's path. */
@@ -29,9 +30,7 @@ export default function DetailTabs({ tabs }: { tabs: DetailTab[] }) {
           >
             {tab.label}
             {tab.count !== undefined && (
-              <span className={styles.count}>
-                {tab.count.toLocaleString('en')}
-              </span>
+              <span className={styles.count}>{formatNumber(tab.count)}</span>
             )}
           </Link>
         );

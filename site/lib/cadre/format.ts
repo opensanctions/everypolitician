@@ -1,6 +1,7 @@
 import type { Level } from '@/lib/cadre/types';
 
-const LEVELS: Level[] = [
+/** rigour's levels of government plus `submunicipal`, from the widest down. */
+export const LEVELS: readonly Level[] = [
   'international',
   'supranational',
   'national',
@@ -54,10 +55,15 @@ export function formatStamp(iso: string): string {
 }
 
 /** Name the site a source URL is on, without its scheme or `www.`. */
-export function sourceHost(url: string): string {
+export function formatHost(url: string): string {
   try {
     return new URL(url).host.replace(/^www\./, '');
   } catch {
     return url;
   }
+}
+
+/** Show a count or amount the one way the admin writes numbers, with thousands grouped. */
+export function formatNumber(n: number): string {
+  return n.toLocaleString('en');
 }

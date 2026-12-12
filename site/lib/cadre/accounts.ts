@@ -32,7 +32,7 @@ export async function createJob(
   return cadreFetch<AccountCreated>('/accounts', { method: 'POST', body });
 }
 
-export async function updateAccount(
+export async function writeAccount(
   id: number,
   change: Pick<AccountWrite, 'roles' | 'disabled'>,
   note?: string,

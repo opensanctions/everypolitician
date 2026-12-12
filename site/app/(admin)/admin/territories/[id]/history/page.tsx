@@ -1,17 +1,17 @@
+import Frame from '@/components/admin/Frame';
 import HistoryLog from '@/components/admin/HistoryLog';
+import Notice from '@/components/admin/Notice';
 import Pager from '@/components/admin/Pager';
+import { territoryHref } from '@/lib/admin/paths';
 import {
+  PAGE_SIZE,
   offset as readOffset,
-  viewHref,
+  offsetHref,
   type SearchValue,
 } from '@/lib/admin/view';
 import { CadreError } from '@/lib/cadre/errors';
-import {
-  PAGE_SIZE,
-  TERRITORIES_PATH,
-  loadTerritory,
-  territoryHistory,
-} from '@/lib/cadre/territories';
+import { listHistory } from '@/lib/cadre/history';
+import { loadTerritory } from '@/lib/cadre/territories';
 import styles from '@/styles/admin/DetailPage.module.scss';
 
 type Props = {
@@ -25,29 +25,28 @@ export default async function TerritoryHistoryPage({
 }: Props) {
   const loaded = await loadTerritory((await params).id);
   if ('refused' in loaded) return null;
-  const { territory } = loaded;
+  const territory = loaded.item;
   const offset = readOffset((await searchParams).offset);
   let page;
   try {
-    page = await territoryHistory(territory.id, offset);
+    page = await listHistory('/territories', territory.id, offset);
   } catch (error) {
     if (!(error instanceof CadreError && error.status === 403)) throw error;
-    return <p className={styles.empty}>Reading history needs admin.</p>;
+    return <Notice>Reading history needs admin.</Notice>;
   }
-  const base = `${TERRITORIES_PATH}${territory.id}/history/`;
 
   return (
     <div className={styles.tab}>
       <HistoryLog events={page.results} />
       {page.total > PAGE_SIZE && (
-        <div className={styles.frame}>
+        <Frame>
           <Pager
             offset={offset}
             limit={PAGE_SIZE}
             total={page.total}
-            hrefFor={(next) => viewHref(base, { offset: next || undefined })}
+            hrefFor={offsetHref(`${territoryHref(territory.id)}history/`)}
           />
-        </div>
+        </Frame>
       )}
     </div>
   );

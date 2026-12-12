@@ -13,25 +13,10 @@
   color: $fg-muted;
 }
 
-.stamp {
-  @include code-font;
-  font-size: px-to-rem($type-mono-size);
-}
-
 .editable {
   display: inline-flex;
   align-items: center;
   gap: $sp-4;
-}
-
-.none {
-  color: $fg-subtle;
-}
-
-.notice {
-  margin: 0;
-  padding: $sp-16;
-  color: $fg-muted;
 }
 
 // A tab's content: an optional strip of links above its table.
@@ -45,15 +30,4 @@
   display: flex;
   justify-content: flex-end;
   font-size: $font-size-sm;
-}
-
-.frame {
-  @include table-frame;
-}
-
-.empty {
-  margin: 0;
-  padding: $sp-16;
-  color: $fg-muted;
-  text-align: center;
 }

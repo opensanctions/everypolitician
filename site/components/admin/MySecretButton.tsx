@@ -3,7 +3,7 @@
 import { useCallback, useState } from 'react';
 import { Button } from 'react-bootstrap';
 
-import { rotateMineAction } from '@/app/(admin)/admin/accounts/actions';
+import { rotateMySecretAction } from '@/app/(admin)/admin/accounts/actions';
 import ActionDialog from '@/components/admin/ActionDialog';
 import SecretDialog from '@/components/admin/SecretDialog';
 
@@ -34,7 +34,7 @@ export default function MySecretButton({ name }: { name: string }) {
           title="Create your personal secret"
           submit="Create secret"
           notePlaceholder="What the secret is for"
-          action={rotateMineAction}
+          action={rotateMySecretAction}
           onDone={made}
           onCancel={close}
         >

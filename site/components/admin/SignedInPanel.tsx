@@ -1,5 +1,7 @@
+import AccountId from '@/components/admin/AccountId';
+import Code from '@/components/admin/Code';
 import MySecretButton from '@/components/admin/MySecretButton';
-import { formatStamp } from '@/lib/cadre/format';
+import Stamp from '@/components/admin/Stamp';
 import type { Account } from '@/lib/cadre/types';
 import styles from '@/styles/admin/SignedInPanel.module.scss';
 
@@ -14,20 +16,24 @@ export default function SignedInPanel({ me }: { me: Account }) {
         <div>
           <dt>Name</dt>
           <dd>
-            {me.name} <span className={styles.id}>#{me.id}</span>
+            {me.name} <AccountId id={me.id} />
           </dd>
         </div>
         <div>
           <dt>Email</dt>
-          <dd className={styles.mono}>{me.email}</dd>
+          <dd>{me.email && <Code>{me.email}</Code>}</dd>
         </div>
         <div>
           <dt>Roles</dt>
-          <dd className={styles.mono}>{me.roles.join(', ')}</dd>
+          <dd>
+            <Code>{me.roles.join(', ')}</Code>
+          </dd>
         </div>
         <div>
           <dt>Created</dt>
-          <dd className={styles.mono}>{formatStamp(me.created_at)}</dd>
+          <dd>
+            <Stamp at={me.created_at} />
+          </dd>
         </div>
         <div>
           <dt>Personal secret</dt>

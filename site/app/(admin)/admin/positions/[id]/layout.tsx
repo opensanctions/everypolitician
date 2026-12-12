@@ -4,13 +4,18 @@ import { redirect } from 'next/navigation';
 
 import DetailTabs from '@/components/admin/DetailTabs';
 import { Field, Fields } from '@/components/admin/Fields';
+import Missing from '@/components/admin/Missing';
+import Notice from '@/components/admin/Notice';
+import Num from '@/components/admin/Num';
 import PositionTerritoryEdit from '@/components/admin/PositionTerritoryEdit';
 import PositionTypeEdit from '@/components/admin/PositionTypeEdit';
 import PositionTypeName from '@/components/admin/PositionTypeName';
-import TerritoryName from '@/components/admin/TerritoryName';
+import Stamp from '@/components/admin/Stamp';
+import StatusText from '@/components/admin/StatusText';
+import TerritoryLink from '@/components/admin/TerritoryLink';
 import Toolbar from '@/components/admin/Toolbar';
+import { POSITIONS_PATH, positionHref } from '@/lib/admin/paths';
 import { getMe } from '@/lib/cadre/accounts';
-import { formatStamp } from '@/lib/cadre/format';
 import {
   getBody,
   getTerritory,
@@ -18,14 +23,12 @@ import {
   positionTypeLabels,
 } from '@/lib/cadre/labels';
 import {
-  POSITIONS_PATH,
   loadPosition,
   positionsHref,
   parsePositionsView,
   type PositionsView,
 } from '@/lib/cadre/positions';
 import { canEditData } from '@/lib/cadre/roles';
-import { TERRITORIES_PATH } from '@/lib/cadre/territories';
 import styles from '@/styles/admin/DetailPage.module.scss';
 
 type Props = React.PropsWithChildren<{ params: Promise<{ id: string }> }>;
@@ -34,7 +37,7 @@ const PARENT = { href: POSITIONS_PATH, label: 'Positions' };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const loaded = await loadPosition((await params).id);
-  return { title: 'position' in loaded ? loaded.position.label : 'Position' };
+  return { title: 'item' in loaded ? loaded.item.label : 'Position' };
 }
 
 export default async function PositionLayout({ params, children }: Props) {
@@ -44,13 +47,13 @@ export default async function PositionLayout({ params, children }: Props) {
     return (
       <>
         <Toolbar title="Position" parent={PARENT} />
-        <p className={styles.notice}>{loaded.refused}</p>
+        <Notice>{loaded.refused}</Notice>
       </>
     );
   }
-  const { position } = loaded;
+  const position = loaded.item;
   // cadre answers a merged-away id with the survivor; show it at its own address.
-  if (String(position.id) !== id) redirect(`${POSITIONS_PATH}${position.id}/`);
+  if (String(position.id) !== id) redirect(positionHref(position.id));
 
   const [territory, body, typeLabels, types, me] = await Promise.all([
     getTerritory(position.territory_id),
@@ -64,7 +67,7 @@ export default async function PositionLayout({ params, children }: Props) {
     positionsHref({ ...parsePositionsView({}), ...change });
   const typeCode = position.position_type_code;
   const facts = Object.values(position.facts).flat().length;
-  const base = `${POSITIONS_PATH}${position.id}/`;
+  const base = positionHref(position.id);
 
   return (
     <>
@@ -74,7 +77,7 @@ export default async function PositionLayout({ params, children }: Props) {
         meta={`ep/${position.id}`}
       >
         <span className={styles.changed}>
-          changed {formatStamp(position.changed_at)}
+          changed <Stamp at={position.changed_at} />
         </span>
       </Toolbar>
       <div className={styles.header}>
@@ -104,9 +107,7 @@ export default async function PositionLayout({ params, children }: Props) {
           </Field>
           <Field label="Territory" sub={territory.level}>
             <span className={styles.editable}>
-              <Link href={`${TERRITORIES_PATH}${territory.id}/`}>
-                <TerritoryName territory={territory} />
-              </Link>
+              <TerritoryLink territory={territory} />
               {editable && (
                 <PositionTerritoryEdit
                   positionId={position.id}
@@ -125,19 +126,21 @@ export default async function PositionLayout({ params, children }: Props) {
             {body ? (
               <Link href={listed({ body: [body.id] })}>{body.label}</Link>
             ) : (
-              <span className={styles.none}>none</span>
+              <Missing>none</Missing>
             )}
           </Field>
-          <Field label="Status">{position.status}</Field>
+          <Field label="Status">
+            <StatusText status={position.status} />
+          </Field>
           <Field label="Expected size">
-            {position.expected_size ?? (
-              <span className={styles.none}>unknown</span>
+            {position.expected_size === null ? (
+              <Missing>unknown</Missing>
+            ) : (
+              <Num value={position.expected_size} />
             )}
           </Field>
           <Field label="Created">
-            <span className={styles.stamp}>
-              {formatStamp(position.created_at)}
-            </span>
+            <Stamp at={position.created_at} />
           </Field>
         </Fields>
       </div>

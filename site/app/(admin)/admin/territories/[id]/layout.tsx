@@ -1,17 +1,22 @@
 import { Metadata } from 'next';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
+import Code from '@/components/admin/Code';
 import DetailTabs from '@/components/admin/DetailTabs';
 import { Field, Fields } from '@/components/admin/Fields';
-import TerritoryName from '@/components/admin/TerritoryName';
+import Missing from '@/components/admin/Missing';
+import Notice from '@/components/admin/Notice';
+import Population from '@/components/admin/Population';
+import Stamp from '@/components/admin/Stamp';
+import StatusText from '@/components/admin/StatusText';
+import TerritoryLink from '@/components/admin/TerritoryLink';
 import Toolbar from '@/components/admin/Toolbar';
+import { TERRITORIES_PATH, territoryHref } from '@/lib/admin/paths';
 import { getMe } from '@/lib/cadre/accounts';
-import { countOf } from '@/lib/cadre/client';
-import { formatStamp } from '@/lib/cadre/format';
+import { countAll } from '@/lib/cadre/client';
 import { getTerritory } from '@/lib/cadre/labels';
-import { ADMIN } from '@/lib/cadre/roles';
-import { TERRITORIES_PATH, loadTerritory } from '@/lib/cadre/territories';
+import { isAdmin } from '@/lib/cadre/roles';
+import { loadTerritory } from '@/lib/cadre/territories';
 import styles from '@/styles/admin/DetailPage.module.scss';
 
 type Props = React.PropsWithChildren<{ params: Promise<{ id: string }> }>;
@@ -20,9 +25,7 @@ const PARENT = { href: TERRITORIES_PATH, label: 'Territories' };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const loaded = await loadTerritory((await params).id);
-  return {
-    title: 'territory' in loaded ? loaded.territory.label : 'Territory',
-  };
+  return { title: 'item' in loaded ? loaded.item.label : 'Territory' };
 }
 
 export default async function TerritoryLayout({ params, children }: Props) {
@@ -32,27 +35,24 @@ export default async function TerritoryLayout({ params, children }: Props) {
     return (
       <>
         <Toolbar title="Territory" parent={PARENT} />
-        <p className={styles.notice}>{loaded.refused}</p>
+        <Notice>{loaded.refused}</Notice>
       </>
     );
   }
-  const { territory } = loaded;
+  const territory = loaded.item;
   // cadre answers a merged-away id with the survivor; show it at its own address.
-  if (String(territory.id) !== id) {
-    redirect(`${TERRITORIES_PATH}${territory.id}/`);
-  }
+  if (String(territory.id) !== id) redirect(territoryHref(territory.id));
 
   const me = await getMe();
-  const admin = me.roles.includes(ADMIN);
-  const [parent, children_, positions, bodies, history] = await Promise.all([
+  const [parent, childCount, positions, bodies, history] = await Promise.all([
     territory.parent_id === null ? null : getTerritory(territory.parent_id),
-    countOf('/territories', { parent: territory.id }),
-    countOf('/positions', { territory: territory.id }),
-    countOf('/bodies', { territory: territory.id }),
-    admin ? countOf(`/territories/${territory.id}/history`) : null,
+    countAll('/territories', { parent: territory.id }),
+    countAll('/positions', { territory: territory.id }),
+    countAll('/bodies', { territory: territory.id }),
+    isAdmin(me) ? countAll(`/territories/${territory.id}/history`) : null,
   ]);
   const facts = Object.values(territory.facts).flat().length;
-  const base = `${TERRITORIES_PATH}${territory.id}/`;
+  const base = territoryHref(territory.id);
 
   return (
     <>
@@ -62,50 +62,46 @@ export default async function TerritoryLayout({ params, children }: Props) {
         meta={`ep/${territory.id}`}
       >
         <span className={styles.changed}>
-          changed {formatStamp(territory.changed_at)}
+          changed <Stamp at={territory.changed_at} />
         </span>
       </Toolbar>
       <div className={styles.header}>
         <Fields>
           <Field label="Code">
             {territory.code ? (
-              <span className={styles.stamp}>{territory.code}</span>
+              <Code>{territory.code}</Code>
             ) : (
-              <span className={styles.none}>none</span>
+              <Missing>none</Missing>
             )}
           </Field>
           <Field
             label="Level"
             sub={territory.is_country ? 'country' : undefined}
           >
-            <span className={styles.stamp}>{territory.level}</span>
+            <Code>{territory.level}</Code>
           </Field>
           <Field label="Parent">
             {parent ? (
-              <Link href={`${TERRITORIES_PATH}${parent.id}/`}>
-                <TerritoryName territory={parent} />
-              </Link>
+              <TerritoryLink territory={parent} />
             ) : (
-              <span className={styles.none}>top level</span>
+              <Missing>top level</Missing>
             )}
           </Field>
           <Field label="Population">
-            {territory.population?.toLocaleString('en') ?? (
-              <span className={styles.none}>unknown</span>
-            )}
+            <Population value={territory.population} />
           </Field>
-          <Field label="Status">{territory.status}</Field>
+          <Field label="Status">
+            <StatusText status={territory.status} />
+          </Field>
           <Field label="Created">
-            <span className={styles.stamp}>
-              {formatStamp(territory.created_at)}
-            </span>
+            <Stamp at={territory.created_at} />
           </Field>
         </Fields>
       </div>
       <DetailTabs
         tabs={[
           { label: 'Facts', href: base, count: facts },
-          { label: 'Children', href: `${base}children/`, count: children_ },
+          { label: 'Children', href: `${base}children/`, count: childCount },
           { label: 'Positions', href: `${base}positions/`, count: positions },
           { label: 'Bodies', href: `${base}bodies/`, count: bodies },
           {

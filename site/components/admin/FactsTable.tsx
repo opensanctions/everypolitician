@@ -1,6 +1,10 @@
-import { Table } from 'react-bootstrap';
-
-import { formatStamp, sourceHost } from '@/lib/cadre/format';
+import AccountId from '@/components/admin/AccountId';
+import Code from '@/components/admin/Code';
+import DataTable from '@/components/admin/DataTable';
+import EmptyState from '@/components/admin/EmptyState';
+import Frame from '@/components/admin/Frame';
+import Stamp from '@/components/admin/Stamp';
+import { formatHost } from '@/lib/cadre/format';
 import type { FactRead, FactsRead } from '@/lib/cadre/types';
 import styles from '@/styles/admin/FactsTable.module.scss';
 
@@ -20,16 +24,16 @@ function FactRow({
       : null;
   return (
     <tr className={first ? styles.group : undefined}>
-      <td className={styles.property}>{first ? property : ''}</td>
+      <td className={styles.property}>{first && <Code>{property}</Code>}</td>
       <td className={deprecated ? styles.deprecated : undefined}>
         {fact.value}
         {sentAs && <div className={styles.sentAs}>sent as {sentAs}</div>}
       </td>
-      <td className={styles.mono}>{fact.lang}</td>
-      <td className={fact.rank === 'derived' ? styles.muted : undefined}>
+      <td>{fact.lang && <Code>{fact.lang}</Code>}</td>
+      <td className={fact.rank === 'derived' ? styles.derived : undefined}>
         {fact.rank}
       </td>
-      <td className={styles.mono}>
+      <td>
         {fact.source_url && (
           <a
             href={fact.source_url}
@@ -37,17 +41,16 @@ function FactRow({
             rel="noopener noreferrer"
             title={fact.source_url}
           >
-            {sourceHost(fact.source_url)}
+            <Code>{formatHost(fact.source_url)}</Code>
           </a>
         )}
       </td>
-      <td
-        className={styles.mono}
-        title={`On the record ${fact.namespace}/${fact.key}`}
-      >
-        #{fact.author}
+      <td title={`On the record ${fact.namespace}/${fact.key}`}>
+        <AccountId id={fact.author} />
       </td>
-      <td className={styles.stamp}>{formatStamp(fact.updated_at)}</td>
+      <td>
+        <Stamp at={fact.updated_at} />
+      </td>
     </tr>
   );
 }
@@ -61,12 +64,10 @@ function FactRow({
  */
 export default function FactsTable({ facts }: { facts: FactsRead }) {
   const groups = Object.entries(facts).filter(([, values]) => values.length);
-  if (groups.length === 0) {
-    return <p className={styles.empty}>No facts.</p>;
-  }
+  if (groups.length === 0) return <EmptyState title="No facts." />;
   return (
-    <div className={styles.frame}>
-      <Table size="sm" className={styles.table}>
+    <Frame>
+      <DataTable kind="log">
         <thead>
           <tr>
             <th>Property</th>
@@ -90,7 +91,7 @@ export default function FactsTable({ facts }: { facts: FactsRead }) {
             )),
           )}
         </tbody>
-      </Table>
-    </div>
+      </DataTable>
+    </Frame>
   );
 }

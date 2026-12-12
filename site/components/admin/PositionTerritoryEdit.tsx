@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import {
-  findTerritoriesAction,
+  searchTerritoriesAction,
   setPositionTerritoryAction,
   type TerritoryOption,
 } from '@/app/(admin)/admin/positions/[id]/actions';
@@ -30,7 +30,7 @@ function TerritoryDialog({
     // An answer to an older query, arriving late, must not replace a newer one.
     let stale = false;
     const timer = setTimeout(async () => {
-      const hits = await findTerritoriesAction(q);
+      const hits = await searchTerritoriesAction(q);
       if (!stale) setFound({ q, hits });
     }, DEBOUNCE_MS);
     return () => {

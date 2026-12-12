@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 
+import Notice from '@/components/admin/Notice';
 import RegimeHeader from '@/components/admin/RegimeHeader';
 import RulePanel from '@/components/admin/RulePanel';
 import RuleToc from '@/components/admin/RuleToc';
@@ -43,7 +44,7 @@ export default async function RegimePage({ params }: Props) {
     return (
       <>
         <Toolbar title="Regimes" />
-        <p className={styles.notice}>{refusal(code)}</p>
+        <Notice>{refusal(code)}</Notice>
       </>
     );
   }

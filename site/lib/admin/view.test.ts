@@ -4,6 +4,7 @@ import {
   among,
   ints,
   offset,
+  offsetHref,
   text,
   texts,
   viewHref,
@@ -50,5 +51,12 @@ describe('view', () => {
       'active',
     ]);
     expect(among(undefined, statuses)).toEqual([]);
+  });
+
+  it.each<[number, string]>([
+    [0, '/admin/territories/4/children/'],
+    [20, '/admin/territories/4/children/?offset=20'],
+  ])('pages a tab to offset %d at %s', (at, href) => {
+    expect(offsetHref('/admin/territories/4/children/')(at)).toBe(href);
   });
 });

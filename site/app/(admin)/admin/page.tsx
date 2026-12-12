@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 
-import { POSITIONS_PATH } from '@/lib/cadre/positions';
+import { POSITIONS_PATH } from '@/lib/admin/paths';
 
 export default function AdminHome() {
   redirect(POSITIONS_PATH);

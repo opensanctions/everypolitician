@@ -1,21 +1,18 @@
 import Link from 'next/link';
-import { Table } from 'react-bootstrap';
 
+import DataTable from '@/components/admin/DataTable';
+import FilterLink from '@/components/admin/FilterLink';
 import PositionTypeName from '@/components/admin/PositionTypeName';
-import TerritoryName from '@/components/admin/TerritoryName';
-import { formatStamp } from '@/lib/cadre/format';
-import {
-  POSITIONS_PATH,
-  positionsHref,
-  type PositionsView,
-} from '@/lib/cadre/positions';
-import { TERRITORIES_PATH } from '@/lib/cadre/territories';
+import Stamp from '@/components/admin/Stamp';
+import StatusText from '@/components/admin/StatusText';
+import TerritoryLink from '@/components/admin/TerritoryLink';
+import { positionHref } from '@/lib/admin/paths';
+import { positionsHref, type PositionsView } from '@/lib/cadre/positions';
 import type {
   BodyDetail,
   PositionRead,
   TerritoryDetail,
 } from '@/lib/cadre/types';
-import styles from '@/styles/admin/PositionsTable.module.scss';
 
 /**
  * List one page of positions with their type, territory, body and status.
@@ -37,10 +34,10 @@ export default function PositionsTable({
   bodies: Map<number, BodyDetail>;
 }) {
   return (
-    <Table hover className={styles.table}>
+    <DataTable>
       <thead>
         <tr>
-          <th className={styles.label}>Position</th>
+          <th>Position</th>
           <th>Type</th>
           <th>Territory</th>
           <th>Body</th>
@@ -55,61 +52,42 @@ export default function PositionsTable({
             position.body_id === null
               ? undefined
               : bodies.get(position.body_id);
+          const type = position.position_type_code;
           return (
             <tr key={position.id}>
               <td>
-                <Link
-                  href={`${POSITIONS_PATH}${position.id}/`}
-                  className={styles.name}
-                >
-                  {position.label}
-                </Link>
+                <Link href={positionHref(position.id)}>{position.label}</Link>
               </td>
               <td>
                 <PositionTypeName
-                  code={position.position_type_code}
-                  label={
-                    position.position_type_code === null
-                      ? undefined
-                      : typeLabels.get(position.position_type_code)
-                  }
+                  code={type}
+                  label={type === null ? undefined : typeLabels.get(type)}
                 />
               </td>
-              <td>
-                {territory && (
-                  <Link href={`${TERRITORIES_PATH}${territory.id}/`}>
-                    <TerritoryName territory={territory} />
-                  </Link>
-                )}
-              </td>
+              <td>{territory && <TerritoryLink territory={territory} />}</td>
               <td>
                 {body && (
-                  <Link
+                  <FilterLink
                     href={positionsHref({
                       ...view,
                       body: [body.id],
                       offset: 0,
                     })}
-                    className={styles.filter}
                   >
                     {body.label}
-                  </Link>
+                  </FilterLink>
                 )}
               </td>
-              <td
-                className={
-                  position.status === 'active' ? styles.muted : undefined
-                }
-              >
-                {position.status}
+              <td>
+                <StatusText status={position.status} />
               </td>
-              <td className={styles.stamp}>
-                {formatStamp(position.changed_at)}
+              <td>
+                <Stamp at={position.changed_at} />
               </td>
             </tr>
           );
         })}
       </tbody>
-    </Table>
+    </DataTable>
   );
 }
