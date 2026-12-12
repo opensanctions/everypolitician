@@ -83,9 +83,11 @@ async def sign_in_user(conn: AsyncConnection, email: str) -> Account:
     account = await get_account_by_email(conn, email)
     if account is None:
         role = DATA_VIEWER if await has_admin(conn, enabled_only=False) else ADMIN
+        # An IAP assertion carries no name, only an email.
+        name = email.split("@", 1)[0]
         stmt = (
             insert(account_table)
-            .values(kind=AccountKind.user.value, name=email, email=email, roles=[role])
+            .values(kind=AccountKind.user.value, name=name, email=email, roles=[role])
             .returning(account_table)
         )
         account = Account(**(await conn.execute(stmt)).one()._mapping)

@@ -89,7 +89,7 @@ async def test_a_secret_or_an_iap_assertion_names_the_account(
     assert again.json() == first.json()
     user = await get_account_by_email(conn, "ada@example.org")
     assert user is not None and user.id == first.json()
-    assert user.kind == "user" and user.name == "ada@example.org"
+    assert user.kind == "user" and user.name == "ada"
 
 
 @pytest.mark.asyncio
