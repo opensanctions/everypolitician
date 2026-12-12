@@ -1,0 +1,42 @@
+@import './variables';
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: $sp-8;
+  padding: $sp-12 $sp-16;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $sp-8;
+}
+
+.list {
+  padding: 0 $sp-16 $sp-16;
+}
+
+.frame {
+  @include table-frame;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $sp-4;
+  padding: $sp-32;
+  color: $fg-muted;
+
+  strong {
+    color: $fg;
+  }
+}
+
+.notice {
+  margin: 0;
+  padding: $sp-16;
+  color: $fg-muted;
+}

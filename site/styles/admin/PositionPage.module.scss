@@ -1,0 +1,29 @@
+@import './variables';
+
+.header {
+  padding: $sp-16;
+}
+
+.body {
+  padding: $sp-12 $sp-16 $sp-16;
+}
+
+.changed {
+  font-size: $font-size-sm;
+  color: $fg-muted;
+}
+
+.stamp {
+  @include code-font;
+  font-size: px-to-rem($type-mono-size);
+}
+
+.none {
+  color: $fg-subtle;
+}
+
+.notice {
+  margin: 0;
+  padding: $sp-16;
+  color: $fg-muted;
+}

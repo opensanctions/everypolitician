@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import AppBar from '@/components/admin/AppBar';
@@ -8,13 +8,14 @@ vi.mock('next/navigation', () => ({ usePathname: () => '/admin/' }));
 
 describe('AppBar', () => {
   it.each([
-    [['admin'], true],
-    [['data-viewer'], false],
-    [['policy-editor'], false],
-  ])('offers Accounts only to admin (%s)', (roles, offered) => {
+    [['admin'], ['Positions', 'Accounts']],
+    [['data-viewer'], ['Positions']],
+    [['policy-editor'], []],
+  ])('offers each section to the roles that read it (%s)', (roles, offered) => {
     render(<AppBar me={{ ...accounts[0], roles }} regimes={regimes} />);
-    const link = screen.queryByRole('link', { name: 'Accounts' });
-    expect(link !== null).toBe(offered);
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    const links = within(nav).queryAllByRole('link');
+    expect(links.map((link) => link.textContent)).toEqual(offered);
   });
 
   it('offers Regimes when the layout passes the regimes', () => {
