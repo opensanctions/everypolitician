@@ -1,0 +1,54 @@
+import Link from 'next/link';
+
+import EmptyState from '@/components/admin/EmptyState';
+import Frame from '@/components/admin/Frame';
+import Pager from '@/components/admin/Pager';
+import PersonsTable from '@/components/admin/PersonsTable';
+import { territoryHref } from '@/lib/admin/paths';
+import {
+  PAGE_SIZE,
+  offset as readOffset,
+  offsetHref,
+  type SearchValue,
+} from '@/lib/admin/view';
+import { listPersons, personsHref } from '@/lib/cadre/persons';
+import { loadTerritory } from '@/lib/cadre/territories';
+import styles from '@/styles/admin/DetailPage.module.scss';
+
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, SearchValue>>;
+};
+
+export default async function TerritoryPeoplePage({
+  params,
+  searchParams,
+}: Props) {
+  const loaded = await loadTerritory((await params).id);
+  if ('refused' in loaded) return null;
+  const territory = loaded.item;
+  const offset = readOffset((await searchParams).offset);
+  const page = await listPersons({ territory: [territory.id], offset });
+
+  return (
+    <div className={styles.tab}>
+      <div className={styles.strip}>
+        <Link href={personsHref({ territory: [territory.id] })}>
+          Open in People
+        </Link>
+      </div>
+      <Frame>
+        <PersonsTable persons={page.results} />
+        {page.results.length === 0 && (
+          <EmptyState title="No one held office here or below." />
+        )}
+        <Pager
+          offset={offset}
+          limit={PAGE_SIZE}
+          total={page.total}
+          hrefFor={offsetHref(`${territoryHref(territory.id)}people/`)}
+        />
+      </Frame>
+    </div>
+  );
+}

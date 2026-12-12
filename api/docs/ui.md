@@ -61,7 +61,8 @@ Screens
   clears it, and links it to another territory from the header; each is a dialog
   that picks from a search and writes through the position's `ep` record.
 - People (`/admin/people`): any account that reads data searches persons by name,
-  record key or a position they held, and opens one to see their status, dates, facts,
+  record key or a position they held, filters them by status and by a territory
+  they held office in or below (reached from a territory's People tab), and opens one to see their status, dates, facts,
   tenures with the positions held and where, and records; admin also sees history. A
   restricted person's details are withheld from anyone but admin, who decides on
   removals. Read-only.

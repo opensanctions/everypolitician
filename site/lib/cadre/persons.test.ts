@@ -9,6 +9,10 @@ describe('persons view', () => {
     [{ q: ' merkel ', offset: '0' }, '/admin/people/?q=merkel'],
     [{ q: ['Q567', 'x'], offset: '20' }, '/admin/people/?q=Q567&offset=20'],
     [{ offset: 'next' }, '/admin/people/'],
+    [
+      { status: ['lapsed', 'gone'], territory: ['190', 'x'] },
+      '/admin/people/?status=lapsed&territory=190',
+    ],
   ])('reads %o from the URL and links it back as %s', (params, href) => {
     expect(personsHref(parsePersonsView(params))).toBe(href);
   });

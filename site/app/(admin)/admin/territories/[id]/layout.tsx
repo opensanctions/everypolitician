@@ -44,13 +44,15 @@ export default async function TerritoryLayout({ params, children }: Props) {
   if (String(territory.id) !== id) redirect(territoryHref(territory.id));
 
   const me = await getMe();
-  const [parent, childCount, positions, bodies, history] = await Promise.all([
-    territory.parent_id === null ? null : getTerritory(territory.parent_id),
-    countAll('/territories', { parent: territory.id }),
-    countAll('/positions', { territory: territory.id }),
-    countAll('/bodies', { territory: territory.id }),
-    isAdmin(me) ? countAll(`/territories/${territory.id}/history`) : null,
-  ]);
+  const [parent, childCount, positions, people, bodies, history] =
+    await Promise.all([
+      territory.parent_id === null ? null : getTerritory(territory.parent_id),
+      countAll('/territories', { parent: territory.id }),
+      countAll('/positions', { territory: territory.id }),
+      countAll('/persons', { territory: territory.id }),
+      countAll('/bodies', { territory: territory.id }),
+      isAdmin(me) ? countAll(`/territories/${territory.id}/history`) : null,
+    ]);
   const facts = Object.values(territory.facts).flat().length;
   const base = territoryHref(territory.id);
 
@@ -103,6 +105,7 @@ export default async function TerritoryLayout({ params, children }: Props) {
           { label: 'Facts', href: base, count: facts },
           { label: 'Children', href: `${base}children/`, count: childCount },
           { label: 'Positions', href: `${base}positions/`, count: positions },
+          { label: 'People', href: `${base}people/`, count: people },
           { label: 'Bodies', href: `${base}bodies/`, count: bodies },
           {
             label: 'Records',
