@@ -141,6 +141,13 @@ export const positionFacts: FactsRead = {
     }),
     fact(3, 'MdB', { rank: 'deprecated' }),
   ],
-  country: [fact(4, 'de', { rank: 'derived', namespace: 'ep', key: '1204' })],
+  country: [
+    fact(4, 'de', {
+      rank: 'derived',
+      namespace: 'ep',
+      key: '1204',
+      original_value: 'territory:190',
+    }),
+  ],
   alias: [],
 };

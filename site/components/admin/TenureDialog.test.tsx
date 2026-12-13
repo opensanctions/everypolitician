@@ -50,6 +50,7 @@ const VIEW: TenureView = {
     label: 'Member of the Bundestag',
   } as PositionDetail,
   authors: {},
+  values: { types: {}, territories: {} },
   edit: {
     me: 1,
     properties: [

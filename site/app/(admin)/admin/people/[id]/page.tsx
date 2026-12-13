@@ -1,7 +1,11 @@
 import FactsAdd from '@/components/admin/FactsAdd';
 import FactsTable from '@/components/admin/FactsTable';
 import { getMe, listAccountNames } from '@/lib/cadre/accounts';
-import { listLanguages, listProperties } from '@/lib/cadre/facts';
+import {
+  listLanguages,
+  listProperties,
+  loadFactValues,
+} from '@/lib/cadre/facts';
 import { loadPerson } from '@/lib/cadre/persons';
 import { canEditData, isAdmin } from '@/lib/cadre/roles';
 import styles from '@/styles/admin/DetailPage.module.scss';
@@ -12,13 +16,17 @@ export default async function PersonFactsPage({ params }: Props) {
   const loaded = await loadPerson((await params).id);
   if ('refused' in loaded) return null;
   const { item } = loaded;
-  const [me, authors] = await Promise.all([getMe(), listAccountNames()]);
+  const [me, authors, values] = await Promise.all([
+    getMe(),
+    listAccountNames(),
+    loadFactValues('person', item.facts),
+  ]);
   // A restricted person's facts are withheld from all but admin, and a suppressed
   // person takes no writes at all.
   const withheld = item.status === 'restricted' && !isAdmin(me);
   const suppressed = item.status === 'suppressed';
   if (!canEditData(me) || withheld || suppressed) {
-    return <FactsTable facts={item.facts} authors={authors} />;
+    return <FactsTable facts={item.facts} authors={authors} values={values} />;
   }
   const [properties, languages] = await Promise.all([
     listProperties('person'),
@@ -38,6 +46,7 @@ export default async function PersonFactsPage({ params }: Props) {
       <FactsTable
         facts={item.facts}
         authors={authors}
+        values={values}
         edit={
           // cadre keeps a restricted person's facts: none may be retired.
           item.status === 'restricted'

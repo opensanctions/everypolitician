@@ -68,7 +68,9 @@ a stamp, code, number, status or missing value itself.
   `PartialDate` (a year, month or day; null says `missing`), `Code`
   (an identifier, never wrapping), `Missing` ("none", "unknown", "top level"),
   `StatusText` (muted in its healthy state), `Picked` (after a value cadre picks
-  from facts, saying from which), `Id` (`#id`), `AccountName` (an author,
+  from facts, saying from which), `FactValue` (a fact's value by its property's
+  type: a URL as a link, a country as its territory), `ExternalLink` (a URL outside
+  the admin, in a new tab), `Id` (`#id`), `AccountName` (an author,
   `#id` when its name is unknown), `TerritoryName` /
   `TerritoryLink`, `PositionLink`, `PersonLink`, `PositionTypeName`, `FilterLink` (a cell that narrows the list).
   An absent value is always `Missing`, never a warning colour.

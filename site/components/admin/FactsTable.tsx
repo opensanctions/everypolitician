@@ -2,10 +2,12 @@ import AccountName from '@/components/admin/AccountName';
 import Code from '@/components/admin/Code';
 import DataTable from '@/components/admin/DataTable';
 import EmptyState from '@/components/admin/EmptyState';
+import ExternalLink from '@/components/admin/ExternalLink';
 import FactRemove from '@/components/admin/FactRemove';
+import FactValue from '@/components/admin/FactValue';
 import Frame from '@/components/admin/Frame';
 import Stamp from '@/components/admin/Stamp';
-import type { FactResource } from '@/lib/cadre/facts';
+import type { FactResource, FactValues } from '@/lib/cadre/facts';
 import { formatHost } from '@/lib/cadre/format';
 import type { FactRead, FactsRead } from '@/lib/cadre/types';
 import styles from '@/styles/admin/FactsTable.module.scss';
@@ -22,16 +24,18 @@ function FactRow({
   fact,
   first,
   author,
+  values,
   edit,
 }: {
   property: string;
   fact: FactRead;
   first: boolean;
   author: string | undefined;
+  values: FactValues;
   edit?: FactsEdit;
 }) {
   const deprecated = fact.rank === 'deprecated';
-  const sentAs =
+  const verbatim =
     fact.original_value !== null && fact.original_value !== fact.value
       ? fact.original_value
       : null;
@@ -39,8 +43,16 @@ function FactRow({
     <tr className={first ? styles.group : undefined}>
       <td className={styles.property}>{first && <Code>{property}</Code>}</td>
       <td className={deprecated ? styles.deprecated : undefined}>
-        {fact.value}
-        {sentAs && <div className={styles.sentAs}>sent as {sentAs}</div>}
+        <FactValue
+          value={fact.value}
+          type={values.types[property]}
+          territories={values.territories}
+        />
+        {verbatim && (
+          <div className={styles.verbatim}>
+            {fact.rank === 'derived' ? 'derived from' : 'verbatim'}: {verbatim}
+          </div>
+        )}
       </td>
       <td>{fact.lang && <Code>{fact.lang}</Code>}</td>
       <td className={fact.rank === 'derived' ? styles.derived : undefined}>
@@ -48,14 +60,9 @@ function FactRow({
       </td>
       <td>
         {fact.source_url && (
-          <a
-            href={fact.source_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            title={fact.source_url}
-          >
+          <ExternalLink href={fact.source_url}>
             <Code>{formatHost(fact.source_url)}</Code>
-          </a>
+          </ExternalLink>
         )}
       </td>
       <td title={`On the record ${fact.namespace}/${fact.key}`}>
@@ -87,19 +94,22 @@ function FactRow({
  * Each row shows where the value came from and who wrote it: its rank, source and
  * author. A deprecated value, known to be false, is struck through; a derived one is
  * cadre's own, following from other data. With `edit`, each row but a derived one
- * can be retired or deprecated.
+ * can be retired or deprecated. Values show by their property's type, from
+ * `loadFactValues`.
  */
 export default function FactsTable({
   facts,
   authors,
+  values,
   edit,
 }: {
   facts: FactsRead;
   /** Account names by id, from `listAccountNames`. */
   authors: Record<number, string>;
+  values: FactValues;
   edit?: FactsEdit;
 }) {
-  const groups = Object.entries(facts).filter(([, values]) => values.length);
+  const groups = Object.entries(facts).filter(([, group]) => group.length);
   if (groups.length === 0) return <EmptyState title="No facts." />;
   return (
     <Frame>
@@ -121,14 +131,15 @@ export default function FactsTable({
           </tr>
         </thead>
         <tbody>
-          {groups.flatMap(([property, values]) =>
-            values.map((fact, i) => (
+          {groups.flatMap(([property, group]) =>
+            group.map((fact, i) => (
               <FactRow
                 key={fact.id}
                 property={property}
                 fact={fact}
                 first={i === 0}
                 author={authors[fact.author]}
+                values={values}
                 edit={edit}
               />
             )),

@@ -5,7 +5,12 @@ import { randomUUID } from 'node:crypto';
 import { PAGE_SIZE } from '@/lib/admin/view';
 import { getMe, listAccountNames } from '@/lib/cadre/accounts';
 import { cadreFetch } from '@/lib/cadre/client';
-import { listLanguages, listProperties } from '@/lib/cadre/facts';
+import {
+  listLanguages,
+  listProperties,
+  loadFactValues,
+  type FactValues,
+} from '@/lib/cadre/facts';
 import { labelsFor } from '@/lib/cadre/labels';
 import { resourceLoader } from '@/lib/cadre/load';
 import { canEditData } from '@/lib/cadre/roles';
@@ -73,6 +78,7 @@ export type TenureView = {
   position?: PositionDetail;
   /** Account names by id, for the facts' authors. */
   authors: Record<number, string>;
+  values: FactValues;
   /** For a data editor: who they are, and what the add form offers. */
   edit: {
     me: number;
@@ -101,14 +107,12 @@ export async function loadTenureView(id: string): Promise<TenureView | null> {
     getMe(),
     listAccountNames(),
   ]);
-  let edit: TenureView['edit'] = null;
-  if (canEditData(me)) {
-    const [properties, languages] = await Promise.all([
-      listProperties('tenure'),
-      listLanguages(),
-    ]);
-    edit = { me: me.id, properties, languages };
-  }
+  const [values, properties, languages] = await Promise.all([
+    loadFactValues('tenure', tenure.facts),
+    canEditData(me) ? listProperties('tenure') : [],
+    canEditData(me) ? listLanguages() : [],
+  ]);
+  const edit = canEditData(me) ? { me: me.id, properties, languages } : null;
   return {
     tenure,
     person:
@@ -120,6 +124,7 @@ export async function loadTenureView(id: string): Promise<TenureView | null> {
         ? undefined
         : labels.positions.get(tenure.position_id),
     authors,
+    values,
     edit,
   };
 }

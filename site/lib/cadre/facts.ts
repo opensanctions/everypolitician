@@ -1,11 +1,14 @@
 import 'server-only';
 
 import { cadreFetch } from '@/lib/cadre/client';
+import { getTerritoryByCode } from '@/lib/cadre/labels';
 import type {
   FactProperty,
+  FactsRead,
   FactsWrite,
   Language,
   RecordRef,
+  TerritoryDetail,
 } from '@/lib/cadre/types';
 
 /** A resource whose facts admin edits, as cadre names it in `/facts/_properties`. */
@@ -18,17 +21,50 @@ const PATHS: Record<FactResource, string> = {
   tenure: '/tenures',
 };
 
+/** What a facts table needs to show values by their property's type. */
+export type FactValues = {
+  /** Each property's FollowTheMoney type, by property name. */
+  types: Record<string, string>;
+  /** The territories the country values name, by code; a code none has is absent. */
+  territories: Record<string, TerritoryDetail>;
+};
+
+/** Load what a resource's facts table needs to show its values by type. */
+export async function loadFactValues(
+  resource: FactResource,
+  facts: FactsRead,
+): Promise<FactValues> {
+  const listed = await listProperties(resource, { derived: true });
+  const types = Object.fromEntries(listed.map((p) => [p.name, p.type]));
+  const codes = new Set(
+    Object.entries(facts)
+      .filter(([property]) => types[property] === 'country')
+      .flatMap(([, values]) => values.map((fact) => fact.value)),
+  );
+  const found = await Promise.all([...codes].map(getTerritoryByCode));
+  const territories = Object.fromEntries(
+    [...codes]
+      .map((code, i) => [code, found[i]] as const)
+      .filter((entry): entry is [string, TerritoryDetail] => entry[1] !== null),
+  );
+  return { types, territories };
+}
+
 /** Return the languages a fact's lang may name, by label, for the add dialog to offer. */
 export function listLanguages(): Promise<Language[]> {
   return cadreFetch<Language[]>('/facts/_languages');
 }
 
-/** Return the properties a resource's facts may use, by name, for the add dialog to offer. */
+/**
+ * Return the properties a resource's facts may use, by name, for the add dialog to
+ * offer; with `derived`, also those cadre derives, for showing facts by type.
+ */
 export function listProperties(
   resource: FactResource,
+  { derived = false } = {},
 ): Promise<FactProperty[]> {
   return cadreFetch<FactProperty[]>('/facts/_properties', {
-    query: { resource },
+    query: { resource, derived: derived || undefined },
   });
 }
 

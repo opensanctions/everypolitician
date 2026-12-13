@@ -50,7 +50,7 @@ function Ref({ record }: { record: RecordRef }) {
  * Closing goes to `closeHref`, the list without the dialog.
  */
 export default function TenureDialog({
-  view: { tenure, person, position, authors, edit },
+  view: { tenure, person, position, authors, values, edit },
   closeHref,
 }: {
   view: TenureView;
@@ -131,6 +131,7 @@ export default function TenureDialog({
         <FactsTable
           facts={tenure.facts}
           authors={authors}
+          values={values}
           edit={edit ? { resource: 'tenure', me: edit.me } : undefined}
         />
         {edit && (

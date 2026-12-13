@@ -66,6 +66,11 @@ export function formatStamp(iso: string): string {
   return new Date(iso).toISOString().slice(0, 16).replace('T', ' ');
 }
 
+/** Show a URL without its scheme or `www.`, which say nothing a reader needs. */
+export function formatUrl(url: string): string {
+  return url.replace(/^https?:\/\/(www\.)?/, '');
+}
+
 /** Name the site a source URL is on, without its scheme or `www.`. */
 export function formatHost(url: string): string {
   try {

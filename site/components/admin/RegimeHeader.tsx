@@ -1,4 +1,5 @@
 import Code from '@/components/admin/Code';
+import ExternalLink from '@/components/admin/ExternalLink';
 import { Field, Fields } from '@/components/admin/Fields';
 import Missing from '@/components/admin/Missing';
 import Num from '@/components/admin/Num';
@@ -31,15 +32,7 @@ export default function RegimeHeader({
         </Field>
         <Field label="Source">
           {regime.source_url ? (
-            <a
-              href={regime.source_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={regime.source_url}
-              className={styles.source}
-            >
-              {regime.source_url.replace(/^https?:\/\/(www\.)?/, '')}
-            </a>
+            <ExternalLink href={regime.source_url} className={styles.source} />
           ) : (
             <Missing>none</Missing>
           )}

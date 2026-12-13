@@ -1,11 +1,13 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import FactValue from '@/components/admin/FactValue';
 import Num from '@/components/admin/Num';
 import PersonLink from '@/components/admin/PersonLink';
 import Stamp from '@/components/admin/Stamp';
 import StatusText from '@/components/admin/StatusText';
 import TerritoryLink from '@/components/admin/TerritoryLink';
+import type { TerritoryDetail } from '@/lib/cadre/types';
 
 describe('value parts', () => {
   it('groups the thousands of a number', () => {
@@ -60,5 +62,39 @@ describe('value parts', () => {
       'href',
       expect.stringMatching(/^\/admin\/people\/88\/?$/),
     );
+  });
+
+  it.each([
+    [
+      'url',
+      'https://www.bundestag.de/abgeordnete',
+      'link',
+      'bundestag.de/abgeordnete',
+    ],
+    ['country', 'de', 'link', 'deGermany'],
+    ['country', 'ddr', 'text', 'ddr'],
+    ['name', 'MdB', 'text', 'MdB'],
+  ])('shows a %s fact %s as %s', (type, value, kind, text) => {
+    const germany = {
+      id: 190,
+      code: 'de',
+      label: 'Germany',
+    } as TerritoryDetail;
+    const { container } = render(
+      <FactValue value={value} type={type} territories={{ de: germany }} />,
+    );
+    expect(container).toHaveTextContent(text);
+    const link = container.querySelector('a');
+    if (kind === 'text') return expect(link).toBeNull();
+    if (type === 'url') {
+      expect(link).toHaveAttribute('href', value);
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('title', value);
+    } else {
+      expect(link).toHaveAttribute(
+        'href',
+        expect.stringMatching(/^\/admin\/territories\/190\/?$/),
+      );
+    }
   });
 });

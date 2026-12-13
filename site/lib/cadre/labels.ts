@@ -3,6 +3,7 @@ import 'server-only';
 import { cache } from 'react';
 
 import { cadreFetch, listAll } from '@/lib/cadre/client';
+import { CadreError } from '@/lib/cadre/errors';
 import type {
   BodyDetail,
   PersonDetail,
@@ -30,6 +31,25 @@ export const getPosition = cache((id: number): Promise<PositionDetail> =>
 
 export const getPerson = cache((id: number): Promise<PersonDetail> =>
   cadreFetch<PersonDetail>(`/persons/${id}`),
+);
+
+/**
+ * Look a territory up by its code, as country values name it, or say there is none.
+ *
+ * Codes are the keys of the `rigour` records the territory job writes. A code
+ * cadre does not hold, or a territory it refuses to show, is null rather than an
+ * error, so a value it cannot label still shows.
+ */
+export const getTerritoryByCode = cache(
+  async (code: string): Promise<TerritoryDetail | null> => {
+    try {
+      const key = encodeURIComponent(code);
+      return await cadreFetch<TerritoryDetail>(`/territories/r/rigour/${key}`);
+    } catch (error) {
+      if (error instanceof CadreError) return null;
+      throw error;
+    }
+  },
 );
 
 export const listPositionTypes = cache(() =>
