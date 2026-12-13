@@ -1,22 +1,25 @@
 'use server';
 
-import { attempt, type ActionResult } from '@/lib/admin/actions';
+import {
+  attempt,
+  formId,
+  formText,
+  type ActionResult,
+} from '@/lib/admin/actions';
 import { writeTerritory } from '@/lib/cadre/territories';
 import type { Level, Status } from '@/lib/cadre/types';
 
-function text(form: FormData, key: string): string {
-  return String(form.get(key) ?? '').trim();
-}
-
+/** Move a territory below the picked one, or make it a root on an empty pick. */
 export async function setTerritoryParentAction(
-  id: number,
-  parentId: number | null,
+  form: FormData,
 ): Promise<ActionResult> {
+  const parent = formText(form, 'value');
   return attempt(async () => {
-    await writeTerritory(id, {
-      parent:
-        parentId === null ? null : { namespace: 'ep', key: String(parentId) },
-    });
+    await writeTerritory(
+      formId(form),
+      { parent: parent ? { namespace: 'ep', key: parent } : null },
+      formText(form, 'note'),
+    );
   });
 }
 
@@ -25,13 +28,13 @@ export async function writeTerritoryAction(
 ): Promise<ActionResult> {
   return attempt(async () => {
     await writeTerritory(
-      Number(form.get('id')),
+      formId(form),
       {
-        code: text(form, 'code') || null,
-        level: text(form, 'level') as Level,
-        status: text(form, 'status') as Status,
+        code: formText(form, 'code') || null,
+        level: formText(form, 'level') as Level,
+        status: formText(form, 'status') as Status,
       },
-      text(form, 'note'),
+      formText(form, 'note'),
     );
   });
 }

@@ -29,7 +29,9 @@ export default function TerritoryParentEdit({
           current={current}
           submit="Set parent"
           clear="Make top level"
-          onPick={(id) => setTerritoryParentAction(territoryId, id)}
+          notePlaceholder="Why the territory moves; saved in its history"
+          hidden={{ id: String(territoryId) }}
+          action={setTerritoryParentAction}
           onClose={() => setOpen(false)}
         />
       )}

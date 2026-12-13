@@ -6,13 +6,11 @@ import {
   Button,
   FormControl,
   InputGroup,
-  Modal,
   ModalBody,
   ModalFooter,
-  ModalHeader,
-  ModalTitle,
 } from 'react-bootstrap';
 
+import Dialog from '@/components/admin/Dialog';
 import { CADRE_URL } from '@/lib/constants';
 import styles from '@/styles/admin/SecretDialog.module.scss';
 
@@ -41,19 +39,8 @@ export default function SecretDialog({
     setCopied(true);
   };
   return (
-    <Modal
-      show
-      backdrop="static"
-      keyboard={false}
-      aria-labelledby="secret-title"
-    >
-      <ModalHeader>
-        <ModalTitle id="secret-title" className={styles.title}>
-          {title}
-        </ModalTitle>
-        <span className={styles.subject}>{subject}</span>
-      </ModalHeader>
-      <ModalBody className={styles.body}>
+    <Dialog title={title} subject={subject} locked onHide={onClose}>
+      <ModalBody className="d-flex flex-column gap-3">
         <Alert variant="warning" className="mb-0">
           Copy the secret now. cadre stores only its hash, so it cannot be shown
           again; a lost secret is rotated.
@@ -62,7 +49,7 @@ export default function SecretDialog({
         </Alert>
         <InputGroup>
           <FormControl
-            className={styles.secret}
+            className="font-monospace"
             aria-label="Secret"
             readOnly
             value={secret}
@@ -80,6 +67,6 @@ export default function SecretDialog({
           I have copied it
         </Button>
       </ModalFooter>
-    </Modal>
+    </Dialog>
   );
 }

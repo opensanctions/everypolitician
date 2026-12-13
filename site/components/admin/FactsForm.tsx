@@ -99,7 +99,7 @@ export default function FactsForm({
             name="source_url"
             type="url"
             placeholder="https://…"
-            autoFocus
+            data-autofocus
           />
         </div>
         <div>

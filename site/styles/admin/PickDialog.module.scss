@@ -1,34 +1,8 @@
 @import './variables';
 
-.title {
-  @include subheading;
-}
-
-.body {
-  padding: 0;
-}
-
-// The icon sits inside the input: absolutely placed, centred by the flex box.
-.search {
-  position: relative;
-  display: flex;
-  align-items: center;
-  padding: $sp-12;
-}
-
-.icon {
-  position: absolute;
-  left: $sp-24;
-  color: $fg-subtle;
-  pointer-events: none;
-}
-
-.input {
-  padding-left: $sp-32;
-}
-
 // Rows share one grid, so the code column is as wide as the longest code.
 .options {
+  @include table-frame;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   max-height: px-to-rem($menu-max-height);
@@ -43,10 +17,13 @@
   align-items: baseline;
   padding: $sp-6 $sp-12;
   border: 0;
-  border-top: $border-width solid $border;
   background: none;
-  color: $fg;
+  color: inherit;
   text-align: left;
+
+  & + & {
+    border-top: $border-width solid $border;
+  }
 
   &:hover {
     background: $bg-muted;
@@ -55,35 +32,4 @@
 
 .option.picked {
   background: $bg-selected;
-}
-
-.option.muted {
-  color: $fg-subtle;
-}
-
-.code {
-  @include code-font;
-}
-
-.detail {
-  @include secondary-text;
-}
-
-.empty {
-  margin: 0;
-  padding: $sp-12;
-  border-top: $border-width solid $border;
-  color: $fg-muted;
-}
-
-.refusal {
-  margin: $sp-12;
-}
-
-.footer {
-  background: $bg-muted;
-}
-
-.spacer {
-  flex: 1;
 }

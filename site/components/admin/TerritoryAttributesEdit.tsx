@@ -44,7 +44,7 @@ export default function TerritoryAttributesEdit({
               id="territory-code"
               name="code"
               className="font-monospace"
-              autoFocus={focus === 'code'}
+              data-autofocus={focus === 'code' || undefined}
               defaultValue={territory.code ?? ''}
             />
             <FormText>
@@ -56,7 +56,7 @@ export default function TerritoryAttributesEdit({
             <FormSelect
               id="territory-level"
               name="level"
-              autoFocus={focus === 'level'}
+              data-autofocus={focus === 'level' || undefined}
               defaultValue={territory.level}
             >
               {LEVELS.map((level) => (
@@ -69,7 +69,7 @@ export default function TerritoryAttributesEdit({
             <FormSelect
               id="territory-status"
               name="status"
-              autoFocus={focus === 'status'}
+              data-autofocus={focus === 'status' || undefined}
               defaultValue={territory.status}
             >
               {TERRITORY_STATUSES.map((status) => (

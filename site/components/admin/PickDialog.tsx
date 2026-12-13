@@ -1,19 +1,12 @@
 'use client';
 
-import { useRef, useState, useTransition } from 'react';
-import {
-  Alert,
-  Button,
-  FormControl,
-  Modal,
-  ModalBody,
-  ModalFooter,
-  ModalHeader,
-  ModalTitle,
-} from 'react-bootstrap';
-import { Search } from 'react-bootstrap-icons';
+import { useState } from 'react';
 
-import type { ActionResult } from '@/lib/admin/actions';
+import ActionForm, { type Action } from '@/components/admin/ActionForm';
+import Code from '@/components/admin/Code';
+import Dialog from '@/components/admin/Dialog';
+import SearchInput from '@/components/admin/SearchInput';
+import type { Done } from '@/lib/admin/actions';
 import styles from '@/styles/admin/PickDialog.module.scss';
 
 /** One row of a picker: a mono code column, the label, and a muted detail. */
@@ -26,11 +19,12 @@ export type PickOption = {
 };
 
 /**
- * Pick one value for a field from a searchable list, and write it.
+ * Pick one value for a field from a searchable list, and write it with a note.
  *
  * The caller owns the search: it filters or fetches `options` for `query`. The
- * current value starts picked; the write runs `onPick` and closes on success, or
- * shows cadre's refusal in the dialog. `clear` names a button that writes null.
+ * current value starts picked, and the pick goes to `action` as the form's `value`
+ * beside `hidden`. `clear` names an option that writes an empty value, such as
+ * "Make top level".
  */
 export default function PickDialog({
   title,
@@ -40,9 +34,12 @@ export default function PickDialog({
   options,
   current,
   empty,
-  submit,
   clear,
-  onPick,
+  submit,
+  notePlaceholder,
+  hidden,
+  action,
+  onDone,
   onClose,
 }: {
   title: string;
@@ -52,103 +49,73 @@ export default function PickDialog({
   options: PickOption[];
   current: string | null;
   empty: string;
-  submit: string;
   clear?: string;
-  onPick: (key: string | null) => Promise<ActionResult>;
+  submit: string;
+  notePlaceholder: string;
+  hidden: Record<string, string>;
+  action: Action;
+  onDone?: (done: Done) => void;
   onClose: () => void;
 }) {
   const [picked, setPicked] = useState(current);
-  const [refusal, setRefusal] = useState<string>();
-  const [pending, startTransition] = useTransition();
-  const search = useRef<HTMLInputElement>(null);
-
-  const write = (key: string | null) =>
-    startTransition(async () => {
-      const result = await onPick(key);
-      if (result?.ok) onClose();
-      else if (result) setRefusal(result.detail);
-    });
-
+  const shown: PickOption[] =
+    clear && current !== null
+      ? [{ key: '', label: clear, muted: true }, ...options]
+      : options;
   return (
-    <Modal
-      show
-      size="lg"
-      onHide={onClose}
-      // The modal takes focus as it opens; hand it to the search once it is shown.
-      onEntered={() => search.current?.focus()}
-      aria-labelledby="pick-dialog-title"
-    >
-      <ModalHeader closeButton>
-        <ModalTitle id="pick-dialog-title" className={styles.title}>
-          {title}
-        </ModalTitle>
-      </ModalHeader>
-      <ModalBody className={styles.body}>
-        <div className={styles.search}>
-          <Search className={styles.icon} aria-hidden="true" />
-          <FormControl
-            type="search"
-            className={styles.input}
-            ref={search}
-            aria-label={searchLabel}
-            value={query}
-            onChange={(e) => onQuery(e.target.value)}
-          />
-        </div>
-        {options.length === 0 ? (
-          <p className={styles.empty}>{empty}</p>
+    <Dialog title={title} size="lg" onHide={onClose}>
+      <ActionForm
+        layout="dialog"
+        submit={submit}
+        ready={picked !== null && picked !== current}
+        notePlaceholder={notePlaceholder}
+        hidden={{ ...hidden, value: picked ?? '' }}
+        action={action}
+        onDone={onDone ?? onClose}
+        onCancel={onClose}
+      >
+        <SearchInput
+          label={searchLabel}
+          value={query}
+          onChange={onQuery}
+          autoFocus
+        />
+        {shown.length === 0 ? (
+          <p className="m-0 text-body-secondary">{empty}</p>
         ) : (
           <div className={styles.options}>
-            {options.map((option) => (
+            {shown.map((option) => (
               <button
                 key={option.key}
                 type="button"
                 className={[
                   styles.option,
                   option.key === picked && styles.picked,
-                  option.muted && styles.muted,
+                  option.muted && 'text-body-tertiary',
                 ]
                   .filter(Boolean)
                   .join(' ')}
                 aria-pressed={option.key === picked}
                 onClick={() => setPicked(option.key)}
               >
-                <span className={styles.code}>{option.code}</span>
+                <Code>{option.code}</Code>
                 <span>
                   {option.label}
                   {option.key === current && (
-                    <span className={styles.detail}> · current</span>
+                    <span className="small text-body-secondary">
+                      {' '}
+                      · current
+                    </span>
                   )}
                 </span>
-                <span className={styles.detail}>{option.detail}</span>
+                <span className="small text-body-secondary">
+                  {option.detail}
+                </span>
               </button>
             ))}
           </div>
         )}
-        {refusal && (
-          <Alert variant="danger" className={styles.refusal}>
-            {refusal}
-          </Alert>
-        )}
-      </ModalBody>
-      <ModalFooter className={styles.footer}>
-        {clear && current !== null && (
-          <Button variant="link" disabled={pending} onClick={() => write(null)}>
-            {clear}
-          </Button>
-        )}
-        <span className={styles.spacer} />
-        <Button variant="outline-secondary" onClick={onClose}>
-          Cancel
-        </Button>
-        <Button
-          variant="primary"
-          disabled={pending || picked === null || picked === current}
-          onClick={() => write(picked)}
-        >
-          {submit}
-        </Button>
-      </ModalFooter>
-    </Modal>
+      </ActionForm>
+    </Dialog>
   );
 }

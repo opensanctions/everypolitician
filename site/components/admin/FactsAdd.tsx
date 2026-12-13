@@ -4,25 +4,16 @@ import { useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { Plus } from 'react-bootstrap-icons';
 
-import { writeFactsAction } from '@/app/(admin)/admin/facts/actions';
-import ActionDialog from '@/components/admin/ActionDialog';
-import FactsForm, { useFactRows } from '@/components/admin/FactsForm';
+import Dialog from '@/components/admin/Dialog';
+import FactsAddForm from '@/components/admin/FactsAddForm';
 import type { FactResource } from '@/lib/cadre/facts';
 import type { FactProperty, Language, RecordRef } from '@/lib/cadre/types';
 
-/**
- * Add several facts to one of a resource's records in one write.
- *
- * The rows share a source and rank, as values looked up together usually do.
- * Property and lang suggest what cadre accepts; anything else is cadre's to refuse,
- * and a refusal rejects every row.
- */
+/** Open the facts form for one resource in a dialog, from its facts tab. */
 export default function FactsAdd({
   resource,
   subject,
-  records,
-  properties,
-  languages,
+  ...form
 }: {
   resource: FactResource;
   subject: string;
@@ -31,12 +22,7 @@ export default function FactsAdd({
   languages: Language[];
 }) {
   const [open, setOpen] = useState(false);
-  const rows = useFactRows();
-  const close = () => {
-    setOpen(false);
-    rows.reset();
-  };
-  const count = rows.ids.length === 1 ? '1 fact' : `${rows.ids.length} facts`;
+  const close = () => setOpen(false);
   return (
     <>
       <Button size="sm" variant="primary" onClick={() => setOpen(true)}>
@@ -44,24 +30,15 @@ export default function FactsAdd({
         Add facts…
       </Button>
       {open && (
-        <ActionDialog
-          title="Add facts"
-          subject={subject}
-          submit={`Add ${count}`}
-          size="xl"
-          notePlaceholder="How these were found"
-          hidden={{ resource }}
-          action={writeFactsAction}
-          onDone={close}
-          onCancel={close}
-        >
-          <FactsForm
-            rows={rows}
-            records={records}
-            properties={properties}
-            languages={languages}
+        <Dialog title="Add facts" subject={subject} size="xl" onHide={close}>
+          <FactsAddForm
+            {...form}
+            layout="dialog"
+            resource={resource}
+            onDone={close}
+            onCancel={close}
           />
-        </ActionDialog>
+        </Dialog>
       )}
     </>
   );

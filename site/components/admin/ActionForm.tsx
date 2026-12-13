@@ -3,44 +3,57 @@
 import { useId, useState, useTransition } from 'react';
 import { Alert, Button, FormControl, FormLabel } from 'react-bootstrap';
 
-import type { ActionResult } from '@/lib/admin/actions';
-import styles from '@/styles/admin/ActionDialog.module.scss';
+import type { ActionResult, Done } from '@/lib/admin/actions';
 
 export type Action = (form: FormData) => Promise<ActionResult>;
+
+const LAYOUTS = {
+  dialog: {
+    body: 'modal-body d-flex flex-column gap-3',
+    footer: 'modal-footer',
+  },
+  inline: {
+    body: 'd-flex flex-column gap-3',
+    footer: 'd-flex justify-content-end gap-2 mt-3',
+  },
+};
 
 /**
  * Ask for one write to cadre in a form, with a note for the audit log.
  *
- * `ActionDialog` puts one in a dialog; use it bare where the form sits inside a
- * larger view, such as the tenure dialog's facts. cadre's refusal shows as its
- * sentence below the fields; on success `onDone` gets the result.
+ * Every admin write goes through one: its fields, the note, and a server action
+ * run through `attempt`. cadre's refusal shows as its sentence below the fields;
+ * on success `onDone` gets what the write handed back. `layout="dialog"` fills a
+ * `Dialog`'s body and footer; `inline` sits inside a larger view. The submit button
+ * waits for `ready`, such as a pick that differs from the current value.
  */
 export default function ActionForm({
+  layout,
   submit,
   danger = false,
+  ready = true,
   notePlaceholder,
   hidden = {},
   action,
   onDone,
   onCancel,
-  bodyClassName = styles.body,
-  footerClassName = styles.footer,
   children,
 }: React.PropsWithChildren<{
+  layout: keyof typeof LAYOUTS;
   submit: string;
   danger?: boolean;
+  ready?: boolean;
   notePlaceholder: string;
   hidden?: Record<string, string>;
   action: Action;
-  onDone: (result: { secret?: string }) => void;
+  onDone: (done: Done) => void;
   /** Show a Cancel button beside the submit button. */
   onCancel?: () => void;
-  bodyClassName?: string;
-  footerClassName?: string;
 }>) {
   const [refusal, setRefusal] = useState<string>();
   const [pending, startTransition] = useTransition();
   const noteId = useId();
+  const { body, footer } = LAYOUTS[layout];
 
   return (
     <form
@@ -50,21 +63,22 @@ export default function ActionForm({
         const form = new FormData(event.currentTarget);
         startTransition(async () => {
           const result = await action(form);
-          if (result?.ok) {
+          if (result.ok) {
             setRefusal(undefined);
             onDone(result);
-          } else if (result) setRefusal(result.detail);
+          } else setRefusal(result.detail);
         });
       }}
     >
       {Object.entries(hidden).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
-      <div className={bodyClassName}>
+      <div className={body}>
         {children}
         <div>
           <FormLabel htmlFor={noteId}>
-            Note <span className={styles.optional}>optional</span>
+            Note{' '}
+            <span className="ms-1 small text-body-secondary">optional</span>
           </FormLabel>
           <FormControl id={noteId} name="note" placeholder={notePlaceholder} />
         </div>
@@ -74,7 +88,7 @@ export default function ActionForm({
           </Alert>
         )}
       </div>
-      <div className={footerClassName}>
+      <div className={footer}>
         {onCancel && (
           <Button variant="outline-secondary" onClick={onCancel}>
             Cancel
@@ -83,7 +97,7 @@ export default function ActionForm({
         <Button
           type="submit"
           variant={danger ? 'danger' : 'primary'}
-          disabled={pending}
+          disabled={pending || !ready}
         >
           {submit}
         </Button>

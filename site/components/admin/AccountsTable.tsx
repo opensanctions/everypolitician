@@ -1,33 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
-import {
-  ButtonGroup,
-  Dropdown,
-  DropdownDivider,
-  DropdownItem,
-  DropdownMenu,
-  DropdownToggle,
-  FormControl,
-} from 'react-bootstrap';
-import { ThreeDots } from 'react-bootstrap-icons';
+import { ButtonGroup, FormControl } from 'react-bootstrap';
 
-import {
-  rotateSecretAction,
-  setRolesAction,
-  setDisabledAction,
-} from '@/app/(admin)/admin/accounts/actions';
+import AccountActions from '@/components/admin/AccountActions';
 import Id from '@/components/admin/Id';
-import ActionDialog from '@/components/admin/ActionDialog';
 import Code from '@/components/admin/Code';
 import DataTable from '@/components/admin/DataTable';
 import Frame from '@/components/admin/Frame';
 import Missing from '@/components/admin/Missing';
-import RoleFields from '@/components/admin/RoleFields';
-import SecretActionDialog from '@/components/admin/SecretActionDialog';
 import Stamp from '@/components/admin/Stamp';
 import StatusText from '@/components/admin/StatusText';
+import useUrlQuery from '@/components/admin/useUrlQuery';
 import { viewHref } from '@/lib/admin/view';
 import type { Account, AccountKind } from '@/lib/cadre/types';
 import styles from '@/styles/admin/AccountsTable.module.scss';
@@ -36,10 +20,6 @@ type Kind = AccountKind | 'all';
 
 /** The search and filters the Accounts screen shows, as its URL carries them. */
 export type AccountsView = { q?: string; kind: Kind; disabled: boolean };
-type Dialog = {
-  type: 'roles' | 'disable' | 'rotate';
-  account: Account;
-};
 
 const KINDS: [Kind, string][] = [
   ['all', 'All'],
@@ -64,8 +44,8 @@ function matches(account: Account, query: string): boolean {
  * List every account for admin to search, filter and manage.
  *
  * The search and filters live in the URL; the list is small, so they run in the
- * browser over what cadre returned. Mount it keyed by `view.q`, so stepping back
- * through history to another search starts from that search. Each row's menu opens the dialog for one write.
+ * browser over what cadre returned, and the rows follow the search as it is typed.
+ * Each row's menu holds the writes on that account.
  */
 export default function AccountsTable({
   accounts,
@@ -74,19 +54,9 @@ export default function AccountsTable({
   accounts: Account[];
   view: AccountsView;
 }) {
-  const [query, setQuery] = useState(view.q ?? '');
-  const [dialog, setDialog] = useState<Dialog | null>(null);
-  const close = () => setDialog(null);
-  // The whole list is already here, so the URL only records the search: a
-  // navigation would refetch every account to filter the same rows again.
-  const search = (next: string) => {
-    setQuery(next);
-    window.history.replaceState(
-      null,
-      '',
-      accountsHref({ ...view, q: next.trim() || undefined }),
-    );
-  };
+  const [query, search] = useUrlQuery(view.q, (q) =>
+    accountsHref({ ...view, q }),
+  );
 
   const go = (next: Partial<AccountsView>) =>
     accountsHref({ ...view, q: query.trim() || undefined, ...next });
@@ -179,44 +149,7 @@ export default function AccountsTable({
                   <StatusText status={a.disabled ? 'disabled' : 'enabled'} />
                 </td>
                 <td className={styles.actions}>
-                  <Dropdown align="end">
-                    <DropdownToggle
-                      variant="link"
-                      size="sm"
-                      className={styles.menu}
-                      aria-label={`Actions for ${a.name}`}
-                    >
-                      <ThreeDots aria-hidden />
-                    </DropdownToggle>
-                    <DropdownMenu>
-                      <DropdownItem
-                        as="button"
-                        onClick={() => setDialog({ type: 'roles', account: a })}
-                      >
-                        Edit roles…
-                      </DropdownItem>
-                      {a.kind === 'job' && (
-                        <DropdownItem
-                          as="button"
-                          onClick={() =>
-                            setDialog({ type: 'rotate', account: a })
-                          }
-                        >
-                          Rotate secret…
-                        </DropdownItem>
-                      )}
-                      <DropdownDivider />
-                      <DropdownItem
-                        as="button"
-                        className={a.disabled ? undefined : 'text-danger'}
-                        onClick={() =>
-                          setDialog({ type: 'disable', account: a })
-                        }
-                      >
-                        {a.disabled ? 'Enable…' : 'Disable…'}
-                      </DropdownItem>
-                    </DropdownMenu>
-                  </Dropdown>
+                  <AccountActions account={a} />
                 </td>
               </tr>
             ))}
@@ -226,66 +159,6 @@ export default function AccountsTable({
           Accounts are disabled, never deleted: they author the audit log.
         </div>
       </Frame>
-
-      {dialog?.type === 'roles' && (
-        <ActionDialog
-          title="Edit roles"
-          subject={dialog.account.name}
-          submit="Save roles"
-          notePlaceholder="Why the roles change"
-          hidden={{ id: String(dialog.account.id) }}
-          action={setRolesAction}
-          onDone={close}
-          onCancel={close}
-        >
-          <RoleFields checked={dialog.account.roles} />
-          <p className="mb-0 text-body-secondary">
-            Roles take effect on the account’s next request. A change that would
-            leave no enabled admin is refused.
-          </p>
-        </ActionDialog>
-      )}
-      {dialog?.type === 'disable' && (
-        <ActionDialog
-          title={`${dialog.account.disabled ? 'Enable' : 'Disable'} ${dialog.account.name}`}
-          submit={
-            dialog.account.disabled ? 'Enable account' : 'Disable account'
-          }
-          danger={!dialog.account.disabled}
-          notePlaceholder={`Why the account is ${dialog.account.disabled ? 'enabled' : 'disabled'}`}
-          hidden={{
-            id: String(dialog.account.id),
-            disabled: String(!dialog.account.disabled),
-          }}
-          action={setDisabledAction}
-          onDone={close}
-          onCancel={close}
-        >
-          <p className="mb-0">
-            {dialog.account.disabled
-              ? 'Its secret and sign-ins are accepted again from the next request.'
-              : 'Its secret and sign-ins are refused from the next request. The account stays as the author of its audit events and facts, and signing in does not bring it back.'}
-          </p>
-        </ActionDialog>
-      )}
-      {dialog?.type === 'rotate' && (
-        <SecretActionDialog
-          title="Rotate secret"
-          subject={dialog.account.name}
-          submit="Rotate secret"
-          notePlaceholder="Why the secret is replaced"
-          hidden={{ id: String(dialog.account.id) }}
-          action={rotateSecretAction}
-          secretTitle="Secret rotated"
-          secretSubject={dialog.account.name}
-          onClose={close}
-        >
-          <p className="mb-0">
-            The current secret stops working at once; the job needs the new one
-            before its next run.
-          </p>
-        </SecretActionDialog>
-      )}
     </div>
   );
 }

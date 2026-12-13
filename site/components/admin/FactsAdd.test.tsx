@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { writeFactsAction } from '@/app/(admin)/admin/facts/actions';
@@ -50,9 +56,11 @@ describe('FactsAdd', () => {
     ).toEqual(['wikidataIdwikidata', 'aliasname']);
   });
 
-  it('takes typing in field order, adding a row when Tab leaves a filled last one', () => {
+  it('takes typing in field order, adding a row when Tab leaves a filled last one', async () => {
     open();
-    expect(screen.getByLabelText('Source URL')).toHaveFocus();
+    await waitFor(() =>
+      expect(screen.getByLabelText('Source URL')).toHaveFocus(),
+    );
     expect(
       screen.getByRole('button', { name: 'Remove row 1' }),
     ).toHaveAttribute('tabindex', '-1');

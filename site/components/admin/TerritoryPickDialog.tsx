@@ -1,47 +1,44 @@
 'use client';
 
 import { searchTerritoriesAction } from '@/app/(admin)/admin/territories/actions';
-import type { ActionResult } from '@/lib/admin/actions';
+import type { Action } from '@/components/admin/ActionForm';
 import PickDialog from '@/components/admin/PickDialog';
-import { useSearch } from '@/components/admin/useSearch';
+import { searchEmpty, useSearch } from '@/components/admin/useSearch';
 
 /**
  * Pick a territory for a field, searching cadre's index as the user types.
  *
  * Territories are too many to send along, so the list starts empty and fills from
- * the search; `current` is marked when a search finds it.
+ * the search; `current` is marked when a search finds it. The pick goes to
+ * `action` as the territory's id.
  */
 export default function TerritoryPickDialog({
   title,
   current,
   submit,
   clear,
-  onPick,
+  notePlaceholder,
+  hidden,
+  action,
   onClose,
 }: {
   title: string;
   current: number | null;
   submit: string;
   clear?: string;
-  onPick: (id: number | null) => Promise<ActionResult>;
+  notePlaceholder: string;
+  hidden: Record<string, string>;
+  action: Action;
   onClose: () => void;
 }) {
-  const { query, setQuery, hits, searching } = useSearch(
-    searchTerritoriesAction,
-  );
-  const q = query.trim();
-  const empty = !q
-    ? 'Start typing a name, code or record key.'
-    : searching
-      ? 'Searching…'
-      : 'No territory matches.';
+  const search = useSearch(searchTerritoriesAction);
   return (
     <PickDialog
       title={title}
       searchLabel="Search territories"
-      query={query}
-      onQuery={setQuery}
-      options={hits.map((t) => ({
+      query={search.query}
+      onQuery={search.setQuery}
+      options={search.hits.map((t) => ({
         key: String(t.id),
         code: t.code,
         label: t.label,
@@ -49,10 +46,12 @@ export default function TerritoryPickDialog({
         muted: t.status !== 'active',
       }))}
       current={current === null ? null : String(current)}
-      empty={empty}
-      submit={submit}
+      empty={searchEmpty(search, 'a name, code or record key', 'territory')}
       clear={clear}
-      onPick={(key) => onPick(key === null ? null : Number(key))}
+      submit={submit}
+      notePlaceholder={notePlaceholder}
+      hidden={hidden}
+      action={action}
       onClose={onClose}
     />
   );

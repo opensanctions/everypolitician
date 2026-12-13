@@ -1,17 +1,14 @@
 'use server';
 
-import { attempt, type ActionResult } from '@/lib/admin/actions';
+import {
+  attempt,
+  formId,
+  formRecord,
+  formText,
+  type ActionResult,
+} from '@/lib/admin/actions';
 import { retireFact, writeFacts, type FactResource } from '@/lib/cadre/facts';
-import { parseRecord } from '@/lib/cadre/format';
 import type { FactsWrite, Rank } from '@/lib/cadre/types';
-
-function text(form: FormData, key: string): string {
-  return String(form.get(key) ?? '').trim();
-}
-
-function record(form: FormData) {
-  return parseRecord(text(form, 'record'));
-}
 
 /**
  * Add the dialog's rows as facts of one record, all with the shared source and rank.
@@ -21,8 +18,8 @@ function record(form: FormData) {
  * that fails cleaning comes back as cadre's refusal.
  */
 export async function writeFactsAction(form: FormData): Promise<ActionResult> {
-  const sourceUrl = text(form, 'source_url') || null;
-  const rank = text(form, 'rank') as Rank;
+  const sourceUrl = formText(form, 'source_url') || null;
+  const rank = formText(form, 'rank') as Rank;
   const values = form.getAll('value').map(String);
   const langs = form.getAll('lang').map(String);
   const facts: FactsWrite = {};
@@ -40,19 +37,19 @@ export async function writeFactsAction(form: FormData): Promise<ActionResult> {
         rank,
       });
     });
-  return attempt(() =>
-    writeFacts(
-      text(form, 'resource') as FactResource,
-      record(form),
+  return attempt(async () => {
+    await writeFacts(
+      formText(form, 'resource') as FactResource,
+      formRecord(form),
       facts,
-      text(form, 'note'),
-    ),
-  );
+      formText(form, 'note'),
+    );
+  });
 }
 
 /** Retire one fact by id, whoever wrote it. */
 export async function retireFactAction(form: FormData): Promise<ActionResult> {
-  return attempt(() => retireFact(Number(form.get('id')), text(form, 'note')));
+  return attempt(() => retireFact(formId(form), formText(form, 'note')));
 }
 
 /**
@@ -65,17 +62,17 @@ export async function deprecateFactAction(
   form: FormData,
 ): Promise<ActionResult> {
   const fact = {
-    value: text(form, 'value'),
-    lang: text(form, 'lang') || null,
-    source_url: text(form, 'source_url') || null,
+    value: formText(form, 'value'),
+    lang: formText(form, 'lang') || null,
+    source_url: formText(form, 'source_url') || null,
     rank: 'deprecated' as const,
   };
-  return attempt(() =>
-    writeFacts(
-      text(form, 'resource') as FactResource,
-      record(form),
-      { [text(form, 'property')]: [fact] },
-      text(form, 'note'),
-    ),
-  );
+  return attempt(async () => {
+    await writeFacts(
+      formText(form, 'resource') as FactResource,
+      formRecord(form),
+      { [formText(form, 'property')]: [fact] },
+      formText(form, 'note'),
+    );
+  });
 }

@@ -50,7 +50,7 @@ export default async function AccountsPage({ searchParams }: Props) {
       </Toolbar>
       <div className="d-flex flex-column gap-5 p-4">
         <SignedInPanel me={me} />
-        <AccountsTable key={view.q} accounts={accounts} view={view} />
+        <AccountsTable accounts={accounts} view={view} />
       </div>
     </>
   );

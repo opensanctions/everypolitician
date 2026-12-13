@@ -1,21 +1,13 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useId, useState, useSyncExternalStore } from 'react';
-import {
-  Button,
-  Modal,
-  ModalBody,
-  ModalFooter,
-  ModalHeader,
-  ModalTitle,
-} from 'react-bootstrap';
+import { useState } from 'react';
+import { Button, ModalBody, ModalFooter } from 'react-bootstrap';
 
-import { writeFactsAction } from '@/app/(admin)/admin/facts/actions';
 import { deleteTenureAction } from '@/app/(admin)/admin/tenures/actions';
-import ActionDialog, { focusDialog } from '@/components/admin/ActionDialog';
-import ActionForm from '@/components/admin/ActionForm';
-import FactsForm, { useFactRows } from '@/components/admin/FactsForm';
+import ActionDialog from '@/components/admin/ActionDialog';
+import Dialog from '@/components/admin/Dialog';
+import FactsAddForm from '@/components/admin/FactsAddForm';
 import FactsTable from '@/components/admin/FactsTable';
 import { Field, Fields } from '@/components/admin/Fields';
 import PartialDate from '@/components/admin/PartialDate';
@@ -26,12 +18,9 @@ import RecordRef from '@/components/admin/RecordRef';
 import StatusText from '@/components/admin/StatusText';
 import { formatRecord, formatRef } from '@/lib/cadre/format';
 import type { TenureView } from '@/lib/cadre/tenures';
-import styles from '@/styles/admin/TenureDialog.module.scss';
 
 const EARLIEST = 'the earliest of the most precise values';
 const LATEST = 'the latest of the most precise values';
-
-const noSubscription = () => () => {};
 
 /**
  * Show one tenure over the list it was opened from: who held what, when, and the
@@ -49,48 +38,32 @@ export default function TenureDialog({
   closeHref: string;
 }) {
   const router = useRouter();
-  const titleId = useId();
-  const rows = useFactRows();
-  const [added, setAdded] = useState(0);
   const [deleting, setDeleting] = useState(false);
   const close = () => router.replace(closeHref, { scroll: false });
-  const count = rows.ids.length === 1 ? '1 fact' : `${rows.ids.length} facts`;
-  // A page opened at a tenure's URL renders on the server, where a dialog's portal
-  // has nowhere to go; it opens once the page runs in the browser.
-  const inBrowser = useSyncExternalStore(
-    noSubscription,
-    () => true,
-    () => false,
-  );
-  if (!inBrowser) return null;
 
   return (
-    <Modal
-      show
-      size="xl"
-      onHide={close}
-      aria-labelledby={titleId}
-      autoFocus={false}
-      onEntered={focusDialog}
-    >
-      <ModalHeader closeButton>
-        <ModalTitle id={titleId} className={styles.title}>
+    <Dialog
+      title={
+        <>
           Tenure:{' '}
           {person ? (
             <PersonLink person={person} />
           ) : (
             <RecordRef record={tenure.person} />
           )}{' '}
-          <span className={styles.as}>as</span>{' '}
+          <span className="text-body-secondary">as</span>{' '}
           {position ? (
             <PositionLink position={position} />
           ) : (
             <RecordRef record={tenure.position} />
           )}
-        </ModalTitle>
-        <span className={styles.subject}>{formatRef(tenure.id)}</span>
-      </ModalHeader>
-      <ModalBody className={styles.body}>
+        </>
+      }
+      subject={formatRef(tenure.id)}
+      size="xl"
+      onHide={close}
+    >
+      <ModalBody className="d-flex flex-column gap-4">
         <Fields>
           <Field label="Start">
             <PartialDate value={tenure.start_date} />
@@ -127,26 +100,15 @@ export default function TenureDialog({
           edit={edit ? { resource: 'tenure', me: edit.me } : undefined}
         />
         {edit && (
-          <ActionForm
-            key={added}
-            submit={`Add ${count}`}
-            notePlaceholder="How these were found"
-            hidden={{ resource: 'tenure' }}
-            action={writeFactsAction}
-            onDone={() => {
-              rows.reset();
-              setAdded(added + 1);
-            }}
-          >
-            <FactsForm
-              rows={rows}
-              records={tenure.records}
-              properties={edit.properties}
-              languages={edit.languages}
-            />
-          </ActionForm>
+          <FactsAddForm
+            layout="inline"
+            resource="tenure"
+            records={tenure.records}
+            properties={edit.properties}
+            languages={edit.languages}
+          />
         )}
-        <div className={styles.records}>
+        <div className="d-flex flex-wrap gap-2 small text-body-secondary">
           <span>Records</span>
           {tenure.records.map((record) => (
             <RecordRef key={formatRecord(record)} record={record} />
@@ -154,7 +116,8 @@ export default function TenureDialog({
         </div>
       </ModalBody>
       {edit && (
-        <ModalFooter className={styles.footer}>
+        // Delete sits on the left, away from the add form's submit button above it.
+        <ModalFooter className="justify-content-start">
           <Button variant="outline-danger" onClick={() => setDeleting(true)}>
             Delete tenure
           </Button>
@@ -178,6 +141,6 @@ export default function TenureDialog({
           </p>
         </ActionDialog>
       )}
-    </Modal>
+    </Dialog>
   );
 }

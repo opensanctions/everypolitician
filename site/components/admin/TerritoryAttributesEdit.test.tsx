@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { writeTerritoryAction } from '@/app/(admin)/admin/territories/[id]/actions';
@@ -16,12 +16,12 @@ const BAVARIA = {
 } as const;
 
 describe('TerritoryAttributesEdit', () => {
-  it('opens one dialog for all three fields, focused on the clicked one', () => {
+  it('opens one dialog for all three fields, focused on the clicked one', async () => {
     render(<TerritoryAttributesEdit territory={BAVARIA} focus="status" />);
     fireEvent.click(screen.getByRole('button', { name: 'Change status' }));
     expect(screen.getByLabelText('Code')).toHaveValue('de-by');
     expect(screen.getByLabelText('Level')).toHaveValue('regional');
-    expect(screen.getByLabelText('Status')).toHaveFocus();
+    await waitFor(() => expect(screen.getByLabelText('Status')).toHaveFocus());
   });
 
   it('sends every field with the note and shows cadre’s refusal', async () => {

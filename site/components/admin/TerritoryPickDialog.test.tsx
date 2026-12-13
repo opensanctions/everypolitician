@@ -32,7 +32,9 @@ describe('TerritoryPickDialog', () => {
         title="Parent territory"
         current={null}
         submit="Set parent"
-        onPick={vi.fn()}
+        notePlaceholder="Why"
+        hidden={{ id: '1' }}
+        action={vi.fn()}
         onClose={() => {}}
       />,
     );

@@ -27,7 +27,9 @@ export default function PositionTerritoryEdit({
           title="Territory"
           current={current}
           submit="Set territory"
-          onPick={(id) => setPositionTerritoryAction(positionId, id!)}
+          notePlaceholder="Why the position belongs there"
+          hidden={{ id: String(positionId) }}
+          action={setPositionTerritoryAction}
           onClose={() => setOpen(false)}
         />
       )}

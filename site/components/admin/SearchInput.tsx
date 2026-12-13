@@ -16,7 +16,7 @@ export default function SearchInput({
   value,
   onChange,
   size,
-  autoFocus,
+  autoFocus = false,
   className,
 }: {
   label: string;
@@ -24,6 +24,7 @@ export default function SearchInput({
   value: string;
   onChange: (value: string) => void;
   size?: 'lg';
+  /** Take the focus when its dialog opens. */
   autoFocus?: boolean;
   className?: string;
 }) {
@@ -39,7 +40,7 @@ export default function SearchInput({
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        autoFocus={autoFocus}
+        data-autofocus={autoFocus || undefined}
       />
     </InputGroup>
   );

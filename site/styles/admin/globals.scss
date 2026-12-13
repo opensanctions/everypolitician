@@ -34,6 +34,17 @@ kbd,
   background-color: $bg-inset;
 }
 
+// A dialog's title, like a card's header, sits one step below the view's title.
+.modal-title {
+  @include subheading;
+}
+
+// A dialog opened over another, such as a tenure's deletion: its backdrop, coming
+// after the first dialog, rises to the dialogs' level and so covers it.
+.modal ~ .modal-backdrop {
+  --bs-backdrop-zindex: #{$zindex-modal};
+}
+
 // A card's header names it at the subheading size, with any code beside the name.
 .card-header {
   @include subheading;

@@ -49,9 +49,11 @@ function TypeDialog({
       }))}
       current={current}
       empty="No position type matches."
-      submit="Set type"
       clear="Clear type"
-      onPick={(code) => setPositionTypeAction(positionId, code)}
+      submit="Set type"
+      notePlaceholder="Why this type fits"
+      hidden={{ id: String(positionId) }}
+      action={setPositionTypeAction}
       onClose={onClose}
     />
   );
