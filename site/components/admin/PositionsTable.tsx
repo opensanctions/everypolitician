@@ -1,32 +1,24 @@
+import BodyLink from '@/components/admin/BodyLink';
 import DataTable from '@/components/admin/DataTable';
-import FilterLink from '@/components/admin/FilterLink';
 import PositionLink from '@/components/admin/PositionLink';
 import PositionTypeName from '@/components/admin/PositionTypeName';
 import Stamp from '@/components/admin/Stamp';
 import StatusText from '@/components/admin/StatusText';
 import TerritoryLink from '@/components/admin/TerritoryLink';
-import { positionsHref, type PositionsView } from '@/lib/cadre/positions';
 import type {
   BodyDetail,
   PositionRead,
   TerritoryDetail,
 } from '@/lib/cadre/types';
 
-/**
- * List one page of positions with their type, territory, body and status.
- *
- * A territory links to its page. A body links to the list narrowed to it, keeping
- * the view's other filters, so a row is also a way into the filters.
- */
+/** List one page of positions with their type, territory, body and status. */
 export default function PositionsTable({
   positions,
-  view,
   typeLabels,
   territories,
   bodies,
 }: {
   positions: PositionRead[];
-  view: Partial<PositionsView>;
   typeLabels: Map<string, string>;
   territories: Map<number, TerritoryDetail>;
   bodies: Map<number, BodyDetail>;
@@ -63,19 +55,7 @@ export default function PositionsTable({
                 />
               </td>
               <td>{territory && <TerritoryLink territory={territory} />}</td>
-              <td>
-                {body && (
-                  <FilterLink
-                    href={positionsHref({
-                      ...view,
-                      body: [body.id],
-                      offset: 0,
-                    })}
-                  >
-                    {body.label}
-                  </FilterLink>
-                )}
-              </td>
+              <td>{body && <BodyLink body={body} />}</td>
               <td>
                 <StatusText status={position.status} />
               </td>

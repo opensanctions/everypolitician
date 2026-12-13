@@ -48,7 +48,6 @@ export default async function TerritoryPositionsPage({
       <Frame>
         <PositionsTable
           positions={page.results}
-          view={view}
           typeLabels={typeLabels}
           territories={labels.territories}
           bodies={labels.bodies}

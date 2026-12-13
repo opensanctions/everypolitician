@@ -6,6 +6,7 @@ import { cadreFetch, cadreShared, LIST_LIMIT, whole } from '@/lib/cadre/client';
 import { CadreError } from '@/lib/cadre/errors';
 import type {
   BodyDetail,
+  BodyType,
   PersonDetail,
   PositionDetail,
   PositionType,
@@ -15,7 +16,7 @@ import type {
 // cadre's reads name territories, bodies, positions and persons by id and types by
 // code. These look them up for display, each at most once per request however many
 // rows, headers and filter pills ask. Resources are read as the signed-in user and
-// kept for the request only; the position types are a shared list.
+// kept for the request only; the body and position types are shared lists.
 
 export const getTerritory = cache((id: number): Promise<TerritoryDetail> =>
   cadreFetch<TerritoryDetail>(`/territories/${id}`),
@@ -50,6 +51,20 @@ export const getTerritoryByCode = cache(
       throw error;
     }
   },
+);
+
+export const listBodyTypes = cache(async () => {
+  const path = '/body-types';
+  const page = await cadreShared<{ results: BodyType[]; total: number }>(path, {
+    query: { limit: LIST_LIMIT },
+  });
+  return whole(page, path);
+});
+
+/** Return each body type's label by its code, to show beside the code. */
+export const bodyTypeLabels = cache(
+  async (): Promise<Map<string, string>> =>
+    new Map((await listBodyTypes()).map((t) => [t.code, t.label])),
 );
 
 export const listPositionTypes = cache(async () => {

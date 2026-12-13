@@ -8,8 +8,8 @@ vi.mock('next/navigation', () => ({ usePathname: () => '/admin/' }));
 
 describe('AppBar', () => {
   it.each([
-    [['admin'], ['People', 'Positions', 'Territories', 'Accounts']],
-    [['data-viewer'], ['People', 'Positions', 'Territories']],
+    [['admin'], ['People', 'Positions', 'Bodies', 'Territories', 'Accounts']],
+    [['data-viewer'], ['People', 'Positions', 'Bodies', 'Territories']],
     [['policy-editor'], []],
   ])('offers each section to the roles that read it (%s)', (roles, offered) => {
     render(<AppBar me={{ ...accounts[0], roles }} regimes={regimes} />);

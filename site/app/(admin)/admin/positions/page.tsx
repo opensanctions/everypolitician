@@ -162,7 +162,6 @@ export default async function PositionsPage({ searchParams }: Props) {
         <Frame>
           <PositionsTable
             positions={page.results}
-            view={view}
             typeLabels={typeLabels}
             territories={labels.territories}
             bodies={labels.bodies}

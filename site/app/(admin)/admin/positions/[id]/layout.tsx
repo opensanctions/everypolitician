@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
+import BodyLink from '@/components/admin/BodyLink';
 import DetailTabs from '@/components/admin/DetailTabs';
 import { Field, Fields } from '@/components/admin/Fields';
 import Missing from '@/components/admin/Missing';
@@ -106,13 +107,7 @@ export default async function PositionLayout({ params, children }: Props) {
             </span>
           </Field>
           <Field label="Body">
-            {body ? (
-              <Link href={positionsHref({ body: [body.id] })}>
-                {body.label}
-              </Link>
-            ) : (
-              <Missing>none</Missing>
-            )}
+            {body ? <BodyLink body={body} /> : <Missing>none</Missing>}
           </Field>
           <Field label="Status">
             <StatusText status={position.status} />

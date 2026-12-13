@@ -32,6 +32,7 @@ export default function AppBar({
           <>
             <NavLink href="/admin/people/">People</NavLink>
             <NavLink href="/admin/positions/">Positions</NavLink>
+            <NavLink href="/admin/bodies/">Bodies</NavLink>
             <NavLink href="/admin/territories/">Territories</NavLink>
           </>
         )}
