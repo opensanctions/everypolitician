@@ -40,6 +40,7 @@ async def test_exposure_is_read_per_position_tenure_and_person(
     assert response.json()["rules"] == ["A-1", "A-2"]
     assert response.json()["regimes"] == ["A"]
     assert response.json()["topics"] == ["gov.national"]
+    assert response.json()["retention"] is None
 
     params = {"as_of": "2026-01-01"}
     response = await client.get(

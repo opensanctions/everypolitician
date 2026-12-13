@@ -108,6 +108,8 @@ Computation
 - Exposure is computed on read and not stored. The policy part is cached by world
   version (`logic.md`); the instance part reads a few picked columns per tenure.
 - Every answer below the position is for a day, `as_of`, today when none is given.
+- A position's answer names its retention period, the longest any of its rules
+  names, so a reader need not repeat the rule.
 
 ## Open
 

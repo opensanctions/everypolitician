@@ -30,6 +30,13 @@ class Discard(StrEnum):
     minor = "minor"
 
 
+class RetentionPeriod(BaseModel):
+    """How long after a tenure ends the data on it is kept, by the longest named period."""
+
+    rule: str = Field(description="The rule naming the longest period.")
+    days: int
+
+
 class PositionExposure(BaseModel):
     """The rules, regimes and topics of a position: the policy side of exposure."""
 
@@ -43,6 +50,12 @@ class PositionExposure(BaseModel):
         description=(
             "FollowTheMoney topics of the position type, the body type and the "
             "territory's level."
+        )
+    )
+    retention: RetentionPeriod | None = Field(
+        description=(
+            "Null when no rule of the position names a period: its tenures keep "
+            "nobody in the export."
         )
     )
 

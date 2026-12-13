@@ -43,6 +43,7 @@ from cadre.shapes.exposure import (
     PositionExposure,
     RegimeExposure,
     Retention,
+    RetentionPeriod,
     RuleWindow,
     TenureExposure,
     WindowState,
@@ -254,6 +255,24 @@ def tenure_windows(
     return [rule_window(rule, tenure.ended_on, as_of) for rule in rules]
 
 
+def longest_period(rules: Sequence[Rule]) -> RetentionPeriod | None:
+    """Return the longest period any rule names, as its `after_office_minimum` or
+    its `max_retention`; None when no rule names either.
+
+    Ties go to the first rule code, so the answer is stable.
+    """
+    named = [
+        (days, rule)
+        for rule in rules
+        for days in (rule.after_office_minimum, rule.max_retention)
+        if days is not None
+    ]
+    if not named:
+        return None
+    days, longest = min(named, key=lambda n: (-n[0], n[1].code))
+    return RetentionPeriod(rule=longest.code, days=days)
+
+
 def tenure_retention(
     rules: Sequence[Rule], tenure: Tenure, as_of: date
 ) -> Retention | None:
@@ -263,16 +282,10 @@ def tenure_retention(
     retention never ends before any rule's minimum has run. None when no rule names
     either, or the tenure has not started: such a tenure keeps nobody in the export.
     """
-    named = [
-        (days, rule)
-        for rule in rules
-        for days in (rule.after_office_minimum, rule.max_retention)
-        if days is not None
-    ]
-    if not named or not started_by(tenure, as_of):
+    longest = longest_period(rules)
+    if longest is None or not started_by(tenure, as_of):
         return None
-    days, longest = min(named, key=lambda n: (-n[0], n[1].code))
-    return Retention(rule=longest.code, until=until(tenure.ended_on, days))
+    return Retention(rule=longest.rule, until=until(tenure.ended_on, longest.days))
 
 
 def discard_reason(birth: str | None, death: str | None, as_of: date) -> Discard | None:
@@ -407,6 +420,7 @@ async def position_exposures(
             rules=[r.code for r in rules],
             regimes=sorted({r.regime_code for r in rules}),
             topics=position_topics(topics, body_topics, level),
+            retention=longest_period(rules),
         )
     return answers
 

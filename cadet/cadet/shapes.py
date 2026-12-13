@@ -423,14 +423,25 @@ class Discard(StrEnum):
     minor = "minor"
 
 
+class RetentionPeriod(Shape):
+    """How long after a tenure ends its data is kept, and the rule naming that period."""
+
+    rule: str
+    days: int
+
+
 class PositionExposure(Shape):
-    """The rules, regimes and topics of a position; a historical one has no rules."""
+    """The rules, regimes and topics of a position; a historical one has no rules.
+
+    No retention when no rule names a period, so its tenures keep nobody.
+    """
 
     position: int
     status: Status
     rules: list[str]
     regimes: list[str]
     topics: list[str]
+    retention: RetentionPeriod | None
 
 
 class RuleWindow(Shape):

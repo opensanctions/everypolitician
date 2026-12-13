@@ -2537,6 +2537,8 @@ export interface components {
        * @description FollowTheMoney topics of the position type, the body type and the territory's level.
        */
       topics: string[];
+      /** @description Null when no rule of the position names a period: its tenures keep nobody in the export. */
+      retention: components['schemas']['RetentionPeriod'] | null;
     };
     /**
      * PositionHit
@@ -3064,6 +3066,19 @@ export interface components {
        * @description Last retained day; null while the tenure may still be held.
        */
       until: string | null;
+    };
+    /**
+     * RetentionPeriod
+     * @description How long after a tenure ends the data on it is kept, by the longest named period.
+     */
+    RetentionPeriod: {
+      /**
+       * Rule
+       * @description The rule naming the longest period.
+       */
+      rule: string;
+      /** Days */
+      days: number;
     };
     /**
      * Role
