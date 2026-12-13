@@ -52,6 +52,36 @@ export async function loadFactValues(
   return { types, territories };
 }
 
+/** One property's live values on each of two resources, as a merge compares them. */
+export type ComparedFacts = { label: string; values: [string[], string[]] };
+
+/**
+ * Line up two resources' facts by property, for the comparison before a merge.
+ *
+ * Every property either side holds is a row, in the order of its label; a value
+ * written by several accounts counts once.
+ */
+export async function listComparedFacts(
+  resource: FactResource,
+  kept: FactsRead,
+  gone: FactsRead,
+): Promise<ComparedFacts[]> {
+  const listed = await listProperties(resource, { derived: true });
+  const labels = new Map(listed.map((p) => [p.name, p.label]));
+  const values = (facts: FactsRead, property: string) => [
+    ...new Set((facts[property] ?? []).map((fact) => fact.value)),
+  ];
+  return [...new Set([...Object.keys(kept), ...Object.keys(gone)])]
+    .map((property) => ({
+      label: labels.get(property) ?? property,
+      values: [values(kept, property), values(gone, property)] as [
+        string[],
+        string[],
+      ],
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+}
+
 /** Return the languages a fact's lang may name, by label, for the add dialog to offer. */
 export function listLanguages(): Promise<Language[]> {
   return cadreShared<Language[]>('/facts/_languages');

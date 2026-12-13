@@ -125,3 +125,53 @@ export async function countAll(
   });
   return page.total;
 }
+
+/**
+ * Rank the resources of a collection that look like one of them, best match first.
+ *
+ * For a detail view's Similar tab, the input of a manual merge: cadre builds the
+ * query from the resource's own names, record keys and neighbours, and leaves the
+ * resource out of the answer. A resource cadre does not index, such as a
+ * restricted person, has nothing to search for and finds nothing.
+ */
+export async function searchLike<T>(
+  collection: string,
+  id: number,
+  limit = 20,
+): Promise<(T & { score: number })[]> {
+  try {
+    const page = await cadreFetch<{ results: (T & { score: number })[] }>(
+      `${collection}/_reconcile`,
+      {
+        method: 'POST',
+        body: { like: { namespace: 'ep', key: String(id) }, limit },
+      },
+    );
+    return page.results;
+  } catch (error) {
+    if (error instanceof CadreError && error.status === 400) return [];
+    throw error;
+  }
+}
+
+/**
+ * Merge resources of a collection into one, with a note for the audit log.
+ *
+ * cadre keeps the lowest id, moves the others' records to it, and leaves each of
+ * them a tombstone that redirects; a rule that keeps two apart refuses the whole
+ * merge. Returns the survivor's id.
+ */
+export async function mergeResources(
+  collection: string,
+  ids: number[],
+  note?: string,
+): Promise<number> {
+  const merged = await cadreFetch<{ id: number }>(`${collection}/_merge`, {
+    method: 'POST',
+    body: {
+      records: ids.map((id) => ({ namespace: 'ep', key: String(id) })),
+      audit: note ? { note } : undefined,
+    },
+  });
+  return merged.id;
+}

@@ -91,6 +91,7 @@ export default async function PersonLayout({ params, children }: Props) {
         tabs={[
           { label: 'Facts', href: base, count: facts },
           { label: 'Tenures', href: `${base}tenures/`, count: tenures },
+          { label: 'Similar', href: `${base}similar/` },
           {
             label: 'Records',
             href: `${base}records/`,
