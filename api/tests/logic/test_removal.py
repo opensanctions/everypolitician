@@ -124,10 +124,24 @@ async def indexed(conn: AsyncConnection, person: Person) -> bool:
 )
 @pytest.mark.asyncio
 async def test_the_sweep_sets_the_status_exposure_gives(
-    conn: AsyncConnection, olaf: Person, as_of: date, status: PersonStatus
+    conn: AsyncConnection,
+    olaf: Person,
+    op: Operation,
+    as_of: date,
+    status: PersonStatus,
 ) -> None:
+    data = PersonWrite(facts=facts(name="Angela Merkel"))
+    angela, _ = await write_person(conn, "wikidata", "Q11", data, op)
+    held = TenureWrite(
+        person=ref("wikidata", "Q11"),
+        position=ref("wikidata", "Q2"),
+        facts=facts(startDate="2005-11-22"),
+    )
+    await write_tenure(conn, "test", "T3", held, op)
+
     await refresh_person_statuses(conn, as_of)
     assert (await get_person(conn, olaf.id)).status == status
+    assert (await get_person(conn, angela.id)).status == ACTIVE
 
 
 @pytest.mark.asyncio

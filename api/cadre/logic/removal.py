@@ -7,6 +7,7 @@ records and tenures: a job writing by a known key reaches the
 same person, and a new office still makes them exposed.
 """
 
+from collections.abc import Sequence
 from datetime import date
 
 from sqlalchemy import func, select
@@ -18,15 +19,18 @@ from cadre.exc import InvalidWrite
 from cadre.logic.coded import drop_index_row
 from cadre.logic.exposure import (
     ONE_DAY,
+    fold_person,
     person_exposure,
     person_retention,
     system_cutoff,
+    tenure_exposures,
 )
 from cadre.logic.fact import purge_facts, record_join
 from cadre.logic.operation import Operation
 from cadre.logic.person import get_person
 from cadre.logic.reconcile import index_person
 from cadre.logic.record import update_resource
+from cadre.logic.tenure import live_tenures_of_persons
 from cadre.model import (
     DECIDED,
     Person,
@@ -58,27 +62,52 @@ def lapse_start(person: Person, exposure: PersonExposure) -> date | None:
     return last + ONE_DAY
 
 
-async def computed_status(
-    conn: AsyncConnection, person: Person, as_of: date
+def status_of(
+    person: Person, exposure: PersonExposure
 ) -> tuple[PersonStatus, date | None]:
-    """Return the status a person's exposure gives on a day, and when they lapsed."""
-    start = lapse_start(person, await person_exposure(conn, person, as_of))
+    """Return the status an exposure gives the person, and when they lapsed."""
+    start = lapse_start(person, exposure)
     status = PersonStatus.active if start is None else PersonStatus.lapsed
     return status, start
 
 
-async def has_facts(conn: AsyncConnection, person_id: int) -> bool:
-    """Tell whether any fact row, retired ones included, sits on the person's records."""
+async def computed_status(
+    conn: AsyncConnection, person: Person, as_of: date
+) -> tuple[PersonStatus, date | None]:
+    """Return the status a person's exposure gives on a day, and when they lapsed."""
+    return status_of(person, await person_exposure(conn, person, as_of))
+
+
+async def batch_statuses(
+    conn: AsyncConnection, persons: Sequence[Person], as_of: date
+) -> list[tuple[PersonStatus, date | None]]:
+    """Return `computed_status` for each of the persons, reading them in one go."""
+    held = await live_tenures_of_persons(conn, [p.id for p in persons])
+    tenures = [t for ts in held.values() for t in ts]
+    answered = {e.tenure: e for e in await tenure_exposures(conn, tenures, as_of)}
+    statuses = []
+    for person in persons:
+        own = [answered[t.id] for t in held.get(person.id, []) if t.id in answered]
+        statuses.append(status_of(person, fold_person(person, own, as_of)))
+    return statuses
+
+
+async def persons_with_facts(
+    conn: AsyncConnection, person_ids: Sequence[int]
+) -> set[int]:
+    """Return the persons any fact row, retired ones included, sits on the records of."""
+    if not person_ids:
+        return set()
     stmt = (
-        select(fact_table.c.id)
-        .join(record_table, record_join())
+        select(record_table.c.resource_id)
+        .distinct()
+        .join(fact_table, record_join())
         .where(
             record_table.c.resource == person_table.name,
-            record_table.c.resource_id == person_id,
+            record_table.c.resource_id.in_(person_ids),
         )
-        .limit(1)
     )
-    return (await conn.execute(stmt)).first() is not None
+    return set((await conn.scalars(stmt)).all())
 
 
 async def slim_person(conn: AsyncConnection, person: Person) -> None:
@@ -129,14 +158,15 @@ async def refresh_person_statuses(
         persons = [Person(**row._mapping) for row in await conn.execute(stmt)]
         if not persons:
             return changed, slimmed
-        for person in persons:
-            status, start = await computed_status(conn, person, as_of)
+        statuses = await batch_statuses(conn, persons, as_of)
+        with_facts = await persons_with_facts(conn, [p.id for p in persons])
+        for person, (status, start) in zip(persons, statuses, strict=True):
             if status != person.status:
                 person = await set_status(conn, person, status)
                 changed += 1
             if start is None or start + settings.LAPSE_GRACE > as_of:
                 continue
-            if person.label is not None or await has_facts(conn, person.id):
+            if person.label is not None or person.id in with_facts:
                 await slim_person(conn, person)
                 slimmed += 1
         await conn.commit()
