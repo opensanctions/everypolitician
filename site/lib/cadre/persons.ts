@@ -77,6 +77,28 @@ export function listPersons(
   });
 }
 
+/** The removal decisions admin takes about a person, as cadre names their routes. */
+export const PERSON_DECISIONS = ['restrict', 'suppress', 'release'] as const;
+
+export type PersonDecision = (typeof PERSON_DECISIONS)[number];
+
+/**
+ * Restrict or suppress a person, or lift that decision, with a note for its event.
+ *
+ * cadre refuses a release of a person no one has decided about, and the caller
+ * shows its sentence.
+ */
+export async function decidePerson(
+  id: number,
+  decision: PersonDecision,
+  note?: string,
+): Promise<void> {
+  await cadreFetch(`/persons/${id}/_${decision}`, {
+    method: 'POST',
+    query: { note: note || undefined },
+  });
+}
+
 /** Load one person for their detail view, or say why they cannot be shown. */
 export const loadPerson = resourceLoader<PersonDetail>('/persons', 'person');
 

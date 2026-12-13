@@ -19,13 +19,21 @@ describe('value parts', () => {
     ['active', true],
     ['current', true],
     ['dissolved', false],
-    ['lapsed', false],
     ['ended', false],
     ['enabled', true],
     ['disabled', false],
   ] as const)('mutes the status %s only when healthy', (status, muted) => {
     render(<StatusText status={status} />);
     expect(screen.getByText(status).className !== '').toBe(muted);
+  });
+
+  it.each([
+    ['lapsed', 'bg-light'],
+    ['restricted', 'bg-warning-subtle'],
+    ['suppressed', 'bg-danger-subtle'],
+  ] as const)('pills a %s person in its colour', (status, fill) => {
+    render(<StatusText status={status} />);
+    expect(screen.getByText(status)).toHaveClass('badge', fill);
   });
 
   it.each<[number | null, string | undefined, string]>([

@@ -5,6 +5,7 @@ import DetailTabs from '@/components/admin/DetailTabs';
 import { Field, Fields } from '@/components/admin/Fields';
 import Notice from '@/components/admin/Notice';
 import PartialDate from '@/components/admin/PartialDate';
+import PersonRemove from '@/components/admin/PersonRemove';
 import Picked from '@/components/admin/Picked';
 import Refused from '@/components/admin/Refused';
 import Stamp from '@/components/admin/Stamp';
@@ -62,6 +63,13 @@ export default async function PersonLayout({ params, children }: Props) {
         <span className="small text-body-secondary">
           changed <Stamp at={person.changed_at} />
         </span>
+        {isAdmin(me) && (
+          <PersonRemove
+            id={person.id}
+            name={person.label ?? `Person #${person.id}`}
+            status={person.status}
+          />
+        )}
       </Toolbar>
       <div className="p-4">
         <Fields>

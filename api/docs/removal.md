@@ -1,6 +1,6 @@
 ---
 description: Removal — the states in which cadre stops processing a person's data because the legal justification for it has ended or is contested.
-date: 2026-12-11
+date: 2026-12-13
 tags: [removal, data-protection, gdpr, retention, person, exposure, status, tenure]
 ---
 
@@ -106,13 +106,10 @@ Restriction
   records: no label, life dates, facts or exposure, no place in lists or reconcile.
 - The sweep skips a restricted person: restriction can exist to stop the data being
   erased.
+- Tenures naming a restricted person stay readable to every caller, with the person's
+  record key and the tenure's dates. This may be revisited.
 
 ## Open
-
-Restriction
-
-- Tenures naming a restricted person stay readable, with the person's record key and
-  the tenure's dates. Whether they are withheld too.
 
 Audit log
 

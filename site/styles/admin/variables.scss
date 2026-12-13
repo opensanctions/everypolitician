@@ -114,6 +114,9 @@ $success-subtle: $green-50;
 $info-subtle: $cyan-50;
 $warning-subtle: $yellow-50;
 $danger-subtle: $red-50;
+// The fills behind Bootstrap's `bg-*-subtle`, such as a status pill.
+$warning-bg-subtle: $warning-subtle;
+$danger-bg-subtle: $danger-subtle;
 $light: $bg-inset;
 $dark: $gray-800;
 
