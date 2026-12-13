@@ -6,8 +6,8 @@ import {
   formText,
   type ActionResult,
 } from '@/lib/admin/actions';
-import { personHref } from '@/lib/admin/paths';
-import { mergeResources } from '@/lib/cadre/client';
+import { PERSONS_PATH, personHref } from '@/lib/admin/paths';
+import { deleteResource, mergeResources } from '@/lib/cadre/client';
 import {
   PERSON_DECISIONS,
   decidePerson,
@@ -40,4 +40,17 @@ export async function mergePersonsAction(
     );
     return { href: personHref(survivor) };
   });
+}
+
+/** Delete a person and go to the list it was in. */
+export async function deletePersonAction(
+  form: FormData,
+): Promise<ActionResult> {
+  return attempt(
+    async () => {
+      await deleteResource('/persons', formId(form), formText(form, 'note'));
+      return { href: PERSONS_PATH };
+    },
+    { refreshPage: false },
+  );
 }

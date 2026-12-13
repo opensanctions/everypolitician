@@ -6,8 +6,8 @@ import {
   formText,
   type ActionResult,
 } from '@/lib/admin/actions';
-import { territoryHref } from '@/lib/admin/paths';
-import { mergeResources } from '@/lib/cadre/client';
+import { TERRITORIES_PATH, territoryHref } from '@/lib/admin/paths';
+import { deleteResource, mergeResources } from '@/lib/cadre/client';
 import { writeTerritory } from '@/lib/cadre/territories';
 import type { Level, Status } from '@/lib/cadre/types';
 
@@ -54,4 +54,21 @@ export async function mergeTerritoriesAction(
     );
     return { href: territoryHref(survivor) };
   });
+}
+
+/** Delete a territory and go to the list it was in. */
+export async function deleteTerritoryAction(
+  form: FormData,
+): Promise<ActionResult> {
+  return attempt(
+    async () => {
+      await deleteResource(
+        '/territories',
+        formId(form),
+        formText(form, 'note'),
+      );
+      return { href: TERRITORIES_PATH };
+    },
+    { refreshPage: false },
+  );
 }

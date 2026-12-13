@@ -2,11 +2,13 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
+import { deleteBodyAction } from '@/app/(admin)/admin/bodies/[id]/actions';
 import BodyLink from '@/components/admin/BodyLink';
 import BodyParentEdit from '@/components/admin/BodyParentEdit';
 import BodyTerritoryEdit from '@/components/admin/BodyTerritoryEdit';
 import BodyTypeEdit from '@/components/admin/BodyTypeEdit';
 import BodyTypeName from '@/components/admin/BodyTypeName';
+import DeleteButton from '@/components/admin/DeleteButton';
 import DetailTabs from '@/components/admin/DetailTabs';
 import { Field, Fields } from '@/components/admin/Fields';
 import Missing from '@/components/admin/Missing';
@@ -68,6 +70,9 @@ export default async function BodyLayout({ params, children }: Props) {
         <span className="small text-body-secondary">
           changed <Stamp at={body.changed_at} />
         </span>
+        {editable && (
+          <DeleteButton noun="body" id={body.id} action={deleteBodyAction} />
+        )}
       </Toolbar>
       <div className="p-4">
         <Fields>

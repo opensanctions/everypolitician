@@ -1,6 +1,8 @@
 import { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
+import { deletePersonAction } from '@/app/(admin)/admin/people/[id]/actions';
+import DeleteButton from '@/components/admin/DeleteButton';
 import DetailTabs from '@/components/admin/DetailTabs';
 import { Field, Fields } from '@/components/admin/Fields';
 import Notice from '@/components/admin/Notice';
@@ -17,7 +19,7 @@ import { formatRef } from '@/lib/cadre/format';
 import { countAll } from '@/lib/cadre/client';
 import { getPersonExposure } from '@/lib/cadre/exposure';
 import { loadPerson } from '@/lib/cadre/persons';
-import { isAdmin } from '@/lib/cadre/roles';
+import { canEditData, isAdmin } from '@/lib/cadre/roles';
 
 type Props = React.PropsWithChildren<{ params: Promise<{ id: string }> }>;
 
@@ -71,6 +73,15 @@ export default async function PersonLayout({ params, children }: Props) {
             name={person.label ?? `Person #${person.id}`}
             status={person.status}
           />
+        )}
+        {canEditData(me) && (
+          <DeleteButton
+            noun="person"
+            id={person.id}
+            action={deletePersonAction}
+          >
+            To stop processing a person&rsquo;s data, use Remove… instead.
+          </DeleteButton>
         )}
       </Toolbar>
       <div className="p-4">

@@ -6,9 +6,9 @@ import {
   formText,
   type ActionResult,
 } from '@/lib/admin/actions';
-import { bodyHref } from '@/lib/admin/paths';
+import { BODIES_PATH, bodyHref } from '@/lib/admin/paths';
 import { writeBody } from '@/lib/cadre/bodies';
-import { mergeResources } from '@/lib/cadre/client';
+import { deleteResource, mergeResources } from '@/lib/cadre/client';
 
 /** Align a body to the picked type, or leave it unaligned on an empty one. */
 export async function setBodyTypeAction(form: FormData): Promise<ActionResult> {
@@ -59,4 +59,15 @@ export async function mergeBodiesAction(form: FormData): Promise<ActionResult> {
     );
     return { href: bodyHref(survivor) };
   });
+}
+
+/** Delete a body and go to the list it was in. */
+export async function deleteBodyAction(form: FormData): Promise<ActionResult> {
+  return attempt(
+    async () => {
+      await deleteResource('/bodies', formId(form), formText(form, 'note'));
+      return { href: BODIES_PATH };
+    },
+    { refreshPage: false },
+  );
 }

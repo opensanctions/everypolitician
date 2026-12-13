@@ -6,8 +6,8 @@ import {
   formText,
   type ActionResult,
 } from '@/lib/admin/actions';
-import { positionHref } from '@/lib/admin/paths';
-import { mergeResources } from '@/lib/cadre/client';
+import { POSITIONS_PATH, positionHref } from '@/lib/admin/paths';
+import { deleteResource, mergeResources } from '@/lib/cadre/client';
 import { writePosition } from '@/lib/cadre/positions';
 
 /** Align a position to the picked type, or send it back to the queue on an empty one. */
@@ -63,4 +63,17 @@ export async function mergePositionsAction(
     );
     return { href: positionHref(survivor) };
   });
+}
+
+/** Delete a position and go to the list it was in. */
+export async function deletePositionAction(
+  form: FormData,
+): Promise<ActionResult> {
+  return attempt(
+    async () => {
+      await deleteResource('/positions', formId(form), formText(form, 'note'));
+      return { href: POSITIONS_PATH };
+    },
+    { refreshPage: false },
+  );
 }

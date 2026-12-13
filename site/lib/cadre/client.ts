@@ -155,6 +155,23 @@ export async function searchLike<T>(
 }
 
 /**
+ * Delete a resource of a collection with its records, with a note for the audit log.
+ *
+ * cadre refuses while anything still refers to the resource, and the caller shows
+ * its sentence.
+ */
+export async function deleteResource(
+  collection: string,
+  id: number,
+  note?: string,
+): Promise<void> {
+  await cadreFetch(`${collection}/${id}`, {
+    method: 'DELETE',
+    query: { note: note || undefined },
+  });
+}
+
+/**
  * Merge resources of a collection into one, with a note for the audit log.
  *
  * cadre keeps the lowest id, moves the others' records to it, and leaves each of

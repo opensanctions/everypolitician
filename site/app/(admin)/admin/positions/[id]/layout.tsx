@@ -2,7 +2,9 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
+import { deletePositionAction } from '@/app/(admin)/admin/positions/[id]/actions';
 import BodyLink from '@/components/admin/BodyLink';
+import DeleteButton from '@/components/admin/DeleteButton';
 import DetailTabs from '@/components/admin/DetailTabs';
 import { Field, Fields } from '@/components/admin/Fields';
 import Missing from '@/components/admin/Missing';
@@ -73,6 +75,13 @@ export default async function PositionLayout({ params, children }: Props) {
         <span className="small text-body-secondary">
           changed <Stamp at={position.changed_at} />
         </span>
+        {editable && (
+          <DeleteButton
+            noun="position"
+            id={position.id}
+            action={deletePositionAction}
+          />
+        )}
       </Toolbar>
       <div className="p-4">
         <Fields>

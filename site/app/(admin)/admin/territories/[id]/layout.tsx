@@ -1,7 +1,9 @@
 import { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
+import { deleteTerritoryAction } from '@/app/(admin)/admin/territories/[id]/actions';
 import Code from '@/components/admin/Code';
+import DeleteButton from '@/components/admin/DeleteButton';
 import DetailTabs from '@/components/admin/DetailTabs';
 import { Field, Fields } from '@/components/admin/Fields';
 import Missing from '@/components/admin/Missing';
@@ -80,6 +82,13 @@ export default async function TerritoryLayout({ params, children }: Props) {
         <span className="small text-body-secondary">
           changed <Stamp at={territory.changed_at} />
         </span>
+        {editable && (
+          <DeleteButton
+            noun="territory"
+            id={territory.id}
+            action={deleteTerritoryAction}
+          />
+        )}
       </Toolbar>
       <div className="p-4">
         <Fields>
