@@ -138,6 +138,7 @@ export default async function TerritoryLayout({ params, children }: Props) {
           { label: 'Positions', href: `${base}positions/`, count: positions },
           { label: 'People', href: `${base}people/`, count: people },
           { label: 'Bodies', href: `${base}bodies/`, count: bodies },
+          { label: 'Similar', href: `${base}similar/` },
           {
             label: 'Records',
             href: `${base}records/`,

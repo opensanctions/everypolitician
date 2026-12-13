@@ -6,6 +6,8 @@ import {
   formText,
   type ActionResult,
 } from '@/lib/admin/actions';
+import { territoryHref } from '@/lib/admin/paths';
+import { mergeResources } from '@/lib/cadre/client';
 import { writeTerritory } from '@/lib/cadre/territories';
 import type { Level, Status } from '@/lib/cadre/types';
 
@@ -36,5 +38,20 @@ export async function writeTerritoryAction(
       },
       formText(form, 'note'),
     );
+  });
+}
+
+/** Merge two territories into the one with the lower id, and go to its page. */
+export async function mergeTerritoriesAction(
+  form: FormData,
+): Promise<ActionResult> {
+  return attempt(async () => {
+    const ids = [formId(form, 'kept'), formId(form, 'gone')];
+    const survivor = await mergeResources(
+      '/territories',
+      ids,
+      formText(form, 'note'),
+    );
+    return { href: territoryHref(survivor) };
   });
 }
