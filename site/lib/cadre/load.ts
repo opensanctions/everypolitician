@@ -5,8 +5,27 @@ import { cache } from 'react';
 import { cadreFetch } from '@/lib/cadre/client';
 import { CadreError } from '@/lib/cadre/errors';
 
-/** One resource for a detail page, or the sentence that page shows instead. */
+/** What a page shows: what it read, or the sentence it shows instead. */
 export type Loaded<T> = { item: T } | { refused: string };
+
+/**
+ * Read a page's data, turning the refusals the page expects into its sentence.
+ *
+ * A page that may be refused, such as a list that needs data-viewer, says what to
+ * show for each status; any other error is thrown.
+ */
+export async function readOrRefuse<T>(
+  read: () => Promise<T>,
+  refusals: Partial<Record<number, string>>,
+): Promise<Loaded<T>> {
+  try {
+    return { item: await read() };
+  } catch (error) {
+    const refusal = error instanceof CadreError && refusals[error.status];
+    if (!refusal) throw error;
+    return { refused: refusal };
+  }
+}
 
 /**
  * Build the loader of one kind of resource for its detail pages.
@@ -17,18 +36,12 @@ export type Loaded<T> = { item: T } | { refused: string };
  * renders half a resource. `collection` is cadre's path, such as `/positions`.
  */
 export function resourceLoader<T>(collection: string, noun: string) {
-  const refusals: Record<number, (id: string) => string> = {
-    403: () => `Reading ${collection.slice(1)} needs data-viewer.`,
-    404: (id) => `No ${noun} ${id}.`,
-  };
   return cache(async (id: string): Promise<Loaded<T>> => {
-    if (!/^\d+$/.test(id)) return { refused: refusals[404](id) };
-    try {
-      return { item: await cadreFetch<T>(`${collection}/${id}`) };
-    } catch (error) {
-      const refusal = error instanceof CadreError && refusals[error.status];
-      if (!refusal) throw error;
-      return { refused: refusal(id) };
-    }
+    const missing = `No ${noun} ${id}.`;
+    if (!/^\d+$/.test(id)) return { refused: missing };
+    return readOrRefuse(() => cadreFetch<T>(`${collection}/${id}`), {
+      403: `Reading ${collection.slice(1)} needs data-viewer.`,
+      404: missing,
+    });
   });
 }

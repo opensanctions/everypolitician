@@ -1,7 +1,7 @@
 import EmptyState from '@/components/admin/EmptyState';
 import Frame from '@/components/admin/Frame';
 import Pager from '@/components/admin/Pager';
-import TenureDialog from '@/components/admin/TenureDialog';
+import TenureDialogFor from '@/components/admin/TenureDialogFor';
 import TenuresTable from '@/components/admin/TenuresTable';
 import { personHref } from '@/lib/admin/paths';
 import {
@@ -14,7 +14,7 @@ import {
 } from '@/lib/admin/view';
 import { labelsFor } from '@/lib/cadre/labels';
 import { loadPerson } from '@/lib/cadre/persons';
-import { listTenures, loadTenureView } from '@/lib/cadre/tenures';
+import { listTenures } from '@/lib/cadre/tenures';
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -31,10 +31,7 @@ export default async function PersonTenuresPage({
   const query = await searchParams;
   const offset = readOffset(query.offset);
   const opened = text(query.tenure);
-  const [page, view] = await Promise.all([
-    listTenures({ person: person.id, offset }),
-    opened ? loadTenureView(opened) : null,
-  ]);
+  const page = await listTenures({ person: person.id, offset });
   const { positions } = await labelsFor({
     positions: page.results.map((t) => t.position_id),
   });
@@ -60,8 +57,11 @@ export default async function PersonTenuresPage({
         total={page.total}
         hrefFor={offsetHref(path)}
       />
-      {view && (
-        <TenureDialog view={view} closeHref={viewHref(path, { offset: at })} />
+      {opened && (
+        <TenureDialogFor
+          id={opened}
+          closeHref={viewHref(path, { offset: at })}
+        />
       )}
     </Frame>
   );

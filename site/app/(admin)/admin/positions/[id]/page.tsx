@@ -1,11 +1,5 @@
-import FactsAdd from '@/components/admin/FactsAdd';
-import FactsTable from '@/components/admin/FactsTable';
-import { getMe, listAccountNames } from '@/lib/cadre/accounts';
-import {
-  listLanguages,
-  listProperties,
-  loadFactValues,
-} from '@/lib/cadre/facts';
+import FactsTab from '@/components/admin/FactsTab';
+import { getMe } from '@/lib/cadre/accounts';
 import { loadPosition } from '@/lib/cadre/positions';
 import { canEditData } from '@/lib/cadre/roles';
 
@@ -15,35 +9,13 @@ export default async function PositionFactsPage({ params }: Props) {
   const loaded = await loadPosition((await params).id);
   if ('refused' in loaded) return null;
   const { item } = loaded;
-  const [me, authors, values] = await Promise.all([
-    getMe(),
-    listAccountNames(),
-    loadFactValues('position', item.facts),
-  ]);
-  if (!canEditData(me)) {
-    return <FactsTable facts={item.facts} authors={authors} values={values} />;
-  }
-  const [properties, languages] = await Promise.all([
-    listProperties('position'),
-    listLanguages(),
-  ]);
   return (
-    <div className="d-flex flex-column gap-2">
-      <div className="d-flex justify-content-end small">
-        <FactsAdd
-          resource="position"
-          subject={item.label}
-          records={item.records}
-          properties={properties}
-          languages={languages}
-        />
-      </div>
-      <FactsTable
-        facts={item.facts}
-        authors={authors}
-        values={values}
-        edit={{ resource: 'position', me: me.id }}
-      />
-    </div>
+    <FactsTab
+      resource="position"
+      facts={item.facts}
+      records={item.records}
+      subject={item.label}
+      editable={canEditData(await getMe())}
+    />
   );
 }

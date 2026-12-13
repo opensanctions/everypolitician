@@ -5,11 +5,11 @@ import { redirect } from 'next/navigation';
 import DetailTabs from '@/components/admin/DetailTabs';
 import { Field, Fields } from '@/components/admin/Fields';
 import Missing from '@/components/admin/Missing';
-import Notice from '@/components/admin/Notice';
 import Num from '@/components/admin/Num';
 import PositionTerritoryEdit from '@/components/admin/PositionTerritoryEdit';
 import PositionTypeEdit from '@/components/admin/PositionTypeEdit';
 import PositionTypeName from '@/components/admin/PositionTypeName';
+import Refused from '@/components/admin/Refused';
 import Stamp from '@/components/admin/Stamp';
 import StatusText from '@/components/admin/StatusText';
 import TerritoryLink from '@/components/admin/TerritoryLink';
@@ -36,10 +36,9 @@ export default async function PositionLayout({ params, children }: Props) {
   const loaded = await loadPosition(id);
   if ('refused' in loaded) {
     return (
-      <>
-        <Toolbar title="Position" parent={PARENT} />
-        <Notice>{loaded.refused}</Notice>
-      </>
+      <Refused title="Position" parent={PARENT}>
+        {loaded.refused}
+      </Refused>
     );
   }
   const position = loaded.item;

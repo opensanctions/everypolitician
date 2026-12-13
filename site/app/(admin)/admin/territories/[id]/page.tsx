@@ -1,13 +1,7 @@
-import FactsAdd from '@/components/admin/FactsAdd';
-import FactsTable from '@/components/admin/FactsTable';
-import { getMe, listAccountNames } from '@/lib/cadre/accounts';
-import {
-  listLanguages,
-  listProperties,
-  loadFactValues,
-} from '@/lib/cadre/facts';
-import { loadTerritory } from '@/lib/cadre/territories';
+import FactsTab from '@/components/admin/FactsTab';
+import { getMe } from '@/lib/cadre/accounts';
 import { canEditPolicy } from '@/lib/cadre/roles';
+import { loadTerritory } from '@/lib/cadre/territories';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -15,35 +9,13 @@ export default async function TerritoryFactsPage({ params }: Props) {
   const loaded = await loadTerritory((await params).id);
   if ('refused' in loaded) return null;
   const { item } = loaded;
-  const [me, authors, values] = await Promise.all([
-    getMe(),
-    listAccountNames(),
-    loadFactValues('territory', item.facts),
-  ]);
-  if (!canEditPolicy(me)) {
-    return <FactsTable facts={item.facts} authors={authors} values={values} />;
-  }
-  const [properties, languages] = await Promise.all([
-    listProperties('territory'),
-    listLanguages(),
-  ]);
   return (
-    <div className="d-flex flex-column gap-2">
-      <div className="d-flex justify-content-end small">
-        <FactsAdd
-          resource="territory"
-          subject={item.label}
-          records={item.records}
-          properties={properties}
-          languages={languages}
-        />
-      </div>
-      <FactsTable
-        facts={item.facts}
-        authors={authors}
-        values={values}
-        edit={{ resource: 'territory', me: me.id }}
-      />
-    </div>
+    <FactsTab
+      resource="territory"
+      facts={item.facts}
+      records={item.records}
+      subject={item.label}
+      editable={canEditPolicy(await getMe())}
+    />
   );
 }

@@ -6,16 +6,16 @@ import FilterPill from '@/components/admin/FilterPill';
 import Frame from '@/components/admin/Frame';
 import Id from '@/components/admin/Id';
 import ListSearch from '@/components/admin/ListSearch';
-import Notice from '@/components/admin/Notice';
 import Pager from '@/components/admin/Pager';
+import Refused from '@/components/admin/Refused';
 import TerritoriesTable from '@/components/admin/TerritoriesTable';
 import TerritoryName from '@/components/admin/TerritoryName';
 import Toolbar from '@/components/admin/Toolbar';
 import { PAGE_SIZE, type SearchValue } from '@/lib/admin/view';
 import { TERRITORIES_PATH } from '@/lib/admin/paths';
-import { CadreError } from '@/lib/cadre/errors';
 import { labelsFor } from '@/lib/cadre/labels';
 import { LEVELS, formatNumber } from '@/lib/cadre/format';
+import { readOrRefuse } from '@/lib/cadre/load';
 import {
   listTerritories,
   parseTerritoriesView,
@@ -37,19 +37,13 @@ async function load(view: TerritoriesView) {
 
 export default async function TerritoriesPage({ searchParams }: Props) {
   const view = parseTerritoriesView(await searchParams);
-  let data;
-  try {
-    data = await load(view);
-  } catch (error) {
-    if (!(error instanceof CadreError && error.status === 403)) throw error;
-    return (
-      <>
-        <Toolbar title="Territories" />
-        <Notice>Reading territories needs data-viewer.</Notice>
-      </>
-    );
+  const loaded = await readOrRefuse(() => load(view), {
+    403: 'Reading territories needs data-viewer.',
+  });
+  if ('refused' in loaded) {
+    return <Refused title="Territories">{loaded.refused}</Refused>;
   }
-  const { page, parents } = data;
+  const { page, parents } = loaded.item;
   const go = (change: Partial<TerritoriesView>) =>
     territoriesHref({ ...view, ...change, offset: 0 });
 

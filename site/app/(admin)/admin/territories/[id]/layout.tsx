@@ -5,8 +5,8 @@ import Code from '@/components/admin/Code';
 import DetailTabs from '@/components/admin/DetailTabs';
 import { Field, Fields } from '@/components/admin/Fields';
 import Missing from '@/components/admin/Missing';
-import Notice from '@/components/admin/Notice';
 import Num from '@/components/admin/Num';
+import Refused from '@/components/admin/Refused';
 import Stamp from '@/components/admin/Stamp';
 import StatusText from '@/components/admin/StatusText';
 import TerritoryAttributesEdit from '@/components/admin/TerritoryAttributesEdit';
@@ -35,10 +35,9 @@ export default async function TerritoryLayout({ params, children }: Props) {
   const loaded = await loadTerritory(id);
   if ('refused' in loaded) {
     return (
-      <>
-        <Toolbar title="Territory" parent={PARENT} />
-        <Notice>{loaded.refused}</Notice>
-      </>
+      <Refused title="Territory" parent={PARENT}>
+        {loaded.refused}
+      </Refused>
     );
   }
   const territory = loaded.item;

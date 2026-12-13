@@ -6,6 +6,7 @@ import { Field, Fields } from '@/components/admin/Fields';
 import Notice from '@/components/admin/Notice';
 import PartialDate from '@/components/admin/PartialDate';
 import Picked from '@/components/admin/Picked';
+import Refused from '@/components/admin/Refused';
 import Stamp from '@/components/admin/Stamp';
 import StatusText from '@/components/admin/StatusText';
 import Toolbar from '@/components/admin/Toolbar';
@@ -31,10 +32,9 @@ export default async function PersonLayout({ params, children }: Props) {
   const loaded = await loadPerson(id);
   if ('refused' in loaded) {
     return (
-      <>
-        <Toolbar title="Person" parent={PARENT} />
-        <Notice>{loaded.refused}</Notice>
-      </>
+      <Refused title="Person" parent={PARENT}>
+        {loaded.refused}
+      </Refused>
     );
   }
   const person = loaded.item;

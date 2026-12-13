@@ -1,11 +1,5 @@
-import FactsAdd from '@/components/admin/FactsAdd';
-import FactsTable from '@/components/admin/FactsTable';
-import { getMe, listAccountNames } from '@/lib/cadre/accounts';
-import {
-  listLanguages,
-  listProperties,
-  loadFactValues,
-} from '@/lib/cadre/facts';
+import FactsTab from '@/components/admin/FactsTab';
+import { getMe } from '@/lib/cadre/accounts';
 import { loadPerson } from '@/lib/cadre/persons';
 import { canEditData, isAdmin } from '@/lib/cadre/roles';
 
@@ -15,44 +9,22 @@ export default async function PersonFactsPage({ params }: Props) {
   const loaded = await loadPerson((await params).id);
   if ('refused' in loaded) return null;
   const { item } = loaded;
-  const [me, authors, values] = await Promise.all([
-    getMe(),
-    listAccountNames(),
-    loadFactValues('person', item.facts),
-  ]);
-  // A restricted person's facts are withheld from all but admin, and a suppressed
-  // person takes no writes at all.
-  const withheld = item.status === 'restricted' && !isAdmin(me);
-  const suppressed = item.status === 'suppressed';
-  if (!canEditData(me) || withheld || suppressed) {
-    return <FactsTable facts={item.facts} authors={authors} values={values} />;
-  }
-  const [properties, languages] = await Promise.all([
-    listProperties('person'),
-    listLanguages(),
-  ]);
+  const me = await getMe();
+  // A restricted person's facts are withheld from all but admin, who may add but
+  // not retire them; a suppressed person takes no writes at all.
+  const restricted = item.status === 'restricted';
+  const editable =
+    canEditData(me) &&
+    (!restricted || isAdmin(me)) &&
+    item.status !== 'suppressed';
   return (
-    <div className="d-flex flex-column gap-2">
-      <div className="d-flex justify-content-end small">
-        <FactsAdd
-          resource="person"
-          subject={item.label ?? `Person #${item.id}`}
-          records={item.records}
-          properties={properties}
-          languages={languages}
-        />
-      </div>
-      <FactsTable
-        facts={item.facts}
-        authors={authors}
-        values={values}
-        edit={
-          // cadre keeps a restricted person's facts: none may be retired.
-          item.status === 'restricted'
-            ? undefined
-            : { resource: 'person', me: me.id }
-        }
-      />
-    </div>
+    <FactsTab
+      resource="person"
+      facts={item.facts}
+      records={item.records}
+      subject={item.label ?? `Person #${item.id}`}
+      editable={editable}
+      retirable={editable && !restricted}
+    />
   );
 }

@@ -1,22 +1,17 @@
 import { Metadata } from 'next';
 
-import Notice from '@/components/admin/Notice';
+import Refused from '@/components/admin/Refused';
 import RegimeHeader from '@/components/admin/RegimeHeader';
 import RulePanel from '@/components/admin/RulePanel';
 import RuleToc from '@/components/admin/RuleToc';
 import Toolbar from '@/components/admin/Toolbar';
-import { CadreError } from '@/lib/cadre/errors';
 import { sameTextAs } from '@/lib/cadre/format';
 import { getTerritory } from '@/lib/cadre/labels';
+import { readOrRefuse } from '@/lib/cadre/load';
 import { getRegime, listLinkedTypes, listRules } from '@/lib/cadre/regimes';
 import styles from '@/styles/admin/RegimePage.module.scss';
 
 type Props = { params: Promise<{ code: string }> };
-
-const REFUSALS: Record<number, (code: string) => string> = {
-  403: () => 'Reading regimes needs data-viewer.',
-  404: (code) => `No regime ${code}.`,
-};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { code } = await params;
@@ -35,20 +30,14 @@ async function load(code: string) {
 
 export default async function RegimePage({ params }: Props) {
   const code = decodeURIComponent((await params).code);
-  let data;
-  try {
-    data = await load(code);
-  } catch (error) {
-    const refusal = error instanceof CadreError && REFUSALS[error.status];
-    if (!refusal) throw error;
-    return (
-      <>
-        <Toolbar title="Regimes" />
-        <Notice>{refusal(code)}</Notice>
-      </>
-    );
+  const loaded = await readOrRefuse(() => load(code), {
+    403: 'Reading regimes needs data-viewer.',
+    404: `No regime ${code}.`,
+  });
+  if ('refused' in loaded) {
+    return <Refused title="Regimes">{loaded.refused}</Refused>;
   }
-  const { regime, rules, types, issuer } = data;
+  const { regime, rules, types, issuer } = loaded.item;
   const sameAs = sameTextAs(rules);
   const typeLabels = new Map(types.map((t) => [t.code, t.label]));
   return (

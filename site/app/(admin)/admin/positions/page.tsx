@@ -6,20 +6,20 @@ import FilterPill from '@/components/admin/FilterPill';
 import Id from '@/components/admin/Id';
 import Frame from '@/components/admin/Frame';
 import ListSearch from '@/components/admin/ListSearch';
-import Notice from '@/components/admin/Notice';
 import Pager from '@/components/admin/Pager';
 import PositionsTable from '@/components/admin/PositionsTable';
+import Refused from '@/components/admin/Refused';
 import TerritoryName from '@/components/admin/TerritoryName';
 import Toolbar from '@/components/admin/Toolbar';
 import { PAGE_SIZE, type SearchValue } from '@/lib/admin/view';
 import { POSITIONS_PATH } from '@/lib/admin/paths';
-import { CadreError } from '@/lib/cadre/errors';
 import { formatNumber } from '@/lib/cadre/format';
 import {
   labelsFor,
   listPositionTypes,
   positionTypeLabels,
 } from '@/lib/cadre/labels';
+import { readOrRefuse } from '@/lib/cadre/load';
 import {
   STATUSES,
   listPositions,
@@ -50,19 +50,13 @@ async function load(view: PositionsView) {
 
 export default async function PositionsPage({ searchParams }: Props) {
   const view = parsePositionsView(await searchParams);
-  let data;
-  try {
-    data = await load(view);
-  } catch (error) {
-    if (!(error instanceof CadreError && error.status === 403)) throw error;
-    return (
-      <>
-        <Toolbar title="Positions" />
-        <Notice>Reading positions needs data-viewer.</Notice>
-      </>
-    );
+  const loaded = await readOrRefuse(() => load(view), {
+    403: 'Reading positions needs data-viewer.',
+  });
+  if ('refused' in loaded) {
+    return <Refused title="Positions">{loaded.refused}</Refused>;
   }
-  const { page, types, typeLabels, labels } = data;
+  const { page, types, typeLabels, labels } = loaded.item;
   const go = (change: Partial<PositionsView>) =>
     positionsHref({ ...view, ...change, offset: 0 });
   const unaligned = view.aligned === 'false' && view.type.length === 0;

@@ -6,16 +6,16 @@ import FilterPill from '@/components/admin/FilterPill';
 import Id from '@/components/admin/Id';
 import Frame from '@/components/admin/Frame';
 import ListSearch from '@/components/admin/ListSearch';
-import Notice from '@/components/admin/Notice';
 import Pager from '@/components/admin/Pager';
 import PersonsTable from '@/components/admin/PersonsTable';
+import Refused from '@/components/admin/Refused';
 import TerritoryName from '@/components/admin/TerritoryName';
 import Toolbar from '@/components/admin/Toolbar';
 import { PERSONS_PATH } from '@/lib/admin/paths';
 import { PAGE_SIZE, type SearchValue } from '@/lib/admin/view';
-import { CadreError } from '@/lib/cadre/errors';
 import { formatNumber } from '@/lib/cadre/format';
 import { labelsFor } from '@/lib/cadre/labels';
+import { readOrRefuse } from '@/lib/cadre/load';
 import {
   PERSON_STATUSES,
   listPersons,
@@ -38,19 +38,13 @@ async function load(view: PersonsView) {
 
 export default async function PeoplePage({ searchParams }: Props) {
   const view = parsePersonsView(await searchParams);
-  let data;
-  try {
-    data = await load(view);
-  } catch (error) {
-    if (!(error instanceof CadreError && error.status === 403)) throw error;
-    return (
-      <>
-        <Toolbar title="People" />
-        <Notice>Reading persons needs data-viewer.</Notice>
-      </>
-    );
+  const loaded = await readOrRefuse(() => load(view), {
+    403: 'Reading persons needs data-viewer.',
+  });
+  if ('refused' in loaded) {
+    return <Refused title="People">{loaded.refused}</Refused>;
   }
-  const { page, territories } = data;
+  const { page, territories } = loaded.item;
   const go = (change: Partial<PersonsView>) =>
     personsHref({ ...view, ...change, offset: 0 });
 
