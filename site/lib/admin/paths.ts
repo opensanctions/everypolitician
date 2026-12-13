@@ -4,6 +4,7 @@
 export const BODIES_PATH = '/admin/bodies/';
 export const PERSONS_PATH = '/admin/people/';
 export const POSITIONS_PATH = '/admin/positions/';
+export const REGIMES_PATH = '/admin/regimes/';
 export const TERRITORIES_PATH = '/admin/territories/';
 
 /** Return the URL of a body's page. */
@@ -19,6 +20,12 @@ export function personHref(id: number): string {
 /** Return the URL of a position's page. */
 export function positionHref(id: number): string {
   return `${POSITIONS_PATH}${id}/`;
+}
+
+/** Return the URL of a regime's page, or of one of its rules on it. */
+export function regimeHref(code: string, rule?: string): string {
+  const page = `${REGIMES_PATH}${encodeURIComponent(code)}/`;
+  return rule ? `${page}#${rule}` : page;
 }
 
 /** Return the URL of a territory's page. */

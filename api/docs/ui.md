@@ -107,9 +107,8 @@ Deployment
 Scope
 
 - Which screens follow. Candidates are the remaining writes on a position (body),
-  its remaining tabs (successors, pages, exposure), a tenure's exposure and
-  history, a person's exposure and similar people, and the position-page queue
-  (`/position-pages?status=`).
+  its remaining tabs (successors, pages), a tenure's exposure and history, a
+  person's similar people, and the position-page queue (`/position-pages?status=`).
 - Whether territories list "all below" a parent, and positions "and below" a
   territory, which needs a recursive scope on the lists.
 - Whether a fact's author shows by name, since reading accounts needs admin.

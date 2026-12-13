@@ -43,7 +43,7 @@ export const accounts: Account[] = [
   account(5, 'job', 'abgeordnetenwatch', ['data-viewer'], { disabled: true }),
 ];
 
-function rule(
+export function rule(
   code: string,
   quote: string | null,
   position_types: RuleLink[],

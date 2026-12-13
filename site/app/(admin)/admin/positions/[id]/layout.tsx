@@ -20,6 +20,7 @@ import { POSITIONS_PATH, positionHref } from '@/lib/admin/paths';
 import { getMe } from '@/lib/cadre/accounts';
 import { formatRef } from '@/lib/cadre/format';
 import { countAll } from '@/lib/cadre/client';
+import { getPositionExposure } from '@/lib/cadre/exposure';
 import { getBody, getTerritory, listPositionTypes } from '@/lib/cadre/labels';
 import { loadPosition, positionsHref } from '@/lib/cadre/positions';
 import { canEditData, isAdmin } from '@/lib/cadre/roles';
@@ -48,13 +49,15 @@ export default async function PositionLayout({ params, children }: Props) {
   if (String(position.id) !== id) redirect(positionHref(position.id));
 
   const me = await getMe();
-  const [territory, body, types, holders, history] = await Promise.all([
-    getTerritory(position.territory_id),
-    position.body_id === null ? null : getBody(position.body_id),
-    listPositionTypes(),
-    countAll('/tenures', { position: position.id }),
-    isAdmin(me) ? countAll(`/positions/${position.id}/history`) : null,
-  ]);
+  const [territory, body, types, holders, exposure, history] =
+    await Promise.all([
+      getTerritory(position.territory_id),
+      position.body_id === null ? null : getBody(position.body_id),
+      listPositionTypes(),
+      countAll('/tenures', { position: position.id }),
+      getPositionExposure(position.id),
+      isAdmin(me) ? countAll(`/positions/${position.id}/history`) : null,
+    ]);
   const editable = canEditData(me);
   const typeCode = position.position_type_code;
   const facts = Object.values(position.facts).flat().length;
@@ -133,6 +136,11 @@ export default async function PositionLayout({ params, children }: Props) {
         tabs={[
           { label: 'Facts', href: base, count: facts },
           { label: 'Holders', href: `${base}holders/`, count: holders },
+          {
+            label: 'Exposure',
+            href: `${base}exposure/`,
+            count: exposure.regimes.length,
+          },
           { label: 'Similar', href: `${base}similar/` },
           {
             label: 'Records',

@@ -1,4 +1,4 @@
-import type { Level, RecordRef, Status } from '@/lib/cadre/types';
+import type { Discard, Level, RecordRef, Status } from '@/lib/cadre/types';
 
 /** rigour's levels of government plus `submunicipal`, from the widest down. */
 export const LEVELS: readonly Level[] = [
@@ -29,6 +29,30 @@ export function formatSpan(days: number | null): string {
   }
   const months = Math.max(1, Math.round(days / 30.44));
   return `${months} ${months === 1 ? 'month' : 'months'}`;
+}
+
+/** Show how long after a tenure ends a rule's phase runs; a null period has no end. */
+export function formatAfterOffice(days: number | null): string {
+  if (days === null) return 'no time limit';
+  if (days === 0) return 'leaving office';
+  return `leaving office + ${formatSpan(days)}`;
+}
+
+/** Say which system rule discards a person, as the reason they have no exposure. */
+export function formatDiscard(discard: Discard): string {
+  const reasons: Record<Discard, string> = {
+    dead: 'died over 10 years ago',
+    aged: 'born over 120 years ago, with no known death',
+    minor: 'under 18',
+  };
+  return `Discarded: ${reasons[discard]}.`;
+}
+
+/** Show the years a tenure spans, `2017–21` or `2025–`, from partial dates. */
+export function formatYears(start: string | null, end: string | null): string {
+  const from = start?.slice(0, 4) ?? '?';
+  const to = end?.slice(0, 4) ?? '';
+  return `${from}–${to.slice(0, 2) === from.slice(0, 2) ? to.slice(2) : to}`;
 }
 
 /** Show a rule's levels from the top down, or "all levels" when it names every one. */

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import ExposureState from '@/components/admin/ExposureState';
 import FactValue from '@/components/admin/FactValue';
 import Num from '@/components/admin/Num';
 import PersonLink from '@/components/admin/PersonLink';
@@ -35,6 +36,23 @@ describe('value parts', () => {
     render(<StatusText status={status} />);
     expect(screen.getByText(status)).toHaveClass('badge', fill);
   });
+
+  it.each([
+    ['exposed', 'text-info'],
+    ['retained', 'text-info'],
+    ['lapsed', 'text-body-tertiary'],
+  ] as const)(
+    'shows the exposure state %s as its word, with its meaning on hover',
+    async (state, colour) => {
+      render(<ExposureState state={state} />);
+      const word = screen.getByText(state);
+      expect(word).toHaveClass(colour);
+      fireEvent.mouseOver(word);
+      expect(await screen.findByRole('tooltip')).toHaveTextContent(
+        `${state}: `,
+      );
+    },
+  );
 
   it.each<[number | null, string | undefined, string]>([
     [1500, undefined, '1,500'],

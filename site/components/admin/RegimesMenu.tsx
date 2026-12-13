@@ -9,18 +9,17 @@ import {
   DropdownToggle,
 } from 'react-bootstrap';
 
+import { REGIMES_PATH, regimeHref } from '@/lib/admin/paths';
 import type { Regime } from '@/lib/cadre/types';
 import navStyles from '@/styles/admin/NavLink.module.scss';
 import menu from '@/styles/admin/Menu.module.scss';
 import styles from '@/styles/admin/RegimesMenu.module.scss';
 
-const SECTION = '/admin/regimes/';
-
 /** Open any regime from the app bar, marked current on the regime pages. */
 export default function RegimesMenu({ regimes }: { regimes: Regime[] }) {
   const pathname = usePathname();
-  const current = pathname.startsWith(SECTION)
-    ? decodeURIComponent(pathname.slice(SECTION.length).replace(/\/$/, ''))
+  const current = pathname.startsWith(REGIMES_PATH)
+    ? decodeURIComponent(pathname.slice(REGIMES_PATH.length).replace(/\/$/, ''))
     : null;
   return (
     <Dropdown>
@@ -37,7 +36,7 @@ export default function RegimesMenu({ regimes }: { regimes: Regime[] }) {
           <DropdownItem
             key={regime.code}
             as={Link}
-            href={`${SECTION}${encodeURIComponent(regime.code)}/`}
+            href={regimeHref(regime.code)}
             active={regime.code === current}
             className={menu.item}
           >

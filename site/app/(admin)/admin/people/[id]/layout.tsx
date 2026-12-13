@@ -15,6 +15,7 @@ import { PERSONS_PATH, personHref } from '@/lib/admin/paths';
 import { getMe } from '@/lib/cadre/accounts';
 import { formatRef } from '@/lib/cadre/format';
 import { countAll } from '@/lib/cadre/client';
+import { getPersonExposure } from '@/lib/cadre/exposure';
 import { loadPerson } from '@/lib/cadre/persons';
 import { isAdmin } from '@/lib/cadre/roles';
 
@@ -43,13 +44,14 @@ export default async function PersonLayout({ params, children }: Props) {
   if (String(person.id) !== id) redirect(personHref(person.id));
 
   const me = await getMe();
-  const [tenures, history] = await Promise.all([
-    countAll('/tenures', { person: person.id }),
-    isAdmin(me) ? countAll(`/persons/${person.id}/history`) : null,
-  ]);
   // cadre withholds all but the id, status and records of a restricted person from
   // anyone but admin, who alone decides about removals.
   const withheld = person.status === 'restricted' && !isAdmin(me);
+  const [tenures, exposure, history] = await Promise.all([
+    countAll('/tenures', { person: person.id }),
+    withheld ? null : getPersonExposure(person.id),
+    isAdmin(me) ? countAll(`/persons/${person.id}/history`) : null,
+  ]);
   const facts = Object.values(person.facts).flat().length;
   const base = personHref(person.id);
 
@@ -99,6 +101,11 @@ export default async function PersonLayout({ params, children }: Props) {
         tabs={[
           { label: 'Facts', href: base, count: facts },
           { label: 'Tenures', href: `${base}tenures/`, count: tenures },
+          {
+            label: 'Exposure',
+            href: `${base}exposure/`,
+            count: exposure?.regimes.length,
+          },
           { label: 'Similar', href: `${base}similar/` },
           {
             label: 'Records',

@@ -12,7 +12,8 @@ export function getRegime(code: string): Promise<Regime> {
   return cadreFetch<Regime>(`/regimes/${encodeURIComponent(code)}`);
 }
 
-export function listRules(regime: string): Promise<RuleRead[]> {
+/** Return the rules of one regime, or of several in one call. */
+export function listRules(regime: string | string[]): Promise<RuleRead[]> {
   return listAll<RuleRead>('/rules', { regime });
 }
 

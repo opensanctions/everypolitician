@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  formatAfterOffice,
   formatLevels,
   formatRecord,
   formatSpan,
+  formatYears,
   parseRecord,
   sameTextAs,
 } from '@/lib/cadre/format';
@@ -20,6 +22,23 @@ describe('format', () => {
     [400, '13 months'],
   ])('formatSpan shows %s days as %s', (days, text) => {
     expect(formatSpan(days)).toBe(text);
+  });
+
+  it.each([
+    [null, 'no time limit'],
+    [0, 'leaving office'],
+    [365, 'leaving office + 1 year'],
+  ])('formatAfterOffice shows %s days as %s', (days, text) => {
+    expect(formatAfterOffice(days)).toBe(text);
+  });
+
+  it.each([
+    ['2017-10-24', '2021-12-08', '2017–21'],
+    ['1998', '2005-11', '1998–2005'],
+    ['2025-05', null, '2025–'],
+    [null, '2020', '?–2020'],
+  ])('formatYears spans %s to %s as %s', (start, end, text) => {
+    expect(formatYears(start, end)).toBe(text);
   });
 
   it.each<[Level[], string]>([
