@@ -6,7 +6,9 @@ import {
   formText,
   type ActionResult,
 } from '@/lib/admin/actions';
+import { bodyHref } from '@/lib/admin/paths';
 import { writeBody } from '@/lib/cadre/bodies';
+import { mergeResources } from '@/lib/cadre/client';
 
 /** Align a body to the picked type, or leave it unaligned on an empty one. */
 export async function setBodyTypeAction(form: FormData): Promise<ActionResult> {
@@ -43,5 +45,18 @@ export async function setBodyParentAction(
       { parent: parent ? { namespace: 'ep', key: parent } : null },
       formText(form, 'note'),
     );
+  });
+}
+
+/** Merge two bodies into the one with the lower id, and go to its page. */
+export async function mergeBodiesAction(form: FormData): Promise<ActionResult> {
+  return attempt(async () => {
+    const ids = [formId(form, 'kept'), formId(form, 'gone')];
+    const survivor = await mergeResources(
+      '/bodies',
+      ids,
+      formText(form, 'note'),
+    );
+    return { href: bodyHref(survivor) };
   });
 }

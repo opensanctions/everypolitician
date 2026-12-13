@@ -134,6 +134,7 @@ export default async function BodyLayout({ params, children }: Props) {
         tabs={[
           { label: 'Facts', href: base, count: facts },
           { label: 'Positions', href: `${base}positions/`, count: positions },
+          { label: 'Similar', href: `${base}similar/` },
           {
             label: 'Records',
             href: `${base}records/`,
