@@ -7,6 +7,7 @@ from sqlalchemy import Boolean, Column, ForeignKey, Integer, Table, Text
 from cadre.model.base import (
     changed_at_column,
     merged_into_column,
+    merged_into_index,
     metadata,
     timestamp_columns,
 )
@@ -45,6 +46,7 @@ territory_table = Table(
     Column("status", Text, nullable=False),
     Column("population", Integer),
     merged_into_column("territory"),
+    merged_into_index("territory"),
     *timestamp_columns(),
     changed_at_column(),
 )

@@ -7,6 +7,7 @@ from sqlalchemy import Column, Index, Integer, Table, Text
 from cadre.model.base import (
     changed_at_column,
     merged_into_column,
+    merged_into_index,
     metadata,
     timestamp_columns,
 )
@@ -40,6 +41,7 @@ tenure_table = Table(
     Column("ended_on", Text),
     Column("status", Text, nullable=False),
     merged_into_column("tenure"),
+    merged_into_index("tenure"),
     *timestamp_columns(),
     changed_at_column(),
     Index("ix_tenure_person", "person_namespace", "person_key"),

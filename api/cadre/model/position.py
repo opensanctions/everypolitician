@@ -6,6 +6,7 @@ from sqlalchemy import Column, ForeignKey, Integer, Table, Text
 from cadre.model.base import (
     changed_at_column,
     merged_into_column,
+    merged_into_index,
     metadata,
     timestamp_columns,
 )
@@ -26,6 +27,7 @@ position_table = Table(
     Column("status", Text, nullable=False),
     Column("expected_size", Integer),
     merged_into_column("position"),
+    merged_into_index("position"),
     *timestamp_columns(),
     changed_at_column(),
 )

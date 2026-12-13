@@ -7,6 +7,7 @@ from sqlalchemy import Column, Integer, Table, Text
 from cadre.model.base import (
     changed_at_column,
     merged_into_column,
+    merged_into_index,
     metadata,
     timestamp_columns,
 )
@@ -46,6 +47,7 @@ person_table = Table(
     Column("death_date", Text),
     Column("status", Text, nullable=False, server_default=PersonStatus.active.value),
     merged_into_column("person"),
+    merged_into_index("person"),
     *timestamp_columns(),
     changed_at_column(),
 )

@@ -2,7 +2,16 @@
 
 from datetime import datetime
 
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, MetaData, func
+from sqlalchemy import (
+    Column,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    MetaData,
+    func,
+    text,
+)
 
 # Named constraints, so that autogenerate can emit a migration that drops them later.
 NAMING_CONVENTION = {
@@ -53,4 +62,16 @@ def merged_into_column(table_name: str) -> Column[int]:
         Integer,
         ForeignKey(f"{table_name}.id", ondelete="CASCADE"),
         nullable=True,
+    )
+
+
+def merged_into_index(table_name: str) -> Index:
+    """Return the index a merge uses to repoint tombstones that name the loser.
+
+    Partial, because nearly every row is live: only tombstones are indexed.
+    """
+    return Index(
+        f"ix_{table_name}_merged_into_id",
+        "merged_into_id",
+        postgresql_where=text("merged_into_id IS NOT NULL"),
     )

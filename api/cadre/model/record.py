@@ -16,7 +16,14 @@ record_table = Table(
     # `updated_at` moves whenever a write names the record, so an old one marks a
     # stale external ID.
     *timestamp_columns(),
-    Index("ix_record_resource_id", "resource", "resource_id"),
+    # Covering: tenures and facts are reached from a resource through the records'
+    # namespace and key, which the index then answers without the table.
+    Index(
+        "ix_record_resource_id",
+        "resource",
+        "resource_id",
+        postgresql_include=["namespace", "key"],
+    ),
 )
 
 
