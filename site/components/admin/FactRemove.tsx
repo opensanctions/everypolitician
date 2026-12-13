@@ -13,6 +13,7 @@ import Code from '@/components/admin/Code';
 import AccountName from '@/components/admin/AccountName';
 import type { FactResource } from '@/lib/cadre/facts';
 import type { FactRead } from '@/lib/cadre/types';
+import { formatRecord } from '@/lib/cadre/format';
 
 type How = 'retire' | 'deprecate';
 
@@ -68,7 +69,7 @@ export default function FactRemove({
           hidden={{
             id: String(fact.id),
             resource,
-            record: `${fact.namespace}/${fact.key}`,
+            record: formatRecord(fact),
             property,
             value: fact.value,
             lang: fact.lang ?? '',

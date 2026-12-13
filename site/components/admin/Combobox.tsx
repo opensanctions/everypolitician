@@ -3,6 +3,7 @@
 import { useId, useState } from 'react';
 import { FormControl } from 'react-bootstrap';
 
+import Code from '@/components/admin/Code';
 import styles from '@/styles/admin/Combobox.module.scss';
 
 /** A value a combobox suggests, with the muted detail that tells it apart. */
@@ -88,7 +89,7 @@ export default function Combobox({
         autoFocus={autoFocus}
         autoComplete="off"
         spellCheck={false}
-        className={styles.input}
+        className="font-monospace"
         value={value}
         onChange={(e) => {
           setValue(e.target.value);
@@ -137,7 +138,7 @@ export default function Combobox({
               }}
               onMouseEnter={() => setActive(i)}
             >
-              <span className={styles.value}>{option.value}</span>
+              <Code>{option.value}</Code>
               <span className={styles.detail}>{option.detail}</span>
             </li>
           ))}

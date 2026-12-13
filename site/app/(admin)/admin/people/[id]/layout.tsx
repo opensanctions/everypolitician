@@ -11,6 +11,7 @@ import StatusText from '@/components/admin/StatusText';
 import Toolbar from '@/components/admin/Toolbar';
 import { PERSONS_PATH, personHref } from '@/lib/admin/paths';
 import { getMe } from '@/lib/cadre/accounts';
+import { formatRef } from '@/lib/cadre/format';
 import { countAll } from '@/lib/cadre/client';
 import { loadPerson } from '@/lib/cadre/persons';
 import { isAdmin } from '@/lib/cadre/roles';
@@ -56,7 +57,7 @@ export default async function PersonLayout({ params, children }: Props) {
       <Toolbar
         title={person.label ?? `Person #${person.id}`}
         parent={PARENT}
-        meta={`ep/${person.id}`}
+        meta={formatRef(person.id)}
       >
         <span className="small text-body-secondary">
           changed <Stamp at={person.changed_at} />

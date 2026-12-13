@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatLevels, formatSpan, sameTextAs } from '@/lib/cadre/format';
+import {
+  formatCount,
+  formatLevels,
+  formatRecord,
+  formatSpan,
+  parseRecord,
+  sameTextAs,
+} from '@/lib/cadre/format';
 import type { Level } from '@/lib/cadre/types';
 
 describe('format', () => {
@@ -45,5 +52,23 @@ describe('format', () => {
       { code: 'D', quote: 'judges' },
     ]);
     expect(Object.fromEntries(same)).toEqual({ C: 'A' });
+  });
+
+  it.each([
+    [1, '1 fact'],
+    [3, '3 facts'],
+    [1200, '1,200 facts'],
+  ])('formatCount counts %s as %s', (n, text) => {
+    expect(formatCount(n, 'fact')).toBe(text);
+  });
+
+  it.each([
+    ['ep', '12'],
+    ['mysociety_ep', 'term/2021-09-26'],
+  ])('parseRecord reads back what formatRecord writes', (namespace, key) => {
+    expect(parseRecord(formatRecord({ namespace, key }))).toEqual({
+      namespace,
+      key,
+    });
   });
 });

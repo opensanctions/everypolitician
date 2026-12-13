@@ -12,6 +12,7 @@ import type {
   RecordRef,
 } from '@/lib/cadre/types';
 import styles from '@/styles/admin/FactsForm.module.scss';
+import { formatRecord } from '@/lib/cadre/format';
 
 /** The ranks a person picks for what they add; `deprecated` is the row action's. */
 const RANKS: readonly Rank[] = [
@@ -76,7 +77,7 @@ export default function FactsForm({
   // cadre's own record first: facts added by hand belong there unless a source's
   // record is meant.
   const names = records
-    .map(({ namespace, key }) => `${namespace}/${key}`)
+    .map(formatRecord)
     .sort((a, b) => Number(b.startsWith('ep/')) - Number(a.startsWith('ep/')));
   const propertyOptions = properties.map((p) => ({
     value: p.name,

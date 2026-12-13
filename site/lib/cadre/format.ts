@@ -1,4 +1,4 @@
-import type { Level, Status } from '@/lib/cadre/types';
+import type { Level, RecordRef, Status } from '@/lib/cadre/types';
 
 /** rigour's levels of government plus `submunicipal`, from the widest down. */
 export const LEVELS: readonly Level[] = [
@@ -83,4 +83,25 @@ export function formatHost(url: string): string {
 /** Show a count or amount the one way the admin writes numbers, with thousands grouped. */
 export function formatNumber(n: number): string {
   return n.toLocaleString('en');
+}
+
+/** Count things in words, such as `1 fact` or `3 facts`, for a button or summary. */
+export function formatCount(n: number, noun: string): string {
+  return `${formatNumber(n)} ${noun}${n === 1 ? '' : 's'}`;
+}
+
+/** Name a resource by cadre's own record of it, `ep/12`, as headers and dialogs do. */
+export function formatRef(id: number): string {
+  return `ep/${id}`;
+}
+
+/** Write a record as `namespace/key`, the form a select offers it in. */
+export function formatRecord({ namespace, key }: RecordRef): string {
+  return `${namespace}/${key}`;
+}
+
+/** Read a record back from `namespace/key`; a key may itself hold slashes. */
+export function parseRecord(text: string): RecordRef {
+  const [namespace, ...key] = text.split('/');
+  return { namespace, key: key.join('/') };
 }

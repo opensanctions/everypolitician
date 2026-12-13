@@ -15,6 +15,7 @@ import TerritoryParentEdit from '@/components/admin/TerritoryParentEdit';
 import Toolbar from '@/components/admin/Toolbar';
 import { TERRITORIES_PATH, territoryHref } from '@/lib/admin/paths';
 import { getMe } from '@/lib/cadre/accounts';
+import { formatRef } from '@/lib/cadre/format';
 import { countAll } from '@/lib/cadre/client';
 import { getTerritory } from '@/lib/cadre/labels';
 import { canEditPolicy, isAdmin } from '@/lib/cadre/roles';
@@ -75,7 +76,7 @@ export default async function TerritoryLayout({ params, children }: Props) {
       <Toolbar
         title={territory.label}
         parent={PARENT}
-        meta={`ep/${territory.id}`}
+        meta={formatRef(territory.id)}
       >
         <span className="small text-body-secondary">
           changed <Stamp at={territory.changed_at} />

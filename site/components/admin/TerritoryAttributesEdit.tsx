@@ -6,7 +6,7 @@ import { FormControl, FormLabel, FormSelect, FormText } from 'react-bootstrap';
 import { writeTerritoryAction } from '@/app/(admin)/admin/territories/[id]/actions';
 import ActionDialog from '@/components/admin/ActionDialog';
 import EditButton from '@/components/admin/EditButton';
-import { LEVELS, TERRITORY_STATUSES } from '@/lib/cadre/format';
+import { formatRef, LEVELS, TERRITORY_STATUSES } from '@/lib/cadre/format';
 import type { Level, Status } from '@/lib/cadre/types';
 
 type Field = 'code' | 'level' | 'status';
@@ -30,7 +30,7 @@ export default function TerritoryAttributesEdit({
       {open && (
         <ActionDialog
           title="Territory attributes"
-          subject={`ep/${territory.id}`}
+          subject={formatRef(territory.id)}
           submit="Save"
           notePlaceholder="Why the territory changes; saved in its history"
           hidden={{ id: String(territory.id) }}

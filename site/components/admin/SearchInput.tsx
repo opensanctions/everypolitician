@@ -1,0 +1,46 @@
+import { FormControl, InputGroup } from 'react-bootstrap';
+import InputGroupText from 'react-bootstrap/InputGroupText';
+import { Search } from 'react-bootstrap-icons';
+
+import styles from '@/styles/admin/SearchInput.module.scss';
+
+/**
+ * Take a search's text in a field marked by a magnifier.
+ *
+ * Used by a list's main search, `size="lg"`, and by a dialog that searches its
+ * options; `label` names the field for assistive technology.
+ */
+export default function SearchInput({
+  label,
+  placeholder,
+  value,
+  onChange,
+  size,
+  autoFocus,
+  className,
+}: {
+  label: string;
+  placeholder?: string;
+  value: string;
+  onChange: (value: string) => void;
+  size?: 'lg';
+  autoFocus?: boolean;
+  className?: string;
+}) {
+  return (
+    <InputGroup size={size} className={`${styles.group} ${className ?? ''}`}>
+      <InputGroupText className={styles.icon}>
+        <Search aria-hidden="true" />
+      </InputGroupText>
+      <FormControl
+        type="search"
+        className={styles.input}
+        aria-label={label}
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        autoFocus={autoFocus}
+      />
+    </InputGroup>
+  );
+}

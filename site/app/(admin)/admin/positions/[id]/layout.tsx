@@ -16,6 +16,7 @@ import TerritoryLink from '@/components/admin/TerritoryLink';
 import Toolbar from '@/components/admin/Toolbar';
 import { POSITIONS_PATH, positionHref } from '@/lib/admin/paths';
 import { getMe } from '@/lib/cadre/accounts';
+import { formatRef } from '@/lib/cadre/format';
 import { countAll } from '@/lib/cadre/client';
 import { getBody, getTerritory, listPositionTypes } from '@/lib/cadre/labels';
 import { loadPosition, positionsHref } from '@/lib/cadre/positions';
@@ -63,7 +64,7 @@ export default async function PositionLayout({ params, children }: Props) {
       <Toolbar
         title={position.label}
         parent={PARENT}
-        meta={`ep/${position.id}`}
+        meta={formatRef(position.id)}
       >
         <span className="small text-body-secondary">
           changed <Stamp at={position.changed_at} />

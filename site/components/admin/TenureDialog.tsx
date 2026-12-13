@@ -15,7 +15,6 @@ import { writeFactsAction } from '@/app/(admin)/admin/facts/actions';
 import { deleteTenureAction } from '@/app/(admin)/admin/tenures/actions';
 import ActionDialog, { focusDialog } from '@/components/admin/ActionDialog';
 import ActionForm from '@/components/admin/ActionForm';
-import Code from '@/components/admin/Code';
 import FactsForm, { useFactRows } from '@/components/admin/FactsForm';
 import FactsTable from '@/components/admin/FactsTable';
 import { Field, Fields } from '@/components/admin/Fields';
@@ -23,23 +22,16 @@ import PartialDate from '@/components/admin/PartialDate';
 import PersonLink from '@/components/admin/PersonLink';
 import Picked from '@/components/admin/Picked';
 import PositionLink from '@/components/admin/PositionLink';
+import RecordRef from '@/components/admin/RecordRef';
 import StatusText from '@/components/admin/StatusText';
+import { formatRecord, formatRef } from '@/lib/cadre/format';
 import type { TenureView } from '@/lib/cadre/tenures';
-import type { RecordRef } from '@/lib/cadre/types';
 import styles from '@/styles/admin/TenureDialog.module.scss';
 
 const EARLIEST = 'the earliest of the most precise values';
 const LATEST = 'the latest of the most precise values';
 
 const noSubscription = () => () => {};
-
-function Ref({ record }: { record: RecordRef }) {
-  return (
-    <Code>
-      {record.namespace}/{record.key}
-    </Code>
-  );
-}
 
 /**
  * Show one tenure over the list it was opened from: who held what, when, and the
@@ -87,16 +79,16 @@ export default function TenureDialog({
           {person ? (
             <PersonLink person={person} />
           ) : (
-            <Ref record={tenure.person} />
+            <RecordRef record={tenure.person} />
           )}{' '}
           <span className={styles.as}>as</span>{' '}
           {position ? (
             <PositionLink position={position} />
           ) : (
-            <Ref record={tenure.position} />
+            <RecordRef record={tenure.position} />
           )}
         </ModalTitle>
-        <span className={styles.subject}>ep/{tenure.id}</span>
+        <span className={styles.subject}>{formatRef(tenure.id)}</span>
       </ModalHeader>
       <ModalBody className={styles.body}>
         <Fields>
@@ -157,7 +149,7 @@ export default function TenureDialog({
         <div className={styles.records}>
           <span>Records</span>
           {tenure.records.map((record) => (
-            <Ref key={`${record.namespace}/${record.key}`} record={record} />
+            <RecordRef key={formatRecord(record)} record={record} />
           ))}
         </div>
       </ModalBody>
@@ -171,7 +163,7 @@ export default function TenureDialog({
       {deleting && (
         <ActionDialog
           title="Delete tenure"
-          subject={`ep/${tenure.id}`}
+          subject={formatRef(tenure.id)}
           submit="Delete"
           danger
           notePlaceholder="Why it goes"

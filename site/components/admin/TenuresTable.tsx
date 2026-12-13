@@ -7,6 +7,7 @@ import Id from '@/components/admin/Id';
 import PartialDate from '@/components/admin/PartialDate';
 import PersonLink from '@/components/admin/PersonLink';
 import PositionLink from '@/components/admin/PositionLink';
+import RecordRef from '@/components/admin/RecordRef';
 import StatusText from '@/components/admin/StatusText';
 import TerritoryLink from '@/components/admin/TerritoryLink';
 import type {
@@ -56,11 +57,7 @@ function End({
 }) {
   if (link) return link;
   if (resolved !== null) return <Id id={resolved} />;
-  return (
-    <Code>
-      {record.namespace}/{record.key}
-    </Code>
-  );
+  return <RecordRef record={record} />;
 }
 
 // The sources a tenure came from: the namespaces of its records, cadre's own aside.

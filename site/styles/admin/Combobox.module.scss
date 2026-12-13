@@ -5,10 +5,6 @@
   min-width: 0;
 }
 
-.input {
-  @include code-font;
-}
-
 .hint {
   @include secondary-text;
   @include text-truncate;
@@ -50,10 +46,6 @@
   .active {
     background: $bg-selected;
   }
-}
-
-.value {
-  @include code-font;
 }
 
 .detail {

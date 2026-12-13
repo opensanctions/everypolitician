@@ -1,8 +1,6 @@
 'use client';
 
-import { FormControl } from 'react-bootstrap';
-import { Search } from 'react-bootstrap-icons';
-
+import SearchInput from '@/components/admin/SearchInput';
 import useUrlQuery from '@/components/admin/useUrlQuery';
 import { viewHref, type ViewParams } from '@/lib/admin/view';
 import styles from '@/styles/admin/ListSearch.module.scss';
@@ -30,17 +28,13 @@ export default function ListSearch({
     viewHref(path, { q: next, ...params }),
   );
   return (
-    <div className={styles.search}>
-      <Search className={styles.icon} aria-hidden="true" />
-      <FormControl
-        type="search"
-        size="lg"
-        className={styles.input}
-        aria-label={label}
-        placeholder={placeholder}
-        value={query}
-        onChange={(e) => search(e.target.value)}
-      />
-    </div>
+    <SearchInput
+      size="lg"
+      className={styles.search}
+      label={label}
+      placeholder={placeholder}
+      value={query}
+      onChange={search}
+    />
   );
 }

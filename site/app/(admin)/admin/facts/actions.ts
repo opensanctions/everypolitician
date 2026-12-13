@@ -2,6 +2,7 @@
 
 import { attempt, type ActionResult } from '@/lib/admin/actions';
 import { retireFact, writeFacts, type FactResource } from '@/lib/cadre/facts';
+import { parseRecord } from '@/lib/cadre/format';
 import type { FactsWrite, Rank } from '@/lib/cadre/types';
 
 function text(form: FormData, key: string): string {
@@ -9,8 +10,7 @@ function text(form: FormData, key: string): string {
 }
 
 function record(form: FormData) {
-  const [namespace, ...key] = text(form, 'record').split('/');
-  return { namespace, key: key.join('/') };
+  return parseRecord(text(form, 'record'));
 }
 
 /**

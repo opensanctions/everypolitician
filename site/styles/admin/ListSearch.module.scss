@@ -1,21 +1,7 @@
 @import './variables';
 
-// The icon sits inside the input: absolutely placed, centred by the flex box.
+// The list's one main search grows to fill its filter row, up to a readable width.
 .search {
-  position: relative;
-  display: flex;
-  align-items: center;
   flex: 1 1 px-to-rem($search-width);
   max-width: px-to-rem($list-search-width);
-}
-
-.icon {
-  position: absolute;
-  left: $sp-12;
-  color: $fg-subtle;
-  pointer-events: none;
-}
-
-.input {
-  padding-left: $sp-32;
 }

@@ -234,6 +234,9 @@ $focus-ring-width: 2px; // the Tools focus ring is a fixed 2px outline
 $focus-ring-opacity: 1;
 $focus-ring-color: $focus;
 $input-focus-border-color: $focus;
+// An addon is an icon inside its field, such as a search's magnifier, not a grey label.
+$input-group-addon-bg: $bg;
+$input-group-addon-color: $fg-subtle;
 
 // ── Badges ───────────────────────────────────────────────────────────────────
 // Quiet grey pills (colour set in globals.scss); a coloured badge marks only

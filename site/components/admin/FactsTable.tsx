@@ -8,7 +8,7 @@ import FactValue from '@/components/admin/FactValue';
 import Frame from '@/components/admin/Frame';
 import Stamp from '@/components/admin/Stamp';
 import type { FactResource, FactValues } from '@/lib/cadre/facts';
-import { formatHost } from '@/lib/cadre/format';
+import { formatHost, formatRecord } from '@/lib/cadre/format';
 import type { FactRead, FactsRead } from '@/lib/cadre/types';
 import styles from '@/styles/admin/FactsTable.module.scss';
 
@@ -75,7 +75,7 @@ function FactRow({
           </ExternalLink>
         )}
       </td>
-      <td title={`On the record ${fact.namespace}/${fact.key}`}>
+      <td title={`On the record ${formatRecord(fact)}`}>
         <AccountName id={fact.author} name={author} />
       </td>
       <td>
