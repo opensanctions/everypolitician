@@ -60,6 +60,7 @@ WEBSITE_NOTES = {"website", "blog", "twitter", "facebook"}
 QID = re.compile(r"^Q\d+$")
 # The API's record key format.
 KEY = re.compile(r"^[0-9a-zA-Z]([0-9a-zA-Z.-]*[0-9a-zA-Z])?$")
+KEY_UNSAFE = re.compile(r"[^0-9a-zA-Z.-]")
 NAME_SPLIT = re.compile(r"<br\s*/?>")
 EMAIL_SPLIT = re.compile(r"[/,]")
 PHONE_SPLIT = re.compile(r",|/|\(\d\)")
@@ -316,7 +317,7 @@ def tenures(
             add("politicalGroup", parties.get(membership.get("on_behalf_of_id")), cited)
             for url in urls:
                 add("sourceUrl", url, cited)
-        key = f"tenure-{person_id}-{org_id}-{period_id.replace('/', '-')}"
+        key = f"tenure-{person_id}-{org_id}-{KEY_UNSAFE.sub('-', period_id)}"
         payloads[key] = {
             "person": ref(f"person-{person_id}"),
             "position": ref(f"member-{org_id}"),
