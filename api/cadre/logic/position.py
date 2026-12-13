@@ -60,8 +60,8 @@ from cadre.shapes.position import (
 from cadre.shapes.reconcile import ReconcileQuery
 
 RESOURCE = position_table.name
-# How many positions the status sweep reads at once.
-SWEEP_BATCH = 1000
+# How many positions the status sweep reads and commits at once.
+SWEEP_BATCH = 100
 
 
 async def get_position(conn: AsyncConnection, position_id: int) -> Position:
@@ -244,7 +244,8 @@ async def refresh_position_statuses(conn: AsyncConnection) -> int:
     For `cadre reprocess`: a territory write does not touch the positions below it,
     so a territory that becomes historical is only carried into them here. The
     sweep never moves a position out of `historical`, since the status written
-    before it is not kept. Returns how many positions changed.
+    before it is not kept. Commits after each batch. Returns how many positions
+    changed.
     """
     changed = 0
     after = 0
@@ -271,6 +272,7 @@ async def refresh_position_statuses(conn: AsyncConnection) -> int:
                 }
                 await update_resource(conn, position_table, position.id, values)
                 changed += 1
+        await conn.commit()
         after = positions[-1].id
 
 

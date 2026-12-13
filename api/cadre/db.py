@@ -19,7 +19,7 @@ from cadre import settings
 @cache
 def get_engine() -> AsyncEngine:
     """Return the process-wide engine, created on first use."""
-    return create_async_engine(settings.DATABASE_URL)
+    return create_async_engine(settings.DATABASE_URL, pool_pre_ping=True)
 
 
 async def get_conn() -> AsyncIterator[AsyncConnection]:

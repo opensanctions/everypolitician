@@ -41,8 +41,8 @@ from cadre.shapes.person import PersonDetail, PersonHit, PersonRead, PersonWrite
 from cadre.shapes.reconcile import ReconcileQuery, TerritoryScope
 
 RESOURCE = person_table.name
-# How many persons the repick sweep reads at once.
-SWEEP_BATCH = 1000
+# How many persons the repick sweep reads and commits at once.
+SWEEP_BATCH = 100
 
 
 async def get_person(conn: AsyncConnection, person_id: int) -> Person:
@@ -167,7 +167,7 @@ async def repick_persons(conn: AsyncConnection) -> None:
 
     For `cadre reprocess`: a column added after the facts were written is only
     filled here. The tenures of a person whose death date moves are not repicked
-    here; the tenure sweep that follows reads the columns.
+    here; the tenure sweep that follows reads the columns. Commits after each batch.
     """
     after = 0
     while True:
@@ -181,6 +181,7 @@ async def repick_persons(conn: AsyncConnection) -> None:
         if not ids:
             return
         await repick(conn, person_table, ids, pick_person_columns)
+        await conn.commit()
         after = ids[-1]
 
 

@@ -5,7 +5,10 @@ only the tenure it writes; the tasks here catch up with what has moved since, wi
 the duplicate tenures a person or position merge leaves behind, and with columns
 added after the data was written. `cadre reprocess` runs them, each called by name.
 The sweeps read every live row of their resource on every run, which a batch command
-can afford.
+can afford, and commit per batch, so that API writes to the rows they update wait for
+one batch rather than the whole run. No step needs the others committed atomically: a
+run cut short leaves each row as consistent as a concurrent write would, and the next
+run catches up.
 """
 
 from datetime import datetime

@@ -51,7 +51,7 @@ from cadre.model import (
 )
 from cadre.shapes.reconcile import CodedReconcileQuery, Match, ReconcileQuery
 
-SWEEP_BATCH = 1000
+SWEEP_BATCH = 100
 # A candidate linked to a neighbour the query names ranks this much higher. A factor,
 # not a term, so a weak name match with the right neighbour does not outrank every
 # strong name match.
@@ -737,7 +737,7 @@ async def reindex[K: (int, str)](
     index: Callable[[AsyncConnection, K], Awaitable[None]],
     after: K,
 ) -> int:
-    """Index every key the select names, in key order and in batches; returns the count."""
+    """Index every key the select names, committing per batch; returns the count."""
     done = 0
     while True:
         stmt = stale_keys.where(key > after).order_by(key).limit(SWEEP_BATCH)
@@ -747,6 +747,7 @@ async def reindex[K: (int, str)](
         for value in keys:
             await index(conn, value)
             done += 1
+        await conn.commit()
         after = keys[-1]
 
 

@@ -37,8 +37,8 @@ from cadre.model import (
 )
 from cadre.shapes.exposure import Discard, PersonExposure
 
-# How many persons the status sweep reads at once.
-SWEEP_BATCH = 1000
+# How many persons the status sweep reads and commits at once.
+SWEEP_BATCH = 100
 
 
 def lapse_start(person: Person, exposure: PersonExposure) -> date | None:
@@ -111,7 +111,7 @@ async def refresh_person_statuses(
     For `cadre reprocess`: lapse moves with the clock and with policy, without a
     write to the person. A person is slimmed once they have been lapsed for
     `LAPSE_GRACE`, and again on every run that finds facts a job sent since.
-    Returns how many statuses changed and how many persons were slimmed.
+    Commits after each batch. Returns how many statuses changed and how many persons were slimmed.
     """
     changed = slimmed = 0
     after = 0
@@ -139,6 +139,7 @@ async def refresh_person_statuses(
             if person.label is not None or await has_facts(conn, person.id):
                 await slim_person(conn, person)
                 slimmed += 1
+        await conn.commit()
         after = persons[-1].id
 
 

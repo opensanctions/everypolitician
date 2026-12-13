@@ -49,7 +49,7 @@ def serve(host: str, port: int) -> None:
 @cli.command()
 def reprocess() -> None:
     """Fold duplicate tenures, bring statuses up to date and refresh the index."""
-    in_transaction(lambda conn: reprocess_logic(conn, datetime.now(UTC)))
+    in_connection(lambda conn: reprocess_logic(conn, datetime.now(UTC)))
 
 
 @cli.command()
@@ -86,9 +86,20 @@ def account() -> None:
 
 
 def in_transaction[T](func: Callable[[AsyncConnection], Awaitable[T]]) -> T:
+    async def run(conn: AsyncConnection) -> T:
+        result = await func(conn)
+        await conn.commit()
+        return result
+
+    return in_connection(run)
+
+
+def in_connection[T](func: Callable[[AsyncConnection], Awaitable[T]]) -> T:
+    """Run `func` on a connection that commits only where `func` does."""
+
     async def run() -> T:
         try:
-            async with get_engine().begin() as conn:
+            async with get_engine().connect() as conn:
                 return await func(conn)
         finally:
             await get_engine().dispose()

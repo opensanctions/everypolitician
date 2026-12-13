@@ -68,8 +68,8 @@ DATE_FACTS = {
     "term_end": ("periodEnd", dates.latest),
     "declaration_date": ("declarationDate", dates.latest),
 }
-# How many tenures the status sweep reads at once.
-SWEEP_BATCH = 1000
+# How many tenures the status sweep reads and commits at once.
+SWEEP_BATCH = 100
 
 
 def compatible_tenures(a: Tenure, b: Tenure) -> bool:
@@ -268,8 +268,8 @@ async def fold_duplicate_tenures(conn: AsyncConnection) -> int:
     """Fold the live tenures of each pair the strict rule says are one term.
 
     For `cadre reprocess`: a person or position merge brings the tenures of two
-    sources onto one pair, and nothing re-examines them until here. Returns how many
-    tenures were folded away.
+    sources onto one pair, and nothing re-examines them until here. Commits after
+    each pair. Returns how many tenures were folded away.
     """
     folded = 0
     for person_id, position_id in await pairs_with_several_tenures(conn):
@@ -278,6 +278,7 @@ async def fold_duplicate_tenures(conn: AsyncConnection) -> int:
             await fold_pair(conn, *pair, None)
             folded += 1
             group = await live_tenures_of_pair(conn, person_id, position_id)
+        await conn.commit()
     return folded
 
 
@@ -502,8 +503,8 @@ async def refresh_tenures(conn: AsyncConnection, now: datetime) -> int:
 
     For `cadre reprocess`: a write derives both from the dates as they stand then,
     so a current tenure whose end date goes by is only ended here, and a column
-    added after the tenure was written is only filled here. Returns how many
-    tenures changed.
+    added after the tenure was written is only filled here. Commits after each
+    batch. Returns how many tenures changed.
     """
     changed = 0
     after = 0
@@ -533,6 +534,7 @@ async def refresh_tenures(conn: AsyncConnection, now: datetime) -> int:
                 values["changed_at"] = func.now()
                 await update_resource(conn, tenure_table, tenure.id, values)
                 changed += 1
+        await conn.commit()
         after = tenures[-1].id
 
 
