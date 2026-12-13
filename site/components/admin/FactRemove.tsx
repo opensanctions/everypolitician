@@ -28,12 +28,16 @@ type How = 'retire' | 'deprecate';
 export default function FactRemove({
   resource,
   property,
+  propertyLabel,
+  langLabel,
   fact,
   author,
   mine,
 }: {
   resource: FactResource;
   property: string;
+  propertyLabel?: string;
+  langLabel?: string;
   fact: FactRead;
   author: string | undefined;
   mine: boolean;
@@ -87,8 +91,9 @@ export default function FactRemove({
         >
           <div className="py-2 px-3 bg-body-tertiary rounded">
             <div>
-              <Code>{property}</Code> <strong>{fact.value}</strong>{' '}
-              {fact.lang && <Code>{fact.lang}</Code>}
+              <Code title={propertyLabel}>{property}</Code>{' '}
+              <strong>{fact.value}</strong>{' '}
+              {fact.lang && <Code title={langLabel}>{fact.lang}</Code>}
             </div>
             <div className="small text-body-secondary">
               by <AccountName id={fact.author} name={author} /> · {fact.rank}

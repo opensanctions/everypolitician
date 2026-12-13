@@ -41,10 +41,12 @@ function FactRow({
     fact.original_value !== null && fact.original_value !== fact.value
       ? fact.original_value
       : null;
+  const propertyLabel = values.labels[property];
+  const langLabel = fact.lang ? values.languages[fact.lang] : undefined;
   return (
     <tr className={first ? styles.group : undefined}>
       <td className="text-body-secondary">
-        {first && <Code>{property}</Code>}
+        {first && <Code title={propertyLabel}>{property}</Code>}
       </td>
       <td
         className={
@@ -64,7 +66,7 @@ function FactRow({
           </div>
         )}
       </td>
-      <td>{fact.lang && <Code>{fact.lang}</Code>}</td>
+      <td>{fact.lang && <Code title={langLabel}>{fact.lang}</Code>}</td>
       <td
         className={fact.rank === 'derived' ? 'text-body-secondary' : undefined}
       >
@@ -96,6 +98,8 @@ function FactRow({
             <FactRemove
               resource={edit.resource}
               property={property}
+              propertyLabel={propertyLabel}
+              langLabel={langLabel}
               fact={fact}
               author={author}
               mine={fact.author === edit.me}

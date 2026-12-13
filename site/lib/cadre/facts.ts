@@ -27,6 +27,10 @@ const PATHS: Record<FactResource, string> = {
 export type FactValues = {
   /** Each property's FollowTheMoney type, by property name. */
   types: Record<string, string>;
+  /** Each property's label, by property name. */
+  labels: Record<string, string>;
+  /** Each language's label, by code. */
+  languages: Record<string, string>;
   /** The territories the country values name, by code; a code none has is absent. */
   territories: Record<string, TerritoryDetail>;
 };
@@ -36,8 +40,13 @@ export async function loadFactValues(
   resource: FactResource,
   facts: FactsRead,
 ): Promise<FactValues> {
-  const listed = await listProperties(resource, { derived: true });
+  const [listed, langs] = await Promise.all([
+    listProperties(resource, { derived: true }),
+    listLanguages(),
+  ]);
   const types = Object.fromEntries(listed.map((p) => [p.name, p.type]));
+  const labels = Object.fromEntries(listed.map((p) => [p.name, p.label]));
+  const languages = Object.fromEntries(langs.map((l) => [l.code, l.label]));
   const codes = new Set(
     Object.entries(facts)
       .filter(([property]) => types[property] === 'country')
@@ -49,7 +58,7 @@ export async function loadFactValues(
       .map((code, i) => [code, found[i]] as const)
       .filter((entry): entry is [string, TerritoryDetail] => entry[1] !== null),
   );
-  return { types, territories };
+  return { types, labels, languages, territories };
 }
 
 /** One property's live values on each of two resources, as a merge compares them. */

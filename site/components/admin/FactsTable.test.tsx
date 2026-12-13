@@ -1,11 +1,16 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import FactsTable from '@/components/admin/FactsTable';
 import { positionFacts } from '@/test/cadre';
 
 const AUTHORS = { 3: 'wd-positions' };
-const VALUES = { types: {}, territories: {} };
+const VALUES = {
+  types: {},
+  labels: { name: 'Name' },
+  languages: { deu: 'German' },
+  territories: {},
+};
 
 vi.mock('@/app/(admin)/admin/facts/actions', () => ({
   deprecateFactAction: vi.fn(),
@@ -40,6 +45,20 @@ describe('FactsTable', () => {
       ['country', 'dederived from: territory:190', '', 'derived'],
     ]);
   });
+
+  it.each([
+    ['name', 'Name'],
+    ['deu', 'German'],
+  ])(
+    'gives the label of a property or lang code on hover (%s)',
+    async (code, label) => {
+      render(
+        <FactsTable facts={positionFacts} authors={AUTHORS} values={VALUES} />,
+      );
+      fireEvent.mouseOver(screen.getByText(code));
+      expect(await screen.findByRole('tooltip')).toHaveTextContent(label);
+    },
+  );
 
   it('links a source by its host, then gives the record and names the author', () => {
     render(
