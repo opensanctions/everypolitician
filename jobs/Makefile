@@ -1,4 +1,4 @@
-.PHONY: check lint typecheck format territory-base regime-data mysociety-ep
+.PHONY: check lint typecheck format territory-base regime-data mysociety-ep mysociety-ep-qids
 
 check: lint typecheck
 
@@ -21,3 +21,6 @@ regime-data:
 
 mysociety-ep:
 	python -m jobs.mysociety_ep
+
+mysociety-ep-qids:
+	python -m jobs.mysociety_ep_qids
