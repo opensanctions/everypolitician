@@ -1,5 +1,5 @@
 ---
-description: Identity of resources — records as the handle for external IDs and for merging and splitting, writes by key, the IDs the export mints.
+description: Identity of resources — records as the handle for external IDs and for merging and splitting, writes by key.
 date: 2026-12-13
 tags: [identity, records, merging, deduplication, identifiers, wikidata, zavod, export]
 ---
@@ -13,16 +13,10 @@ splits move.
 
 ## Prior art
 
-In FollowTheMoney and zavod, nothing is merged until export. Every statement carries the
-source's `entity_id` and a `canonical_id`; a resolver holds a graph of edges between IDs,
-each edge a judgement (positive, negative, unsure) with a score, a user and timestamps.
-Changing an edge changes the grouping at the next export, so merges and unmerges cost
-nothing. Canonical IDs are random `NK-` IDs, or the Wikidata QID for persons; splits are
-manual; retired IDs stay published as referents for six months so consumers can re-key.
-
-That lazy scheme does not carry over to resource tables, where a person row must already
-be the merged person. The record below is the FtM entity ID made explicit: the unit that
-survives merges and can be moved out again.
+In FollowTheMoney and zavod, nothing is merged until export: a resolver groups
+source entity IDs under a canonical ID, so merges and unmerges cost nothing. That does not carry over to resource tables, where
+a person row must already be the merged person. The record below is the FtM entity ID
+made explicit: the unit that survives merges and can be moved out again.
 
 ## Records
 
@@ -56,10 +50,9 @@ records that sit on several resources merge them first. Attach is a merge judgem
 
 Creating without a key
 
-- `POST /persons`, `/positions`, `/bodies`, `/territories` and `/tenures` create a
-  resource whose only record is its `ep` record. Each takes the body a create by key
-  takes, facts included, needs the same fields, and refuses `same_as`, which would
-  merge rather than create. A tenure still folds into its one match, answering 200.
+- A user may create a person, position, body, territory or tenure whose only record
+  is its `ep` record. Such a create takes what a create by key takes, but no
+  `same_as`, which would merge rather than create.
 - Only user accounts create without a key; a job is refused whatever its roles. A job
   always creates by key, since only a key makes a re-run update what the first run
   wrote instead of adding a duplicate. This is the one rule that reads an account's
@@ -80,8 +73,9 @@ Creating without a key
 - Tombstones are permanent and never revived. A `GET` on a tombstone redirects to the
   survivor.
 - `position_successor`, the temporal statement that one position replaced another
-  (`tenures.md`), also blocks merges: a position is never merged with its successor. A
-  list of blocked merges written on split is a future option, not a requirement.
+  (`tenures.md`), also blocks merges: a position is never merged with its successor.
+  Nor is a territory or body merged with its ancestor. A list of blocked merges written
+  on split is a future option, not a requirement.
 - A tenure states its person and position ends as (namespace, key) pairs, resolved to
   resource rows through the record table on read, so a merge that moves those records
   moves the tenure with no update. While a tenure names one of its records, a person or
@@ -95,14 +89,6 @@ Creating without a key
   feature.
 - A split's audit event lists the records it moved, from and to, as a merge's and an
   attach's do (`audit_log.md`).
-
-## IDs
-
-The application mints serial IDs per resource type, and the API addresses resources by
-the integer. The export prefixes them, `ep-person-123`, `ep-position-123`, `ep-body-123`,
-`ep-territory-123`, `ep-tenure-123`, as the entity IDs of the FtM export; the tenure is
-the exported Occupancy. Persons and positions with one `wikidataId` take that QID as
-canonical ID, and their cadre IDs become its referents (`export.md`).
 
 ## Open
 

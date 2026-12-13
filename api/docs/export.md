@@ -1,6 +1,6 @@
 ---
 description: The export — one person-centric CSV stream of FollowTheMoney statements that zavod reads; what goes in it, and the questions still open.
-date: 2026-12-12
+date: 2026-12-13
 tags: [export, statements, followthemoney, zavod, exposure, identity, facts]
 ---
 
@@ -23,13 +23,9 @@ Shape
   are not entities in the stream; regimes and rules reach consumers through their codes.
 - The stream is person-centric: it walks the exported persons and emits each one's
   occupancies and the positions they name. A position held by several people may be
-  emitted more than once, which the statement model tolerates. An index of the 100,000
-  most recently emitted positions suppresses most repeats without holding every
-  position in memory.
+  emitted more than once, which the statement model tolerates.
 - zavod reads the whole dataset on every run, so the stream is neither ordered nor
   built to be diffed.
-- Persons are read in batches; each batch's tenures, exposures and facts take a few
-  queries, not a few per person.
 
 Selection
 
@@ -58,12 +54,8 @@ Values
 - A value deprecated on a resource blocks every fact with the same property and value
   on that resource, from any record and any author, whatever its `lang`.
 - No rank cut: every rank but `deprecated` goes out, `derived` included.
-- Dates: a value contained in a more precise value of the same property is dropped,
-  1980 beside 1980-05-01; a value that disagrees stays, 1979 beside 1980-05-01.
-- Where several facts make one statement, the longer `origin` and the longer
-  `original_value` win.
-- `first_seen` is the earliest `created_at` of the facts behind the statement and of
-  the resource; `last_seen` is the time of the export.
+- A date contained in a more precise value of the same property is dropped, 1980
+  beside 1980-05-01; a value that disagrees stays.
 
 Generated statements
 
@@ -76,7 +68,7 @@ Generated statements
   that has not lapsed; on the Position: every rule that applies to it.
 - Position `country` and `subnationalArea` from its territory, `subnationalArea` only
   where it is finer than the country. These are the derived facts already held
-  (`model.md`).
+  (`facts.md`).
 - `wikidataId` goes out as a statement as well as setting the canonical ID.
 - `sourceUrl` from each fact's `source_url`, on that fact's entity.
 - `name` from the picked label, when no name fact carries that value.

@@ -28,26 +28,16 @@ intersect.
 3. A person on import. Is this person already in the system? The importing job calls
    reconciliation before it creates anyone, to avoid a duplicate.
 4. A search box in the UI, and "resources like this one" on a resource's page, the
-   input of a manual merge in dedupe review. The search box is `q` on the territory,
-   position, body and person lists: the same index and folding, every word a prefix that must
-   match, filtering without ranking.
+   input of a manual merge in dedupe review. The search box is `q` on the lists
+   (`api.md`), over the same index.
 
 ## Prior art
 
-peploop reconciles office titles against Wikidata positions today, and its design is
-the starting point:
-
-- Postgres full-text search over a local positions table. The searchable text is a set
-  of folded tokens, stored whole and cut to six-character prefixes, from labels and
-  aliases in every language and from the items a position links to.
-- SQL returns a pool of a few hundred rows. Python re-ranks them with holder counts,
-  date fit against the tenure, and type tags.
-- Country is a scoring scope, not a filter. Filtering on it cost a quarter of recall.
-- A shortlist of fifteen goes to a model, which picks from that closed set and returns
-  a typed verdict. A rule gate vetoes anything picked from outside the shortlist.
-
-nomenklatura offers only a DuckDB blocking index and nothing on Postgres, so there is
-nothing to reuse directly.
+peploop's reconciliation of office titles against Wikidata positions is the starting
+point: Postgres full-text search over folded tokens from labels, aliases and linked
+items, a pool of a few hundred rows re-ranked in Python, and a shortlist a model picks
+from. There, filtering on country cost a quarter of recall. nomenklatura offers only a
+DuckDB blocking index, so there is nothing to reuse directly.
 
 ## Rules
 
@@ -56,11 +46,9 @@ Index
 - One table, `reconcile`, holds one row per live resource of every reconcilable type: a
   weighted tsvector of its text, its own territory ids, its neighbours as
   `resource:id` strings, and when it was indexed. A merged-away resource has no row.
-- The resource's own names weigh most: its label, its `name` facts, and for a type its
-  code, its examples and the labels of what is aligned to it, which are examples in
-  all but origin. Its other name-type properties weigh less, its record keys (bar
-  `ep`) and a type's description less again, and the labels of its neighbours least.
-  Identifier properties stay out: the record keys cover them. Deprecated facts are not
+- The resource's own names weigh most, then its other names, then its record keys, and
+  the labels of its neighbours least. A type's names include the labels of what is
+  aligned to it, which are examples in all but origin. Deprecated facts are not
   indexed, as they are not picked.
 - The neighbours: a person's positions, through its live tenures whatever their
   status; a position's body and type; a body's parent, type and positions; a
@@ -72,13 +60,11 @@ Index
   `citizenship` facts name, and the countries their offices lie in. The person list's
   territory filter matches them as well as the territories; reconcile does not, so a
   nationality never makes a job's match.
-- Text is folded before it reaches Postgres, the same way on both sides, down to
-  lower-case ASCII tokens under the `simple` configuration. Only the scripts rigour
-  transliterates reliably become tokens: Latin, Cyrillic, Greek, Armenian, Georgian
-  and Hangul. A word in another script, Han or Arabic, folds to nothing: its lossy
-  transliteration is syllables that match every name. A word not in Latin script also
-  drops its tokens shorter than three characters, transliteration fragments; a Latin
-  word keeps them, for names like Li and for initials.
+- Text is folded to lower-case ASCII tokens before it reaches Postgres, the same way
+  on both sides. Only the scripts rigour transliterates reliably become tokens; a word
+  in Han or Arabic script folds to nothing, since its lossy transliteration is
+  syllables that match every name. Short tokens of a non-Latin word are dropped as
+  transliteration fragments; a Latin word keeps them, for names like Li and initials.
 - The index may lag. A write refreshes the row of the resource it writes, inside its
   transaction, and the rows a tenure write or a merge touches; neighbours are left for
   `cadre reprocess`, which refreshes every row that is missing, or older than its
@@ -86,10 +72,8 @@ Index
 
 Query
 
-- A query is for one resource type: `POST /<resources>/_reconcile`. The shapes in
-  `cadre/shapes/reconcile.py` say what each field means.
-- Every name is folded into terms, every term is a prefix; `match` chooses between any
-  of them, ranked, and all of them. A query with no terms is refused.
+- A query is for one resource type; `cadre/shapes/reconcile.py` says what each field
+  means. Every name is folded into terms, each a prefix.
 - `territory` is a hard filter, expanded at query time to everything below the given
   territories or along the whole chain, so the scope can be chosen per call. A row
   without territories passes every filter: the types have none, and a person without
@@ -98,9 +82,6 @@ Query
   the query from an existing resource's own names and neighbours and leaves it out of
   the answer, for finding its duplicates. Its record keys stay out of that query: they
   are identifiers, and fragments of keys such as `person-<uuid>` match unrelated rows.
-- The rank is Postgres' `ts_rank_cd` under the default weights, times the adjacency
-  boost. Hits come in rank order, as a page with `total`, each the resource's list
-  shape plus `score`.
 - Reconcile is a read: anyone who may read the resource may query it.
 
 Territory use cases the rules rest on

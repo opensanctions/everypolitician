@@ -9,28 +9,11 @@ it for position classification and exposure.
 
 ## Why
 
-Sanctions data is close to solved: governments publish lists designed to be crawled.
-PEP data is not. Whether someone is a PEP is inferred from the office they hold, and
-office-holding is documented across thousands of fragmented sources. Incumbent
-providers close the gap with large analyst teams.
-
-cadre is built on a different bet: that many small automated processes, crawlers and
-LLM loops among them, writing through one API, can add up to the same depth. That
-comes with constraints: official sources, every fact attributable to where it came
-from, and explicit statements of what is not covered.
-
-- **Offices, not people.** The unit of work is the position. We track offices and who
-  holds them, rather than collecting lists of names.
-- **Regimes are the benchmark.** The EU AMLR, FATF and national rulebooks are mapped
-  rule by rule onto position types and territories. That decides whether a position is
-  exposed and under which clause, and it says which positions a regime expects in each
-  territory, so coverage becomes measurable.
-- **State across sources.** zavod, the OpenSanctions crawler framework, is a stateless
-  flow from source to data product. PEP data needs what that flow lacks:
-  cross-verification between sources, cheap one-off imports, and retention beyond the
-  time a source publishes someone.
-
-The background is in `docs/background.md`.
+Whether someone is a PEP is inferred from the office they hold, and office-holding is
+documented across thousands of fragmented sources. cadre tracks offices and who holds
+them, measures coverage against the regulatory regimes that define PEPs, and keeps the
+state across sources that a stateless crawler pipeline lacks. The background is in
+`docs/background.md`.
 
 ## How it works
 

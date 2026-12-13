@@ -1,6 +1,6 @@
 ---
 description: Tenures — one per term, identified by their ends and dates rather than by text, folded at write time and in reprocess under a strict month rule, with date columns and the end they count from picked from facts.
-date: 2026-12-08
+date: 2026-12-13
 tags: [tenures, identity, merging, facts, succession, occupancy]
 ---
 
@@ -18,6 +18,9 @@ One per term
 
 - A person who holds a position over several terms has one tenure per term, each with
   its own records.
+- Wikidata relations beyond P39 become tenures too, for example SOE management.
+- Tenures and position or body succession are rule-driven models. They need no lookups.
+- Precisely dated tenures refine less precisely dated positions.
 
 Ends
 
@@ -68,12 +71,6 @@ Succession
 - `position_successor` is a temporal statement: position A replaced position B at a
   point in time. That it also keeps the two from being merged is a consequence, not
   its meaning.
-
-Merge
-
-- A tenure merge is the merge of `identity.md`: records move to the survivor, the loser
-  is tombstoned with `merged_into_id`; the call's audit event lists the records moved
-  (`audit_log.md`).
 
 ## Open
 

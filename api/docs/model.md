@@ -1,6 +1,6 @@
 ---
 description: The domain model, resource by resource — what each resource is for and the decisions behind it; the tables in cadre/model/ hold the columns.
-date: 2026-12-08
+date: 2026-12-13
 tags: [model, schema, territory, regime, rule, position, body, person, tenure, fact, reconcile]
 ---
 
@@ -13,17 +13,12 @@ integer, the export mints `ep-<resource>-<serial>`. The columns themselves, with
 constraints and the comments that explain them, are the tables in `cadre/model/`; this
 document says what each resource is for and which decisions shaped it.
 
-Timestamps are the database's. Everything carries `created_at` and `updated_at`, which
-moves on every write that names the row; resources also have `changed_at`, which moves
-only when a column value, a record or a fact actually changes (`cadre/model/base.py`).
-
 ## Reference data
 
 - **territory**: always includes all rigour rows, expanded with finer units from
   GeoNames, Wikidata and other sources. Only rigour rows have a `code`. Status
   `dissolved` means the territory no longer exists but its holders can still matter;
-  `historical` means it ceased before the data's temporal scope and is set by hand. A
-  rigour territory is never merged away.
+  `historical` means it ceased before the data's temporal scope and is set by hand.
 - **regime**: a regulatory regime mandating the capture of PEP data, issued by a
   territory. Its **rules** each cover position types at territory levels, with a
   minimum population, a scope relative to the issuer, and the periods after office the
@@ -48,9 +43,7 @@ The candidate types are in `jobs/data/types.yml`, the regimes and rules in `jobs
 - **position**: its territory is the one that entrusts the function, always set and
   independent of the body's, since most positions have no body and some (diplomats)
   sit in a body elsewhere; a write that gives none takes the body's. Its FtM
-  `country` and `subnationalArea` are facts derived from it: the nearest territory on
-  its chain that rigour marks as an FtM country value, and the labels of those below
-  (`facts.md`). A position whose territory, or any territory above it, is
+  `country` and `subnationalArea` are derived from it (`facts.md`). A position whose territory, or any territory above it, is
   `historical` is historical whatever the write says; otherwise its status is as
   written. Its type is null until aligned.
 - **position_successor**: position A replaced position B at a point in time, a
@@ -62,26 +55,19 @@ The candidate types are in `jobs/data/types.yml`, the regimes and rules in `jobs
 - **person**: a label, the birth and death dates picked from its facts, and a
   tombstone; everything else is facts.
 - **tenure**: one person holding one position for one term, the Occupancy of the
-  export. Its ends are records, not foreign keys, resolved on every read
-  (`identity.md`); its date columns and `ended_on`, the date it counts as over from,
-  are picked from its facts (`tenures.md`).
+  export (`tenures.md`).
 
 ## Cross-cutting
 
 - **record**: one external identifier of one resource, and the handle merges and splits
-  move. Lookup by external ID and every write land here (`identity.md`).
-- **fact**: key-value statements about any resource, attached to one of its records, in
-  the style of the OpenSanctions statement model; the export turns them into
-  statements. Ids are 64-bit, since retired facts keep theirs and imports that retire
-  and re-add a record's facts on every run use new ones (`facts.md`).
-- **reconcile**: one derived row per live resource of every reconcilable type, never
-  written by a job (`reconcile.md`).
-- **account**: a user or a job, the author of every fact. Secrets are stored hashed;
-  roles are slugs in a text array, never empty.
+  move (`identity.md`).
+- **fact**: a key-value statement about a resource, attached to one of its records
+  (`facts.md`).
+- **reconcile**: one derived row per live resource, never written by a job
+  (`reconcile.md`).
+- **account**: a user or a job, the author of every fact (`security.md`).
 - **audit_event** and **audit_resource**: one row per write call, and one per resource
-  it touched (`audit_log.md`). An event's body is nullable, since a call may have none
-  and removal may drop it. A touched resource is named by its id as text or its code,
-  with no foreign key, so a deleted resource keeps its history.
+  it touched (`audit_log.md`).
 
 ## Open
 

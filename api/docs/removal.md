@@ -12,40 +12,22 @@ by the person's claim, or is in dispute. Each case is a state of the person, set
 different cause and lifted by a different event. Removal never blocks a person
 permanently: whatever their state, cadre still learns when they take a new office.
 
-## States
-
-Retention lapse
-
-- The person has no regime exposure any more: every tenure is past what its rules
-  retain, or a system rule discards the person.
-- The cause is computed from what cadre holds, not decided by anyone.
-- After a grace period, the person's profile is slimmed to what is essentially a
-  tombstone.
-- The state ends when the person becomes exposed again.
-
-Objection or erasure
-
-- The person has made a successful claim under the GDPR, an objection (Art. 21) or a
-  request for erasure (Art. 17), and cadre must stop processing data about them.
-- The cause is a decision, taken by a human on the person's claim.
-- Cadre must remember not to process the person's data again.
-- The state ends only on a re-assessment, which a change in the person's exposure
-  justifies.
-
-Restriction
-
-- The person contests the accuracy of their data, or has objected and the objection
-  is not yet decided (Art. 18). The data is kept but not used.
-- The cause is a decision, taken by a human when the dispute is raised.
-- The state is temporary: it ends when the dispute is resolved, into the person's
-  normal state or into objection or erasure.
-
 ## Rules
 
 Status
 
-- A person's `status` is `active`, `lapsed`, `restricted` or `suppressed`. `lapsed` is
-  the retention lapse, `suppressed` the objection or erasure.
+- A person's `status` is `active`, `lapsed`, `restricted` or `suppressed`:
+  - `lapsed`: the person has no regime exposure any more. Every tenure is past what its
+    rules retain, or a system rule discards the person. After a grace period the
+    profile is slimmed to what is essentially a tombstone.
+  - `suppressed`: the person has made a successful claim under the GDPR, an objection
+    (Art. 21) or a request for erasure (Art. 17), and cadre must stop processing their data and remember
+    not to process it again. It ends only on a re-assessment, which a change in the
+    person's exposure justifies.
+  - `restricted`: the person contests the accuracy of their data, or has objected and
+    the objection is not yet decided (Art. 18). The data is kept but not used. It is temporary,
+    ending when the dispute is resolved, into the person's normal state or into
+    suppression.
 - `active` and `lapsed` are computed from the person's tenures and the system rules:
   a person is lapsed once nothing retains them. The column is a denormalisation for
   ease of access; since lapse moves with time and with policy, without any write to

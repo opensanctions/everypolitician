@@ -1,6 +1,6 @@
 ---
 description: Conventions of the HTTP API — addressing by id, record key or code, write semantics, merges, reads, the error body — and the questions still open.
-date: 2026-12-12
+date: 2026-12-13
 tags: [api, http, records, errors, pagination, merging]
 ---
 
@@ -47,14 +47,9 @@ Writes
 
 Merges
 
-- `POST /<resource>/_merge` folds the resources holding the given records into the one
-  with the lowest id (`identity.md`); `same_as` on a write does the same. A merge a
-  rule refuses is 409: a position and its successor, a territory or body and its
-  ancestor, a territory of rigour's as the loser, tenures whose ends or dates
-  contradict.
 - A tombstone is never listed. A `GET` on one redirects to the survivor; any other call
   by that id is 409 naming it. Calls by record key never reach a tombstone, since its
-  records moved.
+  records moved. Which merges a rule refuses is in `identity.md` and `tenures.md`.
 
 Authentication and authorization
 
@@ -92,23 +87,11 @@ Errors
 Resources
 
 - Territories: `jobs/territory_base` writes rigour's set and is the truth for their
-  names; its docstring says how. The list filters by `level` and by `parent`, the
-  territories directly below, not every one under it. `/territories/_levels` lists the
-  levels from the widest down.
-- Bodies and positions: `aligned=false` on positions is the queue of positions without
-  a type; positions also filter by `status`. A position's successors and pages hang off it under `/successors` and
-  `/pages`; `/position-pages?status=` is the paged queue of the page workflow.
-- Persons: `status`, and `territory`, which lists everyone who held a position in a
-  territory or below it. It reads the territories the reconcile index records for a
-  person, so a position moved to another territory reaches its holders with the
-  sweep. Only admin restricts, suppresses or releases a person
-  (`removal.md`).
-- Tenures: dates are written as Occupancy facts and read as picked columns; a write
-  with a new key folds into its one structural match (`tenures.md`).
-- Facts: the inline block on every record-addressed write, the per-record listing and
-  the retire routes (`facts.md`). `/facts/_languages` lists the languages a fact's
-  `lang` may name, with their labels, and `/facts/_properties` the properties a
-  resource's facts may use, with their types, both to any account.
+  names. The `parent` filter lists the territories directly below, not every one under
+  it.
+- Persons: the `territory` filter reads the territories the reconcile index records for
+  a person, so a position moved to another territory reaches its holders with the
+  sweep. Only admin restricts, suppresses or releases a person (`removal.md`).
 - Reference resources: `jobs/regime_data` owns their data, writing `jobs/data/` whole and
   deleting what the files no longer list.
 

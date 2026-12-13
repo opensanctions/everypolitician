@@ -1,6 +1,6 @@
 ---
 description: Facts — per-attribute statements about resources with lineage and quality metadata, the decisions behind them, and how columns are picked from them.
-date: 2026-12-08
+date: 2026-12-13
 tags: [facts, statements, lineage, followthemoney, api, export]
 ---
 
@@ -47,7 +47,8 @@ routes are in the OpenAPI document; `cadre/logic/fact.py` holds the rules.
   retires the ones the loser brought. A derived fact can be retired like any other,
   and `cadre reprocess` derives it again. A write may neither send the rank nor assert a
   derived property: the error names the field to set instead. The first instance: a
-  position's `country` and `subnationalArea` follow its territory (`model.md`).
+  position's `country` is the nearest territory on its chain that rigour marks as an
+  FtM country value, and its `subnationalArea` the labels of those below.
 - A job drops the values its source no longer has by diffing: it writes its facts, reads
   the facts in the response, and retires the ones it did not send. Which facts the diff
   covers is the job's rule: `territory_base` treats rigour as the truth for territory
@@ -56,20 +57,14 @@ routes are in the OpenAPI document; `cadre/logic/fact.py` holds the rules.
 - The author of a fact is the account behind the bearer token, a user or a job.
 - `origin` stays on the fact as the mechanism that produced the value, as in zavod. Its
   vocabulary is specified with the zavod integration, not here.
-- The export turns facts into statements of one dataset, `everypolitician`, with no
-  rank cut (`export.md`).
 
 ## Picking columns from facts
 
 Lineage lives on the facts. Each resource's picking function derives its operational
 columns from its live, non-deprecated facts, in every write and every retire
-(`logic.md`), so the columns stay simple for logic to query on. A missing `label` of a
-territory, person, body or position is picked from name and alias facts with rigour's name
-picking, so the label is optional on create when such a fact is given. A person's
-birth and death dates are the earliest of the most precise `birthDate` and
-`deathDate` facts. Tenure dates, `ended_on` and status are picked from the Occupancy
-date facts (`tenures.md`): a start takes the earliest of the most precise values, an
-end the latest.
+(`logic.md`), so the columns stay simple for logic to query on. A label is picked from
+name and alias facts when none is given, so it is optional on create when such a fact
+is. A start date takes the earliest of the most precise values, an end the latest.
 
 ## Open
 

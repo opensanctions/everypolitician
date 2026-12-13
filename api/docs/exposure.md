@@ -1,6 +1,6 @@
 ---
 description: Exposure — which rules of which regimes apply to a position, a tenure or a person, what each regime says about them over time, and how long their data is kept. The decisions and the why; the mechanics are in cadre/logic/exposure.py.
-date: 2026-12-12
+date: 2026-12-13
 tags: [exposure, regime, rule, retention, tenure, person, territory, topics, logic]
 ---
 
@@ -9,10 +9,9 @@ tags: [exposure, regime, rule, retention, tenure, person, territory, topics, log
 Exposure is the answer to five questions: which rules apply to a position, which
 apply to a tenure and what state each is in, which regimes apply to a person, and how
 long the data on a tenure and on a person is kept. It is computed from what the model
-already holds: a rule's levels, `min_population`, scope, `after_office_minimum` and
-`max_retention`; the regime's issuer; the `position_type_rule` links; a position's
-type, territory and status; a tenure's `start_date`, `ended_on` and status; a person's
-birth and death dates. Topics are derived beside it, from the same policy data.
+already holds: the regimes and their rules, position types, territories, and the
+picked columns of positions, tenures and persons. Topics are derived beside it, from
+the same policy data.
 
 Exposure replaces zavod's `stateful/positions.py`, which gives each position a reviewed
 `is_pep` flag and a period after office chosen by topic. Its consumers are the admin UI,
@@ -61,13 +60,12 @@ Rules and territories
   cities. It is tested against the position's own territory.
 - Scope, relative to the regime's issuer:
   - `domestic`: the territory is the issuer or lies within it, at any depth. The
-    members of the European Union lie within `eu` for this purpose: rigour links them
-    to `eu` by `see`, not `parent`, so the step is a constant in the exposure module
-    until it is decided whether rigour carries it.
+    members of the European Union lie within `eu` for this purpose, though rigour does
+    not make them its children.
   - `foreign`: any other territory.
   - `io`: a territory at the international or supranational level, such as `zz`, `un`
     and `eu`.
-  - `any`: no territory constraint. This is the logic for now and likely needs fixing.
+  - `any`: no territory constraint.
 - `domestic` and `foreign` are measured from the issuer, so a regime issued at the
   international level, such as FATF under `zz`, has neither: no territory lies within
   `zz`. Its rules use `any` and `io`, and cadre refuses the other two. FATF's own split
@@ -101,15 +99,11 @@ Topics
   `gov.muni` at the municipal and submunicipal levels. The body type is the position
   type's, else that of the body the position sits in, so an unaligned position in a
   typed body carries the body's topics and no rules.
-- `role.pep` on every exported person is the exporter's; `role.pep.frmr` is not used.
 
 Computation
 
-- Exposure is computed on read and not stored. The policy part is cached by world
-  version (`logic.md`); the instance part reads a few picked columns per tenure.
-- Every answer below the position is for a day, `as_of`, today when none is given.
-- A position's answer names its retention period, the longest any of its rules
-  names, so a reader need not repeat the rule.
+- Exposure is computed on read and not stored. Every answer below the position is for
+  a day, today when none is given.
 
 ## Open
 
