@@ -1,6 +1,6 @@
 ---
 description: Technology and architecture decisions for the PEP data API — what is built, what is decided but not built, and what is open.
-date: 2026-12-12
+date: 2026-12-13
 tags: [stack, python, fastapi, postgres, auth, config, architecture, deployment]
 ---
 
@@ -31,19 +31,11 @@ tags: [stack, python, fastapi, postgres, auth, config, architecture, deployment]
   FastAPI runs a dependency's exit code after the response is sent. Every timestamp is
   set by the database, so the timestamps of one request agree. Alembic migrations are a
   separate step under an advisory lock, never run at startup.
-- **Configuration.** Twelve-factor, on the yente pattern: one flat `settings.py` whose
-  constants are each read once from `CADRE_*` variables through rigour's helpers.
 - **Authentication.** Accounts with roles, job secrets and IAP assertions, in
   `security.md`.
 - **Audit log.** Every write route hands logic an operation, the caller and what the
   call did, and commits through it, which writes the call's audit event
   (`audit_log.md`).
-- **Logging.** structlog with context variables merged into every line, JSON when
-  `CADRE_LOG_JSON` is set, a console renderer otherwise.
-- **Tests.** A real Postgres `cadre_test`, its schema built from the migrations once per
-  session and truncated after each test; httpx2 against the ASGI app; one test checks
-  that the migrations match the model. `tests/` is grouped by layer, `api` and `logic`,
-  with the cross-cutting tests flat. Jobs are not tested.
 - **Client library.** `cadet/`, a standalone uv project in the repo: a synchronous
   httpx2 client jobs use, tracking the API as built with no backward compatibility, and
   a test in the main suite that fails when its shapes drift from the OpenAPI document.
@@ -51,35 +43,16 @@ tags: [stack, python, fastapi, postgres, auth, config, architecture, deployment]
   its own that depends on cadet; each job is a `jobs.<name>` package, run as
   `python -m jobs.<name>`, talking to the API over HTTP through cadet and never to the
   database.
-- **Tooling.** A uv-managed project with a local `.venv`; ruff with factory defaults,
-  mypy strict. `make check` is the one gate, for cadre and then cadet; the Makefile
-  lists the rest. One GitHub Actions job with a Postgres service runs it.
-- **Docker and CI image.** A two-stage Dockerfile on the yente pattern,
-  `python:3.13-slim` and a non-root `app` user. CI pushes it to the everypolitician
-  Artifact Registry as `test` from `develop` and `prod` from `main`, as it does the
-  site's image.
 - **Rolling releases.** Production software, unversioned: no version bumps or tags.
-- **Deployments.** Defined in `operations/tf/everypolitician` beside the sites, on
-  Cloud Run behind the EP load balancer. cadre-test serves
-  `api.test.everypolitician.org` and accepts IAP assertions from the test site. Both
-  deployments share one Cloud SQL Postgres instance, `everypolitician`, with a
-  database and user each (`cadre_test`, `cadre_prod`); it takes connections only
-  through Cloud SQL connectors, so reaching it needs IAM access to the instance as
-  well as the password. Access to the API is cadre's own auth, not network
-  placement, so jobs can run anywhere and choose their target.
-- **Migrations and scheduled jobs.** CI runs `alembic upgrade head` as a Cloud Run
-  job before deploying a new image, so migrations land on test first. `cadre
-  reprocess` runs hourly as a scheduled Cloud Run job. `cadre export` runs nightly,
-  streaming the statement CSV into `everypolitician/ep-test-latest.csv` in the
-  internal-data bucket, overwritten each time.
+- **Deployments.** Cloud Run behind the EP load balancer, with one Cloud SQL Postgres
+  for both deployments. Access to the API is cadre's own auth, not network placement,
+  so jobs can run anywhere and choose their target. How it is deployed is in the
+  README.
 
 ## Decided, not built
 
 - **cadre-prod.** At `api.everypolitician.org`, deployed from `main` like cadre-test
   is from `develop`, accepting IAP assertions from the prod site's `/admin` backend.
-- **Admin UI.** Pages under `/admin` of the everypolitician.org Next.js site in
-  `site/`, with stylesheets of their own, behind Google IAP, calling this API as the
-  signed-in user (`ui.md`).
 - **Job-facing documentation.** Many jobs will be written by AI, so guides beyond the
   OpenAPI document live in this repo and are published as a site the API links to.
 
@@ -91,9 +64,3 @@ tags: [stack, python, fastapi, postgres, auth, config, architecture, deployment]
 - yamllint for `jobs/data/`.
 - Compose targets for a local Postgres, if a plain local instance stops being enough.
 - mkdocs-material for the job-facing guides, with the OpenAPI document linked.
-- Whether the reprocess reindex takes its stale keys once per run. It re-runs each
-  stale select for every batch of 100, and a row made stale only by a neighbour
-  (a renamed position's holders) is decided by correlated subqueries over all
-  persons each time: quadratic in persons. At 3,900 persons that is 1.2 s of a
-  5.3 s reindex; the rest is per-row indexing, which dominates when everything is
-  stale.

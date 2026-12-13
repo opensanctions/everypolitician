@@ -101,14 +101,35 @@ Settings come from `CADRE_*` environment variables, such as `CADRE_DATABASE_URL`
 ## Development
 
 With the `.venv` activated, `make check` runs ruff, mypy strict and pytest, then the
-same for `../cadet/`, which has its own `.venv` (`cd ../cadet && uv sync`). Tests need a
-Postgres database named `cadre_test` on localhost, or `CADRE_DATABASE_URL` pointing
-elsewhere.
+same for `../cadet/`, which has its own `.venv` (`cd ../cadet && uv sync`). It is the
+one gate, and CI runs it against a Postgres service. Tests need a Postgres database
+named `cadre_test` on localhost, or `CADRE_DATABASE_URL` pointing elsewhere; its schema
+is built from the migrations once per session and truncated after each test, and one
+test checks that the migrations match the model.
 
 The code is layered: `cadre/api` (routers) calls `cadre/logic` (plain functions, where
 the integrity rules live) over `cadre/model` (SQLAlchemy Core tables), with
 `cadre/shapes` for the pydantic wire models. Jobs live in `../jobs/`, a project of
 their own, and use only the API, through the `cadet` client in `../cadet/`.
+
+## Deployment
+
+The deployments are defined in `operations/tf/everypolitician`, beside the sites'.
+CI builds a two-stage image (`python:3.13-slim`, a non-root `app` user) and pushes it to
+the everypolitician Artifact Registry as `test` from `develop` and `prod` from `main`.
+cadre-test serves `api.test.everypolitician.org` and accepts IAP assertions from the
+test site; cadre-prod is not deployed yet. Each deployment has its own database and
+user (`cadre_test`, `cadre_prod`) on the Cloud SQL instance `everypolitician`, which
+takes connections only through Cloud SQL connectors, so reaching it needs IAM access
+to the instance as well as the password.
+
+CI runs `alembic upgrade head` as a Cloud Run job before deploying a new image, so
+migrations land on test first. `cadre reprocess` runs hourly as a scheduled Cloud Run
+job, and `cadre export` nightly, streaming the statement CSV into
+`everypolitician/ep-test-latest.csv` in the internal-data bucket.
+
+Settings are read once, from `CADRE_*` variables, in `cadre/settings.py`. Logs are
+structlog lines, JSON when `CADRE_LOG_JSON` is set.
 
 ## Documents
 
@@ -118,6 +139,7 @@ is still open:
 - why and what: `background.md`, `spec.md`
 - the model: `model.md`, `identity.md`, `facts.md`, `tenures.md`
 - on top: `exposure.md`, `removal.md`, `reconcile.md`
+- the export and its trail: `export.md`, `audit_log.md`
 - how it is built: `logic.md`, `api.md`, `security.md`, `stack.md`, `ui.md`, `jobs.md`
 
 `../jobs/data/` holds the reference data the first jobs load: `types.yml` for body and position
