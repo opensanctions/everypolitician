@@ -17,7 +17,7 @@ import { TERRITORIES_PATH, territoryHref } from '@/lib/admin/paths';
 import { getMe } from '@/lib/cadre/accounts';
 import { countAll } from '@/lib/cadre/client';
 import { getTerritory } from '@/lib/cadre/labels';
-import { canEditData, isAdmin } from '@/lib/cadre/roles';
+import { canEditPolicy, isAdmin } from '@/lib/cadre/roles';
 import { loadTerritory } from '@/lib/cadre/territories';
 import styles from '@/styles/admin/DetailPage.module.scss';
 
@@ -55,7 +55,7 @@ export default async function TerritoryLayout({ params, children }: Props) {
       countAll('/bodies', { territory: territory.id }),
       isAdmin(me) ? countAll(`/territories/${territory.id}/history`) : null,
     ]);
-  const editable = canEditData(me);
+  const editable = canEditPolicy(me);
   const attributes = (focus: 'code' | 'level' | 'status') =>
     editable && (
       <TerritoryAttributesEdit

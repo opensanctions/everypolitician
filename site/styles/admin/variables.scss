@@ -260,12 +260,14 @@ $field-min-width: 160px; // a label-over-value field in a panel's grid
 $search-width: 280px; // a list's search box
 $list-search-width: 640px; // the one main search of a paged list
 $menu-max-height: 400px; // a filter menu with many options scrolls
+$combo-max-height: 240px; // a combobox's suggestions under a field
 $tab-underline: 2px; // the current tab of a detail view
 $primary-column: 30%; // a list table's first column, naming each row
 $menu-width: 440px; // a nav menu that lists codes and labels
 $menu-code-width: 92px; // the code column in such a menu
 $toc-width: 260px; // a page's side table of contents
 $prose-width: 60em; // the longest line of running text
+$lang-width: 72px; // an input for a three-letter language code
 
 // ── Mixins ───────────────────────────────────────────────────────────────────
 

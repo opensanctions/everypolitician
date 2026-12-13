@@ -30,6 +30,7 @@ export default function ActionDialog({
   subject,
   submit,
   danger = false,
+  size,
   notePlaceholder,
   hidden = {},
   action,
@@ -41,6 +42,7 @@ export default function ActionDialog({
   subject?: string;
   submit: string;
   danger?: boolean;
+  size?: 'lg' | 'xl';
   notePlaceholder: string;
   hidden?: Record<string, string>;
   action: Action;
@@ -51,7 +53,12 @@ export default function ActionDialog({
   const [pending, startTransition] = useTransition();
 
   return (
-    <Modal show onHide={onCancel} aria-labelledby="action-dialog-title">
+    <Modal
+      show
+      size={size}
+      onHide={onCancel}
+      aria-labelledby="action-dialog-title"
+    >
       <form
         onSubmit={(event) => {
           // A form `action` resets its fields, which would lose them on a refusal.
@@ -77,7 +84,7 @@ export default function ActionDialog({
           {children}
           <div>
             <FormLabel htmlFor="action-note">
-              Note <span className="text-muted">optional</span>
+              Note <span className={styles.optional}>optional</span>
             </FormLabel>
             <FormControl
               id="action-note"

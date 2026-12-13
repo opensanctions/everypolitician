@@ -67,7 +67,8 @@ a stamp, code, number, status or missing value itself.
 - Values: `Stamp` (a time), `Num` (a count, grouped; null says `missing`),
   `PartialDate` (a year, month or day; null says `missing`), `Code`
   (an identifier, never wrapping), `Missing` ("none", "unknown", "top level"),
-  `StatusText` (muted in its healthy state), `Id` (`#id`), `TerritoryName` /
+  `StatusText` (muted in its healthy state), `Id` (`#id`), `AccountName` (an author,
+  `#id` when its name is unknown), `TerritoryName` /
   `TerritoryLink`, `PositionLink`, `PersonLink`, `PositionTypeName`, `FilterLink` (a cell that narrows the list).
   An absent value is always `Missing`, never a warning colour.
 - Layout: `Frame` around a table and its pager, `DataTable` (`list` names a resource

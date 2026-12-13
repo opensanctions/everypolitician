@@ -7,6 +7,7 @@ import type {
   Account,
   AccountCreate,
   AccountCreated,
+  AccountName,
   AccountSecret,
   AccountWrite,
 } from '@/lib/cadre/types';
@@ -17,6 +18,18 @@ function audit(note: string | undefined) {
 
 /** Return the signed-in account; the layout and the page share one call per request. */
 export const getMe = cache(() => cadreFetch<Account>('/me'));
+
+/**
+ * Return every account's name by id, so authors of facts and events show by name.
+ *
+ * Any account may read these; the rest of an account is admin's.
+ */
+export const listAccountNames = cache(
+  async (): Promise<Record<number, string>> => {
+    const names = await cadreFetch<AccountName[]>('/accounts/_names');
+    return Object.fromEntries(names.map(({ id, name }) => [id, name]));
+  },
+);
 
 /** Return every account, for the Accounts screen to search and filter in the browser. */
 export function listAccounts(): Promise<Account[]> {

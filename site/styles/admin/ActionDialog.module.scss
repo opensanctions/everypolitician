@@ -15,3 +15,8 @@
   flex-direction: column;
   gap: $sp-12;
 }
+
+.optional {
+  @include secondary-text;
+  margin-left: $sp-4;
+}

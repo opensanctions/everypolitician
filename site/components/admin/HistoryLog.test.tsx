@@ -24,19 +24,21 @@ describe('HistoryLog', () => {
       <HistoryLog
         events={[
           event(1, { note: 'Fix the parent', body: { population: 12 } }),
-          event(2, {}),
+          event(2, { account_id: 9 }),
         ]}
+        accounts={{ 4: 'territory_base' }}
       />,
     );
     const [noted, bare] = screen.getAllByRole('listitem');
-    expect(noted).toHaveTextContent('#4');
+    expect(noted).toHaveTextContent('territory_base');
     expect(noted).toHaveTextContent('Fix the parent');
     expect(noted).toHaveTextContent('"population": 12');
+    expect(bare).toHaveTextContent('#9');
     expect(bare).not.toHaveTextContent('Show request');
   });
 
   it('says when there is no history', () => {
-    render(<HistoryLog events={[]} />);
+    render(<HistoryLog events={[]} accounts={{}} />);
     expect(screen.getByText('No history.')).toBeInTheDocument();
   });
 });

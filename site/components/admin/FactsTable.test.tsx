@@ -1,8 +1,15 @@
 import { render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import FactsTable from '@/components/admin/FactsTable';
 import { positionFacts } from '@/test/cadre';
+
+const AUTHORS = { 3: 'wd-positions' };
+
+vi.mock('@/app/(admin)/admin/facts/actions', () => ({
+  deprecateFactAction: vi.fn(),
+  retireFactAction: vi.fn(),
+}));
 
 function cells(): string[][] {
   return screen
@@ -17,7 +24,7 @@ function cells(): string[][] {
 
 describe('FactsTable', () => {
   it('lists each value once, named by its property on the first of its group', () => {
-    render(<FactsTable facts={positionFacts} />);
+    render(<FactsTable facts={positionFacts} authors={AUTHORS} />);
     expect(cells().map((row) => row.slice(0, 4))).toEqual([
       ['name', 'Member of the Bundestag', 'eng', 'authority'],
       [
@@ -31,18 +38,37 @@ describe('FactsTable', () => {
     ]);
   });
 
-  it('links a source by its host and names the author by account id', () => {
-    render(<FactsTable facts={positionFacts} />);
+  it('links a source by its host and names the author', () => {
+    render(<FactsTable facts={positionFacts} authors={AUTHORS} />);
     const link = screen.getByRole('link', { name: 'bundestag.de' });
     expect(link).toHaveAttribute(
       'href',
       'https://www.bundestag.de/abgeordnete',
     );
-    expect(cells()[0][5]).toBe('#3');
+    expect(cells()[0][5]).toBe('wd-positions');
+  });
+
+  it('lets an editor remove every value but a derived one', () => {
+    render(
+      <FactsTable
+        facts={positionFacts}
+        authors={AUTHORS}
+        edit={{ resource: 'position', me: 1 }}
+      />,
+    );
+    expect(
+      screen
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label')),
+    ).toEqual([
+      'Remove value: Member of the Bundestag',
+      'Remove value: Mitglied des Deutschen Bundestages',
+      'Undo deprecation: MdB',
+    ]);
   });
 
   it('says when a resource has no facts', () => {
-    render(<FactsTable facts={{ alias: [] }} />);
+    render(<FactsTable facts={{ alias: [] }} authors={AUTHORS} />);
     expect(screen.queryByRole('table')).toBeNull();
     expect(screen.getByText('No facts.')).toBeInTheDocument();
   });

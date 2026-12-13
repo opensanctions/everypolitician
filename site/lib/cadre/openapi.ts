@@ -990,6 +990,28 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/1/facts/_properties': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the properties a resource's facts may use
+     * @description List the properties a write may give facts of on the resource, by name, to any
+     *     account: its FollowTheMoney schema's, less relations and the properties cadre
+     *     derives. A fixed list, so it is not paged.
+     */
+    get: operations['list_properties_api_1_facts__properties_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/1/facts/{fact_id}': {
     parameters: {
       query?: never;
@@ -1312,6 +1334,28 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/1/accounts/_names': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List account names
+     * @description List every account's id and name, disabled ones too, to any account, so that
+     *     authors of facts and changes show by name; the rest of an account is admin's. Not
+     *     paged: there are few accounts.
+     */
+    get: operations['list_account_names_api_1_accounts__names_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/1/accounts/{account_id}': {
     parameters: {
       query?: never;
@@ -1468,6 +1512,19 @@ export interface components {
      * @enum {string}
      */
     AccountKind: 'user' | 'job';
+    /**
+     * AccountName
+     * @description An account as any caller may see it: who wrote a fact or made a change.
+     */
+    AccountName: {
+      /** Id */
+      id: number;
+      /**
+       * Name
+       * @example wd-persons
+       */
+      name: string;
+    };
     /**
      * AccountSecret
      * @description An account's new secret, shown only this once; the old one stops working.
@@ -1863,6 +1920,33 @@ export interface components {
        */
       ids: number[];
       audit?: components['schemas']['AuditWrite'] | null;
+    };
+    /**
+     * FactProperty
+     * @description A property a resource's facts may use, as FollowTheMoney defines it.
+     */
+    FactProperty: {
+      /**
+       * Name
+       * @example wikidataId
+       */
+      name: string;
+      /**
+       * Label
+       * @example Wikidata ID
+       */
+      label: string;
+      /**
+       * Type
+       * @example identifier
+       */
+      type: string;
+      /**
+       * Format
+       * @description The identifier scheme of an `identifier` property, if it has one.
+       * @example wikidata
+       */
+      format?: string | null;
     };
     /** FactRead */
     FactRead: {
@@ -9203,6 +9287,83 @@ export interface operations {
       };
     };
   };
+  list_properties_api_1_facts__properties_get: {
+    parameters: {
+      query: {
+        /** @description The kind of resource */
+        resource: 'territory' | 'body' | 'position' | 'person' | 'tenure';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['FactProperty'][];
+        };
+      };
+      /** @description Malformed or integrity-violating request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Missing or invalid bearer token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The account lacks the permission */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No such resource or record */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Record attached to another resource */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   retire_fact_api_1_facts__fact_id__delete: {
     parameters: {
       query?: {
@@ -11261,6 +11422,71 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  list_account_names_api_1_accounts__names_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AccountName'][];
+        };
+      };
+      /** @description Malformed or integrity-violating request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Missing or invalid bearer token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The account lacks the permission */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No such resource or record */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Record attached to another resource */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
         };
       };
     };

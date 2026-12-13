@@ -1,0 +1,18 @@
+@import './variables';
+
+.shared {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: $sp-8;
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: 1fr 2fr px-to-rem($lang-width) px-to-rem($control-md);
+  gap: $sp-4 $sp-8;
+  align-items: center;
+}
+
+.head {
+  @include secondary-text;
+}

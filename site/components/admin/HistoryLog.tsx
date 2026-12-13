@@ -1,4 +1,4 @@
-import Id from '@/components/admin/Id';
+import AccountName from '@/components/admin/AccountName';
 import EmptyState from '@/components/admin/EmptyState';
 import Stamp from '@/components/admin/Stamp';
 import type { EventRead } from '@/lib/cadre/types';
@@ -10,7 +10,14 @@ import styles from '@/styles/admin/HistoryLog.module.scss';
  * Each event shows when, by which account, on which route and with what note; the
  * request body it sent folds out under "Show request".
  */
-export default function HistoryLog({ events }: { events: EventRead[] }) {
+export default function HistoryLog({
+  events,
+  accounts,
+}: {
+  events: EventRead[];
+  /** Account names by id, from `listAccountNames`. */
+  accounts: Record<number, string>;
+}) {
   if (events.length === 0) return <EmptyState title="No history." />;
   return (
     <ul className={styles.log}>
@@ -21,7 +28,10 @@ export default function HistoryLog({ events }: { events: EventRead[] }) {
           </span>
           <div className={styles.what}>
             <span>
-              <Id id={event.account_id} />{' '}
+              <AccountName
+                id={event.account_id}
+                name={accounts[event.account_id]}
+              />{' '}
               <span className={styles.action}>{event.action}</span>
             </span>
             {event.note && <span className={styles.note}>{event.note}</span>}
