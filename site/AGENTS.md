@@ -47,45 +47,49 @@ Public site (`styles/public/`):
 Admin (`styles/admin/`), a dense working tool; the reasoning behind each rule is in the
 comments of `styles/admin/variables.scss`:
 
-- One CSS module per component under `components/admin/`, using only the tokens and
-  mixins from `styles/admin/variables.scss`.
+- Bootstrap is compiled from the admin tokens, so its utilities and components are the
+  design: `d-flex gap-2`, `text-body-secondary`, `small`, `Card`, `Badge`, `InputGroup`
+  and the rest. Use them before writing a class, and close a gap in the design with a
+  Bootstrap variable in `variables.scss`, before the import, rather than a new class.
+- A CSS module is for what Bootstrap has no notion of: the fixed-height density, the
+  code font, the admin table and a component's own layout, such as a grid. It uses only
+  the tokens and mixins of `variables.scss`.
 - Density comes from fixed heights (28px controls and rows, 40px bars, 36px panel
   headers); padding is derived from them with `fill-height`, never set by hand.
-- Spacing follows the 4px grid and its roles: 4px inside controls, 8px between
-  controls, 12px panel padding, 16px page gutter, 24px between sections, 32px only in
-  empty states.
+- Spacing follows the 4px grid, which is Bootstrap's spacer scale: 4px inside controls,
+  8px between controls, 12px panel padding, 16px page gutter, 24px between sections,
+  32px only in empty states.
 - Status is a word first; colour marks only the exception, never a healthy state.
 - Nothing casts a shadow at rest, and nothing is larger than the view's one title.
-- Reach for the mixins before writing their declarations by hand: `code-font($size)`,
-  `secondary-text`, `subheading`, `panel`/`panel-header`, `strip`,
-  `table-frame`/`admin-table`, and Bootstrap's `text-truncate`.
 
-Admin kit (`components/admin/`). Screens are written out of small parts that each
-render one kind of thing; props are values, never other components. No screen styles
-a stamp, code, number, status or missing value itself.
+Admin parts (`components/admin/`; each says in its docstring what it is for):
 
-- Values: `Stamp` (a time), `Num` (a count, grouped; null says `missing`),
-  `PartialDate` (a year, month or day; null says `missing`), `Code`
-  (an identifier, never wrapping), `Missing` ("none", "unknown", "top level"),
-  `StatusText` (muted in its healthy state), `Picked` (after a value cadre picks
-  from facts, saying from which), `FactValue` (a fact's value by its property's
-  type: a URL as a link, a country as its territory), `ExternalLink` (a URL outside
-  the admin, in a new tab), `Id` (`#id`), `AccountName` (an author,
-  `#id` when its name is unknown), `TerritoryName` /
-  `TerritoryLink`, `PositionLink`, `PersonLink`, `PositionTypeName`, `FilterLink` (a cell that narrows the list).
-  An absent value is always `Missing`, never a warning colour.
-- Layout: `Frame` around a table and its pager, `DataTable` (`list` names a resource
-  per row; `log` for facts and records), `EmptyState`, `Notice` (a refusal),
-  `Toolbar`, `Fields`/`Field`, `DetailTabs`, `Pager`, `ListSearch`, `FilterPill`,
-  `FilterMenu`.
-- Dialogs: `EditButton` (a header field's pencil), `PickDialog` (one value from a
-  list), `TerritoryPickDialog` (a territory, searched as the user types),
-  `ActionDialog` (a form of fields with a note) and `ActionForm` (the same form
-  inside a larger dialog). `FactsForm` holds the fields of every facts write.
-- A list page and a detail layout are composed of these in the page file; there is no
-  screen-level wrapper component, and no column-config table.
+- Screens are composed in the page file from small parts that each render one kind of
+  thing. Props are values, never other components; there is no screen-level wrapper and
+  no column-config table.
+- A value part renders one kind of value, so no screen styles a stamp, code, number,
+  status or missing value itself, and an absent value is always `Missing`.
+- Every dialog is a `Dialog`, which alone handles the Modal's focus, stacking and
+  server rendering. A field marked `data-autofocus` takes the focus when it opens.
+- Every write is an `ActionForm`, in a `Dialog` or inline, sending FormData with a note
+  to a server action that runs the write through `attempt`. cadre's refusal shows as
+  its sentence; success refreshes the page.
+- A dialog is opened by local state, `{open && <…Dialog onClose />}`, unless it must be
+  linkable; then the URL holds it, as `?tenure=` does.
+- No effects: derive values in render, reset a form by its `key`, and react in event
+  handlers.
 - Every listing pages by `PAGE_SIZE` (`lib/admin/view.ts`); a detail page's URL comes
   from `lib/admin/paths.ts`.
+
+Reading cadre (`lib/cadre/`):
+
+- `cadreFetch` reads and writes as the signed-in person and is never cached beyond the
+  request; React's `cache()` shares a read between a layout and its tab.
+- `cadreShared` reads a list whose content does not depend on the account, as the site,
+  kept across requests under a tag from `lib/cadre/tags.ts`. A server action whose
+  write changes such a list calls `updateTag` with its tag.
+- A page that cadre may refuse reads through `readOrRefuse` or a `resourceLoader`, and
+  shows the sentence with `Refused`.
 
 Function names in `lib/` follow one verb per kind of call:
 
