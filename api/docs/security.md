@@ -19,7 +19,7 @@ Authentication
   balancer strips `x-goog-*` headers a client sends. cadre issues no tokens of its own.
 - Any account may replace its own secret at `/me/_rotate`, so a user can hold one too.
   It acts as them, with their roles, for scripts and for running the site locally
-  without IAP (`ui.md`).
+  without IAP (`site/README.md`).
 - The assertion's audience is a site backend, not the API, so whoever holds one acts as
   its user until it expires, minutes after IAP issued it. That exposure is accepted.
 - A user maps to an account by email. Through the API a user's account is made on
