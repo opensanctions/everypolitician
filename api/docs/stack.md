@@ -91,3 +91,9 @@ tags: [stack, python, fastapi, postgres, auth, config, architecture, deployment]
 - yamllint for `jobs/data/`.
 - Compose targets for a local Postgres, if a plain local instance stops being enough.
 - mkdocs-material for the job-facing guides, with the OpenAPI document linked.
+- Whether the reprocess reindex takes its stale keys once per run. It re-runs each
+  stale select for every batch of 100, and a row made stale only by a neighbour
+  (a renamed position's holders) is decided by correlated subqueries over all
+  persons each time: quadratic in persons. At 3,900 persons that is 1.2 s of a
+  5.3 s reindex; the rest is per-row indexing, which dominates when everything is
+  stale.
