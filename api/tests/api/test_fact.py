@@ -93,5 +93,13 @@ async def test_properties_are_listed_per_resource_by_name(client: AsyncClient) -
     } in properties
     names = [prop["name"] for prop in properties]
     assert names == sorted(names) and "country" not in names
+    params = {"resource": "position", "derived": "true"}
+    shown = (await client.get(url, params=params)).json()
+    assert {
+        "name": "country",
+        "label": "Country",
+        "type": "country",
+        "format": None,
+    } in shown
     unknown = await client.get(url, params={"resource": "regime"})
     assert unknown.status_code == 400

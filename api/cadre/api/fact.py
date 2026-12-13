@@ -41,13 +41,17 @@ async def list_languages() -> list[Language]:
 )
 async def list_properties(
     resource: Annotated[FactResource, Query(description="The kind of resource")],
+    derived: Annotated[
+        bool,
+        Query(description="Include the properties cadre derives, to show facts by"),
+    ] = False,
 ) -> list[FactProperty]:
     """List the properties a write may give facts of on the resource, by name, to any
-    account: its FollowTheMoney schema's, less relations and the properties cadre
-    derives. A fixed list, so it is not paged."""
+    account: its FollowTheMoney schema's, less relations and, unless `derived` is
+    set, the properties cadre derives. A fixed list, so it is not paged."""
     return [
         FactProperty(name=p.name, label=p.label, type=p.type.name, format=p.format)
-        for p in logic.list_properties(resource)
+        for p in logic.list_properties(resource, derived)
     ]
 
 

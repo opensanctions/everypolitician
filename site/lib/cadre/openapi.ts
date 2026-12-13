@@ -1000,8 +1000,8 @@ export interface paths {
     /**
      * List the properties a resource's facts may use
      * @description List the properties a write may give facts of on the resource, by name, to any
-     *     account: its FollowTheMoney schema's, less relations and the properties cadre
-     *     derives. A fixed list, so it is not paged.
+     *     account: its FollowTheMoney schema's, less relations and, unless `derived` is
+     *     set, the properties cadre derives. A fixed list, so it is not paged.
      */
     get: operations['list_properties_api_1_facts__properties_get'];
     put?: never;
@@ -9292,6 +9292,8 @@ export interface operations {
       query: {
         /** @description The kind of resource */
         resource: 'territory' | 'body' | 'position' | 'person' | 'tenure';
+        /** @description Include the properties cadre derives, to show facts by */
+        derived?: boolean;
       };
       header?: never;
       path?: never;

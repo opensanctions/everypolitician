@@ -97,15 +97,19 @@ def get_property(resource: str, name: str) -> Property:
     raise InvalidWrite(f"No property {name!r} on a {resource}", loc=loc)
 
 
-def list_properties(resource: str) -> list[Property]:
+def list_properties(resource: str, derived: bool = False) -> list[Property]:
     """List the FtM properties a fact of the resource may use, by name, as
-    `get_property` accepts them."""
+    `get_property` accepts them.
+
+    With `derived`, the properties cadre derives are listed too, for a reader that
+    shows facts by their property's type rather than one that writes them.
+    """
     found: dict[str, Property] = {}
-    derived = DERIVED.get(resource, {})
+    excluded = {} if derived else DERIVED.get(resource, {})
     for schema_name in SCHEMATA[resource]:
         schema = model.get(schema_name)
         for prop in [] if schema is None else schema.properties.values():
-            if prop.stub or prop.type == registry.entity or prop.name in derived:
+            if prop.stub or prop.type == registry.entity or prop.name in excluded:
                 continue
             found.setdefault(prop.name, prop)
     return sorted(found.values(), key=lambda prop: prop.name)
