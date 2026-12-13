@@ -80,7 +80,9 @@ for person in client.pages("persons"):
   write, `changed_at` only when something changed.
 - **Errors.** Every non-2xx answer raises `CadreError` with the API's `detail` and
   field `errors`; `InvalidWrite` (400), `Unauthorized` (401), `Forbidden` (403),
-  `NotFound` (404) and `Conflict` (409) are the ones worth catching.
+  `NotFound` (404) and `Conflict` (409) are the ones worth catching. A 5xx answer or
+  a network failure is retried a few times for reads, writes, deletes and reconcile
+  queries before it raises; other POSTs raise at once.
 
 The full conventions are in the API's own description at `/docs`.
 

@@ -1,12 +1,14 @@
 """The client: one HTTP session to a cadre server, raw calls and the policy reads."""
 
+import logging
 import os
+import time
 from collections.abc import Iterator
 from datetime import date
 from types import TracebackType
 from typing import Any, Self
 
-from httpx2 import BaseTransport, Client, Response
+from httpx2 import BaseTransport, Client, Response, TransportError
 from pydantic_core import to_jsonable_python
 
 from cadet.errors import raise_for_response
@@ -44,6 +46,10 @@ from cadet.shapes import (
 
 DEFAULT_URL = "https://api.everypolitician.org"
 PAGE_SIZE = 1000
+# Seconds to wait before each retry of a call the server or network failed.
+RETRY_DELAYS = (2.0, 5.0, 15.0, 30.0)
+
+log = logging.getLogger("cadet")
 
 Params = dict[str, Any]
 
@@ -56,6 +62,11 @@ def resource_path(resource: str, ref: int | RecordRef) -> str:
     if isinstance(ref, int):
         return f"{resource}/{ref}"
     return f"{resource}/r/{ref.namespace}/{ref.key}"
+
+
+def _retryable(method: str, path: str) -> bool:
+    """Tell whether a call may be sent again: anything but a POST that acts."""
+    return method != "POST" or path.endswith("/_reconcile")
 
 
 def territory_path(ref: int | str | RecordRef) -> str:
@@ -166,18 +177,33 @@ class CadreClient:
 
         `json` may hold record references and enums anywhere in a plain dict; they are
         serialised as the API expects. A `GET` follows the redirect from a merged-away
-        resource to its survivor; no other method does.
+        resource to its survivor; no other method does. A 5xx answer or a network
+        failure is retried after each of `RETRY_DELAYS` for reads, writes, deletes and
+        reconcile queries; any other POST raises at once.
         """
         data = None if json is None else to_jsonable_python(json)
-        response = self._http.request(
-            method,
-            path,
-            json=data,
-            params=params,
-            follow_redirects=method == "GET",
-        )
-        raise_for_response(response)
-        return response
+        delays = list(RETRY_DELAYS) if _retryable(method, path) else []
+        while True:
+            try:
+                response = self._http.request(
+                    method,
+                    path,
+                    json=data,
+                    params=params,
+                    follow_redirects=method == "GET",
+                )
+            except TransportError as exc:
+                if not delays:
+                    raise
+                log.warning("Retrying %s %s after %r", method, path, exc)
+            else:
+                if response.status_code < 500 or not delays:
+                    raise_for_response(response)
+                    return response
+                log.warning(
+                    "Retrying %s %s after %d", method, path, response.status_code
+                )
+            time.sleep(delays.pop(0))
 
     def get(self, path: str, *, params: Params | None = None) -> Response:
         return self.request("GET", path, params=params)

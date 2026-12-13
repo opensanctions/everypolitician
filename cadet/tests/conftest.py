@@ -240,9 +240,15 @@ class FakeApi:
 
     def __init__(self) -> None:
         self.requests: list[Request] = []
+        self.failures: list[Response | Exception] = []
 
     def __call__(self, request: Request) -> Response:
         self.requests.append(request)
+        if self.failures:
+            failure = self.failures.pop(0)
+            if isinstance(failure, Exception):
+                raise failure
+            return failure
         path = request.url.path.removeprefix("/api/1/")
         params = request.url.params
         if request.method == "PATCH":
@@ -298,6 +304,13 @@ def detail(rows: list[dict[str, Any]], matches: Any) -> Response:
         if matches(item):
             return Response(200, json={**item, "facts": {"name": [FACT]}})
     return error(404, "Nothing holds that address", [])
+
+
+@pytest.fixture(autouse=True)
+def sleeps(monkeypatch: pytest.MonkeyPatch) -> list[float]:
+    slept: list[float] = []
+    monkeypatch.setattr("cadet.client.time.sleep", slept.append)
+    return slept
 
 
 @pytest.fixture

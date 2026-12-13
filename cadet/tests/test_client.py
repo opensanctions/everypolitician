@@ -1,7 +1,7 @@
 import json
 
 import pytest
-from httpx2 import MockTransport
+from httpx2 import ConnectError, MockTransport, ReadTimeout, Response
 
 from cadet import (
     CadreClient,
@@ -15,6 +15,7 @@ from cadet import (
     TerritoryDetail,
     Unauthorized,
 )
+from cadet.client import RETRY_DELAYS
 from tests.conftest import FakeApi
 
 
@@ -46,10 +47,11 @@ def test_bearer_token_is_sent_when_given(
     ],
 )
 def test_errors_carry_the_api_body(
-    client: CadreClient, status: int, cls: type[CadreError]
+    client: CadreClient, api: FakeApi, status: int, cls: type[CadreError]
 ) -> None:
     with pytest.raises(cls) as raised:
         client.get(f"status/{status}")
+    assert len(api.requests) == (1 if status < 500 else ATTEMPTS)
     error = raised.value
     assert (error.status, error.method, error.path) == (
         status,
@@ -73,6 +75,52 @@ def test_a_body_that_is_not_the_api_error_shape_is_the_detail(
     assert raised.value.status == 502
     assert raised.value.detail == "<html>Bad gateway</html>"
     assert raised.value.errors == []
+
+
+UNAVAILABLE = Response(503, text="Service unavailable")
+ATTEMPTS = 1 + len(RETRY_DELAYS)
+QUERY = {"names": ["A"], "limit": 10, "offset": 0}
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "body", "failures", "sent"),
+    [
+        ("GET", "regimes/A", None, [UNAVAILABLE, UNAVAILABLE], 3),
+        ("PATCH", "persons/r/x/1", {}, [ConnectError("refused")], 2),
+        ("DELETE", "persons/1", None, [ReadTimeout("slow")], 2),
+        ("POST", "persons/_reconcile", QUERY, [UNAVAILABLE], 2),
+        ("POST", "persons/_merge", {}, [UNAVAILABLE], 1),
+        ("POST", "persons/_merge", {}, [ConnectError("refused")], 1),
+        ("GET", "regimes/A", None, [ReadTimeout("slow")] * ATTEMPTS, ATTEMPTS),
+    ],
+    ids=[
+        "get",
+        "write",
+        "delete",
+        "reconcile",
+        "merge-5xx",
+        "merge-network",
+        "gives-up",
+    ],
+)
+def test_server_and_network_failures_are_retried_for_repeatable_calls(
+    client: CadreClient,
+    api: FakeApi,
+    sleeps: list[float],
+    method: str,
+    path: str,
+    body: dict[str, object] | None,
+    failures: list[Response | Exception],
+    sent: int,
+) -> None:
+    api.failures = list(failures)
+    if sent == len(failures):
+        with pytest.raises((CadreError, ConnectError, ReadTimeout)):
+            client.request(method, path, json=body)
+    else:
+        assert client.request(method, path, json=body).is_success
+    assert len(api.requests) == sent
+    assert sleeps == list(RETRY_DELAYS[: sent - 1])
 
 
 def test_pages_walks_every_page_in_order(client: CadreClient, api: FakeApi) -> None:
