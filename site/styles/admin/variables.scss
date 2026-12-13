@@ -279,6 +279,7 @@ $menu-code-width: 92px; // the code column in such a menu
 $toc-width: 260px; // a page's side table of contents
 $prose-width: 60em; // the longest line of running text
 $lang-width: 72px; // an input for a three-letter language code
+$record-max-width: 160px; // a record in a table cell, cut off with an ellipsis
 
 // ── Mixins ───────────────────────────────────────────────────────────────────
 

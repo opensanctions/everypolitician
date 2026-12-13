@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { X } from 'react-bootstrap-icons';
 
+import Hint from '@/components/admin/Hint';
 import styles from '@/styles/admin/FilterPill.module.scss';
 
 /** Show a filter that is set on a list, with a link to the list without it. */
@@ -12,14 +13,15 @@ export default function FilterPill({
   return (
     <span className={styles.pill}>
       {name}: <strong className={styles.value}>{children}</strong>
-      <Link
-        href={removeHref}
-        className={styles.remove}
-        aria-label={`Remove ${name.toLowerCase()} filter`}
-        title="Remove filter"
-      >
-        <X aria-hidden="true" />
-      </Link>
+      <Hint text="Remove filter">
+        <Link
+          href={removeHref}
+          className={styles.remove}
+          aria-label={`Remove ${name.toLowerCase()} filter`}
+        >
+          <X aria-hidden="true" />
+        </Link>
+      </Hint>
     </span>
   );
 }

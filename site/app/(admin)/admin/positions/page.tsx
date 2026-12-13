@@ -8,6 +8,7 @@ import Frame from '@/components/admin/Frame';
 import ListSearch from '@/components/admin/ListSearch';
 import Pager from '@/components/admin/Pager';
 import PositionsTable from '@/components/admin/PositionsTable';
+import PositionTypeName from '@/components/admin/PositionTypeName';
 import Refused from '@/components/admin/Refused';
 import TerritoryName from '@/components/admin/TerritoryName';
 import Toolbar from '@/components/admin/Toolbar';
@@ -112,7 +113,7 @@ export default async function PositionsPage({ searchParams }: Props) {
               name="Type"
               removeHref={go({ type: view.type.filter((t) => t !== code) })}
             >
-              <span title={typeLabels.get(code)}>{code}</span>
+              <PositionTypeName code={code} label={typeLabels.get(code)} />
             </FilterPill>
           ))}
           {view.aligned && (

@@ -1,3 +1,4 @@
+import Hint from '@/components/admin/Hint';
 import { formatUrl } from '@/lib/cadre/format';
 
 /**
@@ -12,14 +13,15 @@ export default function ExternalLink({
   children,
 }: React.PropsWithChildren<{ href: string; className?: string }>) {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      title={href}
-      className={className}
-    >
-      {children ?? formatUrl(href)}
-    </a>
+    <Hint text={href}>
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={className}
+      >
+        {children ?? formatUrl(href)}
+      </a>
+    </Hint>
   );
 }

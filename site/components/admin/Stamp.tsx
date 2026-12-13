@@ -1,3 +1,4 @@
+import Hint from '@/components/admin/Hint';
 import { formatDay, formatStamp } from '@/lib/cadre/format';
 
 /**
@@ -8,12 +9,10 @@ import { formatDay, formatStamp } from '@/lib/cadre/format';
  */
 export default function Stamp({ at }: { at: string }) {
   return (
-    <time
-      className="font-monospace text-body-secondary"
-      dateTime={at}
-      title={formatStamp(at)}
-    >
-      {formatDay(at)}
-    </time>
+    <Hint text={formatStamp(at)}>
+      <time className="font-monospace text-body-secondary" dateTime={at}>
+        {formatDay(at)}
+      </time>
+    </Hint>
   );
 }

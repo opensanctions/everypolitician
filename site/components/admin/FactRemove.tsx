@@ -11,6 +11,7 @@ import {
 import ActionDialog from '@/components/admin/ActionDialog';
 import Code from '@/components/admin/Code';
 import AccountName from '@/components/admin/AccountName';
+import Hint from '@/components/admin/Hint';
 import type { FactResource } from '@/lib/cadre/facts';
 import type { FactRead } from '@/lib/cadre/types';
 import { formatRecord } from '@/lib/cadre/format';
@@ -48,16 +49,17 @@ export default function FactRemove({
       : 'Deprecate';
   return (
     <>
-      <Button
-        variant="link"
-        size="sm"
-        className="p-0 text-body-secondary"
-        aria-label={`${title}: ${fact.value}`}
-        title={deprecated ? title : 'Retire or deprecate'}
-        onClick={() => setOpen(true)}
-      >
-        <Trash aria-hidden="true" />
-      </Button>
+      <Hint text={deprecated ? title : 'Retire or deprecate'}>
+        <Button
+          variant="link"
+          size="sm"
+          className="p-0 text-body-secondary"
+          aria-label={`${title}: ${fact.value}`}
+          onClick={() => setOpen(true)}
+        >
+          <Trash aria-hidden="true" />
+        </Button>
+      </Hint>
       {open && (
         <ActionDialog
           title={title}

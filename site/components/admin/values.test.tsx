@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import FactValue from '@/components/admin/FactValue';
@@ -37,12 +37,15 @@ describe('value parts', () => {
     expect(screen.getByText(text)).toBeInTheDocument();
   });
 
-  it('shows a stamp’s day, with the minute on hover and the machine-readable time', () => {
+  it('shows a stamp’s day, with the minute on hover and the machine-readable time', async () => {
     const { container } = render(<Stamp at="2026-12-07T03:00:00Z" />);
-    const time = container.querySelector('time');
+    const time = container.querySelector('time')!;
     expect(time).toHaveAttribute('datetime', '2026-12-07T03:00:00Z');
-    expect(time).toHaveAttribute('title', '2026-12-07 03:00');
     expect(time).toHaveTextContent(/^2026-12-07$/);
+    fireEvent.mouseOver(time);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      '2026-12-07 03:00',
+    );
   });
 
   it('links a territory to its page', () => {
@@ -74,7 +77,7 @@ describe('value parts', () => {
     ['country', 'de', 'link', 'deGermany'],
     ['country', 'ddr', 'text', 'ddr'],
     ['name', 'MdB', 'text', 'MdB'],
-  ])('shows a %s fact %s as %s', (type, value, kind, text) => {
+  ])('shows a %s fact %s as %s', async (type, value, kind, text) => {
     const germany = {
       id: 190,
       code: 'de',
@@ -89,7 +92,8 @@ describe('value parts', () => {
     if (type === 'url') {
       expect(link).toHaveAttribute('href', value);
       expect(link).toHaveAttribute('target', '_blank');
-      expect(link).toHaveAttribute('title', value);
+      fireEvent.mouseOver(link!);
+      expect(await screen.findByRole('tooltip')).toHaveTextContent(value);
     } else {
       expect(link).toHaveAttribute(
         'href',

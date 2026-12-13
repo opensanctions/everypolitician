@@ -41,7 +41,7 @@ describe('FactsTable', () => {
     ]);
   });
 
-  it('links a source by its host and names the author', () => {
+  it('links a source by its host, then gives the record and names the author', () => {
     render(
       <FactsTable facts={positionFacts} authors={AUTHORS} values={VALUES} />,
     );
@@ -50,7 +50,10 @@ describe('FactsTable', () => {
       'href',
       'https://www.bundestag.de/abgeordnete',
     );
-    expect(cells()[0][5]).toBe('wd-positions');
+    expect(cells()[0].slice(5, 7)).toEqual([
+      'mysociety-ep/member-bundestag',
+      'wd-positions',
+    ]);
   });
 
   it('lets an editor remove every value but a derived one', () => {

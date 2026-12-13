@@ -1,3 +1,4 @@
+import Hint from '@/components/admin/Hint';
 import type { RuleRead } from '@/lib/cadre/types';
 import styles from '@/styles/admin/RuleToc.module.scss';
 
@@ -9,14 +10,11 @@ export default function RuleToc({ rules }: { rules: RuleRead[] }) {
         Rules <span className="text-body-tertiary">{rules.length}</span>
       </h2>
       {rules.map((rule) => (
-        <a
-          key={rule.code}
-          href={`#${rule.code}`}
-          title={rule.label}
-          className={styles.link}
-        >
-          {rule.code}
-        </a>
+        <Hint key={rule.code} text={rule.label}>
+          <a href={`#${rule.code}`} className={styles.link}>
+            {rule.code}
+          </a>
+        </Hint>
       ))}
     </nav>
   );

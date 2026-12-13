@@ -1,3 +1,4 @@
+import Hint from '@/components/admin/Hint';
 import Id from '@/components/admin/Id';
 
 /**
@@ -14,8 +15,8 @@ export default function AccountName({
 }) {
   if (name === undefined) return <Id id={id} />;
   return (
-    <span className="text-nowrap" title={`#${id}`}>
-      {name}
-    </span>
+    <Hint text={`#${id}`}>
+      <span className="text-nowrap">{name}</span>
+    </Hint>
   );
 }

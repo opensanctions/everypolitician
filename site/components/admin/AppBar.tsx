@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
+import Hint from '@/components/admin/Hint';
 import NavLink from '@/components/admin/NavLink';
 import RegimesMenu from '@/components/admin/RegimesMenu';
 import { canRead, isAdmin } from '@/lib/cadre/roles';
@@ -41,14 +42,15 @@ export default function AppBar({
       </nav>
       <div className="ms-auto d-flex align-items-center gap-2">
         {me && (
-          <Link
-            href="/admin/accounts/"
-            className={styles.avatar}
-            title={me.email ?? me.name}
-            aria-label={`Signed in as ${me.name}`}
-          >
-            {me.name.charAt(0).toUpperCase()}
-          </Link>
+          <Hint text={me.email ?? me.name}>
+            <Link
+              href="/admin/accounts/"
+              className={styles.avatar}
+              aria-label={`Signed in as ${me.name}`}
+            >
+              {me.name.charAt(0).toUpperCase()}
+            </Link>
+          </Hint>
         )}
       </div>
     </header>

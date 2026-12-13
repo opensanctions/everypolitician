@@ -1,3 +1,5 @@
+import Hint from '@/components/admin/Hint';
+
 /**
  * Show an identifier: a code, key, level or email in the code font, never wrapping.
  *
@@ -7,9 +9,7 @@ export default function Code({
   title,
   children,
 }: React.PropsWithChildren<{ title?: string }>) {
-  return (
-    <span className="font-monospace" title={title}>
-      {children}
-    </span>
-  );
+  const code = <span className="font-monospace">{children}</span>;
+  if (!title) return code;
+  return <Hint text={title}>{code}</Hint>;
 }

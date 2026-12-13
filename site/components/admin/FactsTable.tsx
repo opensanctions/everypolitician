@@ -6,6 +6,8 @@ import ExternalLink from '@/components/admin/ExternalLink';
 import FactRemove from '@/components/admin/FactRemove';
 import FactValue from '@/components/admin/FactValue';
 import Frame from '@/components/admin/Frame';
+import Hint from '@/components/admin/Hint';
+import RecordRef from '@/components/admin/RecordRef';
 import Stamp from '@/components/admin/Stamp';
 import type { FactResource, FactValues } from '@/lib/cadre/facts';
 import { formatHost, formatRecord } from '@/lib/cadre/format';
@@ -75,7 +77,14 @@ function FactRow({
           </ExternalLink>
         )}
       </td>
-      <td title={`On the record ${formatRecord(fact)}`}>
+      <td>
+        <div className={`text-truncate ${styles.record}`}>
+          <Hint text={formatRecord(fact)}>
+            <RecordRef record={fact} />
+          </Hint>
+        </div>
+      </td>
+      <td>
         <AccountName id={fact.author} name={author} />
       </td>
       <td>
@@ -101,8 +110,8 @@ function FactRow({
 /**
  * List a resource's facts, one row per value, grouped by property.
  *
- * Each row shows where the value came from and who wrote it: its rank, source and
- * author. A deprecated value, known to be false, is struck through; a derived one is
+ * Each row shows where the value came from and who wrote it: its rank, source, record
+ * and author. A deprecated value, known to be false, is struck through; a derived one is
  * cadre's own, following from other data. With `edit`, each row but a derived one
  * can be retired or deprecated. Values show by their property's type, from
  * `loadFactValues`.
@@ -131,6 +140,7 @@ export default function FactsTable({
             <th>Lang</th>
             <th>Rank</th>
             <th>Source</th>
+            <th>Record</th>
             <th>Author</th>
             <th>Updated</th>
             {edit && (

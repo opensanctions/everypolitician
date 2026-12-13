@@ -1,5 +1,6 @@
 import { ArrowRepeat } from 'react-bootstrap-icons';
 
+import Hint from '@/components/admin/Hint';
 import styles from '@/styles/admin/Picked.module.scss';
 
 /**
@@ -11,14 +12,15 @@ import styles from '@/styles/admin/Picked.module.scss';
  */
 export default function Picked({ from }: { from: string }) {
   return (
-    <span
-      className={styles.picked}
-      role="img"
-      tabIndex={0}
-      title={from}
-      aria-label={`Computed: ${from}`}
-    >
-      <ArrowRepeat aria-hidden="true" />
-    </span>
+    <Hint text={from}>
+      <span
+        className={styles.picked}
+        role="img"
+        tabIndex={0}
+        aria-label={`Computed: ${from}`}
+      >
+        <ArrowRepeat aria-hidden="true" />
+      </span>
+    </Hint>
   );
 }

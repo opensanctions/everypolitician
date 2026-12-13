@@ -5,6 +5,7 @@ import { Button, FormControl, FormLabel, FormSelect } from 'react-bootstrap';
 import { Plus, XLg } from 'react-bootstrap-icons';
 
 import Combobox, { type ComboOption } from '@/components/admin/Combobox';
+import Hint from '@/components/admin/Hint';
 import type {
   FactProperty,
   Language,
@@ -202,17 +203,18 @@ function FactRow({
         options={languages}
         placeholder="mul"
       />
-      <Button
-        variant="link"
-        size="sm"
-        aria-label={`Remove row ${n}`}
-        title="Remove row"
-        tabIndex={-1}
-        disabled={!onRemove}
-        onClick={onRemove}
-      >
-        <XLg aria-hidden="true" />
-      </Button>
+      <Hint text="Remove row">
+        <Button
+          variant="link"
+          size="sm"
+          aria-label={`Remove row ${n}`}
+          tabIndex={-1}
+          disabled={!onRemove}
+          onClick={onRemove}
+        >
+          <XLg aria-hidden="true" />
+        </Button>
+      </Hint>
     </div>
   );
 }

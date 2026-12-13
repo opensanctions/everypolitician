@@ -3,6 +3,7 @@ import { PencilSquare } from 'react-bootstrap-icons';
 
 import Code from '@/components/admin/Code';
 import DataTable from '@/components/admin/DataTable';
+import Hint from '@/components/admin/Hint';
 import Id from '@/components/admin/Id';
 import PartialDate from '@/components/admin/PartialDate';
 import PersonLink from '@/components/admin/PersonLink';
@@ -34,12 +35,9 @@ function TenureDate({
   return (
     <>
       <PartialDate value={term} />{' '}
-      <span
-        className="small text-body-secondary"
-        title="The term's date: the tenure gives none of its own"
-      >
-        term
-      </span>
+      <Hint text="The term's date: the tenure gives none of its own">
+        <span className="small text-body-secondary">term</span>
+      </Hint>
     </>
   );
 }
@@ -167,14 +165,15 @@ export default function TenuresTable({
                 <Code>{sources(tenure)}</Code>
               </td>
               <td>
-                <Link
-                  href={tenureHref(tenure.id)}
-                  className="link-secondary"
-                  aria-label={`Open tenure ${tenure.id}`}
-                  title="Open tenure"
-                >
-                  <PencilSquare aria-hidden="true" />
-                </Link>
+                <Hint text="Open tenure">
+                  <Link
+                    href={tenureHref(tenure.id)}
+                    className="link-secondary"
+                    aria-label={`Open tenure ${tenure.id}`}
+                  >
+                    <PencilSquare aria-hidden="true" />
+                  </Link>
+                </Hint>
               </td>
             </tr>
           );
