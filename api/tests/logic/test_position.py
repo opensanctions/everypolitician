@@ -18,12 +18,15 @@ from cadre.logic.position import (
     list_predecessors,
     list_successors,
     read_position,
+    refresh_position_facts,
     write_position,
     write_successor,
 )
+from cadre.logic.record import update_resource
+from cadre.logic.retire import retire_facts
 from cadre.logic.territory import get_territory_by_key, write_territory
 from cadre.logic.types import write_body_type, write_position_type
-from cadre.model import Account, Level, Rank, Role, Status
+from cadre.model import Account, Level, Rank, Role, Status, territory_table
 from cadre.shapes.body import BodyWrite
 from cadre.shapes.common import RecordRef
 from cadre.shapes.fact import FactWrite
@@ -527,21 +530,54 @@ async def test_country_and_area_facts_are_derived_from_the_territory(
             found[prop] = [(r.value, r.original_value) for r in rows]
         return found
 
+    async def expected(renamed: dict[str, str]) -> dict[str, list[tuple[str, str]]]:
+        found = {
+            "country": [(country, f"territory:{await territory_id('rigour', country)}")]
+        }
+        if areas:
+            found["subnationalArea"] = [
+                (
+                    renamed.get(label, label),
+                    f"territory:{await territory_id(*keys[label])}",
+                )
+                for label in areas
+            ]
+        return found
+
     data = PositionWrite(label="Mayor", territory=ref(namespace, key))
     written, _ = await write_position(conn, "wikidata", "Q9", data, op)
-    expected = {
-        "country": [(country, f"territory:{await territory_id('rigour', country)}")]
-    }
-    if areas:
-        expected["subnationalArea"] = [
-            (label, f"territory:{await territory_id(*keys[label])}") for label in areas
-        ]
-    assert await derived(written.id) == expected
+    assert await derived(written.id) == await expected({})
     before = await facts_of(conn, "position", written.id)
     kept, _ = await write_position(conn, "wikidata", "Q9", PositionWrite(), op)
     assert await facts_of(conn, "position", kept.id) == before
+    await write_territory(conn, "rigour", "de-by", TerritoryWrite(label="Bayern"), op)
+    assert await derived(written.id) == await expected({"Bavaria": "Bayern"})
     moved, _ = await write_position(
         conn, "wikidata", "Q9", PositionWrite(territory=ref("rigour", "fr")), op
     )
     fr = await territory_id("rigour", "fr")
     assert await derived(moved.id) == {"country": [("fr", f"territory:{fr}")]}
+
+
+@pytest.mark.parametrize(
+    "change", ["retired by hand", "territory moved outside a write"]
+)
+@pytest.mark.asyncio
+async def test_reprocess_brings_derived_facts_in_line_with_the_territory(
+    conn: AsyncConnection, places: None, change: str, op: Operation
+) -> None:
+    data = PositionWrite(label="Mayor", territory=ref("geonames", "2867714"))
+    written, _ = await write_position(conn, "wikidata", "Q9", data, op)
+    wanted = await facts_of(conn, "position", written.id)
+    bavaria = await get_territory_by_key(conn, "rigour", "de-by")
+    if change == "retired by hand":
+        await retire_facts(conn, op, [wanted["subnationalArea"][0].id])
+    else:
+        values = {"label": "Bayern"}
+        await update_resource(conn, territory_table, bavaria.id, values)
+    assert await refresh_position_facts(conn) == 1
+    facts = await facts_of(conn, "position", written.id)
+    areas = [r.value for r in facts["subnationalArea"]]
+    assert areas == ["Munich", "Bavaria" if change == "retired by hand" else "Bayern"]
+    assert {r.author for r in facts["subnationalArea"]} == {op.account.id}
+    assert await refresh_position_facts(conn) == 0

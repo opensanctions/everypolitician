@@ -30,7 +30,9 @@ built is recorded in the code.
   never looked up.
 - Derived facts run the other way: data cadre holds produces facts of rank `derived`,
   replaced in the write that changes it (`facts.md`). Today a position's `country`
-  and `subnationalArea` follow its territory column.
+  and `subnationalArea` follow its territory chain: a position write that moves the
+  territory, and a territory write that changes a code, label or parent on the
+  chain, re-derive them; `cadre reprocess` catches up with the rest.
 - What changes with the clock alone, such as a tenure's status once its end date
   passes, that a write leaves for later, such as the duplicate tenures a person merge
   produces or the positions below a territory that becomes historical, or that a

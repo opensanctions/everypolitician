@@ -12,7 +12,6 @@ from cadre.exc import Conflict, InvalidWrite, NotFound
 from cadre.keys import NAMESPACE_EP
 from cadre.logic import coded
 from cadre.logic.fact import (
-    add_facts,
     facts_of,
     repick,
     retire_derived_facts,
@@ -33,9 +32,9 @@ from cadre.logic.record import (
     update_resource,
 )
 from cadre.logic.territory import (
+    derive_position_facts,
     expand_territories,
     territory_chain,
-    territory_facts,
 )
 from cadre.logic.text import require_label
 from cadre.model import (
@@ -60,7 +59,7 @@ from cadre.shapes.position import (
 from cadre.shapes.reconcile import ReconcileQuery
 
 RESOURCE = position_table.name
-# How many positions the status sweep reads and commits at once.
+# How many positions the sweeps read and commit at once.
 SWEEP_BATCH = 100
 
 
@@ -170,7 +169,7 @@ async def write_position(
     )
     position = Position(**row)
     if stored is None or stored.territory_id != position.territory_id:
-        await derive_territory_facts(conn, position, op.account.id, chain)
+        await derive_position_facts(conn, [position.id], op.account.id)
     else:
         await drop_merged_derived_facts(conn, position.id)
     await index_position(conn, position.id)
@@ -194,21 +193,6 @@ async def refresh_position(conn: AsyncConnection, position_id: int) -> None:
 async def body_territory(conn: AsyncConnection, body_id: int) -> int:
     stmt = select(body_table.c.territory_id).where(body_table.c.id == body_id)
     return int((await conn.execute(stmt)).scalar_one())
-
-
-async def derive_territory_facts(
-    conn: AsyncConnection, position: Position, author: int, chain: Sequence[Territory]
-) -> None:
-    """Replace a position's derived facts with those of its territory chain.
-
-    For the write that sets or moves the territory. The facts sit on the position's
-    own `ep` record, so no source's record carries them.
-    """
-    await retire_derived_facts(conn, position_table, position.id)
-    rows = territory_facts(chain)
-    record = {"resource": RESOURCE, "namespace": NAMESPACE_EP, "key": str(position.id)}
-    await add_facts(conn, record, rows, author)
-    await mark_changed(conn, position_table, [position.id])
 
 
 async def drop_merged_derived_facts(conn: AsyncConnection, position_id: int) -> None:
@@ -274,6 +258,34 @@ async def refresh_position_statuses(conn: AsyncConnection) -> int:
                 changed += 1
         await conn.commit()
         after = positions[-1].id
+
+
+async def refresh_position_facts(conn: AsyncConnection) -> int:
+    """Re-derive the facts of every live position whose territory chain moved.
+
+    For `cadre reprocess`: catches up with what a territory write does not carry
+    into its positions, such as a territory merge or a name retired from a
+    territory, and restores derived facts retired by hand. Commits after each batch. Returns how many positions
+    changed.
+    """
+    changed = 0
+    after = 0
+    while True:
+        stmt = (
+            select(position_table.c.id)
+            .where(
+                position_table.c.id > after,
+                position_table.c.merged_into_id.is_(None),
+            )
+            .order_by(position_table.c.id)
+            .limit(SWEEP_BATCH)
+        )
+        ids = list((await conn.scalars(stmt)).all())
+        if not ids:
+            return changed
+        changed += await derive_position_facts(conn, ids)
+        await conn.commit()
+        after = ids[-1]
 
 
 async def delete_position(

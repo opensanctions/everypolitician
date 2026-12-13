@@ -48,7 +48,7 @@ def serve(host: str, port: int) -> None:
 
 @cli.command()
 def reprocess() -> None:
-    """Fold duplicate tenures, bring statuses up to date and refresh the index."""
+    """Fold duplicate tenures; update statuses, derived facts and the index."""
     in_connection(lambda conn: reprocess_logic(conn, datetime.now(UTC)))
 
 

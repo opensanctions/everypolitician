@@ -44,7 +44,8 @@ routes are in the OpenAPI document; `cadre/logic/fact.py` holds the rules.
 - `derived` marks the facts cadre produces from data it already holds. A derived
   fact sits on the resource's own `ep` record, is authored by the account whose write
   produced it, and is replaced by the write that changes what it follows; a merge
-  retires the ones the loser brought. A write may neither send the rank nor assert a
+  retires the ones the loser brought. A derived fact can be retired like any other,
+  and `cadre reprocess` derives it again. A write may neither send the rank nor assert a
   derived property: the error names the field to set instead. The first instance: a
   position's `country` and `subnationalArea` follow its territory (`model.md`).
 - A job drops the values its source no longer has by diffing: it writes its facts, reads

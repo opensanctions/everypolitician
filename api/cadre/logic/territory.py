@@ -9,8 +9,14 @@ from sqlalchemy import ColumnElement, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.exc import Conflict, InvalidWrite
-from cadre.keys import NAMESPACE_RIGOUR
-from cadre.logic.fact import facts_of, save_with_facts
+from cadre.keys import NAMESPACE_EP, NAMESPACE_RIGOUR
+from cadre.logic.fact import (
+    add_facts,
+    facts_of,
+    record_join,
+    retire_derived_facts,
+    save_with_facts,
+)
 from cadre.logic.merge import merge_by_refs, resolve_target
 from cadre.logic.operation import Operation
 from cadre.logic.reconcile import index_territory, reconcile_rows, search
@@ -18,6 +24,7 @@ from cadre.logic.record import (
     delete_resource,
     get_resource,
     get_resource_by_key,
+    mark_changed,
     page_resources,
     records_for,
     resolve_ref,
@@ -29,6 +36,8 @@ from cadre.model import (
     Level,
     Rank,
     Territory,
+    fact_table,
+    position_table,
     record_table,
     territory_table,
 )
@@ -101,7 +110,9 @@ async def write_territory(
 ) -> tuple[Territory, bool]:
     """Create or update the territory holding a record; returns it and whether created.
 
-    Only the fields the write gives are changed.
+    Only the fields the write gives are changed. A change to the code, label or
+    parent re-derives the facts of the positions in the territory or below it, which
+    the operation's account authors.
     """
     existing_id, _ = await resolve_target(
         conn,
@@ -114,6 +125,7 @@ async def write_territory(
         check_after=check_merged_survivor,
         never_filled=NULL_MEANS_ROOT,
     )
+    stored = None if existing_id is None else await get_territory(conn, existing_id)
     columns = data.given(creating=existing_id is None)
     await resolve_refs(conn, columns, {"parent": (RESOURCE, "parent_id")})
     if existing_id is not None and columns.get("parent_id") is not None:
@@ -135,9 +147,17 @@ async def write_territory(
     fault = await find_hierarchy_fault(conn, row["id"])
     if fault is not None:
         raise InvalidWrite(fault.message, loc=("body", fault.field))
-    await index_territory(conn, row["id"])
+    territory = Territory(**row)
+    if stored is not None and chain_link(stored) != chain_link(territory):
+        await derive_positions_below(conn, territory.id, op.account.id)
+    await index_territory(conn, territory.id)
     await bump_world(conn)
-    return Territory(**row), created
+    return territory, created
+
+
+def chain_link(territory: Territory) -> tuple[str | None, str, int | None]:
+    """Return what the derived facts of positions read from a territory on a chain."""
+    return territory.code, territory.label, territory.parent_id
 
 
 def pick_territory_columns(
@@ -391,6 +411,90 @@ def territory_facts(chain: Sequence[Territory]) -> list[dict[str, Any]]:
             break
         rows.append(derived_row("subnationalArea", territory.label, territory))
     return rows
+
+
+async def derive_positions_below(
+    conn: AsyncConnection, territory_id: int, author: int
+) -> int:
+    """Re-derive the facts of the live positions in a territory or below it.
+
+    For a change to a territory that the chains of those positions read. Returns how
+    many positions changed.
+    """
+    scope = {territory_id} | await territories_below(conn, territory_id)
+    stmt = select(position_table.c.id).where(
+        position_table.c.territory_id.in_(scope),
+        position_table.c.merged_into_id.is_(None),
+    )
+    ids = list((await conn.scalars(stmt)).all())
+    return await derive_position_facts(conn, ids, author)
+
+
+async def derive_position_facts(
+    conn: AsyncConnection, position_ids: Sequence[int], author: int | None = None
+) -> int:
+    """Bring the derived facts of positions in line with their territory chains.
+
+    For the writes that set a position's territory or change a territory on its
+    chain, and for `cadre reprocess`, which catches up with the rest. A position
+    whose live derived facts already match is left alone; the others have them
+    replaced on their `ep` record. Without an `author`, the author of a position's
+    latest derived fact, live or retired, writes the new ones, and a position that
+    never had one is skipped. Returns how many positions changed.
+    """
+    stmt = select(position_table.c.id, position_table.c.territory_id).where(
+        position_table.c.id.in_(position_ids)
+    )
+    territories = {row.id: row.territory_id for row in await conn.execute(stmt)}
+    derived = (
+        select(
+            record_table.c.resource_id,
+            fact_table.c.namespace,
+            fact_table.c.key,
+            fact_table.c.property,
+            fact_table.c.value,
+            fact_table.c.original_value,
+            fact_table.c.author,
+            fact_table.c.deleted_at,
+        )
+        .join(record_table, record_join())
+        .where(
+            record_table.c.resource == position_table.name,
+            record_table.c.resource_id.in_(list(territories)),
+            fact_table.c.rank == Rank.derived.value,
+        )
+        .order_by(fact_table.c.id)
+    )
+    live: dict[int, set[tuple[Any, ...]]] = {pid: set() for pid in territories}
+    authors: dict[int, int] = {}
+    for row in await conn.execute(derived):
+        authors[row.resource_id] = row.author
+        if row.deleted_at is None:
+            claim = (row.namespace, row.key, row.property, row.value)
+            live[row.resource_id].add((*claim, row.original_value))
+    chains: dict[int, list[Territory]] = {}
+    changed = 0
+    for position_id, territory_id in sorted(territories.items()):
+        if territory_id not in chains:
+            chains[territory_id] = await territory_chain(conn, territory_id)
+        rows = territory_facts(chains[territory_id])
+        record = (NAMESPACE_EP, str(position_id))
+        wanted = {
+            (*record, r["property"], r["value"], r["original_value"]) for r in rows
+        }
+        writer = author if author is not None else authors.get(position_id)
+        if live[position_id] == wanted or writer is None:
+            continue
+        await retire_derived_facts(conn, position_table, position_id)
+        key = {
+            "resource": position_table.name,
+            "namespace": record[0],
+            "key": record[1],
+        }
+        await add_facts(conn, key, rows, writer)
+        await mark_changed(conn, position_table, [position_id])
+        changed += 1
+    return changed
 
 
 def derived_row(prop: str, value: str, territory: Territory) -> dict[str, Any]:
