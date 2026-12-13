@@ -59,11 +59,7 @@ export default function PersonRemove({
   const [decision, setDecision] = useState(offered[0]);
   return (
     <>
-      <Button
-        size="sm"
-        variant="outline-secondary"
-        onClick={() => setOpen(true)}
-      >
+      <Button size="sm" variant="outline-warning" onClick={() => setOpen(true)}>
         Remove…
       </Button>
       {open && (
