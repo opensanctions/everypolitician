@@ -1,7 +1,8 @@
 import 'server-only';
 
-import { cadreFetch } from '@/lib/cadre/client';
+import { cadreFetch, cadreShared } from '@/lib/cadre/client';
 import { getTerritoryByCode } from '@/lib/cadre/labels';
+import { TAGS } from '@/lib/cadre/tags';
 import type {
   FactProperty,
   FactsRead,
@@ -52,7 +53,7 @@ export async function loadFactValues(
 
 /** Return the languages a fact's lang may name, by label, for the add dialog to offer. */
 export function listLanguages(): Promise<Language[]> {
-  return cadreFetch<Language[]>('/facts/_languages');
+  return cadreShared<Language[]>('/facts/_languages', { tag: TAGS.languages });
 }
 
 /**
@@ -63,7 +64,8 @@ export function listProperties(
   resource: FactResource,
   { derived = false } = {},
 ): Promise<FactProperty[]> {
-  return cadreFetch<FactProperty[]>('/facts/_properties', {
+  return cadreShared<FactProperty[]>('/facts/_properties', {
+    tag: TAGS.properties,
     query: { resource, derived: derived || undefined },
   });
 }

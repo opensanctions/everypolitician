@@ -1,9 +1,9 @@
 import 'server-only';
 
-import { userCredential } from '@/lib/cadre/auth';
+import { siteCredential, userCredential } from '@/lib/cadre/auth';
 import { CadreError } from '@/lib/cadre/errors';
 import type { ErrorResponse } from '@/lib/cadre/types';
-import { CADRE_URL } from '@/lib/constants';
+import { CADRE_URL, REVALIDATE_BASE } from '@/lib/constants';
 
 export type Query = Record<
   string,
@@ -32,6 +32,17 @@ async function readError(response: Response): Promise<CadreError> {
   }
 }
 
+async function request<T>(
+  path: string,
+  query: Query,
+  init: RequestInit,
+): Promise<T> {
+  const response = await fetch(cadreUrl(path, query), init);
+  if (!response.ok) throw await readError(response);
+  if (response.status === 204) return undefined as T;
+  return (await response.json()) as T;
+}
+
 /**
  * Call cadre as the admin user behind this request.
  *
@@ -48,28 +59,58 @@ export async function cadreFetch<T>(
 ): Promise<T> {
   const headers: Record<string, string> = await userCredential();
   if (body !== undefined) headers['Content-Type'] = 'application/json';
-  const response = await fetch(cadreUrl(path, query), {
+  return request<T>(path, query, {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
     cache: 'no-store',
   });
-  if (!response.ok) throw await readError(response);
-  if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
+}
+
+/**
+ * Read a list that is the same for every account, kept across requests under `tag`.
+ *
+ * For the reference lists pages label and offer values from, such as languages,
+ * properties, account names and position types, whose content does not depend on
+ * who reads them. cadre answers them to the site's own credential, so one copy
+ * serves everyone signed in to admin, who alone reach these pages; anything whose
+ * content depends on the account stays on `cadreFetch`.
+ * A site write that changes the list calls `updateTag(tag)`; otherwise it expires
+ * on the timer.
+ */
+export function cadreShared<T>(
+  path: string,
+  { tag, query = {} }: { tag: string; query?: Query },
+): Promise<T> {
+  return request<T>(path, query, {
+    headers: siteCredential(),
+    cache: 'force-cache',
+    next: { tags: [tag], revalidate: REVALIDATE_BASE },
+  });
 }
 
 // The most cadre lists in one page.
 const LIST_LIMIT = 1000;
 
-/** Return every item of a cadre list in one call, failing loudly rather than truncating. */
+/**
+ * Return every item of a cadre list in one call, failing loudly rather than truncating.
+ *
+ * With `tag`, the list is the same for every account and is read with `cadreShared`.
+ */
 export async function listAll<T>(
   path: string,
   query: Query = {},
+  { tag }: { tag?: string } = {},
 ): Promise<T[]> {
-  const page = await cadreFetch<{ results: T[]; total: number }>(path, {
-    query: { ...query, limit: LIST_LIMIT },
-  });
+  const paged = { ...query, limit: LIST_LIMIT };
+  const page = tag
+    ? await cadreShared<{ results: T[]; total: number }>(path, {
+        tag,
+        query: paged,
+      })
+    : await cadreFetch<{ results: T[]; total: number }>(path, {
+        query: paged,
+      });
   if (page.total > page.results.length) {
     throw new Error(
       `cadre holds ${page.total} items at ${path}, more than one page lists`,

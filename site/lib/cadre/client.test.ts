@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { cadreFetch } from '@/lib/cadre/client';
+import { cadreFetch, cadreShared } from '@/lib/cadre/client';
 import { CadreError } from '@/lib/cadre/errors';
 import { jsonResponse } from '@/test/opensanctions';
 import { addFetchHandler, mockFetch } from '@/vitest.setup';
@@ -64,6 +64,29 @@ describe('cadreFetch', () => {
     await expect(call).rejects.toMatchObject({
       status: row.status,
       detail: row.detail,
+    });
+  });
+});
+
+describe('cadreShared', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('reads as the site and keeps the answer under its tag', async () => {
+    vi.stubEnv('CADRE_SITE_SECRET', 'cadre_site');
+    vi.stubEnv('CADRE_API_URL', 'http://cadre.test');
+    addFetchHandler(() => jsonResponse([{ code: 'deu', label: 'German' }]));
+    const read = await cadreShared('/facts/_languages', {
+      tag: 'cadre-languages',
+    });
+    expect(read).toEqual([{ code: 'deu', label: 'German' }]);
+    const [url, init] = mockFetch.mock.calls[0];
+    expect(String(url)).toBe('http://cadre.test/api/1/facts/_languages');
+    expect(init).toMatchObject({
+      cache: 'force-cache',
+      next: { tags: ['cadre-languages'] },
+      headers: { Authorization: 'Bearer cadre_site' },
     });
   });
 });

@@ -2,7 +2,8 @@ import 'server-only';
 
 import { cache } from 'react';
 
-import { cadreFetch, listAll } from '@/lib/cadre/client';
+import { cadreFetch, cadreShared, listAll } from '@/lib/cadre/client';
+import { TAGS } from '@/lib/cadre/tags';
 import type {
   Account,
   AccountCreate,
@@ -26,7 +27,9 @@ export const getMe = cache(() => cadreFetch<Account>('/me'));
  */
 export const listAccountNames = cache(
   async (): Promise<Record<number, string>> => {
-    const names = await cadreFetch<AccountName[]>('/accounts/_names');
+    const names = await cadreShared<AccountName[]>('/accounts/_names', {
+      tag: TAGS.accountNames,
+    });
     return Object.fromEntries(names.map(({ id, name }) => [id, name]));
   },
 );

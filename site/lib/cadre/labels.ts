@@ -4,6 +4,7 @@ import { cache } from 'react';
 
 import { cadreFetch, listAll } from '@/lib/cadre/client';
 import { CadreError } from '@/lib/cadre/errors';
+import { TAGS } from '@/lib/cadre/tags';
 import type {
   BodyDetail,
   PersonDetail,
@@ -14,8 +15,8 @@ import type {
 
 // cadre's reads name territories, bodies, positions and persons by id and types by
 // code. These look them up for display, each at most once per request however many
-// rows, headers and filter pills ask; nothing is kept across requests, since every
-// call carries the signed-in user's credential.
+// rows, headers and filter pills ask. Resources are read as the signed-in user and
+// kept for the request only; the position types are a shared list.
 
 export const getTerritory = cache((id: number): Promise<TerritoryDetail> =>
   cadreFetch<TerritoryDetail>(`/territories/${id}`),
@@ -53,7 +54,7 @@ export const getTerritoryByCode = cache(
 );
 
 export const listPositionTypes = cache(() =>
-  listAll<PositionType>('/position-types'),
+  listAll<PositionType>('/position-types', {}, { tag: TAGS.positionTypes }),
 );
 
 /** Return each position type's label by its code, to show beside the code. */

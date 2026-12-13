@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { userCredential } from '@/lib/cadre/auth';
+import { siteCredential, userCredential } from '@/lib/cadre/auth';
 
 const requestHeaders = vi.hoisted(() => ({ value: new Headers() }));
 
@@ -54,4 +54,28 @@ describe('userCredential', () => {
       await expect(userCredential()).rejects.toThrow();
     }
   });
+});
+
+describe('siteCredential', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it.each([
+    ['production', 'cadre_site', 'cadre_dev', 'Bearer cadre_site'],
+    ['development', '', 'cadre_dev', 'Bearer cadre_dev'],
+    ['production', '', 'cadre_dev', null],
+  ])(
+    'in %s with site secret %j uses %s',
+    (env, siteSecret, devSecret, expected) => {
+      vi.stubEnv('NODE_ENV', env);
+      vi.stubEnv('CADRE_SITE_SECRET', siteSecret);
+      vi.stubEnv('CADRE_DEV_SECRET', devSecret);
+      if (expected) {
+        expect(siteCredential()).toEqual({ Authorization: expected });
+      } else {
+        expect(() => siteCredential()).toThrow();
+      }
+    },
+  );
 });
