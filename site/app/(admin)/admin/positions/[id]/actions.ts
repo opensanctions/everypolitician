@@ -6,6 +6,8 @@ import {
   formText,
   type ActionResult,
 } from '@/lib/admin/actions';
+import { positionHref } from '@/lib/admin/paths';
+import { mergeResources } from '@/lib/cadre/client';
 import { writePosition } from '@/lib/cadre/positions';
 
 /** Align a position to the picked type, or send it back to the queue on an empty one. */
@@ -45,5 +47,20 @@ export async function setPositionBodyAction(
       { body: body ? { namespace: 'ep', key: body } : null },
       formText(form, 'note'),
     );
+  });
+}
+
+/** Merge two positions into the one with the lower id, and go to its page. */
+export async function mergePositionsAction(
+  form: FormData,
+): Promise<ActionResult> {
+  return attempt(async () => {
+    const ids = [formId(form, 'kept'), formId(form, 'gone')];
+    const survivor = await mergeResources(
+      '/positions',
+      ids,
+      formText(form, 'note'),
+    );
+    return { href: positionHref(survivor) };
   });
 }

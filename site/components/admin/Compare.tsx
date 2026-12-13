@@ -62,18 +62,21 @@ export function Compare({
 /**
  * Show one row of a comparison: the values each side holds, marked by how they relate.
  *
- * `code` shows the values as identifiers, such as records or dates.
+ * `code` shows the values as identifiers, such as records or dates. `unmarked`
+ * leaves a row whose values never agree or conflict, such as a count of holders.
  */
 export function CompareRow({
   label,
   values: [kept, gone],
   code = false,
+  unmarked = false,
 }: {
   label: string;
   values: [string[], string[]];
   code?: boolean;
+  unmarked?: boolean;
 }) {
-  const mark = markOf(kept, gone);
+  const mark = unmarked ? undefined : markOf(kept, gone);
   const className = mark && styles[mark];
   const side = (values: string[]) =>
     values.length === 0 ? (

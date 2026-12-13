@@ -133,6 +133,7 @@ export default async function PositionLayout({ params, children }: Props) {
         tabs={[
           { label: 'Facts', href: base, count: facts },
           { label: 'Holders', href: `${base}holders/`, count: holders },
+          { label: 'Similar', href: `${base}similar/` },
           {
             label: 'Records',
             href: `${base}records/`,

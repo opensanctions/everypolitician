@@ -29,6 +29,7 @@ export type PersonHit = Schemas['PersonHit'];
 export type PersonRead = Schemas['PersonRead'];
 export type PersonStatus = Schemas['PersonStatus'];
 export type PositionDetail = Schemas['PositionDetail'];
+export type PositionHit = Schemas['PositionHit'];
 export type PositionRead = Schemas['PositionRead'];
 export type PositionWrite = Schemas['PositionWrite'];
 export type PositionType = Schemas['PositionType'];
