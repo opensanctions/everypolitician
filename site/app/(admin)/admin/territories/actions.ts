@@ -1,23 +1,15 @@
 'use server';
 
-import { searchTerritories } from '@/lib/cadre/territories';
-import type { TerritoryDetail } from '@/lib/cadre/types';
+import {
+  searchTerritories,
+  territoryOption,
+  type TerritoryOption,
+} from '@/lib/cadre/territories';
 
-/** A territory as the territory picker lists it. */
-export type TerritoryOption = Pick<
-  TerritoryDetail,
-  'id' | 'code' | 'label' | 'level' | 'status'
->;
+export type { TerritoryOption };
 
 export async function searchTerritoriesAction(
   q: string,
 ): Promise<TerritoryOption[]> {
-  const hits = await searchTerritories(q);
-  return hits.map(({ id, code, label, level, status }) => ({
-    id,
-    code,
-    label,
-    level,
-    status,
-  }));
+  return (await searchTerritories(q)).map(territoryOption);
 }

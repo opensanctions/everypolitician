@@ -3,20 +3,12 @@
 import { useState } from 'react';
 
 import ActionForm, { type Action } from '@/components/admin/ActionForm';
-import Code from '@/components/admin/Code';
 import Dialog from '@/components/admin/Dialog';
+import PickList, { type PickOption } from '@/components/admin/PickList';
 import SearchInput from '@/components/admin/SearchInput';
 import type { Done } from '@/lib/admin/actions';
-import styles from '@/styles/admin/PickDialog.module.scss';
 
-/** One row of a picker: a mono code column, the label, and a muted detail. */
-export type PickOption = {
-  key: string;
-  code?: string | null;
-  label: React.ReactNode;
-  detail?: React.ReactNode;
-  muted?: boolean;
-};
+export type { PickOption };
 
 /**
  * Pick one value for a field from a searchable list, and write it with a note.
@@ -83,37 +75,12 @@ export default function PickDialog({
         {shown.length === 0 ? (
           <p className="m-0 text-body-secondary">{empty}</p>
         ) : (
-          <div className={styles.options}>
-            {shown.map((option) => (
-              <button
-                key={option.key}
-                type="button"
-                className={[
-                  styles.option,
-                  option.key === picked && styles.picked,
-                  option.muted && 'text-body-tertiary',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-                aria-pressed={option.key === picked}
-                onClick={() => setPicked(option.key)}
-              >
-                <Code>{option.code}</Code>
-                <span>
-                  {option.label}
-                  {option.key === current && (
-                    <span className="small text-body-secondary">
-                      {' '}
-                      · current
-                    </span>
-                  )}
-                </span>
-                <span className="small text-body-secondary">
-                  {option.detail}
-                </span>
-              </button>
-            ))}
-          </div>
+          <PickList
+            options={shown}
+            picked={picked}
+            current={current}
+            onPick={setPicked}
+          />
         )}
       </ActionForm>
     </Dialog>

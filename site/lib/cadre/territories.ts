@@ -73,6 +73,23 @@ export const loadTerritory = resourceLoader<TerritoryDetail>(
   'territory',
 );
 
+/** A territory as a picker lists it. */
+export type TerritoryOption = Pick<
+  TerritoryDetail,
+  'id' | 'code' | 'label' | 'level' | 'status'
+>;
+
+/** Reduce a territory to what a picker lists of it, to hand to the browser. */
+export function territoryOption({
+  id,
+  code,
+  label,
+  level,
+  status,
+}: TerritoryOption): TerritoryOption {
+  return { id, code, label, level, status };
+}
+
 /**
  * Find territories by name, code or record key, best match first, for a picker.
  *

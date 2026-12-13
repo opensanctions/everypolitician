@@ -20,6 +20,7 @@
   background: none;
   color: inherit;
   text-align: left;
+  text-decoration: none;
 
   & + & {
     border-top: $border-width solid $border;
@@ -27,6 +28,7 @@
 
   &:hover {
     background: $bg-muted;
+    color: inherit;
   }
 }
 

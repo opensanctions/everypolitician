@@ -8,6 +8,7 @@ import FilterPill from '@/components/admin/FilterPill';
 import Frame from '@/components/admin/Frame';
 import Id from '@/components/admin/Id';
 import ListSearch from '@/components/admin/ListSearch';
+import NewBodyButton from '@/components/admin/NewBodyButton';
 import Pager from '@/components/admin/Pager';
 import Refused from '@/components/admin/Refused';
 import TerritoryName from '@/components/admin/TerritoryName';
@@ -20,19 +21,23 @@ import {
   parseBodiesView,
   type BodiesView,
 } from '@/lib/cadre/bodies';
+import { getMe } from '@/lib/cadre/accounts';
 import { formatNumber } from '@/lib/cadre/format';
 import { bodyTypeLabels, labelsFor, listBodyTypes } from '@/lib/cadre/labels';
 import { readOrRefuse } from '@/lib/cadre/load';
+import { territoryOption } from '@/lib/cadre/territories';
+import { canEditData } from '@/lib/cadre/roles';
 
 export const metadata: Metadata = { title: 'Bodies' };
 
 type Props = { searchParams: Promise<Record<string, SearchValue>> };
 
 async function load(view: BodiesView) {
-  const [page, types, typeLabels] = await Promise.all([
+  const [page, types, typeLabels, me] = await Promise.all([
     listBodies(view),
     listBodyTypes(),
     bodyTypeLabels(),
+    getMe(),
   ]);
   const labels = await labelsFor({
     territories: [
@@ -41,7 +46,7 @@ async function load(view: BodiesView) {
     ],
     bodies: page.results.map((b) => b.parent_id),
   });
-  return { page, types, typeLabels, labels };
+  return { page, types, typeLabels, labels, me };
 }
 
 export default async function BodiesPage({ searchParams }: Props) {
@@ -52,13 +57,23 @@ export default async function BodiesPage({ searchParams }: Props) {
   if ('refused' in loaded) {
     return <Refused title="Bodies">{loaded.refused}</Refused>;
   }
-  const { page, types, typeLabels, labels } = loaded.item;
+  const { page, types, typeLabels, labels, me } = loaded.item;
   const go = (change: Partial<BodiesView>) =>
     bodiesHref({ ...view, ...change, offset: 0 });
+  const filtered =
+    view.territory.length === 1
+      ? labels.territories.get(view.territory[0])
+      : undefined;
 
   return (
     <>
-      <Toolbar title="Bodies" meta={formatNumber(page.total)} />
+      <Toolbar title="Bodies" meta={formatNumber(page.total)}>
+        {canEditData(me) && (
+          <NewBodyButton
+            territory={filtered ? territoryOption(filtered) : null}
+          />
+        )}
+      </Toolbar>
       <div className="d-flex flex-wrap align-items-center gap-2 px-4 py-3">
         <ListSearch
           label="Search bodies"

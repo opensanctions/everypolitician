@@ -110,3 +110,23 @@ export function writeBody(
     body,
   });
 }
+
+/**
+ * Create a body with a name and a territory, known by its `ep` record alone.
+ *
+ * Its type, parent and other names are set on its page.
+ */
+export function createBody(
+  name: string,
+  territory: number,
+  note?: string,
+): Promise<BodyDetail> {
+  return cadreFetch<BodyDetail>('/bodies', {
+    method: 'POST',
+    body: {
+      facts: { name: [{ value: name }] },
+      territory: { namespace: 'ep', key: String(territory) },
+      audit: note ? { note } : undefined,
+    },
+  });
+}

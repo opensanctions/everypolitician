@@ -1,7 +1,5 @@
 import 'server-only';
 
-import { randomUUID } from 'node:crypto';
-
 import { PAGE_SIZE } from '@/lib/admin/view';
 import { getMe, listAccountNames } from '@/lib/cadre/accounts';
 import { cadreFetch } from '@/lib/cadre/client';
@@ -22,10 +20,6 @@ import type {
   TenureDetail,
   TenureRead,
 } from '@/lib/cadre/types';
-
-// cadre never lets a client mint its `ep` keys, so a tenure made in the admin is
-// created under a key of the admin's own.
-const NAMESPACE = 'admin';
 
 /** Return a page of a person's or a position's tenures, in id order, and how many. */
 export function listTenures({
@@ -53,8 +47,8 @@ export function createTenure(
   position: number,
   note?: string,
 ): Promise<TenureDetail> {
-  return cadreFetch<TenureDetail>(`/tenures/r/${NAMESPACE}/${randomUUID()}`, {
-    method: 'PATCH',
+  return cadreFetch<TenureDetail>('/tenures', {
+    method: 'POST',
     body: {
       person: { namespace: 'ep', key: String(person) },
       position: { namespace: 'ep', key: String(position) },

@@ -6,6 +6,7 @@ import FilterPill from '@/components/admin/FilterPill';
 import Id from '@/components/admin/Id';
 import Frame from '@/components/admin/Frame';
 import ListSearch from '@/components/admin/ListSearch';
+import NewPositionButton from '@/components/admin/NewPositionButton';
 import Pager from '@/components/admin/Pager';
 import PositionsTable from '@/components/admin/PositionsTable';
 import PositionTypeName from '@/components/admin/PositionTypeName';
@@ -14,6 +15,7 @@ import TerritoryName from '@/components/admin/TerritoryName';
 import Toolbar from '@/components/admin/Toolbar';
 import { PAGE_SIZE, type SearchValue } from '@/lib/admin/view';
 import { POSITIONS_PATH } from '@/lib/admin/paths';
+import { getMe } from '@/lib/cadre/accounts';
 import { formatNumber } from '@/lib/cadre/format';
 import {
   labelsFor,
@@ -21,6 +23,8 @@ import {
   positionTypeLabels,
 } from '@/lib/cadre/labels';
 import { readOrRefuse } from '@/lib/cadre/load';
+import { territoryOption } from '@/lib/cadre/territories';
+import { canEditData } from '@/lib/cadre/roles';
 import {
   STATUSES,
   listPositions,
@@ -34,10 +38,11 @@ export const metadata: Metadata = { title: 'Positions' };
 type Props = { searchParams: Promise<Record<string, SearchValue>> };
 
 async function load(view: PositionsView) {
-  const [page, types, typeLabels] = await Promise.all([
+  const [page, types, typeLabels, me] = await Promise.all([
     listPositions(view),
     listPositionTypes(),
     positionTypeLabels(),
+    getMe(),
   ]);
   const labels = await labelsFor({
     territories: [
@@ -46,7 +51,7 @@ async function load(view: PositionsView) {
     ],
     bodies: [...page.results.map((p) => p.body_id), ...view.body],
   });
-  return { page, types, typeLabels, labels };
+  return { page, types, typeLabels, labels, me };
 }
 
 export default async function PositionsPage({ searchParams }: Props) {
@@ -57,14 +62,24 @@ export default async function PositionsPage({ searchParams }: Props) {
   if ('refused' in loaded) {
     return <Refused title="Positions">{loaded.refused}</Refused>;
   }
-  const { page, types, typeLabels, labels } = loaded.item;
+  const { page, types, typeLabels, labels, me } = loaded.item;
   const go = (change: Partial<PositionsView>) =>
     positionsHref({ ...view, ...change, offset: 0 });
+  const filtered =
+    view.territory.length === 1
+      ? labels.territories.get(view.territory[0])
+      : undefined;
   const unaligned = view.aligned === 'false' && view.type.length === 0;
 
   return (
     <>
-      <Toolbar title="Positions" meta={formatNumber(page.total)} />
+      <Toolbar title="Positions" meta={formatNumber(page.total)}>
+        {canEditData(me) && (
+          <NewPositionButton
+            territory={filtered ? territoryOption(filtered) : null}
+          />
+        )}
+      </Toolbar>
       <div className="d-flex flex-wrap align-items-center gap-2 px-4 py-3">
         <ListSearch
           label="Search positions"

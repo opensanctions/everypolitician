@@ -14,7 +14,11 @@ export interface paths {
     /** List territories */
     get: operations['list_territories_api_1_territories_get'];
     put?: never;
-    post?: never;
+    /**
+     * Create a territory without a record key
+     * @description Creates a resource whose only record is its `ep` record, from the body a create by record key takes; `same_as` is refused. Only user accounts may call it: a job creates by record key, so that its re-runs update what it wrote.
+     */
+    post: operations['create_territory_api_1_territories_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -172,7 +176,11 @@ export interface paths {
     /** List bodies */
     get: operations['list_bodies_api_1_bodies_get'];
     put?: never;
-    post?: never;
+    /**
+     * Create a body without a record key
+     * @description Creates a resource whose only record is its `ep` record, from the body a create by record key takes; `same_as` is refused. Only user accounts may call it: a job creates by record key, so that its re-runs update what it wrote.
+     */
+    post: operations['create_body_api_1_bodies_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -309,7 +317,11 @@ export interface paths {
     /** List positions */
     get: operations['list_positions_api_1_positions_get'];
     put?: never;
-    post?: never;
+    /**
+     * Create a position without a record key
+     * @description Creates a resource whose only record is its `ep` record, from the body a create by record key takes; `same_as` is refused. Only user accounts may call it: a job creates by record key, so that its re-runs update what it wrote.
+     */
+    post: operations['create_position_api_1_positions_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -620,7 +632,11 @@ export interface paths {
      */
     get: operations['list_persons_api_1_persons_get'];
     put?: never;
-    post?: never;
+    /**
+     * Create a person without a record key
+     * @description Creates a resource whose only record is its `ep` record, from the body a create by record key takes; `same_as` is refused. Only user accounts may call it: a job creates by record key, so that its re-runs update what it wrote.
+     */
+    post: operations['create_person_api_1_persons_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -838,7 +854,11 @@ export interface paths {
     /** List tenures */
     get: operations['list_tenures_api_1_tenures_get'];
     put?: never;
-    post?: never;
+    /**
+     * Create a tenure without a record key
+     * @description Creates a resource whose only record is its `ep` record, from the body a create by record key takes; `same_as` is refused. Only user accounts may call it: a job creates by record key, so that its re-runs update what it wrote.
+     */
+    post: operations['create_tenure_api_1_tenures_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -3691,6 +3711,84 @@ export interface operations {
       };
     };
   };
+  create_territory_api_1_territories_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TerritoryWrite'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TerritoryDetail'];
+        };
+      };
+      /** @description Malformed or integrity-violating request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Missing or invalid bearer token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The account lacks the permission */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No such resource or record */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Record attached to another resource */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   list_levels_api_1_territories__levels_get: {
     parameters: {
       query?: never;
@@ -4634,6 +4732,84 @@ export interface operations {
       };
     };
   };
+  create_body_api_1_bodies_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BodyWrite'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BodyDetail'];
+        };
+      };
+      /** @description Malformed or integrity-violating request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Missing or invalid bearer token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The account lacks the permission */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No such resource or record */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Record attached to another resource */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   merge_bodies_api_1_bodies__merge_post: {
     parameters: {
       query?: never;
@@ -5458,6 +5634,84 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['Page_PositionRead_'];
+        };
+      };
+      /** @description Malformed or integrity-violating request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Missing or invalid bearer token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The account lacks the permission */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No such resource or record */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Record attached to another resource */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  create_position_api_1_positions_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PositionWrite'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PositionDetail'];
         };
       };
       /** @description Malformed or integrity-violating request */
@@ -7264,6 +7518,84 @@ export interface operations {
       };
     };
   };
+  create_person_api_1_persons_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PersonWrite'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PersonDetail'];
+        };
+      };
+      /** @description Malformed or integrity-violating request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Missing or invalid bearer token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The account lacks the permission */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No such resource or record */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Record attached to another resource */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   merge_persons_api_1_persons__merge_post: {
     parameters: {
       query?: never;
@@ -8400,6 +8732,84 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['Page_TenureRead_'];
+        };
+      };
+      /** @description Malformed or integrity-violating request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Missing or invalid bearer token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The account lacks the permission */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No such resource or record */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Record attached to another resource */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  create_tenure_api_1_tenures_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TenureWrite'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TenureDetail'];
         };
       };
       /** @description Malformed or integrity-violating request */

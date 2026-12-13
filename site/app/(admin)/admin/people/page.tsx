@@ -6,6 +6,7 @@ import FilterPill from '@/components/admin/FilterPill';
 import Id from '@/components/admin/Id';
 import Frame from '@/components/admin/Frame';
 import ListSearch from '@/components/admin/ListSearch';
+import NewPersonButton from '@/components/admin/NewPersonButton';
 import Pager from '@/components/admin/Pager';
 import PersonsTable from '@/components/admin/PersonsTable';
 import Refused from '@/components/admin/Refused';
@@ -13,9 +14,11 @@ import TerritoryName from '@/components/admin/TerritoryName';
 import Toolbar from '@/components/admin/Toolbar';
 import { PERSONS_PATH } from '@/lib/admin/paths';
 import { PAGE_SIZE, type SearchValue } from '@/lib/admin/view';
+import { getMe } from '@/lib/cadre/accounts';
 import { formatNumber } from '@/lib/cadre/format';
 import { labelsFor } from '@/lib/cadre/labels';
 import { readOrRefuse } from '@/lib/cadre/load';
+import { canEditData } from '@/lib/cadre/roles';
 import {
   PERSON_STATUSES,
   listPersons,
@@ -29,14 +32,14 @@ export const metadata: Metadata = { title: 'People' };
 type Props = { searchParams: Promise<Record<string, SearchValue>> };
 
 async function load(view: PersonsView) {
-  const page = await listPersons(view);
+  const [page, me] = await Promise.all([listPersons(view), getMe()]);
   const labels = await labelsFor({
     territories: [
       ...view.territory,
       ...page.results.flatMap((p) => p.country_ids),
     ],
   });
-  return { page, territories: labels.territories };
+  return { page, territories: labels.territories, me };
 }
 
 export default async function PeoplePage({ searchParams }: Props) {
@@ -47,13 +50,15 @@ export default async function PeoplePage({ searchParams }: Props) {
   if ('refused' in loaded) {
     return <Refused title="People">{loaded.refused}</Refused>;
   }
-  const { page, territories } = loaded.item;
+  const { page, territories, me } = loaded.item;
   const go = (change: Partial<PersonsView>) =>
     personsHref({ ...view, ...change, offset: 0 });
 
   return (
     <>
-      <Toolbar title="People" meta={formatNumber(page.total)} />
+      <Toolbar title="People" meta={formatNumber(page.total)}>
+        {canEditData(me) && <NewPersonButton />}
+      </Toolbar>
       <div className="d-flex flex-wrap align-items-center gap-2 px-4 py-3">
         <ListSearch
           label="Search people"

@@ -124,3 +124,22 @@ export async function searchPersons(
     throw error;
   }
 }
+
+/**
+ * Create a person with only a name, known by their `ep` record alone.
+ *
+ * Everything else about them is added on their page, so the name is the one fact
+ * written, with the note for its history.
+ */
+export function createPerson(
+  name: string,
+  note?: string,
+): Promise<PersonDetail> {
+  return cadreFetch<PersonDetail>('/persons', {
+    method: 'POST',
+    body: {
+      facts: { name: [{ value: name }] },
+      audit: note ? { note } : undefined,
+    },
+  });
+}

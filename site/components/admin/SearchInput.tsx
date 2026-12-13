@@ -11,6 +11,7 @@ import styles from '@/styles/admin/SearchInput.module.scss';
  * options; `label` names the field for assistive technology.
  */
 export default function SearchInput({
+  id,
   label,
   placeholder,
   value,
@@ -19,6 +20,8 @@ export default function SearchInput({
   autoFocus = false,
   className,
 }: {
+  /** Tie the field to a visible label's `htmlFor`. */
+  id?: string;
   label: string;
   placeholder?: string;
   value: string;
@@ -34,6 +37,7 @@ export default function SearchInput({
         <Search aria-hidden="true" />
       </InputGroupText>
       <FormControl
+        id={id}
         type="search"
         className={styles.input}
         aria-label={label}

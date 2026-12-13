@@ -61,7 +61,8 @@ Screens
   to a type, or clears it, and links it to another territory from the header; each
   is a dialog that picks from a search and writes through the position's `ep`
   record. A data editor adds a holder by picking a person, which creates a tenure
-  under an `admin` key, since clients never mint `ep` keys.
+  without a key (`identity.md`); the tenures made earlier under `admin` keys keep
+  those records.
 - Tenures open in a dialog over the list they were listed in, a position's holders
   or a person's tenures, linked from the list's URL. It shows the picked dates and
   status, marked as picked, and the tenure's facts and records; a data editor adds,
@@ -83,6 +84,15 @@ Screens
   editor moves it below another territory, picked from a search as a position's
   territory is, and sets its code, level and status together in one dialog with a
   note for its history; cadre refuses a change that breaks the hierarchy.
+- A data editor creates persons, positions and bodies from a "New" button on their
+  list. The dialog asks for a name and the one link the resource cannot be created
+  without: nothing more for a person, a territory for a position or a body, starting
+  from the list's territory filter. Admin is not a reference manager: the name is
+  written without a source, and everything else is set on the page the dialog opens
+  once it has created the resource without a key.
+- While the name is typed, the dialog lists what reconcile finds under it, each linked
+  to its page, with its territory to tell them apart. Creating stays one click away;
+  the list is there so that the dialog does not become the main source of duplicates.
 - A list keeps its search, filters and page in the URL, so every view can be linked
   and the back button steps through it. A detail view's tabs are routes of their own
   under the resource's path.
@@ -91,20 +101,6 @@ Releases
 
 - Admin ships with the site, not with the API. Like a job, it tracks the API as built,
   with no backward compatibility.
-
-## To build
-
-- A data editor creates persons, positions and bodies from a "New" button on their
-  list. The dialog asks for a name and the one link the resource cannot be created
-  without: nothing more for a person, a territory for a position or a body. Admin
-  is not a reference manager; everything else is set on the page the dialog opens
-  once it has created the resource.
-- While the name is typed, the dialog lists the closest matches from reconcile, with
-  the territory as context once one is picked, each linked to its page. Creating stays
-  one click away; the list is there so that the dialog does not become the main source
-  of duplicates.
-- These dialogs, and adding a holder, create without a key (`identity.md`). The tenures
-  admin has created under `admin` keys keep those records.
 
 ## Open
 
@@ -133,5 +129,3 @@ Creating
 
 - Whether territories get a "New" dialog, which would ask for a parent and a level as
   well, or stay with the jobs that write them.
-- Whether the dialog asks for a source for the name it writes, as the form for adding
-  facts does.
