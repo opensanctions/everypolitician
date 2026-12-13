@@ -11,8 +11,14 @@ import {
   type SearchValue,
 } from '@/lib/admin/view';
 import { cadreFetch } from '@/lib/cadre/client';
+import { CadreError } from '@/lib/cadre/errors';
 import { resourceLoader } from '@/lib/cadre/load';
-import type { BodyDetail, BodyRead, BodyWrite } from '@/lib/cadre/types';
+import type {
+  BodyDetail,
+  BodyHit,
+  BodyRead,
+  BodyWrite,
+} from '@/lib/cadre/types';
 
 /** The search, filters and page of the bodies list, as its URL carries them. */
 export type BodiesView = {
@@ -63,14 +69,36 @@ export function listBodies(
 export const loadBody = resourceLoader<BodyDetail>('/bodies', 'body');
 
 /**
- * Change a body's type or territory, as the detail view's dialogs do.
+ * Find bodies by name or record key, best match first, for a picker.
+ *
+ * Text with nothing to search for, which cadre refuses, finds nothing.
+ */
+export async function searchBodies(q: string, limit = 20): Promise<BodyHit[]> {
+  if (!q.trim()) return [];
+  try {
+    const page = await cadreFetch<{ results: BodyHit[] }>(
+      '/bodies/_reconcile',
+      {
+        method: 'POST',
+        body: { names: [q], match: 'all', limit },
+      },
+    );
+    return page.results;
+  } catch (error) {
+    if (error instanceof CadreError && error.status === 400) return [];
+    throw error;
+  }
+}
+
+/**
+ * Change a body's type, territory or parent, as the detail view's dialogs do.
  *
  * The write addresses the body by its `ep` record and changes only the fields
  * given, with a note for its history: a null type leaves the body unaligned.
  */
 export function writeBody(
   id: number,
-  change: Pick<BodyWrite, 'body_type_code' | 'territory'>,
+  change: Pick<BodyWrite, 'body_type_code' | 'territory' | 'parent'>,
   note?: string,
 ): Promise<BodyDetail> {
   const body: Partial<BodyWrite> = {

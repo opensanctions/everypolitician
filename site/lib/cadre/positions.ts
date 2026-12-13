@@ -90,7 +90,7 @@ export const loadPosition = resourceLoader<PositionDetail>(
 );
 
 /**
- * Change a position's type or territory, as the detail view's dialogs do.
+ * Change a position's type, territory or body, as the detail view's dialogs do.
  *
  * The write addresses the position by its `ep` record and changes only the fields
  * given, with a note for its history: a null type takes the position back to the
@@ -98,7 +98,7 @@ export const loadPosition = resourceLoader<PositionDetail>(
  */
 export function writePosition(
   id: number,
-  change: Pick<PositionWrite, 'position_type_code' | 'territory'>,
+  change: Pick<PositionWrite, 'position_type_code' | 'territory' | 'body'>,
   note?: string,
 ): Promise<PositionDetail> {
   const body: Partial<PositionWrite> = {

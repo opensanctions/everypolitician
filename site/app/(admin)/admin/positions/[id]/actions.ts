@@ -33,3 +33,17 @@ export async function setPositionTerritoryAction(
     );
   });
 }
+
+/** Put a position in the picked body, or in none on an empty pick. */
+export async function setPositionBodyAction(
+  form: FormData,
+): Promise<ActionResult> {
+  const body = formText(form, 'value');
+  return attempt(async () => {
+    await writePosition(
+      formId(form),
+      { body: body ? { namespace: 'ep', key: body } : null },
+      formText(form, 'note'),
+    );
+  });
+}

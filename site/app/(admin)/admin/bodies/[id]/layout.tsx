@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import BodyLink from '@/components/admin/BodyLink';
+import BodyParentEdit from '@/components/admin/BodyParentEdit';
 import BodyTerritoryEdit from '@/components/admin/BodyTerritoryEdit';
 import BodyTypeEdit from '@/components/admin/BodyTypeEdit';
 import BodyTypeName from '@/components/admin/BodyTypeName';
@@ -100,7 +101,16 @@ export default async function BodyLayout({ params, children }: Props) {
             </span>
           </Field>
           <Field label="Part of">
-            {parent ? <BodyLink body={parent} /> : <Missing>top level</Missing>}
+            <span className="d-inline-flex align-items-center gap-1">
+              {parent ? (
+                <BodyLink body={parent} />
+              ) : (
+                <Missing>top level</Missing>
+              )}
+              {editable && (
+                <BodyParentEdit bodyId={body.id} current={body.parent_id} />
+              )}
+            </span>
           </Field>
           <Field label="Seat">
             {seat ? (

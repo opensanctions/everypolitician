@@ -7,6 +7,7 @@ import DetailTabs from '@/components/admin/DetailTabs';
 import { Field, Fields } from '@/components/admin/Fields';
 import Missing from '@/components/admin/Missing';
 import Num from '@/components/admin/Num';
+import PositionBodyEdit from '@/components/admin/PositionBodyEdit';
 import PositionTerritoryEdit from '@/components/admin/PositionTerritoryEdit';
 import PositionTypeEdit from '@/components/admin/PositionTypeEdit';
 import PositionTypeName from '@/components/admin/PositionTypeName';
@@ -107,7 +108,15 @@ export default async function PositionLayout({ params, children }: Props) {
             </span>
           </Field>
           <Field label="Body">
-            {body ? <BodyLink body={body} /> : <Missing>none</Missing>}
+            <span className="d-inline-flex align-items-center gap-1">
+              {body ? <BodyLink body={body} /> : <Missing>none</Missing>}
+              {editable && (
+                <PositionBodyEdit
+                  positionId={position.id}
+                  current={position.body_id}
+                />
+              )}
+            </span>
           </Field>
           <Field label="Status">
             <StatusText status={position.status} />

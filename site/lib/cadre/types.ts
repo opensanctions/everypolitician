@@ -10,6 +10,7 @@ export type AccountKind = Schemas['AccountKind'];
 export type AccountSecret = Schemas['AccountSecret'];
 export type AccountWrite = Schemas['AccountWrite'];
 export type BodyDetail = Schemas['BodyDetail'];
+export type BodyHit = Schemas['BodyHit'];
 export type BodyRead = Schemas['BodyRead'];
 export type BodyType = Schemas['BodyType'];
 export type BodyWrite = Schemas['BodyWrite'];

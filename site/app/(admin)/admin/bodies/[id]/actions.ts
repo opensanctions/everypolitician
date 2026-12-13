@@ -31,3 +31,17 @@ export async function setBodyTerritoryAction(
     );
   });
 }
+
+/** Make a body part of the picked one, or top level on an empty pick. */
+export async function setBodyParentAction(
+  form: FormData,
+): Promise<ActionResult> {
+  const parent = formText(form, 'value');
+  return attempt(async () => {
+    await writeBody(
+      formId(form),
+      { parent: parent ? { namespace: 'ep', key: parent } : null },
+      formText(form, 'note'),
+    );
+  });
+}
