@@ -50,13 +50,31 @@ describe('FactsAdd', () => {
     ).toEqual(['wikidataIdwikidata', 'aliasname']);
   });
 
+  it('takes typing in field order, adding a row when Tab leaves a filled last one', () => {
+    open();
+    expect(screen.getByLabelText('Source URL')).toHaveFocus();
+    expect(
+      screen.getByRole('button', { name: 'Remove row 1' }),
+    ).toHaveAttribute('tabindex', '-1');
+    const lang = screen.getByRole('combobox', { name: 'Lang 1' });
+    fireEvent.keyDown(lang, { key: 'Tab' });
+    expect(screen.queryByRole('combobox', { name: 'Property 2' })).toBeNull();
+    fireEvent.change(screen.getByLabelText('Value 1'), {
+      target: { value: 'MdB' },
+    });
+    fireEvent.keyDown(lang, { key: 'Tab', shiftKey: true });
+    expect(screen.queryByRole('combobox', { name: 'Property 2' })).toBeNull();
+    fireEvent.keyDown(lang, { key: 'Tab' });
+    expect(screen.getByRole('combobox', { name: 'Property 2' })).toHaveFocus();
+  });
+
   it('sends every row, counted in its button, with the shared fields', async () => {
     vi.mocked(writeFactsAction).mockResolvedValue({ ok: true });
     open();
     fireEvent.click(screen.getByRole('button', { name: 'Add row' }));
     fireEvent.click(screen.getByRole('button', { name: 'Add row' }));
     fireEvent.click(screen.getByRole('button', { name: 'Remove row 2' }));
-    fireEvent.change(screen.getByLabelText('Property 2'), {
+    fireEvent.change(screen.getByRole('combobox', { name: 'Property 2' }), {
       target: { value: 'alias' },
     });
     fireEvent.change(screen.getByLabelText('Value 2'), {

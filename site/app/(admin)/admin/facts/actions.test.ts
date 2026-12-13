@@ -17,7 +17,7 @@ function form(entries: [string, string][]): FormData {
 }
 
 describe('fact actions', () => {
-  it('write the rows as one block on the chosen record, with the shared source and rank', async () => {
+  it('write the rows with a value as one block on the chosen record, with the shared source and rank', async () => {
     fetched.mockReset();
     await writeFactsAction(
       form([
@@ -32,6 +32,9 @@ describe('fact actions', () => {
         ['property', ''],
         ['value', ' '],
         ['lang', ''],
+        ['property', 'alias'],
+        ['value', ''],
+        ['lang', 'deu'],
         ['property', 'alias'],
         ['value', 'Bundestagsabgeordneter'],
         ['lang', ''],

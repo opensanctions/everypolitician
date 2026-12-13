@@ -9,12 +9,13 @@ import type {
 } from '@/lib/cadre/types';
 
 /** A resource whose facts admin edits, as cadre names it in `/facts/_properties`. */
-export type FactResource = 'position' | 'person' | 'territory';
+export type FactResource = 'position' | 'person' | 'territory' | 'tenure';
 
 const PATHS: Record<FactResource, string> = {
   position: '/positions',
   person: '/persons',
   territory: '/territories',
+  tenure: '/tenures',
 };
 
 /** Return the languages a fact's lang may name, by label, for the add dialog to offer. */

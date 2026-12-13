@@ -1,0 +1,45 @@
+@import './variables';
+
+.title {
+  @include subheading;
+}
+
+.subject {
+  @include code-font;
+  margin-left: $sp-8;
+  color: $fg-muted;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: $sp-16;
+}
+
+.held {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $sp-4;
+  align-items: baseline;
+  font-weight: $weight-strong;
+}
+
+.as {
+  color: $fg-muted;
+  font-weight: $type-body-weight;
+}
+
+.records {
+  @include secondary-text;
+  display: flex;
+  flex-wrap: wrap;
+  gap: $sp-8;
+}
+
+.footer {
+  background: $bg-muted;
+}
+
+.spacer {
+  flex: 1;
+}

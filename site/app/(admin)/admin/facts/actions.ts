@@ -16,8 +16,9 @@ function record(form: FormData) {
 /**
  * Add the dialog's rows as facts of one record, all with the shared source and rank.
  *
- * Rows left wholly blank are skipped; any other row goes to cadre as it is, so a
- * missing property or a value that fails cleaning comes back as cadre's refusal.
+ * Rows without a value are skipped, so a spare row the form adds as you type is not
+ * sent; any other row goes to cadre as it is, so a missing property or a value
+ * that fails cleaning comes back as cadre's refusal.
  */
 export async function writeFactsAction(form: FormData): Promise<ActionResult> {
   const sourceUrl = text(form, 'source_url') || null;
@@ -31,7 +32,7 @@ export async function writeFactsAction(form: FormData): Promise<ActionResult> {
     .forEach((raw, i) => {
       const property = raw.trim();
       const value = values[i].trim();
-      if (!property && !value) return;
+      if (!value) return;
       (facts[property] ??= []).push({
         value,
         lang: langs[i].trim() || null,

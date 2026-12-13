@@ -47,10 +47,11 @@ export default async function PositionLayout({ params, children }: Props) {
   if (String(position.id) !== id) redirect(positionHref(position.id));
 
   const me = await getMe();
-  const [territory, body, types, history] = await Promise.all([
+  const [territory, body, types, holders, history] = await Promise.all([
     getTerritory(position.territory_id),
     position.body_id === null ? null : getBody(position.body_id),
     listPositionTypes(),
+    countAll('/tenures', { position: position.id }),
     isAdmin(me) ? countAll(`/positions/${position.id}/history`) : null,
   ]);
   const editable = canEditData(me);
@@ -128,6 +129,7 @@ export default async function PositionLayout({ params, children }: Props) {
       <DetailTabs
         tabs={[
           { label: 'Facts', href: base, count: facts },
+          { label: 'Holders', href: `${base}holders/`, count: holders },
           {
             label: 'Records',
             href: `${base}records/`,

@@ -5,6 +5,7 @@ import DetailTabs from '@/components/admin/DetailTabs';
 import { Field, Fields } from '@/components/admin/Fields';
 import Notice from '@/components/admin/Notice';
 import PartialDate from '@/components/admin/PartialDate';
+import Picked from '@/components/admin/Picked';
 import Stamp from '@/components/admin/Stamp';
 import StatusText from '@/components/admin/StatusText';
 import Toolbar from '@/components/admin/Toolbar';
@@ -69,9 +70,11 @@ export default async function PersonLayout({ params, children }: Props) {
           </Field>
           <Field label="Born">
             <PartialDate value={person.birth_date} />
+            <Picked from="Picked from the birthDate facts: the earliest of the most precise values" />
           </Field>
           <Field label="Died">
             <PartialDate value={person.death_date} missing="no date" />
+            <Picked from="Picked from the deathDate facts: the earliest of the most precise values" />
           </Field>
           <Field label="Created">
             <Stamp at={person.created_at} />

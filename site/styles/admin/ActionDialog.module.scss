@@ -20,3 +20,20 @@
   @include secondary-text;
   margin-left: $sp-4;
 }
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: $sp-8;
+  margin-top: $sp-12;
+}
+
+// An action dialog may open over another dialog, such as a fact's removal over a
+// tenure: its backdrop then covers that dialog, and it sits above both.
+.stackedBackdrop:global(.modal-backdrop) {
+  --bs-backdrop-zindex: #{$zindex-modal + 1};
+}
+
+.stacked:global(.modal) {
+  --bs-modal-zindex: #{$zindex-modal + 2};
+}

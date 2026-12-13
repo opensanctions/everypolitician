@@ -5,15 +5,16 @@ import { cache } from 'react';
 import { cadreFetch, listAll } from '@/lib/cadre/client';
 import type {
   BodyDetail,
+  PersonDetail,
   PositionDetail,
   PositionType,
   TerritoryDetail,
 } from '@/lib/cadre/types';
 
-// cadre's reads name territories, bodies and positions by id and types by code. These look them
-// up for display, each at most once per request however many rows, headers and
-// filter pills ask; nothing is kept across requests, since every call carries the
-// signed-in user's credential.
+// cadre's reads name territories, bodies, positions and persons by id and types by
+// code. These look them up for display, each at most once per request however many
+// rows, headers and filter pills ask; nothing is kept across requests, since every
+// call carries the signed-in user's credential.
 
 export const getTerritory = cache((id: number): Promise<TerritoryDetail> =>
   cadreFetch<TerritoryDetail>(`/territories/${id}`),
@@ -25,6 +26,10 @@ export const getBody = cache((id: number): Promise<BodyDetail> =>
 
 export const getPosition = cache((id: number): Promise<PositionDetail> =>
   cadreFetch<PositionDetail>(`/positions/${id}`),
+);
+
+export const getPerson = cache((id: number): Promise<PersonDetail> =>
+  cadreFetch<PersonDetail>(`/persons/${id}`),
 );
 
 export const listPositionTypes = cache(() =>
@@ -47,7 +52,8 @@ async function byId<T>(
 }
 
 /**
- * Fetch the territories, bodies and positions a page of rows names, to label them.
+ * Fetch the territories, bodies, positions and persons a page of rows names, to
+ * label them.
  *
  * A list page passes every id its rows and filter pills show; each distinct one is
  * fetched once, in parallel.
@@ -56,19 +62,23 @@ export async function labelsFor({
   territories = [],
   bodies = [],
   positions = [],
+  persons = [],
 }: {
   territories?: (number | null | undefined)[];
   bodies?: (number | null | undefined)[];
   positions?: (number | null | undefined)[];
+  persons?: (number | null | undefined)[];
 }): Promise<{
   territories: Map<number, TerritoryDetail>;
   bodies: Map<number, BodyDetail>;
   positions: Map<number, PositionDetail>;
+  persons: Map<number, PersonDetail>;
 }> {
-  const [t, b, p] = await Promise.all([
+  const [t, b, p, h] = await Promise.all([
     byId(territories, getTerritory),
     byId(bodies, getBody),
     byId(positions, getPosition),
+    byId(persons, getPerson),
   ]);
-  return { territories: t, bodies: b, positions: p };
+  return { territories: t, bodies: b, positions: p, persons: h };
 }

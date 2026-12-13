@@ -43,6 +43,7 @@ export default function Combobox({
   options,
   placeholder,
   showDetail = false,
+  autoFocus,
 }: {
   name: string;
   label: string;
@@ -50,6 +51,7 @@ export default function Combobox({
   placeholder?: string;
   /** Show the detail of a typed code inside the field, where it is wide enough. */
   showDetail?: boolean;
+  autoFocus?: boolean;
 }) {
   const [value, setValue] = useState('');
   const [open, setOpen] = useState(false);
@@ -83,6 +85,7 @@ export default function Combobox({
         aria-controls={listId}
         aria-activedescendant={shown ? `${listId}-${active}` : undefined}
         placeholder={placeholder}
+        autoFocus={autoFocus}
         autoComplete="off"
         spellCheck={false}
         className={styles.input}

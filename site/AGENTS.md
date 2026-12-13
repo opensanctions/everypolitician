@@ -67,7 +67,8 @@ a stamp, code, number, status or missing value itself.
 - Values: `Stamp` (a time), `Num` (a count, grouped; null says `missing`),
   `PartialDate` (a year, month or day; null says `missing`), `Code`
   (an identifier, never wrapping), `Missing` ("none", "unknown", "top level"),
-  `StatusText` (muted in its healthy state), `Id` (`#id`), `AccountName` (an author,
+  `StatusText` (muted in its healthy state), `Picked` (after a value cadre picks
+  from facts, saying from which), `Id` (`#id`), `AccountName` (an author,
   `#id` when its name is unknown), `TerritoryName` /
   `TerritoryLink`, `PositionLink`, `PersonLink`, `PositionTypeName`, `FilterLink` (a cell that narrows the list).
   An absent value is always `Missing`, never a warning colour.
@@ -76,8 +77,9 @@ a stamp, code, number, status or missing value itself.
   `Toolbar`, `Fields`/`Field`, `DetailTabs`, `Pager`, `ListSearch`, `FilterPill`,
   `FilterMenu`.
 - Dialogs: `EditButton` (a header field's pencil), `PickDialog` (one value from a
-  list), `TerritoryPickDialog` (a territory, searched as the user types) and
-  `ActionDialog` (a form of fields with a note).
+  list), `TerritoryPickDialog` (a territory, searched as the user types),
+  `ActionDialog` (a form of fields with a note) and `ActionForm` (the same form
+  inside a larger dialog). `FactsForm` holds the fields of every facts write.
 - A list page and a detail layout are composed of these in the page file; there is no
   screen-level wrapper component, and no column-config table.
 - Every listing pages by `PAGE_SIZE` (`lib/admin/view.ts`); a detail page's URL comes

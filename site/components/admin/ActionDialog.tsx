@@ -1,22 +1,20 @@
 'use client';
 
-import { useState, useTransition } from 'react';
-import {
-  Alert,
-  Button,
-  FormControl,
-  FormLabel,
-  Modal,
-  ModalBody,
-  ModalFooter,
-  ModalHeader,
-  ModalTitle,
-} from 'react-bootstrap';
+import { useId } from 'react';
+import { Modal, ModalHeader, ModalTitle } from 'react-bootstrap';
 
-import type { ActionResult } from '@/lib/admin/actions';
+import ActionForm from '@/components/admin/ActionForm';
 import styles from '@/styles/admin/ActionDialog.module.scss';
 
-type Action = (form: FormData) => Promise<ActionResult>;
+/**
+ * Focus a dialog as it opens, unless one of its fields took focus first.
+ *
+ * For a dialog's `onEntered`, with the dialog's own `autoFocus` off: on, the
+ * dialog takes focus from the field an `autoFocus` prop gave it.
+ */
+export function focusDialog(dialog: HTMLElement): void {
+  if (!dialog.contains(document.activeElement)) dialog.focus();
+}
 
 /**
  * Ask for one write to cadre in a dialog, with a note for the audit log.
@@ -28,89 +26,39 @@ type Action = (form: FormData) => Promise<ActionResult>;
 export default function ActionDialog({
   title,
   subject,
-  submit,
-  danger = false,
   size,
-  notePlaceholder,
-  hidden = {},
-  action,
-  onDone,
   onCancel,
-  children,
-}: React.PropsWithChildren<{
+  ...form
+}: React.ComponentProps<typeof ActionForm> & {
   title: string;
   subject?: string;
-  submit: string;
-  danger?: boolean;
   size?: 'lg' | 'xl';
-  notePlaceholder: string;
-  hidden?: Record<string, string>;
-  action: Action;
-  onDone: (result: { secret?: string }) => void;
   onCancel: () => void;
-}>) {
-  const [refusal, setRefusal] = useState<string>();
-  const [pending, startTransition] = useTransition();
-
+}) {
+  const titleId = useId();
   return (
     <Modal
       show
       size={size}
       onHide={onCancel}
-      aria-labelledby="action-dialog-title"
+      aria-labelledby={titleId}
+      autoFocus={false}
+      onEntered={focusDialog}
+      className={styles.stacked}
+      backdropClassName={styles.stackedBackdrop}
     >
-      <form
-        onSubmit={(event) => {
-          // A form `action` resets its fields, which would lose them on a refusal.
-          event.preventDefault();
-          const form = new FormData(event.currentTarget);
-          startTransition(async () => {
-            const result = await action(form);
-            if (result?.ok) onDone(result);
-            else if (result) setRefusal(result.detail);
-          });
-        }}
-      >
-        {Object.entries(hidden).map(([name, value]) => (
-          <input key={name} type="hidden" name={name} value={value} />
-        ))}
-        <ModalHeader closeButton>
-          <ModalTitle id="action-dialog-title" className={styles.title}>
-            {title}
-          </ModalTitle>
-          {subject && <span className={styles.subject}>{subject}</span>}
-        </ModalHeader>
-        <ModalBody className={styles.body}>
-          {children}
-          <div>
-            <FormLabel htmlFor="action-note">
-              Note <span className={styles.optional}>optional</span>
-            </FormLabel>
-            <FormControl
-              id="action-note"
-              name="note"
-              placeholder={notePlaceholder}
-            />
-          </div>
-          {refusal && (
-            <Alert variant="danger" className="mb-0">
-              {refusal}
-            </Alert>
-          )}
-        </ModalBody>
-        <ModalFooter>
-          <Button variant="outline-secondary" onClick={onCancel}>
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            variant={danger ? 'danger' : 'primary'}
-            disabled={pending}
-          >
-            {submit}
-          </Button>
-        </ModalFooter>
-      </form>
+      <ModalHeader closeButton>
+        <ModalTitle id={titleId} className={styles.title}>
+          {title}
+        </ModalTitle>
+        {subject && <span className={styles.subject}>{subject}</span>}
+      </ModalHeader>
+      <ActionForm
+        {...form}
+        onCancel={onCancel}
+        bodyClassName={`modal-body ${styles.body}`}
+        footerClassName="modal-footer"
+      />
     </Modal>
   );
 }

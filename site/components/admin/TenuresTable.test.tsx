@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import TenuresTable from '@/components/admin/TenuresTable';
 import type {
+  PersonDetail,
   PositionDetail,
   TenureRead,
   TerritoryDetail,
@@ -58,6 +59,7 @@ describe('TenuresTable', () => {
         ]}
         positions={new Map([[1, chancellor]])}
         territories={new Map([[190, germany]])}
+        tenureHref={(id) => `?tenure=${id}`}
       />,
     );
     const [ended, current, term, unresolved] = screen
@@ -79,5 +81,41 @@ describe('TenuresTable', () => {
     expect(term).toHaveTextContent('2015-03-23 term');
     expect(unresolved).toHaveTextContent('wikidata/Q4970706');
     expect(unresolved).toHaveTextContent('unknown');
+  });
+
+  it('names the holder on a position, with the sources and a link to the tenure', () => {
+    const merkel = { id: 88, label: 'Angela Merkel' } as PersonDetail;
+    const record = (namespace: string, key: string) => ({
+      namespace,
+      key,
+      created_at: STAMP,
+      updated_at: STAMP,
+    });
+    render(
+      <TenuresTable
+        tenures={[
+          tenure(7, {
+            records: [
+              record('ep', '7'),
+              record('mysociety-ep', 'tenure-b9f3c1'),
+              record('wd-tenures', 'Q567-2005'),
+            ],
+          }),
+        ]}
+        persons={new Map([[88, merkel]])}
+        tenureHref={(id) => `?tenure=${id}`}
+      />,
+    );
+    const row = screen.getAllByRole('row')[1];
+    expect(
+      within(row).getByRole('link', { name: 'Angela Merkel' }),
+    ).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^\/admin\/people\/88\/?$/),
+    );
+    expect(row).toHaveTextContent('mysociety-ep, wd-tenures');
+    expect(
+      within(row).getByRole('link', { name: 'Open tenure 7' }),
+    ).toHaveAttribute('href', '?tenure=7');
   });
 });

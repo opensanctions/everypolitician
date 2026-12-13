@@ -1,11 +1,16 @@
+import Link from 'next/link';
+import { PencilSquare } from 'react-bootstrap-icons';
+
 import Code from '@/components/admin/Code';
 import DataTable from '@/components/admin/DataTable';
 import Id from '@/components/admin/Id';
 import PartialDate from '@/components/admin/PartialDate';
+import PersonLink from '@/components/admin/PersonLink';
 import PositionLink from '@/components/admin/PositionLink';
 import StatusText from '@/components/admin/StatusText';
 import TerritoryLink from '@/components/admin/TerritoryLink';
 import type {
+  PersonDetail,
   PositionDetail,
   TenureRead,
   TerritoryDetail,
@@ -39,54 +44,116 @@ function TenureDate({
   );
 }
 
+// One end of a tenure: its link when cadre resolves it and it was fetched, its id
+// when only resolved, else the record the tenure names it by.
+function End({
+  link,
+  resolved,
+  record,
+}: {
+  link: React.ReactNode;
+  resolved: number | null;
+  record: TenureRead['person'];
+}) {
+  if (link) return link;
+  if (resolved !== null) return <Id id={resolved} />;
+  return (
+    <Code>
+      {record.namespace}/{record.key}
+    </Code>
+  );
+}
+
+// The sources a tenure came from: the namespaces of its records, cadre's own aside.
+function sources(tenure: TenureRead): string {
+  const namespaces = new Set(tenure.records.map((r) => r.namespace));
+  namespaces.delete('ep');
+  return [...namespaces].join(', ');
+}
+
 /**
- * List one page of a person's tenures: the position held, where, and when.
+ * List one page of tenures: the other end of each, when, and where it came from.
  *
- * Start and end fall back to the term's, marked as such. A current tenure's
- * missing end reads "open". A position cadre does not resolve
- * shows as the record the tenure names it by.
+ * On a person, pass `positions` and `territories` to show what was held and where;
+ * on a position, pass `persons` to show who held it. Start and end fall back to the
+ * term's, marked as such, and a current tenure's missing end reads "open". An end
+ * cadre does not resolve shows as the record the tenure names it by. Each row links
+ * to the tenure's dialog through `tenureHref`.
  */
 export default function TenuresTable({
   tenures,
-  positions,
-  territories,
+  tenureHref,
+  ...ends
 }: {
   tenures: TenureRead[];
-  positions: Map<number, PositionDetail>;
-  territories: Map<number, TerritoryDetail>;
-}) {
+  tenureHref: (id: number) => string;
+} & (
+  | {
+      positions: Map<number, PositionDetail>;
+      territories: Map<number, TerritoryDetail>;
+    }
+  | { persons: Map<number, PersonDetail> }
+)) {
+  const holders = 'persons' in ends ? ends.persons : null;
   return (
     <DataTable>
       <thead>
         <tr>
-          <th>Position</th>
-          <th>Territory</th>
+          {holders ? (
+            <th>Person</th>
+          ) : (
+            <>
+              <th>Position</th>
+              <th>Territory</th>
+            </>
+          )}
           <th>Start</th>
           <th>End</th>
           <th>Status</th>
+          <th>Sources</th>
+          <th>
+            <span className="visually-hidden">Open</span>
+          </th>
         </tr>
       </thead>
       <tbody>
         {tenures.map((tenure) => {
+          const person =
+            holders && tenure.person_id !== null
+              ? holders.get(tenure.person_id)
+              : undefined;
           const position =
-            tenure.position_id === null
-              ? undefined
-              : positions.get(tenure.position_id);
-          const territory = position && territories.get(position.territory_id);
+            'positions' in ends && tenure.position_id !== null
+              ? ends.positions.get(tenure.position_id)
+              : undefined;
+          const territory =
+            'territories' in ends && position
+              ? ends.territories.get(position.territory_id)
+              : undefined;
           return (
             <tr key={tenure.id}>
-              <td>
-                {position ? (
-                  <PositionLink position={position} />
-                ) : tenure.position_id !== null ? (
-                  <Id id={tenure.position_id} />
-                ) : (
-                  <Code>
-                    {tenure.position.namespace}/{tenure.position.key}
-                  </Code>
-                )}
-              </td>
-              <td>{territory && <TerritoryLink territory={territory} />}</td>
+              {holders ? (
+                <td>
+                  <End
+                    link={person && <PersonLink person={person} />}
+                    resolved={tenure.person_id}
+                    record={tenure.person}
+                  />
+                </td>
+              ) : (
+                <>
+                  <td>
+                    <End
+                      link={position && <PositionLink position={position} />}
+                      resolved={tenure.position_id}
+                      record={tenure.position}
+                    />
+                  </td>
+                  <td>
+                    {territory && <TerritoryLink territory={territory} />}
+                  </td>
+                </>
+              )}
               <td>
                 <TenureDate own={tenure.start_date} term={tenure.term_start} />
               </td>
@@ -99,6 +166,19 @@ export default function TenuresTable({
               </td>
               <td>
                 <StatusText status={tenure.status} />
+              </td>
+              <td>
+                <Code>{sources(tenure)}</Code>
+              </td>
+              <td>
+                <Link
+                  href={tenureHref(tenure.id)}
+                  className={styles.open}
+                  aria-label={`Open tenure ${tenure.id}`}
+                  title="Open tenure"
+                >
+                  <PencilSquare aria-hidden="true" />
+                </Link>
               </td>
             </tr>
           );

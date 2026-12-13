@@ -11,8 +11,14 @@ import {
   type SearchValue,
 } from '@/lib/admin/view';
 import { cadreFetch } from '@/lib/cadre/client';
+import { CadreError } from '@/lib/cadre/errors';
 import { resourceLoader } from '@/lib/cadre/load';
-import type { PersonDetail, PersonRead, PersonStatus } from '@/lib/cadre/types';
+import type {
+  PersonDetail,
+  PersonHit,
+  PersonRead,
+  PersonStatus,
+} from '@/lib/cadre/types';
 
 export const PERSON_STATUSES: readonly PersonStatus[] = [
   'active',
@@ -73,3 +79,26 @@ export function listPersons(
 
 /** Load one person for their detail view, or say why they cannot be shown. */
 export const loadPerson = resourceLoader<PersonDetail>('/persons', 'person');
+
+/**
+ * Find persons by name or record key, best match first, for a picker.
+ *
+ * Every word must match a prefix in the person's index row. Text with nothing to
+ * search for, which cadre refuses, finds nothing.
+ */
+export async function searchPersons(
+  q: string,
+  limit = 20,
+): Promise<PersonHit[]> {
+  if (!q.trim()) return [];
+  try {
+    const page = await cadreFetch<{ results: PersonHit[] }>(
+      '/persons/_reconcile',
+      { method: 'POST', body: { names: [q], match: 'all', limit } },
+    );
+    return page.results;
+  } catch (error) {
+    if (error instanceof CadreError && error.status === 400) return [];
+    throw error;
+  }
+}

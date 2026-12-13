@@ -1,15 +1,9 @@
 'use client';
 
-import { useRef, useState } from 'react';
-
-import {
-  searchTerritoriesAction,
-  type TerritoryOption,
-} from '@/app/(admin)/admin/territories/actions';
+import { searchTerritoriesAction } from '@/app/(admin)/admin/territories/actions';
 import type { ActionResult } from '@/lib/admin/actions';
 import PickDialog from '@/components/admin/PickDialog';
-
-const DEBOUNCE_MS = 200;
+import { useSearch } from '@/components/admin/useSearch';
 
 /**
  * Pick a territory for a field, searching cadre's index as the user types.
@@ -32,29 +26,10 @@ export default function TerritoryPickDialog({
   onPick: (id: number | null) => Promise<ActionResult>;
   onClose: () => void;
 }) {
-  const [query, setQuery] = useState('');
-  const [found, setFound] = useState<{ q: string; hits: TerritoryOption[] }>();
-
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const latest = useRef('');
-
-  const search = (next: string) => {
-    setQuery(next);
-    const q = next.trim();
-    latest.current = q;
-    clearTimeout(timer.current);
-    if (!q) return;
-    timer.current = setTimeout(async () => {
-      const hits = await searchTerritoriesAction(q);
-      // An answer to an older query, arriving late, must not replace a newer one.
-      if (latest.current === q) setFound({ q, hits });
-    }, DEBOUNCE_MS);
-  };
-
+  const { query, setQuery, hits, searching } = useSearch(
+    searchTerritoriesAction,
+  );
   const q = query.trim();
-  // While a search runs, the previous answer stays on screen.
-  const shown = q ? (found?.hits ?? []) : [];
-  const searching = q !== '' && found?.q !== q;
   const empty = !q
     ? 'Start typing a name, code or record key.'
     : searching
@@ -65,8 +40,8 @@ export default function TerritoryPickDialog({
       title={title}
       searchLabel="Search territories"
       query={query}
-      onQuery={search}
-      options={shown.map((t) => ({
+      onQuery={setQuery}
+      options={hits.map((t) => ({
         key: String(t.id),
         code: t.code,
         label: t.label,

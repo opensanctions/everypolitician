@@ -1,6 +1,6 @@
 ---
 description: Architecture of the admin UI — a section of the everypolitician.org site under /admin, behind Google IAP, calling the API as the signed-in user — and the questions still open.
-date: 2026-12-12
+date: 2026-12-13
 tags: [ui, admin, nextjs, everypolitician, auth, iap, deployment]
 ---
 
@@ -56,16 +56,26 @@ Screens
   `jobs/data/regimes/`.
 - Positions (`/admin/positions`): any account that reads data searches and filters
   positions by type, alignment, status, territory and body, and opens one to see its
-  fields, its facts with their rank, source and author, and its records. Type "not
-  aligned" is the alignment queue. A data editor aligns a position to a type, or
-  clears it, and links it to another territory from the header; each is a dialog
-  that picks from a search and writes through the position's `ep` record.
+  fields, its facts with their rank, source and author, its holders and its
+  records. Type "not aligned" is the alignment queue. A data editor aligns a position
+  to a type, or clears it, and links it to another territory from the header; each
+  is a dialog that picks from a search and writes through the position's `ep`
+  record. A data editor adds a holder by picking a person, which creates a tenure
+  under an `admin` key, since clients never mint `ep` keys.
+- Tenures open in a dialog over the list they were listed in, a position's holders
+  or a person's tenures, linked from the list's URL. It shows the picked dates and
+  status, marked as picked, and the tenure's facts and records; a data editor adds,
+  retires and deprecates its facts there, which is how its dates change, and
+  deletes it.
+- Adding facts is one form wherever it appears, rows sharing a source, rank and
+  record, built for typing: Tab runs through the rows, leaving a filled last row
+  adds the next, and a row without a value is not sent.
 - People (`/admin/people`): any account that reads data searches persons by name,
   record key or a position they held, filters them by status and by a territory
   they held office in or below (reached from a territory's People tab), and opens one to see their status, dates, facts,
   tenures with the positions held and where, and records; admin also sees history. A
   restricted person's details are withheld from anyone but admin, who decides on
-  removals. Read-only.
+  removals. Read-only, but for the tenure dialog.
 - Territories (`/admin/territories`): any account that reads data searches the
   territories and filters them by level and by parent, the territories directly
   below. A territory's page shows its fields and tabs for its facts, children,
@@ -96,9 +106,9 @@ Deployment
 
 Scope
 
-- Which screens follow. Candidates are the remaining writes on a position (body,
-  facts), its remaining tabs (holders, successors, pages, exposure), a person's
-  exposure and similar people, and the position-page queue
+- Which screens follow. Candidates are the remaining writes on a position (body),
+  its remaining tabs (successors, pages, exposure), a tenure's exposure and
+  history, a person's exposure and similar people, and the position-page queue
   (`/position-pages?status=`).
 - Whether territories list "all below" a parent, and positions "and below" a
   territory, which needs a recursive scope on the lists.
