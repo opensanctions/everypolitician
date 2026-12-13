@@ -1,18 +1,5 @@
 @import './variables';
 
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: $sp-8;
-}
-
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: $sp-8;
-}
-
 .search {
   width: px-to-rem($search-width);
 }
@@ -22,18 +9,8 @@
   color: $fg-subtle;
 }
 
-.summary {
-  margin-left: auto;
-  color: $fg-muted;
-  font-variant-numeric: tabular-nums;
-}
-
 .off td {
   color: $fg-subtle;
-}
-
-.muted {
-  color: $fg-muted;
 }
 
 .actions {

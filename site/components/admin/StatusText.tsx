@@ -1,5 +1,4 @@
 import type { PersonStatus, Status, TenureStatus } from '@/lib/cadre/types';
-import styles from '@/styles/admin/StatusText.module.scss';
 
 // The healthy state of each kind of status: a territory, body or position that is
 // active, a person cadre processes, a tenure still held, an account that may sign in.
@@ -15,7 +14,7 @@ export default function StatusText({
   status: Status | PersonStatus | TenureStatus | 'enabled' | 'disabled';
 }) {
   return (
-    <span className={HEALTHY.has(status) ? styles.healthy : undefined}>
+    <span className={HEALTHY.has(status) ? 'text-body-secondary' : undefined}>
       {status}
     </span>
   );

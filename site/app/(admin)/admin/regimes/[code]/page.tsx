@@ -55,9 +55,9 @@ export default async function RegimePage({ params }: Props) {
     <>
       <Toolbar title={regime.label} meta={regime.code} />
       <RegimeHeader regime={regime} issuer={issuer} rules={rules} />
-      <div className={styles.body}>
+      <div className="d-flex flex-column flex-lg-row align-items-lg-start">
         <RuleToc rules={rules} />
-        <div className={styles.rules}>
+        <div className={`${styles.rules} d-flex flex-column gap-3 p-4`}>
           {rules.map((rule) => (
             <RulePanel
               key={rule.code}

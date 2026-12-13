@@ -13,10 +13,6 @@
   align-items: center;
 }
 
-.head {
-  @include secondary-text;
-}
-
 // Each row's fields sit in the grid, while the row itself handles their keys.
 .row {
   display: contents;

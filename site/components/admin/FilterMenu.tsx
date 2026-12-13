@@ -10,6 +10,7 @@ import {
 import { Plus } from 'react-bootstrap-icons';
 
 import styles from '@/styles/admin/FilterMenu.module.scss';
+import menu from '@/styles/admin/Menu.module.scss';
 
 /** One choice in a filter menu: the list as it is with that choice made. */
 export type FilterOption = {
@@ -38,17 +39,17 @@ export default function FilterMenu({
         <Plus aria-hidden="true" />
         {label}
       </DropdownToggle>
-      <DropdownMenu className={styles.menu}>
+      <DropdownMenu className={menu.menu}>
         {options.map((option) => (
           <DropdownItem
             key={option.href}
             as={Link}
             href={option.href}
             active={option.current}
-            className={styles.item}
+            className={menu.item}
           >
-            {option.code && <span className={styles.code}>{option.code}</span>}
-            <span className={styles.label}>{option.label}</span>
+            {option.code && <span className={menu.code}>{option.code}</span>}
+            <span className={menu.label}>{option.label}</span>
           </DropdownItem>
         ))}
       </DropdownMenu>

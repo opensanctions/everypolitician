@@ -26,11 +26,3 @@
     color: $accent;
   }
 }
-
-.count {
-  @include code-font($type-mono-sm-size);
-  padding: 0 $sp-6;
-  border-radius: $radius-pill;
-  background: $bg-inset;
-  color: $fg-muted;
-}

@@ -11,7 +11,6 @@ import StatusText from '@/components/admin/StatusText';
 import TerritoryName from '@/components/admin/TerritoryName';
 import { territoryHref } from '@/lib/admin/paths';
 import type { TerritoryDetail, TerritoryRead } from '@/lib/cadre/types';
-import styles from '@/styles/admin/TerritoriesTable.module.scss';
 
 /**
  * List one page of territories with their level, parent, population and status.
@@ -35,7 +34,7 @@ export default function TerritoriesTable({
           <th>Territory</th>
           <th>Level</th>
           <th>Parent</th>
-          <th className={styles.number}>Population</th>
+          <th className="text-end">Population</th>
           <th>Status</th>
           <th>Changed</th>
         </tr>
@@ -69,7 +68,7 @@ export default function TerritoriesTable({
                   </FilterLink>
                 )}
               </td>
-              <td className={styles.number}>
+              <td className="text-end">
                 <Num value={territory.population} />
               </td>
               <td>

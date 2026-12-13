@@ -6,7 +6,6 @@ import { PAGE_SIZE, offsetHref } from '@/lib/admin/view';
 import { listAccountNames } from '@/lib/cadre/accounts';
 import { CadreError } from '@/lib/cadre/errors';
 import { listHistory } from '@/lib/cadre/history';
-import styles from '@/styles/admin/DetailPage.module.scss';
 
 /**
  * Show one page of a resource's history as a detail view's tab.
@@ -36,7 +35,7 @@ export default async function HistoryTab({
     return <Notice>Reading history needs admin.</Notice>;
   }
   return (
-    <div className={styles.tab}>
+    <div className="d-flex flex-column gap-2">
       <HistoryLog events={page.results} accounts={accounts} />
       {page.total > PAGE_SIZE && (
         <Frame>

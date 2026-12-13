@@ -4,27 +4,3 @@
   border: 0;
   background: transparent;
 }
-
-.menu {
-  width: px-to-rem($menu-width);
-  max-width: calc(100vw - #{$sp-32}); // literal: stay inside a phone screen
-  box-shadow: $shadow-md;
-}
-
-.menu .item {
-  display: flex;
-  align-items: baseline;
-  gap: $sp-8;
-}
-
-.code {
-  @include code-font;
-  flex: none;
-  width: px-to-rem($menu-code-width);
-}
-
-.label {
-  flex: 1;
-  min-width: 0;
-  @include text-truncate;
-}

@@ -5,26 +5,3 @@
   min-height: px-to-rem($bar-height);
   border-bottom: $border-width solid $border;
 }
-
-.parent,
-.separator {
-  color: $fg-muted;
-}
-
-.title {
-  margin: 0;
-  font-size: $font-size-lg;
-  font-weight: $headings-font-weight;
-}
-
-.meta {
-  @include code-font;
-  color: $fg-subtle;
-}
-
-.actions {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: $sp-8;
-}

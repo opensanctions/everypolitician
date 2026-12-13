@@ -27,7 +27,6 @@ import {
   positionsHref,
   type PositionsView,
 } from '@/lib/cadre/positions';
-import styles from '@/styles/admin/ListPage.module.scss';
 
 export const metadata: Metadata = { title: 'Positions' };
 
@@ -71,23 +70,21 @@ export default async function PositionsPage({ searchParams }: Props) {
   return (
     <>
       <Toolbar title="Positions" meta={formatNumber(page.total)} />
-      <div className={styles.filters}>
-        <div className={styles.search}>
-          <ListSearch
-            label="Search positions"
-            placeholder="Search names, aliases and record keys"
-            path={POSITIONS_PATH}
-            q={view.q}
-            params={{
-              type: view.type,
-              aligned: view.aligned,
-              status: view.status,
-              territory: view.territory,
-              body: view.body,
-            }}
-          />
-        </div>
-        <div className={styles.chips}>
+      <div className="d-flex flex-wrap align-items-center gap-2 px-4 py-3">
+        <ListSearch
+          label="Search positions"
+          placeholder="Search names, aliases and record keys"
+          path={POSITIONS_PATH}
+          q={view.q}
+          params={{
+            type: view.type,
+            aligned: view.aligned,
+            status: view.status,
+            territory: view.territory,
+            body: view.body,
+          }}
+        />
+        <div className="d-flex flex-wrap align-items-center gap-2">
           {view.territory.map((id) => {
             const territory = labels.territories.get(id);
             return (
@@ -166,7 +163,7 @@ export default async function PositionsPage({ searchParams }: Props) {
           />
         </div>
       </div>
-      <div className={styles.list}>
+      <div className="px-4 pb-4">
         <Frame>
           <PositionsTable
             positions={page.results}

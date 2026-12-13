@@ -123,9 +123,9 @@ export default function FactsForm({
         </div>
       </div>
       <div className={styles.rows}>
-        <span className={styles.head}>Property</span>
-        <span className={styles.head}>Value</span>
-        <span className={styles.head}>Lang</span>
+        <span className="small text-body-secondary">Property</span>
+        <span className="small text-body-secondary">Value</span>
+        <span className="small text-body-secondary">Lang</span>
         <span />
         {rows.ids.map((row, i) => (
           <FactRow

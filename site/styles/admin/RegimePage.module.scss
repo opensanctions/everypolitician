@@ -1,20 +1,6 @@
 @import './variables';
 
-.body {
-  display: flex;
-  flex-direction: column;
-
-  @include media-breakpoint-up(lg) {
-    flex-direction: row;
-    align-items: flex-start;
-  }
-}
-
 .rules {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: $sp-12;
-  padding: $sp-16;
 }

@@ -1,5 +1,4 @@
 import { formatDay, formatStamp } from '@/lib/cadre/format';
-import styles from '@/styles/admin/Stamp.module.scss';
 
 /**
  * Show when something happened: the day, with the minute on hover.
@@ -9,7 +8,11 @@ import styles from '@/styles/admin/Stamp.module.scss';
  */
 export default function Stamp({ at }: { at: string }) {
   return (
-    <time className={styles.stamp} dateTime={at} title={formatStamp(at)}>
+    <time
+      className="font-monospace text-body-secondary"
+      dateTime={at}
+      title={formatStamp(at)}
+    >
       {formatDay(at)}
     </time>
   );

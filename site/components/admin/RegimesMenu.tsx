@@ -11,6 +11,7 @@ import {
 
 import type { Regime } from '@/lib/cadre/types';
 import navStyles from '@/styles/admin/NavLink.module.scss';
+import menu from '@/styles/admin/Menu.module.scss';
 import styles from '@/styles/admin/RegimesMenu.module.scss';
 
 const SECTION = '/admin/regimes/';
@@ -31,17 +32,17 @@ export default function RegimesMenu({ regimes }: { regimes: Regime[] }) {
       >
         Regimes
       </DropdownToggle>
-      <DropdownMenu className={styles.menu}>
+      <DropdownMenu className={menu.menu}>
         {regimes.map((regime) => (
           <DropdownItem
             key={regime.code}
             as={Link}
             href={`${SECTION}${encodeURIComponent(regime.code)}/`}
             active={regime.code === current}
-            className={styles.item}
+            className={menu.item}
           >
-            <span className={styles.code}>{regime.code}</span>
-            <span className={styles.label}>{regime.label}</span>
+            <span className={menu.code}>{regime.code}</span>
+            <span className={menu.label}>{regime.label}</span>
           </DropdownItem>
         ))}
       </DropdownMenu>

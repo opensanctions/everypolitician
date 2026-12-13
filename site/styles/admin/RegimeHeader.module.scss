@@ -1,26 +1,5 @@
 @import './variables';
 
-.header {
-  display: flex;
-  flex-direction: column;
-  gap: $sp-12;
-  padding: $sp-16;
-  border-bottom: $border-width solid $border;
-}
-
-.source {
-  @include code-font;
-  display: block;
-  @include text-truncate;
-}
-
-.summary {
+.prose {
   max-width: $prose-width;
-  margin: 0;
-}
-
-.scope {
-  max-width: $prose-width;
-  margin: 0;
-  @include secondary-text;
 }

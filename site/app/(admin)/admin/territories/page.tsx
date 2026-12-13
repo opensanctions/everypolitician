@@ -22,7 +22,6 @@ import {
   territoriesHref,
   type TerritoriesView,
 } from '@/lib/cadre/territories';
-import styles from '@/styles/admin/ListPage.module.scss';
 
 export const metadata: Metadata = { title: 'Territories' };
 
@@ -57,17 +56,15 @@ export default async function TerritoriesPage({ searchParams }: Props) {
   return (
     <>
       <Toolbar title="Territories" meta={formatNumber(page.total)} />
-      <div className={styles.filters}>
-        <div className={styles.search}>
-          <ListSearch
-            label="Search territories"
-            placeholder="Search names, aliases, codes and record keys"
-            path={TERRITORIES_PATH}
-            q={view.q}
-            params={{ level: view.level, parent: view.parent }}
-          />
-        </div>
-        <div className={styles.chips}>
+      <div className="d-flex flex-wrap align-items-center gap-2 px-4 py-3">
+        <ListSearch
+          label="Search territories"
+          placeholder="Search names, aliases, codes and record keys"
+          path={TERRITORIES_PATH}
+          q={view.q}
+          params={{ level: view.level, parent: view.parent }}
+        />
+        <div className="d-flex flex-wrap align-items-center gap-2">
           {view.parent.map((id) => {
             const parent = parents.get(id);
             return (
@@ -101,7 +98,7 @@ export default async function TerritoriesPage({ searchParams }: Props) {
           />
         </div>
       </div>
-      <div className={styles.list}>
+      <div className="px-4 pb-4">
         <Frame>
           <TerritoriesTable
             territories={page.results}

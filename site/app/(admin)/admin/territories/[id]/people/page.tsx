@@ -13,7 +13,6 @@ import {
 } from '@/lib/admin/view';
 import { listPersons, personsHref } from '@/lib/cadre/persons';
 import { loadTerritory } from '@/lib/cadre/territories';
-import styles from '@/styles/admin/DetailPage.module.scss';
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -31,8 +30,8 @@ export default async function TerritoryPeoplePage({
   const page = await listPersons({ territory: [territory.id], offset });
 
   return (
-    <div className={styles.tab}>
-      <div className={styles.strip}>
+    <div className="d-flex flex-column gap-2">
+      <div className="d-flex justify-content-end small">
         <Link href={personsHref({ territory: [territory.id] })}>
           Open in People
         </Link>

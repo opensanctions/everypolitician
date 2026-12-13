@@ -3,20 +3,3 @@
 .group td {
   border-top: $border-width solid $border-strong;
 }
-
-.property {
-  color: $fg-muted;
-}
-
-.deprecated {
-  text-decoration: line-through;
-  color: $fg-muted;
-}
-
-.verbatim {
-  @include secondary-text;
-}
-
-.derived {
-  color: $fg-muted;
-}

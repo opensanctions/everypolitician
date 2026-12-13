@@ -17,24 +17,11 @@
   }
 }
 
-.time {
-  flex: none;
-}
-
 .what {
   display: flex;
   flex-direction: column;
   gap: $sp-2;
   min-width: 0;
-}
-
-.action {
-  @include code-font;
-  color: $fg-muted;
-}
-
-.note {
-  color: $fg-muted;
 }
 
 .summary {

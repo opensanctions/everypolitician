@@ -19,7 +19,6 @@ import { countAll } from '@/lib/cadre/client';
 import { getTerritory } from '@/lib/cadre/labels';
 import { canEditPolicy, isAdmin } from '@/lib/cadre/roles';
 import { loadTerritory } from '@/lib/cadre/territories';
-import styles from '@/styles/admin/DetailPage.module.scss';
 
 type Props = React.PropsWithChildren<{ params: Promise<{ id: string }> }>;
 
@@ -78,14 +77,14 @@ export default async function TerritoryLayout({ params, children }: Props) {
         parent={PARENT}
         meta={`ep/${territory.id}`}
       >
-        <span className={styles.changed}>
+        <span className="small text-body-secondary">
           changed <Stamp at={territory.changed_at} />
         </span>
       </Toolbar>
-      <div className={styles.header}>
+      <div className="p-4">
         <Fields>
           <Field label="Code">
-            <span className={styles.editable}>
+            <span className="d-inline-flex align-items-center gap-1">
               {territory.code ? (
                 <Code>{territory.code}</Code>
               ) : (
@@ -98,13 +97,13 @@ export default async function TerritoryLayout({ params, children }: Props) {
             label="Level"
             sub={territory.is_country ? 'country' : undefined}
           >
-            <span className={styles.editable}>
+            <span className="d-inline-flex align-items-center gap-1">
               <Code>{territory.level}</Code>
               {attributes('level')}
             </span>
           </Field>
           <Field label="Parent">
-            <span className={styles.editable}>
+            <span className="d-inline-flex align-items-center gap-1">
               {parent ? (
                 <TerritoryLink territory={parent} />
               ) : (
@@ -122,7 +121,7 @@ export default async function TerritoryLayout({ params, children }: Props) {
             <Num value={territory.population} />
           </Field>
           <Field label="Status">
-            <span className={styles.editable}>
+            <span className="d-inline-flex align-items-center gap-1">
               <StatusText status={territory.status} />
               {attributes('status')}
             </span>
@@ -149,7 +148,7 @@ export default async function TerritoryLayout({ params, children }: Props) {
             : [{ label: 'History', href: `${base}history/`, count: history }]),
         ]}
       />
-      <div className={styles.body}>{children}</div>
+      <div className="pt-3 px-4 pb-4">{children}</div>
     </>
   );
 }

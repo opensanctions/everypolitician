@@ -15,7 +15,7 @@ export function Field({
     <div className={styles.field}>
       <dt>{label}</dt>
       <dd>{children}</dd>
-      {sub && <dd className={styles.sub}>{sub}</dd>}
+      {sub && <dd className="small text-body-secondary">{sub}</dd>}
     </div>
   );
 }

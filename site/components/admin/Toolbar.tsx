@@ -22,17 +22,23 @@ export default function Toolbar({
     <div className={styles.toolbar}>
       {parent && (
         <>
-          <Link href={parent.href} className={styles.parent}>
+          <Link href={parent.href} className="link-secondary">
             {parent.label}
           </Link>
-          <span className={styles.separator} aria-hidden="true">
+          <span className="text-body-secondary" aria-hidden="true">
             /
           </span>
         </>
       )}
-      <h1 className={styles.title}>{title}</h1>
-      {meta && <span className={styles.meta}>{meta}</span>}
-      {children && <div className={styles.actions}>{children}</div>}
+      <h1 className="h3 m-0">{title}</h1>
+      {meta && (
+        <span className="font-monospace text-body-tertiary">{meta}</span>
+      )}
+      {children && (
+        <div className="ms-auto d-flex align-items-center gap-2">
+          {children}
+        </div>
+      )}
     </div>
   );
 }

@@ -15,7 +15,6 @@ import type {
   TenureRead,
   TerritoryDetail,
 } from '@/lib/cadre/types';
-import styles from '@/styles/admin/TenuresTable.module.scss';
 
 // Most sources give only the term an office-holder served in; its date stands in
 // for the tenure's own, marked so a reader can tell the two apart.
@@ -35,7 +34,7 @@ function TenureDate({
     <>
       <PartialDate value={term} />{' '}
       <span
-        className={styles.term}
+        className="small text-body-secondary"
         title="The term's date: the tenure gives none of its own"
       >
         term
@@ -173,7 +172,7 @@ export default function TenuresTable({
               <td>
                 <Link
                   href={tenureHref(tenure.id)}
-                  className={styles.open}
+                  className="link-secondary"
                   aria-label={`Open tenure ${tenure.id}`}
                   title="Open tenure"
                 >

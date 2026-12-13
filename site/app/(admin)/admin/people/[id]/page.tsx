@@ -8,7 +8,6 @@ import {
 } from '@/lib/cadre/facts';
 import { loadPerson } from '@/lib/cadre/persons';
 import { canEditData, isAdmin } from '@/lib/cadre/roles';
-import styles from '@/styles/admin/DetailPage.module.scss';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -33,8 +32,8 @@ export default async function PersonFactsPage({ params }: Props) {
     listLanguages(),
   ]);
   return (
-    <div className={styles.tab}>
-      <div className={styles.strip}>
+    <div className="d-flex flex-column gap-2">
+      <div className="d-flex justify-content-end small">
         <FactsAdd
           resource="person"
           subject={item.label ?? `Person #${item.id}`}

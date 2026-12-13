@@ -101,8 +101,8 @@ export default function AccountsTable({
   const disabled = accounts.filter((a) => a.disabled).length;
 
   return (
-    <div className={styles.list}>
-      <div className={styles.filters}>
+    <div className="d-flex flex-column gap-2">
+      <div className="d-flex flex-wrap align-items-center gap-2">
         <FormControl
           size="sm"
           type="search"
@@ -131,7 +131,7 @@ export default function AccountsTable({
         >
           Show disabled
         </Link>
-        <span className={styles.summary}>
+        <span className="ms-auto text-body-secondary">
           {users} users · {jobs} jobs · {disabled} disabled
         </span>
       </div>
@@ -159,14 +159,14 @@ export default function AccountsTable({
                   {a.kind === 'job' ? <Code>{a.name}</Code> : a.name}{' '}
                   <Id id={a.id} />
                 </td>
-                <td className={styles.muted}>{a.kind}</td>
+                <td className="text-body-secondary">{a.kind}</td>
                 <td>
                   {a.email ? <Code>{a.email}</Code> : <Missing>none</Missing>}
                 </td>
                 <td>
                   <Code>{a.roles.join(', ')}</Code>
                 </td>
-                <td className={styles.muted}>
+                <td className="text-body-secondary">
                   {a.kind === 'user' ? 'Google IAP' : 'secret'}
                 </td>
                 <td>
@@ -239,7 +239,7 @@ export default function AccountsTable({
           onCancel={close}
         >
           <RoleFields checked={dialog.account.roles} />
-          <p className="mb-0 text-muted">
+          <p className="mb-0 text-body-secondary">
             Roles take effect on the account’s next request. A change that would
             leave no enabled admin is refused.
           </p>

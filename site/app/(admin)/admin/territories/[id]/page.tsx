@@ -8,7 +8,6 @@ import {
 } from '@/lib/cadre/facts';
 import { loadTerritory } from '@/lib/cadre/territories';
 import { canEditPolicy } from '@/lib/cadre/roles';
-import styles from '@/styles/admin/DetailPage.module.scss';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -29,8 +28,8 @@ export default async function TerritoryFactsPage({ params }: Props) {
     listLanguages(),
   ]);
   return (
-    <div className={styles.tab}>
-      <div className={styles.strip}>
+    <div className="d-flex flex-column gap-2">
+      <div className="d-flex justify-content-end small">
         <FactsAdd
           resource="territory"
           subject={item.label}

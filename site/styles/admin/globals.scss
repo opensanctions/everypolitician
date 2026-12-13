@@ -34,6 +34,15 @@ kbd,
   background-color: $bg-inset;
 }
 
+// A card's header names it at the subheading size, with any code beside the name.
+.card-header {
+  @include subheading;
+  display: flex;
+  align-items: center;
+  gap: $sp-8;
+  min-height: px-to-rem($panel-header);
+}
+
 .table {
   font-variant-numeric: tabular-nums;
 }

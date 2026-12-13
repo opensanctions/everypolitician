@@ -18,7 +18,6 @@ import { labelsFor } from '@/lib/cadre/labels';
 import { loadPosition } from '@/lib/cadre/positions';
 import { canEditData } from '@/lib/cadre/roles';
 import { listTenures, loadTenureView } from '@/lib/cadre/tenures';
-import styles from '@/styles/admin/DetailPage.module.scss';
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -47,9 +46,9 @@ export default async function PositionHoldersPage({
   const at = offset || undefined;
 
   return (
-    <div className={styles.tab}>
+    <div className="d-flex flex-column gap-2">
       {canEditData(me) && (
-        <div className={styles.strip}>
+        <div className="d-flex justify-content-end small">
           <HolderAdd positionId={position.id} />
         </div>
       )}

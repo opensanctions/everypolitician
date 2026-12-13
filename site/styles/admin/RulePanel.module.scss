@@ -1,12 +1,7 @@
 @import './variables';
 
 .panel {
-  @include panel;
   scroll-margin-top: $sp-16;
-}
-
-.header {
-  @include panel-header;
 }
 
 .text {
@@ -14,38 +9,4 @@
   flex-direction: column;
   gap: $sp-2;
   max-width: $prose-width;
-  padding: $sp-12 $sp-12 0;
-}
-
-.quote {
-  margin: 0;
-  color: $fg-muted;
-}
-
-.citation {
-  @include secondary-text;
-}
-
-.fields {
-  padding: $sp-12;
-}
-
-.types {
-  margin: 0;
-  border-top: $border-width solid $border;
-
-  td {
-    vertical-align: top;
-  }
-}
-
-.note {
-  color: $fg-muted;
-}
-
-.empty {
-  margin: 0;
-  padding: $sp-8 $sp-12;
-  border-top: $border-width solid $border;
-  color: $fg-muted;
 }

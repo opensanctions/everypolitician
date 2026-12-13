@@ -24,10 +24,6 @@
   font-weight: $weight-strong;
 }
 
-.count {
-  color: $fg-subtle;
-}
-
 .link {
   @include code-font($type-mono-sm-size);
   @include text-truncate;

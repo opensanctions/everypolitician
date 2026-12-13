@@ -23,7 +23,6 @@ import {
   personsHref,
   type PersonsView,
 } from '@/lib/cadre/persons';
-import styles from '@/styles/admin/ListPage.module.scss';
 
 export const metadata: Metadata = { title: 'People' };
 
@@ -58,17 +57,15 @@ export default async function PeoplePage({ searchParams }: Props) {
   return (
     <>
       <Toolbar title="People" meta={formatNumber(page.total)} />
-      <div className={styles.filters}>
-        <div className={styles.search}>
-          <ListSearch
-            label="Search people"
-            placeholder="Search names, aliases and record keys"
-            path={PERSONS_PATH}
-            q={view.q}
-            params={{ status: view.status, territory: view.territory }}
-          />
-        </div>
-        <div className={styles.chips}>
+      <div className="d-flex flex-wrap align-items-center gap-2 px-4 py-3">
+        <ListSearch
+          label="Search people"
+          placeholder="Search names, aliases and record keys"
+          path={PERSONS_PATH}
+          q={view.q}
+          params={{ status: view.status, territory: view.territory }}
+        />
+        <div className="d-flex flex-wrap align-items-center gap-2">
           {view.territory.map((id) => {
             const territory = territories.get(id);
             return (
@@ -108,7 +105,7 @@ export default async function PeoplePage({ searchParams }: Props) {
           />
         </div>
       </div>
-      <div className={styles.list}>
+      <div className="px-4 pb-4">
         <Frame>
           <PersonsTable persons={page.results} />
           {page.results.length === 0 && (

@@ -20,7 +20,6 @@ import { countAll } from '@/lib/cadre/client';
 import { getBody, getTerritory, listPositionTypes } from '@/lib/cadre/labels';
 import { loadPosition, positionsHref } from '@/lib/cadre/positions';
 import { canEditData, isAdmin } from '@/lib/cadre/roles';
-import styles from '@/styles/admin/DetailPage.module.scss';
 
 type Props = React.PropsWithChildren<{ params: Promise<{ id: string }> }>;
 
@@ -66,17 +65,17 @@ export default async function PositionLayout({ params, children }: Props) {
         parent={PARENT}
         meta={`ep/${position.id}`}
       >
-        <span className={styles.changed}>
+        <span className="small text-body-secondary">
           changed <Stamp at={position.changed_at} />
         </span>
       </Toolbar>
-      <div className={styles.header}>
+      <div className="p-4">
         <Fields>
           <Field
             label="Type"
             sub={types.find((t) => t.code === typeCode)?.label}
           >
-            <span className={styles.editable}>
+            <span className="d-inline-flex align-items-center gap-1">
               {typeCode === null ? (
                 <Link href={positionsHref({ aligned: 'false' })}>
                   <PositionTypeName code={null} />
@@ -96,7 +95,7 @@ export default async function PositionLayout({ params, children }: Props) {
             </span>
           </Field>
           <Field label="Territory" sub={territory.level}>
-            <span className={styles.editable}>
+            <span className="d-inline-flex align-items-center gap-1">
               <TerritoryLink territory={territory} />
               {editable && (
                 <PositionTerritoryEdit
@@ -140,7 +139,7 @@ export default async function PositionLayout({ params, children }: Props) {
             : [{ label: 'History', href: `${base}history/`, count: history }]),
         ]}
       />
-      <div className={styles.body}>{children}</div>
+      <div className="pt-3 px-4 pb-4">{children}</div>
     </>
   );
 }

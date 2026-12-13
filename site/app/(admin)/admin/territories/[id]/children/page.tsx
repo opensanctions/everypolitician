@@ -16,7 +16,6 @@ import {
   loadTerritory,
   territoriesHref,
 } from '@/lib/cadre/territories';
-import styles from '@/styles/admin/DetailPage.module.scss';
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -34,8 +33,8 @@ export default async function TerritoryChildrenPage({
   const page = await listTerritories({ parent: [territory.id], offset });
 
   return (
-    <div className={styles.tab}>
-      <div className={styles.strip}>
+    <div className="d-flex flex-column gap-2">
+      <div className="d-flex justify-content-end small">
         <Link href={territoriesHref({ parent: [territory.id] })}>
           Open in list
         </Link>

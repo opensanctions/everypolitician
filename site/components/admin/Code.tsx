@@ -1,5 +1,3 @@
-import styles from '@/styles/admin/Code.module.scss';
-
 /**
  * Show an identifier: a code, key, level or email in the code font, never wrapping.
  *
@@ -10,7 +8,7 @@ export default function Code({
   children,
 }: React.PropsWithChildren<{ title?: string }>) {
   return (
-    <span className={styles.code} title={title}>
+    <span className="font-monospace" title={title}>
       {children}
     </span>
   );

@@ -14,7 +14,6 @@ import { getMe } from '@/lib/cadre/accounts';
 import { countAll } from '@/lib/cadre/client';
 import { loadPerson } from '@/lib/cadre/persons';
 import { isAdmin } from '@/lib/cadre/roles';
-import styles from '@/styles/admin/DetailPage.module.scss';
 
 type Props = React.PropsWithChildren<{ params: Promise<{ id: string }> }>;
 
@@ -59,11 +58,11 @@ export default async function PersonLayout({ params, children }: Props) {
         parent={PARENT}
         meta={`ep/${person.id}`}
       >
-        <span className={styles.changed}>
+        <span className="small text-body-secondary">
           changed <Stamp at={person.changed_at} />
         </span>
       </Toolbar>
-      <div className={styles.header}>
+      <div className="p-4">
         <Fields>
           <Field label="Status">
             <StatusText status={person.status} />
@@ -101,7 +100,7 @@ export default async function PersonLayout({ params, children }: Props) {
             : [{ label: 'History', href: `${base}history/`, count: history }]),
         ]}
       />
-      <div className={styles.body}>{children}</div>
+      <div className="pt-3 px-4 pb-4">{children}</div>
     </>
   );
 }

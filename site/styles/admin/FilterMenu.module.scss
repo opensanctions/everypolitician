@@ -9,8 +9,7 @@
   border: $border-width dashed $border-strong;
   border-radius: $radius-pill;
   background: $bg;
-  font-size: $font-size-sm;
-  color: $fg-muted;
+  @include secondary-text;
 
   &:hover {
     background: $bg-muted;
@@ -20,31 +19,4 @@
   &::after {
     display: none;
   }
-}
-
-.menu {
-  width: px-to-rem($menu-width);
-  max-width: calc(100vw - #{$sp-32}); // literal: stay inside a phone screen
-  max-height: px-to-rem($menu-max-height);
-  overflow-y: auto;
-  box-shadow: $shadow-md;
-}
-
-.menu .item {
-  display: flex;
-  align-items: baseline;
-  gap: $sp-8;
-}
-
-.code {
-  @include code-font;
-  flex: none;
-  width: px-to-rem($menu-code-width);
-  @include text-truncate;
-}
-
-.label {
-  flex: 1;
-  min-width: 0;
-  @include text-truncate;
 }

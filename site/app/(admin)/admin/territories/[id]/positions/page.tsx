@@ -14,7 +14,6 @@ import {
 import { labelsFor, positionTypeLabels } from '@/lib/cadre/labels';
 import { listPositions, positionsHref } from '@/lib/cadre/positions';
 import { loadTerritory } from '@/lib/cadre/territories';
-import styles from '@/styles/admin/DetailPage.module.scss';
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -40,8 +39,8 @@ export default async function TerritoryPositionsPage({
   });
 
   return (
-    <div className={styles.tab}>
-      <div className={styles.strip}>
+    <div className="d-flex flex-column gap-2">
+      <div className="d-flex justify-content-end small">
         <Link href={positionsHref({ ...view, offset: 0 })}>
           Open in Positions
         </Link>

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Table } from 'react-bootstrap';
+import { Card, CardBody, CardHeader, Table } from 'react-bootstrap';
 
 import Code from '@/components/admin/Code';
 import { Field, Fields } from '@/components/admin/Fields';
@@ -25,18 +25,19 @@ export default function RulePanel({
   typeLabels: Map<string, string>;
 }) {
   return (
-    <section
+    <Card
+      as="section"
       id={rule.code}
       className={styles.panel}
       aria-labelledby={`${rule.code}-title`}
     >
-      <h3 id={`${rule.code}-title`} className={styles.header}>
+      <CardHeader as="h3" id={`${rule.code}-title`}>
         <Code>{rule.code}</Code>
         {rule.label}
-      </h3>
-      <div className={styles.text}>
+      </CardHeader>
+      <CardBody className={`${styles.text} pb-0`}>
         {sameAs ? (
-          <p className={styles.quote}>
+          <p className="m-0 text-body-secondary">
             Same text as{' '}
             <a href={`#${sameAs}`}>
               <Code>{sameAs}</Code>
@@ -44,13 +45,15 @@ export default function RulePanel({
             .
           </p>
         ) : (
-          rule.quote && <p className={styles.quote}>“{rule.quote}”</p>
+          rule.quote && (
+            <p className="m-0 text-body-secondary">“{rule.quote}”</p>
+          )
         )}
         {rule.citation && (
-          <span className={styles.citation}>{rule.citation}</span>
+          <span className="small text-body-secondary">{rule.citation}</span>
         )}
-      </div>
-      <div className={styles.fields}>
+      </CardBody>
+      <CardBody>
         <Fields>
           <Field label="Levels">
             <Code title={rule.levels.join(', ')}>
@@ -68,9 +71,9 @@ export default function RulePanel({
           </Field>
           <Field label="Retention">{formatSpan(rule.max_retention)}</Field>
         </Fields>
-      </div>
+      </CardBody>
       {rule.position_types.length > 0 ? (
-        <Table size="sm" responsive className={styles.types}>
+        <Table size="sm" responsive className="m-0 border-top">
           <thead>
             <tr>
               <th>Position type</th>
@@ -78,7 +81,7 @@ export default function RulePanel({
               <th>Note</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="align-top">
             {rule.position_types.map((link) => (
               <tr key={link.type}>
                 <td>
@@ -87,14 +90,16 @@ export default function RulePanel({
                   </Link>
                 </td>
                 <td>{typeLabels.get(link.type)}</td>
-                <td className={styles.note}>{link.note}</td>
+                <td className="text-body-secondary">{link.note}</td>
               </tr>
             ))}
           </tbody>
         </Table>
       ) : (
-        <p className={styles.empty}>No position types linked.</p>
+        <p className="m-0 py-2 px-3 border-top text-body-secondary">
+          No position types linked.
+        </p>
       )}
-    </section>
+    </Card>
   );
 }

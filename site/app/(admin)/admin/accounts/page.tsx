@@ -9,7 +9,6 @@ import Toolbar from '@/components/admin/Toolbar';
 import { among, text } from '@/lib/admin/view';
 import { getMe, listAccounts } from '@/lib/cadre/accounts';
 import { ADMIN } from '@/lib/cadre/roles';
-import styles from '@/styles/admin/AccountsPage.module.scss';
 
 export const metadata: Metadata = { title: 'Accounts' };
 
@@ -33,9 +32,11 @@ export default async function AccountsPage({ searchParams }: Props) {
     return (
       <>
         <Toolbar title="Accounts" />
-        <div className={styles.page}>
+        <div className="d-flex flex-column gap-5 p-4">
           <SignedInPanel me={me} />
-          <p className="mb-0 text-muted">Only admin manages accounts.</p>
+          <p className="mb-0 text-body-secondary">
+            Only admin manages accounts.
+          </p>
         </div>
       </>
     );
@@ -47,7 +48,7 @@ export default async function AccountsPage({ searchParams }: Props) {
       <Toolbar title="Accounts" meta={String(accounts.length)}>
         <NewJobButton />
       </Toolbar>
-      <div className={styles.page}>
+      <div className="d-flex flex-column gap-5 p-4">
         <SignedInPanel me={me} />
         <AccountsTable key={view.q} accounts={accounts} view={view} />
       </div>

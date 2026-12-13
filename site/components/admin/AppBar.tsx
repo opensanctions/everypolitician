@@ -26,7 +26,7 @@ export default function AppBar({
         />
         EveryPolitician Cadre
       </Link>
-      <nav className={styles.nav} aria-label="Main">
+      <nav className="d-flex align-items-center gap-1" aria-label="Main">
         {me && canRead(me) && (
           <>
             <NavLink href="/admin/people/">People</NavLink>
@@ -39,7 +39,7 @@ export default function AppBar({
           <NavLink href="/admin/accounts/">Accounts</NavLink>
         )}
       </nav>
-      <div className={styles.end}>
+      <div className="ms-auto d-flex align-items-center gap-2">
         {me && (
           <Link
             href="/admin/accounts/"

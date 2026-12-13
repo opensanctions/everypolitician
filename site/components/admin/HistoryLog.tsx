@@ -23,7 +23,7 @@ export default function HistoryLog({
     <ul className={styles.log}>
       {events.map((event) => (
         <li key={event.id} className={styles.event}>
-          <span className={styles.time}>
+          <span className="flex-shrink-0">
             <Stamp at={event.created_at} />
           </span>
           <div className={styles.what}>
@@ -32,9 +32,13 @@ export default function HistoryLog({
                 id={event.account_id}
                 name={accounts[event.account_id]}
               />{' '}
-              <span className={styles.action}>{event.action}</span>
+              <span className="font-monospace text-body-secondary">
+                {event.action}
+              </span>
             </span>
-            {event.note && <span className={styles.note}>{event.note}</span>}
+            {event.note && (
+              <span className="text-body-secondary">{event.note}</span>
+            )}
             {event.body !== null && (
               <details>
                 <summary className={styles.summary}>Show request</summary>

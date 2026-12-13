@@ -22,7 +22,7 @@ export default function RegimeHeader({
   );
   const issuerCode = issuer.code ?? `#${issuer.id}`;
   return (
-    <div className={styles.header}>
+    <div className="d-flex flex-column gap-3 p-4 border-bottom">
       <Fields>
         <Field label="Code">
           <Code>{regime.code}</Code>
@@ -32,7 +32,10 @@ export default function RegimeHeader({
         </Field>
         <Field label="Source">
           {regime.source_url ? (
-            <ExternalLink href={regime.source_url} className={styles.source} />
+            <ExternalLink
+              href={regime.source_url}
+              className="font-monospace d-block text-truncate"
+            />
           ) : (
             <Missing>none</Missing>
           )}
@@ -44,8 +47,10 @@ export default function RegimeHeader({
           <Num value={types.size} />
         </Field>
       </Fields>
-      {regime.summary && <p className={styles.summary}>{regime.summary}</p>}
-      <p className={styles.scope}>
+      {regime.summary && (
+        <p className={`${styles.prose} m-0`}>{regime.summary}</p>
+      )}
+      <p className={`${styles.prose} m-0 small text-body-secondary`}>
         Scope is read against the issuer <Code>{issuerCode}</Code>:{' '}
         <Code>domestic</Code> the issuer and the territories within it,{' '}
         <Code>foreign</Code> any other territory, <Code>io</Code> international

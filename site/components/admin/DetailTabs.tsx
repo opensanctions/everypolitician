@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Badge } from 'react-bootstrap';
 
 import { formatNumber } from '@/lib/cadre/format';
 import styles from '@/styles/admin/DetailTabs.module.scss';
@@ -30,7 +31,9 @@ export default function DetailTabs({ tabs }: { tabs: DetailTab[] }) {
           >
             {tab.label}
             {tab.count !== undefined && (
-              <span className={styles.count}>{formatNumber(tab.count)}</span>
+              <Badge bg="body-secondary" className="font-monospace">
+                {formatNumber(tab.count)}
+              </Badge>
             )}
           </Link>
         );

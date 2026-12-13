@@ -13,7 +13,6 @@ import Code from '@/components/admin/Code';
 import AccountName from '@/components/admin/AccountName';
 import type { FactResource } from '@/lib/cadre/facts';
 import type { FactRead } from '@/lib/cadre/types';
-import styles from '@/styles/admin/FactRemove.module.scss';
 
 type How = 'retire' | 'deprecate';
 
@@ -51,7 +50,7 @@ export default function FactRemove({
       <Button
         variant="link"
         size="sm"
-        className={styles.button}
+        className="p-0 text-body-secondary"
         aria-label={`${title}: ${fact.value}`}
         title={deprecated ? title : 'Retire or deprecate'}
         onClick={() => setOpen(true)}
@@ -83,12 +82,12 @@ export default function FactRemove({
           onDone={() => setOpen(false)}
           onCancel={() => setOpen(false)}
         >
-          <div className={styles.claim}>
+          <div className="py-2 px-3 bg-body-tertiary rounded">
             <div>
               <Code>{property}</Code> <strong>{fact.value}</strong>{' '}
               {fact.lang && <Code>{fact.lang}</Code>}
             </div>
-            <div className={styles.support}>
+            <div className="small text-body-secondary">
               by <AccountName id={fact.author} name={author} /> · {fact.rank}
             </div>
           </div>
@@ -109,7 +108,7 @@ export default function FactRemove({
                 label={
                   <>
                     <strong>Retire</strong>
-                    <div className={styles.support}>
+                    <div className="small text-body-secondary">
                       No longer stated. Leaves picking and the export.
                       {!mine &&
                         ' If a job wrote it, the job writes it again on its next run while its source has it.'}
@@ -126,7 +125,7 @@ export default function FactRemove({
                 label={
                   <>
                     <strong>Deprecate</strong>
-                    <div className={styles.support}>
+                    <div className="small text-body-secondary">
                       Known to be false. Kept with rank deprecated, so no import
                       brings it back.
                       {!mine &&

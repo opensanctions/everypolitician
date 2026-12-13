@@ -41,21 +41,31 @@ function FactRow({
       : null;
   return (
     <tr className={first ? styles.group : undefined}>
-      <td className={styles.property}>{first && <Code>{property}</Code>}</td>
-      <td className={deprecated ? styles.deprecated : undefined}>
+      <td className="text-body-secondary">
+        {first && <Code>{property}</Code>}
+      </td>
+      <td
+        className={
+          deprecated
+            ? 'text-decoration-line-through text-body-secondary'
+            : undefined
+        }
+      >
         <FactValue
           value={fact.value}
           type={values.types[property]}
           territories={values.territories}
         />
         {verbatim && (
-          <div className={styles.verbatim}>
+          <div className="small text-body-secondary">
             {fact.rank === 'derived' ? 'derived from' : 'verbatim'}: {verbatim}
           </div>
         )}
       </td>
       <td>{fact.lang && <Code>{fact.lang}</Code>}</td>
-      <td className={fact.rank === 'derived' ? styles.derived : undefined}>
+      <td
+        className={fact.rank === 'derived' ? 'text-body-secondary' : undefined}
+      >
         {fact.rank}
       </td>
       <td>
