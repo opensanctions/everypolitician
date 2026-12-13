@@ -10,8 +10,8 @@ A job is any program that writes to the API: a crawler, an LLM loop, a one-off s
 with a human in it. Jobs hold the rules of their own task and none of the integrity
 rules, which live in the API (see the principle in `spec.md`). The examples below are
 real programs that exist today, grouped by what they do. Several are zavod crawlers;
-how they reach the API is open in `spec.md`. Three jobs are built, in `jobs/`:
-`territory_base`, `regime_data` and `mysociety_ep`; each module's docstring
+how they reach the API is open in `spec.md`. Four jobs are built, in `jobs/`:
+`territory_base`, `regime_data`, `mysociety_ep` and `mysociety_ep_qids`; each module's docstring
 says what it writes and how it runs.
 
 ## Jobs that bring facts in

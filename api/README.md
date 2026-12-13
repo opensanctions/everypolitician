@@ -68,8 +68,9 @@ that zavod reads as the OpenSanctions `everypolitician` dataset.
 
 Early and moving fast. All of the above is built, the export and the audit log
 included, and so is sign-in through IAP; split and the admin UI are not. Jobs: `territory_base`
-(rigour's territory set), `regime_data` (the YAML in `../jobs/data/`) and `mysociety_ep`
-(EveryPolitician's legislators).
+(rigour's territory set), `regime_data` (the YAML in `../jobs/data/`) `mysociety_ep`
+(EveryPolitician's legislators) and `mysociety_ep_qids` (their Wikidata QIDs from
+OpenSanctions).
 
 ## Running it
 

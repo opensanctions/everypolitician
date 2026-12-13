@@ -129,9 +129,6 @@ Territories
   (foreign PEPs always get enhanced measures, domestic and international organisation
   PEPs only in higher-risk relationships), and what scope `any` becomes once that is
   decided.
-- "Position types may have a territory or inherit that of their body": is this a
-  position whose territory falls back to its body's, which would make
-  `position.territory_id` optional, or a territory on the position type?
 
 Dates
 

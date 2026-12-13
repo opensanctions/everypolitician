@@ -105,7 +105,5 @@ Picking (deferred)
 
 Derivation
 
-- A reprocess task that re-derives a position's facts after its territory's label
-  changes, or for positions written before derivation existed.
 - Whether a body's `country`, `jurisdiction` and `mainCountry` facts are derived from
   its territory and refused on writes, as a position's are.

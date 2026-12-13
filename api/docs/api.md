@@ -120,7 +120,5 @@ Writes
 
 Reads
 
-- Territory list filters, which arrive with the first job that needs one (by level or
-  parent are the candidates).
 - Whether reads embed the parent or related resources, or only IDs.
 - Whether `records` on every read stays cheap once resources carry dozens of them.

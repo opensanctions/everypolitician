@@ -83,11 +83,6 @@ The candidate types are in `jobs/data/types.yml`, the regimes and rules in `jobs
   and removal may drop it. A touched resource is named by its id as text or its code,
   with no foreign key, so a deleted resource keeps its history.
 
-## To build
-
-- **Removal**: the states in which a person's data stops being processed
-  (`removal.md`).
-
 ## Open
 
 - Diplomats may need a second territory on position: the state they are sent to,

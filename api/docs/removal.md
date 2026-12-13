@@ -95,8 +95,6 @@ Suppression
 
 - Suppression slims the person at once and refuses any write to the person
   afterwards. Records and tenures stay.
-- A new tenure that would expose the person flags them for re-assessment; they stay
-  suppressed until a human lifts the decision.
 
 Restriction
 
@@ -108,6 +106,11 @@ Restriction
   erased.
 - Tenures naming a restricted person stay readable to every caller, with the person's
   record key and the tenure's dates. This may be revisited.
+
+## To build
+
+- A new tenure that would expose a suppressed person flags them for re-assessment;
+  they stay suppressed until a human lifts the decision.
 
 ## Open
 

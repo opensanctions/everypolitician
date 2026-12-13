@@ -94,4 +94,3 @@ Merge
 
 - Whether a merged tenure keeps every end its losers named, so a later person split
   takes the right tenures along, or the audit log is enough.
-- What the merge checks beyond the structural match. Nothing today.
