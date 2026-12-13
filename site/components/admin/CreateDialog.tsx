@@ -65,6 +65,7 @@ export default function CreateDialog({
             required
             value={name.query}
             onChange={(e) => name.setQuery(e.target.value)}
+            autoComplete="off"
             data-autofocus
           />
         </div>
