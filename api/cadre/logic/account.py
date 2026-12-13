@@ -163,6 +163,12 @@ async def get_account_by_email(conn: AsyncConnection, email: str) -> Account | N
     return None if row is None else Account(**row._mapping)
 
 
+async def list_account_names(conn: AsyncConnection) -> list[tuple[int, str]]:
+    """Return every account's id and name, in id order."""
+    stmt = select(account_table.c.id, account_table.c.name).order_by(account_table.c.id)
+    return [(row.id, row.name) for row in await conn.execute(stmt)]
+
+
 async def list_accounts(
     conn: AsyncConnection, limit: int, offset: int
 ) -> tuple[list[Account], int]:

@@ -97,6 +97,20 @@ def get_property(resource: str, name: str) -> Property:
     raise InvalidWrite(f"No property {name!r} on a {resource}", loc=loc)
 
 
+def list_properties(resource: str) -> list[Property]:
+    """List the FtM properties a fact of the resource may use, by name, as
+    `get_property` accepts them."""
+    found: dict[str, Property] = {}
+    derived = DERIVED.get(resource, {})
+    for schema_name in SCHEMATA[resource]:
+        schema = model.get(schema_name)
+        for prop in [] if schema is None else schema.properties.values():
+            if prop.stub or prop.type == registry.entity or prop.name in derived:
+                continue
+            found.setdefault(prop.name, prop)
+    return sorted(found.values(), key=lambda prop: prop.name)
+
+
 def clean_facts(resource: str, facts: FactsWrite) -> list[dict[str, Any]]:
     """Check and clean the facts of a write into column values, rejecting it whole.
 

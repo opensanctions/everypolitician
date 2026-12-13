@@ -56,7 +56,9 @@ Authorization
 Account management
 
 - Admin manages accounts through the API, and those calls leave audit events like any
-  other write. Operators have the same through the CLI.
+  other write. Any account reads every account's id and name, so that the authors of
+  facts and changes show by name; the rest of an account, its email and roles, is
+  admin's. Operators have the same through the CLI.
 - No change may leave the API without an enabled admin, or nobody could manage accounts.
 - Every account reads itself at `/me`, so the site can shape the admin pages to the
   signed-in user.

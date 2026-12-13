@@ -1,6 +1,6 @@
 """Fact routes: one record's fact set on every resource, and retiring facts by id."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query, status
 from followthemoney.types import registry
@@ -15,9 +15,11 @@ from cadre.logic import removal, retire
 from cadre.logic.operation import commit
 from cadre.logic.person import get_person
 from cadre.model import person_table
-from cadre.shapes.fact import FactIds, Language, RecordFactRead
+from cadre.shapes.fact import FactIds, FactProperty, Language, RecordFactRead
 
 router = APIRouter(prefix="/facts", tags=["Facts"])
+
+FactResource = Literal["territory", "body", "position", "person", "tenure"]
 
 
 @router.get(
@@ -30,6 +32,23 @@ async def list_languages() -> list[Language]:
     fixed list, so it is not paged."""
     languages = [Language(code=c, label=n) for c, n in registry.language.names.items()]
     return sorted(languages, key=lambda language: language.label)
+
+
+@router.get(
+    "/_properties",
+    summary="List the properties a resource's facts may use",
+    dependencies=[Depends(require_account)],
+)
+async def list_properties(
+    resource: Annotated[FactResource, Query(description="The kind of resource")],
+) -> list[FactProperty]:
+    """List the properties a write may give facts of on the resource, by name, to any
+    account: its FollowTheMoney schema's, less relations and the properties cadre
+    derives. A fixed list, so it is not paged."""
+    return [
+        FactProperty(name=p.name, label=p.label, type=p.type.name, format=p.format)
+        for p in logic.list_properties(resource)
+    ]
 
 
 def add_fact_routes(router: APIRouter, table: Table) -> None:

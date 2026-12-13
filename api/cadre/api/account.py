@@ -1,9 +1,9 @@
 """Account routes: admin manages the jobs and users that call the API."""
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Depends, status
 
 from cadre.api.params import NOTE, LimitQuery, OffsetQuery, OperationDep
-from cadre.auth import AccountDep
+from cadre.auth import AccountDep, require_account
 from cadre.authz import Action, Resource, requires
 from cadre.db import ConnDep
 from cadre.exc import NotFound
@@ -13,6 +13,7 @@ from cadre.model import Account, AccountKind
 from cadre.shapes.account import (
     AccountCreate,
     AccountCreated,
+    AccountName,
     AccountSecret,
     AccountWrite,
 )
@@ -62,6 +63,19 @@ async def list_accounts(
 ) -> Page[Account]:
     results, total = await logic.list_accounts(conn, limit, offset)
     return Page(results=results, total=total, limit=limit, offset=offset)
+
+
+@router.get(
+    "/_names",
+    summary="List account names",
+    dependencies=[Depends(require_account)],
+)
+async def list_account_names(conn: ConnDep) -> list[AccountName]:
+    """List every account's id and name, disabled ones too, to any account, so that
+    authors of facts and changes show by name; the rest of an account is admin's. Not
+    paged: there are few accounts."""
+    names = await logic.list_account_names(conn)
+    return [AccountName(id=id, name=name) for id, name in names]
 
 
 @router.post(

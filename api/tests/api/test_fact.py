@@ -79,3 +79,19 @@ async def test_languages_are_listed_by_label(client: AsyncClient) -> None:
     assert {"code": "deu", "label": "German"} in languages
     labels = [lang["label"] for lang in languages]
     assert labels == sorted(labels)
+
+
+@pytest.mark.asyncio
+async def test_properties_are_listed_per_resource_by_name(client: AsyncClient) -> None:
+    url = "/api/1/facts/_properties"
+    properties = (await client.get(url, params={"resource": "position"})).json()
+    assert {
+        "name": "wikidataId",
+        "label": "Wikidata ID",
+        "type": "identifier",
+        "format": "wikidata",
+    } in properties
+    names = [prop["name"] for prop in properties]
+    assert names == sorted(names) and "country" not in names
+    unknown = await client.get(url, params={"resource": "regime"})
+    assert unknown.status_code == 400

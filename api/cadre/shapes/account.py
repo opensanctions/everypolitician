@@ -45,6 +45,13 @@ class AccountCreated(Account):
     secret: str
 
 
+class AccountName(BaseModel):
+    """An account as any caller may see it: who wrote a fact or made a change."""
+
+    id: int
+    name: str = Field(examples=["wd-persons"])
+
+
 class AccountSecret(BaseModel):
     """An account's new secret, shown only this once; the old one stops working."""
 

@@ -27,6 +27,22 @@ async def test_only_admin_manages_accounts(
         assert response.status_code == 403, f"{method} {path}: {response.text}"
 
 
+@pytest.mark.parametrize("held", [["data-viewer"], ["data-editor"]], ids=lambda r: r[0])
+@pytest.mark.asyncio
+async def test_every_account_reads_account_names(
+    client: AsyncClient, client_as: ClientFactory, account: Account, held: list[str]
+) -> None:
+    job = (await client.post(ACCOUNTS, json={"name": "wd-persons"})).json()
+    await client.patch(f"{ACCOUNTS}/{job['id']}", json={"disabled": True})
+    caller = await client_as(*held)
+    response = await caller.get(f"{ACCOUNTS}/_names")
+    assert response.status_code == 200, response.text
+    names = response.json()
+    assert {"id": job["id"], "name": "wd-persons"} in names
+    assert {"id": account.id, "name": account.name} in names
+    assert [n["id"] for n in names] == sorted(n["id"] for n in names)
+
+
 @pytest.mark.asyncio
 async def test_a_created_job_holds_its_roles_and_signs_in_with_its_secret(
     client: AsyncClient,

@@ -105,7 +105,8 @@ Resources
   with a new key folds into its one structural match (`tenures.md`).
 - Facts: the inline block on every record-addressed write, the per-record listing and
   the retire routes (`facts.md`). `/facts/_languages` lists the languages a fact's
-  `lang` may name, with their labels, to any account.
+  `lang` may name, with their labels, and `/facts/_properties` the properties a
+  resource's facts may use, with their types, both to any account.
 - Reference resources: `jobs/regime_data` owns their data, writing `jobs/data/` whole and
   deleting what the files no longer list.
 

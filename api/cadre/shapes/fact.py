@@ -47,6 +47,19 @@ class Language(BaseModel):
     label: str = Field(examples=["German"])
 
 
+class FactProperty(BaseModel):
+    """A property a resource's facts may use, as FollowTheMoney defines it."""
+
+    name: str = Field(examples=["wikidataId"])
+    label: str = Field(examples=["Wikidata ID"])
+    type: str = Field(examples=["identifier"])
+    format: str | None = Field(
+        default=None,
+        description="The identifier scheme of an `identifier` property, if it has one.",
+        examples=["wikidata"],
+    )
+
+
 class FactRead(BaseModel):
     id: int
     namespace: str = Field(description="The record the fact is attached to.")

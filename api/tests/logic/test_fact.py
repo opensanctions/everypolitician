@@ -11,6 +11,7 @@ from cadre.logic.fact import (
     clean_facts,
     facts_of,
     get_property,
+    list_properties,
     list_record_facts,
 )
 from cadre.logic.operation import Operation
@@ -159,6 +160,7 @@ async def test_an_invalid_fact_rejects_the_write(
 def test_properties_are_checked_per_resource(
     resource: str, prop: str, allowed: bool
 ) -> None:
+    assert (prop in {p.name for p in list_properties(resource)}) == allowed
     if allowed:
         assert get_property(resource, prop).name == prop
     else:
