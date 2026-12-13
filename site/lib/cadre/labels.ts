@@ -2,9 +2,8 @@ import 'server-only';
 
 import { cache } from 'react';
 
-import { cadreFetch, listAll } from '@/lib/cadre/client';
+import { cadreFetch, cadreShared, LIST_LIMIT, whole } from '@/lib/cadre/client';
 import { CadreError } from '@/lib/cadre/errors';
-import { TAGS } from '@/lib/cadre/tags';
 import type {
   BodyDetail,
   PersonDetail,
@@ -53,9 +52,14 @@ export const getTerritoryByCode = cache(
   },
 );
 
-export const listPositionTypes = cache(() =>
-  listAll<PositionType>('/position-types', {}, { tag: TAGS.positionTypes }),
-);
+export const listPositionTypes = cache(async () => {
+  const path = '/position-types';
+  const page = await cadreShared<{ results: PositionType[]; total: number }>(
+    path,
+    { query: { limit: LIST_LIMIT } },
+  );
+  return whole(page, path);
+});
 
 /** Return each position type's label by its code, to show beside the code. */
 export const positionTypeLabels = cache(

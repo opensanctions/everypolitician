@@ -68,55 +68,51 @@ export async function cadreFetch<T>(
 }
 
 /**
- * Read a list that is the same for every account, kept across requests under `tag`.
+ * Read a list that is the same for every account, kept across requests.
  *
  * For the reference lists pages label and offer values from, such as languages,
  * properties, account names and position types, whose content does not depend on
  * who reads them. cadre answers them to the site's own credential, so one copy
  * serves everyone signed in to admin, who alone reach these pages; anything whose
- * content depends on the account stays on `cadreFetch`.
- * A site write that changes the list calls `updateTag(tag)`; otherwise it expires
- * on the timer.
+ * content depends on the account stays on `cadreFetch`. A list expires on the
+ * timer, or with `updateTag(tag)` from a site write that changes it.
  */
 export function cadreShared<T>(
   path: string,
-  { tag, query = {} }: { tag: string; query?: Query },
+  { tag, query = {} }: { tag?: string; query?: Query } = {},
 ): Promise<T> {
   return request<T>(path, query, {
     headers: siteCredential(),
     cache: 'force-cache',
-    next: { tags: [tag], revalidate: REVALIDATE_BASE },
+    next: { tags: tag ? [tag] : undefined, revalidate: REVALIDATE_BASE },
   });
 }
 
-// The most cadre lists in one page.
-const LIST_LIMIT = 1000;
+/** The most cadre lists in one page. */
+export const LIST_LIMIT = 1000;
 
-/**
- * Return every item of a cadre list in one call, failing loudly rather than truncating.
- *
- * With `tag`, the list is the same for every account and is read with `cadreShared`.
- */
-export async function listAll<T>(
+/** Return a page's items, failing loudly when the page does not hold the whole list. */
+export function whole<T>(
+  page: { results: T[]; total: number },
   path: string,
-  query: Query = {},
-  { tag }: { tag?: string } = {},
-): Promise<T[]> {
-  const paged = { ...query, limit: LIST_LIMIT };
-  const page = tag
-    ? await cadreShared<{ results: T[]; total: number }>(path, {
-        tag,
-        query: paged,
-      })
-    : await cadreFetch<{ results: T[]; total: number }>(path, {
-        query: paged,
-      });
+): T[] {
   if (page.total > page.results.length) {
     throw new Error(
       `cadre holds ${page.total} items at ${path}, more than one page lists`,
     );
   }
   return page.results;
+}
+
+/** Return every item of a cadre list in one call, failing loudly rather than truncating. */
+export async function listAll<T>(
+  path: string,
+  query: Query = {},
+): Promise<T[]> {
+  const page = await cadreFetch<{ results: T[]; total: number }>(path, {
+    query: { ...query, limit: LIST_LIMIT },
+  });
+  return whole(page, path);
 }
 
 /** Return how many items a cadre list holds for a query, as a tab's counter, without reading them. */

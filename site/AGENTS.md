@@ -91,8 +91,8 @@ Reading cadre (`lib/cadre/`):
 - `cadreFetch` reads and writes as the signed-in person and is never cached beyond the
   request; React's `cache()` shares a read between a layout and its tab.
 - `cadreShared` reads a list whose content does not depend on the account, as the site,
-  kept across requests under a tag from `lib/cadre/tags.ts`. A server action whose
-  write changes such a list calls `updateTag` with its tag.
+  kept across requests. A list a site write changes gets a tag, which that write's
+  server action passes to `updateTag`; the rest expire on the timer.
 - A page that cadre may refuse reads through `readOrRefuse` or a `resourceLoader`, and
   shows the sentence with `Refused`.
 

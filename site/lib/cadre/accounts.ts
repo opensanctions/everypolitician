@@ -3,7 +3,6 @@ import 'server-only';
 import { cache } from 'react';
 
 import { cadreFetch, cadreShared, listAll } from '@/lib/cadre/client';
-import { TAGS } from '@/lib/cadre/tags';
 import type {
   Account,
   AccountCreate,
@@ -20,6 +19,9 @@ function audit(note: string | undefined) {
 /** Return the signed-in account; the layout and the page share one call per request. */
 export const getMe = cache(() => cadreFetch<Account>('/me'));
 
+/** The cache tag of the account names, for a write that adds or renames an account. */
+export const ACCOUNT_NAMES_TAG = 'cadre-account-names';
+
 /**
  * Return every account's name by id, so authors of facts and events show by name.
  *
@@ -28,7 +30,7 @@ export const getMe = cache(() => cadreFetch<Account>('/me'));
 export const listAccountNames = cache(
   async (): Promise<Record<number, string>> => {
     const names = await cadreShared<AccountName[]>('/accounts/_names', {
-      tag: TAGS.accountNames,
+      tag: ACCOUNT_NAMES_TAG,
     });
     return Object.fromEntries(names.map(({ id, name }) => [id, name]));
   },

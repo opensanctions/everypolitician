@@ -6,7 +6,6 @@ import { writeFactsAction } from '@/app/(admin)/admin/facts/actions';
 import ActionForm from '@/components/admin/ActionForm';
 import FactsForm, { useFactRows } from '@/components/admin/FactsForm';
 import type { FactResource } from '@/lib/cadre/facts';
-import { formatCount } from '@/lib/cadre/format';
 import type { FactProperty, Language, RecordRef } from '@/lib/cadre/types';
 
 /**
@@ -40,7 +39,7 @@ export default function FactsAddForm({
     <ActionForm
       key={written}
       layout={layout}
-      submit={`Add ${formatCount(rows.ids.length, 'fact')}`}
+      submit={`Add ${rows.ids.length} fact${rows.ids.length === 1 ? '' : 's'}`}
       notePlaceholder="How these were found"
       hidden={{ resource }}
       action={writeFactsAction}

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  formatCount,
   formatLevels,
   formatRecord,
   formatSpan,
@@ -52,14 +51,6 @@ describe('format', () => {
       { code: 'D', quote: 'judges' },
     ]);
     expect(Object.fromEntries(same)).toEqual({ C: 'A' });
-  });
-
-  it.each([
-    [1, '1 fact'],
-    [3, '3 facts'],
-    [1200, '1,200 facts'],
-  ])('formatCount counts %s as %s', (n, text) => {
-    expect(formatCount(n, 'fact')).toBe(text);
   });
 
   it.each([

@@ -85,11 +85,6 @@ export function formatNumber(n: number): string {
   return n.toLocaleString('en');
 }
 
-/** Count things in words, such as `1 fact` or `3 facts`, for a button or summary. */
-export function formatCount(n: number, noun: string): string {
-  return `${formatNumber(n)} ${noun}${n === 1 ? '' : 's'}`;
-}
-
 /** Name a resource by cadre's own record of it, `ep/12`, as headers and dialogs do. */
 export function formatRef(id: number): string {
   return `ep/${id}`;

@@ -9,12 +9,12 @@ import {
   type ActionResult,
 } from '@/lib/admin/actions';
 import {
+  ACCOUNT_NAMES_TAG,
   createJob,
   rotateMySecret,
   rotateSecret,
   writeAccount,
 } from '@/lib/cadre/accounts';
-import { TAGS } from '@/lib/cadre/tags';
 
 function roles(form: FormData): string[] {
   return form.getAll('role').map(String);
@@ -28,7 +28,7 @@ export async function createJobAction(form: FormData): Promise<ActionResult> {
       roles(form),
       formText(form, 'note'),
     );
-    updateTag(TAGS.accountNames);
+    updateTag(ACCOUNT_NAMES_TAG);
     return { secret };
   });
 }
