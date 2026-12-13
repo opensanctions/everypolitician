@@ -35,11 +35,12 @@ describe('value parts', () => {
     expect(screen.getByText(text)).toBeInTheDocument();
   });
 
-  it('marks a stamp with its machine-readable time', () => {
+  it('shows a stamp’s day, with the minute on hover and the machine-readable time', () => {
     const { container } = render(<Stamp at="2026-12-07T03:00:00Z" />);
     const time = container.querySelector('time');
     expect(time).toHaveAttribute('datetime', '2026-12-07T03:00:00Z');
-    expect(time).toHaveTextContent('2026-12-07 03:00');
+    expect(time).toHaveAttribute('title', '2026-12-07 03:00');
+    expect(time).toHaveTextContent(/^2026-12-07$/);
   });
 
   it('links a territory to its page', () => {

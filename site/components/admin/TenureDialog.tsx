@@ -83,24 +83,22 @@ export default function TenureDialog({
     >
       <ModalHeader closeButton>
         <ModalTitle id={titleId} className={styles.title}>
-          Tenure
-        </ModalTitle>
-        <span className={styles.subject}>ep/{tenure.id}</span>
-      </ModalHeader>
-      <ModalBody className={styles.body}>
-        <div className={styles.held}>
+          Tenure:{' '}
           {person ? (
             <PersonLink person={person} />
           ) : (
             <Ref record={tenure.person} />
-          )}
-          <span className={styles.as}>as</span>
+          )}{' '}
+          <span className={styles.as}>as</span>{' '}
           {position ? (
             <PositionLink position={position} />
           ) : (
             <Ref record={tenure.position} />
           )}
-        </div>
+        </ModalTitle>
+        <span className={styles.subject}>ep/{tenure.id}</span>
+      </ModalHeader>
+      <ModalBody className={styles.body}>
         <Fields>
           <Field label="Start">
             <PartialDate value={tenure.start_date} />
@@ -162,17 +160,13 @@ export default function TenureDialog({
           ))}
         </div>
       </ModalBody>
-      <ModalFooter className={styles.footer}>
-        {edit && (
+      {edit && (
+        <ModalFooter className={styles.footer}>
           <Button variant="outline-danger" onClick={() => setDeleting(true)}>
             Delete tenure
           </Button>
-        )}
-        <span className={styles.spacer} />
-        <Button variant="outline-secondary" onClick={close}>
-          Done
-        </Button>
-      </ModalFooter>
+        </ModalFooter>
+      )}
       {deleting && (
         <ActionDialog
           title="Delete tenure"

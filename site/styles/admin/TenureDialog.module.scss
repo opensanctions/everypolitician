@@ -16,17 +16,8 @@
   gap: $sp-16;
 }
 
-.held {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $sp-4;
-  align-items: baseline;
-  font-weight: $weight-strong;
-}
-
 .as {
   color: $fg-muted;
-  font-weight: $type-body-weight;
 }
 
 .records {
@@ -36,10 +27,8 @@
   gap: $sp-8;
 }
 
+// Delete sits on the left, away from the add form's submit button above it.
 .footer {
+  justify-content: flex-start;
   background: $bg-muted;
-}
-
-.spacer {
-  flex: 1;
 }

@@ -60,10 +60,15 @@ const VIEW: TenureView = {
 };
 
 describe('TenureDialog', () => {
-  it('shows who held what and the picked dates, each saying what it is picked from', () => {
+  it('names who held what in its title, and shows the picked dates, each saying what it is picked from', () => {
     render(
       <TenureDialog view={VIEW} closeHref="/admin/positions/1204/holders/" />,
     );
+    expect(
+      screen.getByRole('dialog', {
+        name: 'Tenure: Friedrich Merz as Member of the Bundestag',
+      }),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'Friedrich Merz' }),
     ).toBeInTheDocument();

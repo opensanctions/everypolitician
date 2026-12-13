@@ -56,7 +56,12 @@ export function sameTextAs(
   return same;
 }
 
-/** Show a cadre timestamp to the minute, in UTC, as admin tables do. */
+/** Show a cadre timestamp's day, in UTC. */
+export function formatDay(iso: string): string {
+  return new Date(iso).toISOString().slice(0, 10);
+}
+
+/** Show a cadre timestamp to the minute, in UTC. */
 export function formatStamp(iso: string): string {
   return new Date(iso).toISOString().slice(0, 16).replace('T', ' ');
 }
