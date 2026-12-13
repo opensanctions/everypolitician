@@ -1,6 +1,6 @@
 ---
 description: Reconciliation, the candidate lookup across all resources — the index, the query, the endpoint, and the questions still open.
-date: 2026-12-08
+date: 2026-12-13
 tags: [reconcile, lookup, postgres, fts, positions, people, territories, index, search]
 ---
 
@@ -56,10 +56,10 @@ Index
 - One table, `reconcile`, holds one row per live resource of every reconcilable type: a
   weighted tsvector of its text, its own territory ids, its neighbours as
   `resource:id` strings, and when it was indexed. A merged-away resource has no row.
-- The resource's own names weigh most: its label, its `name` facts, its record keys
-  (bar `ep`), and for a type its code, its examples and the labels of what is aligned
-  to it, which are examples in all but origin. Its other name-type properties weigh
-  less, a type's description less again, and the labels of its neighbours least.
+- The resource's own names weigh most: its label, its `name` facts, and for a type its
+  code, its examples and the labels of what is aligned to it, which are examples in
+  all but origin. Its other name-type properties weigh less, its record keys (bar
+  `ep`) and a type's description less again, and the labels of its neighbours least.
   Identifier properties stay out: the record keys cover them. Deprecated facts are not
   indexed, as they are not picked.
 - The neighbours: a person's positions, through its live tenures whatever their
@@ -69,7 +69,12 @@ Index
 - A person's territories are those of the positions it holds. A position's and a
   body's is its own; a territory's is itself; a type has none.
 - Text is folded before it reaches Postgres, the same way on both sides, down to
-  lower-case ASCII tokens under the `simple` configuration.
+  lower-case ASCII tokens under the `simple` configuration. Only the scripts rigour
+  transliterates reliably become tokens: Latin, Cyrillic, Greek, Armenian, Georgian
+  and Hangul. A word in another script, Han or Arabic, folds to nothing: its lossy
+  transliteration is syllables that match every name. A word not in Latin script also
+  drops its tokens shorter than three characters, transliteration fragments; a Latin
+  word keeps them, for names like Li and for initials.
 - The index may lag. A write refreshes the row of the resource it writes, inside its
   transaction, and the rows a tenure write or a merge touches; neighbours are left for
   `cadre reprocess`, which refreshes every row that is missing, or older than its
@@ -87,7 +92,8 @@ Query
   tenures would otherwise be invisible and get duplicated.
 - `adjacent` names neighbours; a row that shares one ranks twice as high. `like` builds
   the query from an existing resource's own names and neighbours and leaves it out of
-  the answer, for finding its duplicates.
+  the answer, for finding its duplicates. Its record keys stay out of that query: they
+  are identifiers, and fragments of keys such as `person-<uuid>` match unrelated rows.
 - The rank is Postgres' `ts_rank_cd` under the default weights, times the adjacency
   boost. Hits come in rank order, as a page with `total`, each the resource's list
   shape plus `score`.
@@ -109,8 +115,13 @@ Territory use cases the rules rest on
   precision against a labelled set are to be measured before anything is tuned.
 - Whether a re-ranking stage in Python, with holder counts and date fit as peploop
   has, is needed once the SQL pool is measured.
-- Per-language text configurations, if folding to ASCII loses too much for some
-  scripts.
+- A name written only in a script the fold drops, an Arabic or Chinese name with no
+  Latin form, cannot be reconciled. Per-language text configurations, or a
+  transliteration for those scripts that does not shatter into syllables.
+- Whether short Cyrillic or Greek names, Ли, should keep their short tokens as Latin
+  ones do.
+- Whether the rank should be normalised for the length of the row: with `match=any`,
+  a row with many aliases matches many terms and outranks closer names.
 - The sweep's cost at scale: finding stale persons runs correlated subqueries over
   every person. A watermark design, reindexing the holders of positions changed since
   the last run, is the next step if it shows.

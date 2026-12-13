@@ -2,10 +2,12 @@
 
 One row per live resource holds its names, record keys and the labels of its
 neighbours as a weighted tsvector, its own territories, and its neighbours as
-`resource:id` strings. A resource's write refreshes its own row; the `reprocess`
-sweep refreshes rows whose resource or neighbours changed since they were indexed.
-Text is folded here, the same way on both sides, so Postgres only ever sees
-lower-case ASCII tokens under the `simple` configuration.
+`resource:id` strings. Record keys weigh less than names and stay out of the query
+`like` builds: they are identifiers, and their fragments match unrelated rows. A
+resource's write refreshes its own row; the `reprocess` sweep refreshes rows whose
+resource or neighbours changed since they were indexed. Text is folded here, the same
+way on both sides, so Postgres only ever sees lower-case ASCII tokens under the
+`simple` configuration.
 """
 
 import re
@@ -14,8 +16,9 @@ from typing import Any, NamedTuple
 
 from followthemoney import model
 from followthemoney.types import registry
-from rigour.text import ascii_text
 from rigour.text.normalize import Normalize, normalize
+from rigour.text.scripts import is_latin
+from rigour.text.translit import maybe_ascii
 from sqlalchemy import (
     Column,
     ColumnElement,
@@ -60,16 +63,31 @@ FOLD = Normalize.CASEFOLD | Normalize.NAME
 TOKEN = re.compile(r"[^a-z0-9]+")
 # Folding would glue the parts of a type code: `government.head` has two words.
 SEPARATORS = str.maketrans("._", "  ")
+# A shorter token from another script is a transliteration fragment, such as a
+# leftover letter, and as a prefix it would match nearly every name.
+MIN_TRANSLITERATED = 3
 # The weights of each part of a row's text, from strongest to weakest.
 Weighted = Mapping[str, Sequence[str]]
 
 
 def fold(text: str) -> list[str]:
-    """Reduce text to the lower-case ASCII tokens the index holds and queries match."""
+    """Reduce text to the lower-case ASCII tokens the index holds and queries match.
+
+    Only the scripts rigour transliterates reliably (Latin, Cyrillic, Greek,
+    Armenian, Georgian, Hangul) become tokens; a word in any other script, such as
+    Han or Arabic, folds to nothing rather than to syllables that match everything.
+    A word not in Latin script also drops its tokens shorter than three characters,
+    while a Latin word keeps them, so `Li` and initials stay searchable.
+    """
     folded = normalize(text.translate(SEPARATORS), FOLD)
     if folded is None:
         return []
-    return [t for t in TOKEN.split(ascii_text(folded).lower()) if t]
+    tokens: list[str] = []
+    for word in folded.split():
+        found = TOKEN.split(maybe_ascii(word, drop=True).lower())
+        least = 1 if is_latin(word) else MIN_TRANSLITERATED
+        tokens.extend(t for t in found if len(t) >= least)
+    return tokens
 
 
 def tsquery(terms: Sequence[str], match: Match) -> str:
@@ -293,9 +311,9 @@ async def index_person(conn: AsyncConnection, person_id: int) -> None:
     named = name_values(resource, facts)
     held = await positions_held(conn, person_id)
     parts = {
-        "A": [row["label"], *named.names]
-        + await record_keys(conn, resource, person_id),
+        "A": [row["label"], *named.names],
         "B": named.others,
+        "C": await record_keys(conn, resource, person_id),
         "D": [h.label for h in held],
     }
     adjacent = [adjacent_ref(position_table.name, h.position_id) for h in held]
@@ -315,9 +333,9 @@ async def index_position(conn: AsyncConnection, position_id: int) -> None:
     named = name_values(resource, facts)
     body_id, type_code = row["body_id"], row["position_type_code"]
     parts = {
-        "A": [row["label"], *named.names]
-        + await record_keys(conn, resource, position_id),
+        "A": [row["label"], *named.names],
         "B": named.others,
+        "C": await record_keys(conn, resource, position_id),
         "D": await label_of(conn, body_table, body_id)
         + await label_of(conn, position_type_table, type_code),
     }
@@ -346,8 +364,9 @@ async def index_body(conn: AsyncConnection, body_id: int) -> None:
     )
     held = [(r.id, r.label) for r in await conn.execute(positions)]
     parts = {
-        "A": [row["label"], *named.names] + await record_keys(conn, resource, body_id),
+        "A": [row["label"], *named.names],
         "B": named.others,
+        "C": await record_keys(conn, resource, body_id),
         "D": await label_of(conn, body_table, parent_id)
         + await label_of(conn, body_type_table, type_code)
         + [label for _, label in held],
@@ -374,9 +393,9 @@ async def index_territory(conn: AsyncConnection, territory_id: int) -> None:
     parent_id = row["parent_id"]
     codes = [] if row["code"] is None else [row["code"]]
     parts = {
-        "A": [row["label"], *named.names]
-        + await record_keys(conn, resource, territory_id),
+        "A": [row["label"], *named.names],
         "B": codes + named.others,
+        "C": await record_keys(conn, resource, territory_id),
         "D": await label_of(conn, territory_table, parent_id),
     }
     adjacent: list[str] = []
@@ -429,8 +448,8 @@ async def like_terms(
 ) -> tuple[list[str], list[str]]:
     """Return a row's own name tokens and its neighbours, to query for its doubles.
 
-    Only the names and keys (weights A and B) count; a neighbour's label is not the
-    resource's own name.
+    Only the names (weights A and B) count: a record key is an identifier, not a
+    name, and a neighbour's label is not the resource's own name.
     """
     table = reconcile_table
     own = func.tsvector_to_array(

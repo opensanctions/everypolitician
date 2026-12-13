@@ -213,6 +213,10 @@ async def world(conn: AsyncConnection, op: Operation) -> None:
         ("de-bw", ["de", "bw"]),
         ("government.head", ["government", "head"]),
         ("legislature_member", ["legislature", "member"]),
+        ("Li Qiang, Olaf K. Scholz", ["li", "qiang", "olaf", "k", "scholz"]),
+        ("앙겔라 메르켈", ["ang", "gella", "meleukel"]),
+        ("Меркель, Аҥгела", ["merkel", "gela"]),
+        ("安格拉·默克尔", []),
         ("", []),
     ],
     ids=[
@@ -223,6 +227,10 @@ async def world(conn: AsyncConnection, op: Operation) -> None:
         "code",
         "dotted",
         "underscored",
+        "short latin",
+        "hangul",
+        "short fragment",
+        "han",
         "empty",
     ],
 )
@@ -429,6 +437,12 @@ async def test_like_searches_a_rows_own_names_and_excludes_it(
 ) -> None:
     double = PersonWrite(facts={"name": names("Olaf Scholz")})
     await write_person(conn, "wikidata", "Q15", double, op)
+    keyed = PersonWrite(same_as=[ref("wikidata", "Q10")])
+    await write_person(conn, "test", "person-1a2b", keyed, op)
+    stranger = PersonWrite(facts={"name": names("Petra Fremd")})
+    await write_person(conn, "wikidata", "Q17", stranger, op)
+    keyed = PersonWrite(same_as=[ref("wikidata", "Q17")])
+    await write_person(conn, "test", "person-3c4d", keyed, op)
     held = PersonWrite(facts={"name": names("Olaf Scholz")})
     await write_person(conn, "wikidata", "Q16", held, op)
     term = TenureWrite(person=ref("wikidata", "Q16"), position=ref("wikidata", "Q1"))
