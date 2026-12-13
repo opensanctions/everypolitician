@@ -19,6 +19,10 @@ reconcile_table = Table(
     Column("text", TSVECTOR, nullable=False),
     # The resource's own territories only; the hierarchy is expanded at query time.
     Column("territory_ids", ARRAY(Integer), nullable=False),
+    # The countries a person is of: those their nationality and citizenship facts
+    # name, and those their offices lie in. Only the person list filters on them;
+    # reconcile does not. Empty for other resources.
+    Column("country_ids", ARRAY(Integer), nullable=False, server_default="{}"),
     # Neighbours as `resource:id` strings, so one row can point at several types.
     Column("adjacent", ARRAY(Text), nullable=False),
     Column(
@@ -26,6 +30,7 @@ reconcile_table = Table(
     ),
     Index("ix_reconcile_text", "text", postgresql_using="gin"),
     Index("ix_reconcile_territory_ids", "territory_ids", postgresql_using="gin"),
+    Index("ix_reconcile_country_ids", "country_ids", postgresql_using="gin"),
     Index("ix_reconcile_adjacent", "adjacent", postgresql_using="gin"),
 )
 
@@ -37,5 +42,6 @@ class ReconcileRow(BaseModel):
     key: str
     text: str
     territory_ids: list[int]
+    country_ids: list[int]
     adjacent: list[str]
     indexed_at: datetime

@@ -56,8 +56,8 @@ async def list_persons(
         list[int] | None,
         Query(
             description=(
-                "Held a position in any of these territories or below them, by id, "
-                "as the reconcile index records it"
+                "Held a position in, or is a national or citizen of, any of these "
+                "territories or below them, by id, as the reconcile index records it"
             )
         ),
     ] = None,

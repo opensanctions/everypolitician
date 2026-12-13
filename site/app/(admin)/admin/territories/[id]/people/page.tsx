@@ -11,6 +11,7 @@ import {
   offsetHref,
   type SearchValue,
 } from '@/lib/admin/view';
+import { labelsFor } from '@/lib/cadre/labels';
 import { listPersons, personsHref } from '@/lib/cadre/persons';
 import { loadTerritory } from '@/lib/cadre/territories';
 
@@ -28,6 +29,9 @@ export default async function TerritoryPeoplePage({
   const territory = loaded.item;
   const offset = readOffset((await searchParams).offset);
   const page = await listPersons({ territory: [territory.id], offset });
+  const { territories } = await labelsFor({
+    territories: page.results.flatMap((p) => p.country_ids),
+  });
 
   return (
     <div className="d-flex flex-column gap-2">
@@ -37,9 +41,9 @@ export default async function TerritoryPeoplePage({
         </Link>
       </div>
       <Frame>
-        <PersonsTable persons={page.results} />
+        <PersonsTable persons={page.results} countries={territories} />
         {page.results.length === 0 && (
-          <EmptyState title="No one held office here or below." />
+          <EmptyState title="No one held office here or below, or is of it." />
         )}
         <Pager
           offset={offset}

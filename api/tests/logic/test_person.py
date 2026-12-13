@@ -148,10 +148,11 @@ async def test_delete_frees_the_keys(conn: AsyncConnection, op: Operation) -> No
         ({"statuses": [PersonStatus.lapsed]}, ["Q3"]),
         ({"statuses": [PersonStatus.active, PersonStatus.lapsed]}, ["Q1", "Q2", "Q3"]),
         ({"territories": ["de-by"]}, ["Q1"]),
-        ({"territories": ["de"]}, ["Q1"]),
+        ({"territories": ["de"]}, ["Q1", "Q2"]),
         ({"territories": ["de", "fr"]}, ["Q1", "Q2"]),
         ({"territories": ["fr"], "query": "angela"}, []),
-        ({"territories": ["it"]}, []),
+        ({"territories": ["it"]}, ["Q3"]),
+        ({"territories": ["es"]}, []),
     ],
     ids=[
         "none",
@@ -163,10 +164,11 @@ async def test_delete_frees_the_keys(conn: AsyncConnection, op: Operation) -> No
         "one status",
         "statuses widen",
         "territory held",
-        "territory reaches below",
+        "territory reaches below, and its citizens",
         "territories widen",
         "filters narrow",
-        "no one held office there",
+        "a national",
+        "no one held office there or is of it",
     ],
 )
 @pytest.mark.asyncio
@@ -178,6 +180,7 @@ async def test_list_filters_by_search_status_and_territory(
         ("de-by", "Bavaria", Level.regional, "de"),
         ("fr", "France", Level.national, None),
         ("it", "Italy", Level.national, None),
+        ("es", "Spain", Level.national, None),
     ]:
         data = TerritoryWrite(
             code=code,
@@ -198,10 +201,12 @@ async def test_list_filters_by_search_status_and_territory(
     names = {"name": [FactWrite(value="Angela Dorothea Kasner")]}
     merkel = PersonWrite(label="Angela Merkel", facts=names)
     await write_person(conn, "wikidata", "Q1", merkel, op)
-    await write_person(conn, "wikidata", "Q2", PersonWrite(label="Olaf Scholz"), op)
-    lapsed, _ = await write_person(
-        conn, "wikidata", "Q3", PersonWrite(label="Alice Weidel"), op
-    )
+    citizen = {"citizenship": [FactWrite(value="de")]}
+    scholz = PersonWrite(label="Olaf Scholz", facts=citizen)
+    await write_person(conn, "wikidata", "Q2", scholz, op)
+    national = {"nationality": [FactWrite(value="it")]}
+    weidel = PersonWrite(label="Alice Weidel", facts=national)
+    lapsed, _ = await write_person(conn, "wikidata", "Q3", weidel, op)
     await conn.execute(
         update(person_table)
         .where(person_table.c.id == lapsed.id)

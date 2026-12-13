@@ -68,6 +68,10 @@ Index
   thousands. A type has none: what is aligned to it enters as examples.
 - A person's territories are those of the positions it holds. A position's and a
   body's is its own; a territory's is itself; a type has none.
+- A person's row also holds the countries they are of: those their `nationality` and
+  `citizenship` facts name, and the countries their offices lie in. The person list's
+  territory filter matches them as well as the territories; reconcile does not, so a
+  nationality never makes a job's match.
 - Text is folded before it reaches Postgres, the same way on both sides, down to
   lower-case ASCII tokens under the `simple` configuration. Only the scripts rigour
   transliterates reliably become tokens: Latin, Cyrillic, Greek, Armenian, Georgian

@@ -114,6 +114,7 @@ PERSONS: list[dict[str, Any]] = [
         "status": "active",
         **STAMPS,
         "records": [record("ep", "1"), record("wikidata", "Q24456217")],
+        "country_ids": [1],
     }
 ]
 BODIES: list[dict[str, Any]] = [

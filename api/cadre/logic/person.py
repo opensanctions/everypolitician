@@ -13,6 +13,7 @@ from cadre.logic.fact import facts_of, repick, save_with_facts
 from cadre.logic.merge import merge_by_refs, resolve_target
 from cadre.logic.operation import Operation
 from cadre.logic.reconcile import (
+    countries_of_persons,
     in_territories,
     index_person,
     reconcile_rows,
@@ -63,11 +64,11 @@ async def list_persons(
     territories: list[int] | None = None,
 ) -> tuple[list[Person], int]:
     """List persons, optionally filtered by a search of the reconcile index, status
-    and the territories they held office in, leaving out restricted ones when the
-    caller may not see them.
+    and the territories they held office in or are of, leaving out restricted ones
+    when the caller may not see them.
 
     A territory reaches every territory below it, so a country lists everyone who
-    held a position anywhere in it.
+    held a position anywhere in it, and its nationals and citizens.
     """
     conditions = []
     if withhold_restricted:
@@ -255,9 +256,12 @@ async def refresh_person(conn: AsyncConnection, person_id: int) -> None:
 async def read_persons(
     conn: AsyncConnection, persons: list[Person]
 ) -> list[PersonRead]:
-    """Build read shapes for several persons with one query for their records."""
-    records = await records_for(conn, RESOURCE, [p.id for p in persons])
-    return [PersonRead.of(p, records[p.id]) for p in persons]
+    """Build read shapes for several persons with one query each for their records
+    and their countries."""
+    ids = [p.id for p in persons]
+    records = await records_for(conn, RESOURCE, ids)
+    countries = await countries_of_persons(conn, ids)
+    return [PersonRead.of(p, records[p.id], countries.get(p.id, [])) for p in persons]
 
 
 async def reconcile_persons(

@@ -2324,6 +2324,11 @@ export interface components {
       changed_at: string;
       /** Records */
       records: components['schemas']['RecordRead'][];
+      /**
+       * Country Ids
+       * @description The territories the person is of: those their nationality and citizenship facts name, and the countries their offices lie in. Empty for a restricted or slimmed person.
+       */
+      country_ids: number[];
       /** Facts */
       facts: {
         [key: string]: components['schemas']['FactRead'][];
@@ -2392,6 +2397,11 @@ export interface components {
       changed_at: string;
       /** Records */
       records: components['schemas']['RecordRead'][];
+      /**
+       * Country Ids
+       * @description The territories the person is of: those their nationality and citizenship facts name, and the countries their offices lie in. Empty for a restricted or slimmed person.
+       */
+      country_ids: number[];
       /** Score */
       score: number;
     };
@@ -2423,6 +2433,11 @@ export interface components {
       changed_at: string;
       /** Records */
       records: components['schemas']['RecordRead'][];
+      /**
+       * Country Ids
+       * @description The territories the person is of: those their nationality and citizenship facts name, and the countries their offices lie in. Empty for a restricted or slimmed person.
+       */
+      country_ids: number[];
     };
     /**
      * PersonStatus
@@ -7160,7 +7175,7 @@ export interface operations {
         q?: string | null;
         /** @description In any of these statuses */
         status?: components['schemas']['PersonStatus'][] | null;
-        /** @description Held a position in any of these territories or below them, by id, as the reconcile index records it */
+        /** @description Held a position in, or is a national or citizen of, any of these territories or below them, by id, as the reconcile index records it */
         territory?: number[] | null;
       };
       header?: never;

@@ -1,8 +1,8 @@
 """The reconcile index: what a candidate lookup searches, and the lookup itself.
 
 One row per live resource holds its names, record keys and the labels of its
-neighbours as a weighted tsvector, its own territories, and its neighbours as
-`resource:id` strings. Record keys weigh less than names and stay out of the query
+neighbours as a weighted tsvector, its own territories, a person's countries, and its
+neighbours as `resource:id` strings. Record keys weigh less than names and stay out of the query
 `like` builds: they are identifiers, and their fragments match unrelated rows. A
 resource's write refreshes its own row; the `reprocess` sweep refreshes rows whose
 resource or neighbours changed since they were indexed. Text is folded here, the same
@@ -39,11 +39,13 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from cadre.exc import InvalidWrite, NotFound
 from cadre.keys import NAMESPACE_EP
 from cadre.logic.coded import drop_index_row, noun
-from cadre.logic.fact import SCHEMATA, fact_values
+from cadre.logic.fact import SCHEMATA, fact_values, record_join
 from cadre.model import (
     PersonStatus,
+    Rank,
     body_table,
     body_type_table,
+    fact_table,
     person_table,
     position_table,
     position_type_table,
@@ -68,6 +70,9 @@ SEPARATORS = str.maketrans("._", "  ")
 MIN_TRANSLITERATED = 3
 # The weights of each part of a row's text, from strongest to weakest.
 Weighted = Mapping[str, Sequence[str]]
+# The person properties naming a country the person is of, unlike a birth country or
+# a loose link to one.
+PERSON_COUNTRIES = ("nationality", "citizenship")
 
 
 def fold(text: str) -> list[str]:
@@ -124,18 +129,24 @@ def in_territories(table: Table, territory_ids: Collection[int]) -> ColumnElemen
     """Build a list filter keeping the resources indexed with any of these territories.
 
     For a list's territory filter on resources with no territory column of their own:
-    a person's index row holds the territories of the positions they held. Unlike a
-    reconcile query, a row without territories never passes. The caller widens the
-    territories along the hierarchy first. Tenure writes refresh their holder's row;
-    a position moved to another territory reaches its holders' rows with the sweep.
+    a person's index row holds the territories of the positions they held, and the
+    countries they are of, so a filter on Germany finds a German holding office in
+    Brussels. Unlike a reconcile query, a row without territories never passes. The
+    caller widens the territories along the hierarchy first. Tenure writes refresh
+    their holder's row; a position moved to another territory reaches its holders'
+    rows with the sweep.
     """
     index = reconcile_table
+    wanted = sorted(set(territory_ids))
     return (
         select(index.c.key)
         .where(
             index.c.resource == table.name,
             index.c.key == cast(table.c.id, Text),
-            index.c.territory_ids.overlap(sorted(set(territory_ids))),
+            or_(
+                index.c.territory_ids.overlap(wanted),
+                index.c.country_ids.overlap(wanted),
+            ),
         )
         .exists()
     )
@@ -167,12 +178,14 @@ async def upsert_row(
     parts: Weighted,
     territory_ids: Collection[int],
     adjacent: Collection[str],
+    country_ids: Collection[int] = (),
 ) -> None:
     stmt = insert(reconcile_table).values(
         resource=resource,
         key=key,
         text=weighted(parts),
         territory_ids=sorted(set(territory_ids)),
+        country_ids=sorted(set(country_ids)),
         adjacent=sorted(set(adjacent)),
     )
     stmt = stmt.on_conflict_do_update(
@@ -180,6 +193,7 @@ async def upsert_row(
         set_={
             "text": stmt.excluded.text,
             "territory_ids": stmt.excluded.territory_ids,
+            "country_ids": stmt.excluded.country_ids,
             "adjacent": stmt.excluded.adjacent,
             "indexed_at": func.now(),
         },
@@ -317,9 +331,69 @@ async def index_person(conn: AsyncConnection, person_id: int) -> None:
         "D": [h.label for h in held],
     }
     adjacent = [adjacent_ref(position_table.name, h.position_id) for h in held]
+    codes = {str(v) for prop in PERSON_COUNTRIES for v in facts.get(prop, [])}
+    codes |= await position_countries(conn, [h.position_id for h in held])
     await upsert_row(
-        conn, resource, str(person_id), parts, [h.territory_id for h in held], adjacent
+        conn,
+        resource,
+        str(person_id),
+        parts,
+        [h.territory_id for h in held],
+        adjacent,
+        await territories_of_codes(conn, codes),
     )
+
+
+async def countries_of_persons(
+    conn: AsyncConnection, person_ids: Collection[int]
+) -> dict[int, list[int]]:
+    """Return the countries each person's index row holds; a person without one has
+    none, as a restricted or slimmed person."""
+    if not person_ids:
+        return {}
+    index = reconcile_table
+    stmt = select(index.c.key, index.c.country_ids).where(
+        index.c.resource == person_table.name,
+        index.c.key.in_([str(i) for i in person_ids]),
+    )
+    return {int(row.key): list(row.country_ids) for row in await conn.execute(stmt)}
+
+
+async def position_countries(
+    conn: AsyncConnection, position_ids: Collection[int]
+) -> set[str]:
+    """Return the country codes the positions' live, undeprecated facts give.
+
+    A position's `country` is derived from its territory chain, so this is the
+    country an office lies in, read without walking the chains again.
+    """
+    if not position_ids:
+        return set()
+    stmt = (
+        select(fact_table.c.value)
+        .select_from(fact_table.join(record_table, record_join()))
+        .where(
+            record_table.c.resource == position_table.name,
+            record_table.c.resource_id.in_(sorted(position_ids)),
+            fact_table.c.property == "country",
+            fact_table.c.deleted_at.is_(None),
+            fact_table.c.rank != Rank.deprecated.value,
+        )
+    )
+    return set((await conn.scalars(stmt)).all())
+
+
+async def territories_of_codes(
+    conn: AsyncConnection, codes: Collection[str]
+) -> list[int]:
+    """Return the live territories with these codes; a code cadre lacks is dropped."""
+    if not codes:
+        return []
+    stmt = select(territory_table.c.id).where(
+        territory_table.c.code.in_(sorted(codes)),
+        territory_table.c.merged_into_id.is_(None),
+    )
+    return list((await conn.scalars(stmt)).all())
 
 
 async def index_position(conn: AsyncConnection, position_id: int) -> None:

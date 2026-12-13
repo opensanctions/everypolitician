@@ -24,13 +24,23 @@ class PersonWrite(ResourceWrite):
 
 class PersonRead(Person):
     records: list[RecordRead]
+    country_ids: list[int] = Field(
+        description=(
+            "The territories the person is of: those their nationality and "
+            "citizenship facts name, and the countries their offices lie in. Empty "
+            "for a restricted or slimmed person."
+        )
+    )
 
     @classmethod
-    def of(cls, person: Person, records: Sequence[Record]) -> "PersonRead":
-        """Build the read shape from a row and its records."""
+    def of(
+        cls, person: Person, records: Sequence[Record], country_ids: Sequence[int]
+    ) -> "PersonRead":
+        """Build the read shape from a row, its records and its countries."""
         return cls(
             **person.model_dump(),
             records=[RecordRead.model_validate(r) for r in records],
+            country_ids=list(country_ids),
         )
 
 

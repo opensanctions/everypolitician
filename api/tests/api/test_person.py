@@ -11,10 +11,12 @@ async def test_patch_creates_updates_and_deletes(client: AsyncClient) -> None:
     )
     assert created.status_code == 201, created.text
     person_id = created.json()["id"]
-    updated = await client.patch(
-        f"/api/1/persons/r/ep/{person_id}", json={"label": "Scholz"}
-    )
+    germany = {"code": "de", "label": "Germany", "level": "national"}
+    de = (await client.patch("/api/1/territories/r/rigour/de", json=germany)).json()
+    citizen = {"label": "Scholz", "facts": {"citizenship": [{"value": "de"}]}}
+    updated = await client.patch(f"/api/1/persons/r/ep/{person_id}", json=citizen)
     assert updated.status_code == 200
+    assert updated.json()["country_ids"] == [de["id"]]
     by_key = (await client.get("/api/1/persons/r/wikidata/Q61053")).json()
     by_id = (await client.get(f"/api/1/persons/{person_id}")).json()
     assert by_key == by_id == updated.json()

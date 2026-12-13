@@ -73,17 +73,25 @@ def names(*values: str) -> list[FactWrite]:
 
 class Row:
     def __init__(
-        self, lexemes: list[str], territory_ids: list[int], adjacent: list[str]
+        self,
+        lexemes: list[str],
+        territory_ids: list[int],
+        country_ids: list[int],
+        adjacent: list[str],
     ):
         self.lexemes = set(lexemes)
         self.territory_ids = territory_ids
+        self.country_ids = country_ids
         self.adjacent = adjacent
 
 
 async def index_row(conn: AsyncConnection, resource: str, key: str) -> Row | None:
     table = reconcile_table
     stmt = select(
-        func.tsvector_to_array(table.c.text), table.c.territory_ids, table.c.adjacent
+        func.tsvector_to_array(table.c.text),
+        table.c.territory_ids,
+        table.c.country_ids,
+        table.c.adjacent,
     ).where(table.c.resource == resource, table.c.key == key)
     row = (await conn.execute(stmt)).one_or_none()
     return None if row is None else Row(*row)
@@ -113,7 +121,8 @@ async def position_keys(conn: AsyncConnection, query: ReconcileQuery) -> list[st
 
 @pytest_asyncio.fixture
 async def world(conn: AsyncConnection, op: Operation) -> None:
-    """Germany > Bavaria > Munich, a council, three positions, their holders."""
+    """Germany > Bavaria > Munich, Austria, a council, three positions, their
+    holders, one of them Austrian."""
     for namespace, key, territory in [
         (
             "rigour",
@@ -136,6 +145,11 @@ async def world(conn: AsyncConnection, op: Operation) -> None:
             TerritoryWrite(
                 label="Munich", level=Level.municipal, parent=ref("rigour", "de-by")
             ),
+        ),
+        (
+            "rigour",
+            "at",
+            TerritoryWrite(code="at", label="Austria", level=Level.national),
         ),
     ]:
         await write_territory(conn, namespace, key, territory, op)
@@ -180,15 +194,16 @@ async def world(conn: AsyncConnection, op: Operation) -> None:
         ),
     ]:
         await write_position(conn, "wikidata", key, position, op)
-    for key, label, aliases, previous in [
-        ("Q10", "Olaf Scholz", ["Scholzomat"], []),
-        ("Q11", "Markus Söder", [], ["Markus Huber"]),
-        ("Q12", "Dieter Reiter", [], []),
+    for key, label, aliases, previous, nationality in [
+        ("Q10", "Olaf Scholz", ["Scholzomat"], [], []),
+        ("Q11", "Markus Söder", [], ["Markus Huber"], ["at"]),
+        ("Q12", "Dieter Reiter", [], [], []),
     ]:
         facts = {
             "name": names(label),
             "alias": names(*aliases),
             "previousName": names(*previous),
+            "nationality": names(*nationality),
         }
         person = PersonWrite(facts=facts)
         await write_person(conn, "wikidata", key, person, op)
@@ -260,6 +275,7 @@ async def test_write_indexes_the_resource_inline(
     assert scholz is not None
     assert {"olaf", "scholz", "scholzomat", "q10", "chancellor"} <= scholz.lexemes
     assert scholz.territory_ids == [de]
+    assert scholz.country_ids == [de]
     assert scholz.adjacent == [f"position:{chancellor}"]
 
     row = await index_row(conn, "position", str(mayor))
@@ -279,6 +295,11 @@ async def test_write_indexes_the_resource_inline(
     assert row.adjacent == ["body_type:legislature"]
     soder = await index_row(conn, "person", str(await person_id(conn, "Q11")))
     assert soder is not None and "huber" in soder.lexemes
+    at = await territory_id(conn, "rigour", "at")
+    assert soder.territory_ids == [by]
+    assert soder.country_ids == sorted([de, at])
+    reiter = await index_row(conn, "person", str(await person_id(conn, "Q12")))
+    assert reiter is not None and reiter.country_ids == [de]
 
     row = await index_row(conn, "territory", str(munich))
     assert row is not None
@@ -383,8 +404,16 @@ async def test_adjacent_refs_boost_the_rank(
         ("de-by", TerritoryScope.below, ["Q2", "Q3"], ["Q11", "Q12"]),
         ("de-by", TerritoryScope.chain, ["Q1", "Q2", "Q3"], ["Q10", "Q11", "Q12"]),
         ("de", TerritoryScope.below, ["Q1", "Q2", "Q3"], ["Q10", "Q11", "Q12"]),
+        ("at", TerritoryScope.below, [], []),
     ],
-    ids=["munich below", "munich chain", "bavaria below", "bavaria chain", "germany"],
+    ids=[
+        "munich below",
+        "munich chain",
+        "bavaria below",
+        "bavaria chain",
+        "germany",
+        "a nationality is not an office",
+    ],
 )
 @pytest.mark.asyncio
 async def test_territory_filter_expands_below_or_along_the_chain(

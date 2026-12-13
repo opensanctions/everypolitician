@@ -29,10 +29,13 @@ export const metadata: Metadata = { title: 'People' };
 type Props = { searchParams: Promise<Record<string, SearchValue>> };
 
 async function load(view: PersonsView) {
-  const [page, labels] = await Promise.all([
-    listPersons(view),
-    labelsFor({ territories: view.territory }),
-  ]);
+  const page = await listPersons(view);
+  const labels = await labelsFor({
+    territories: [
+      ...view.territory,
+      ...page.results.flatMap((p) => p.country_ids),
+    ],
+  });
   return { page, territories: labels.territories };
 }
 
@@ -65,7 +68,7 @@ export default async function PeoplePage({ searchParams }: Props) {
             return (
               <FilterPill
                 key={`territory-${id}`}
-                name="Held office in"
+                name="Territory"
                 removeHref={go({
                   territory: view.territory.filter((t) => t !== id),
                 })}
@@ -101,7 +104,7 @@ export default async function PeoplePage({ searchParams }: Props) {
       </div>
       <div className="px-4 pb-4">
         <Frame>
-          <PersonsTable persons={page.results} />
+          <PersonsTable persons={page.results} countries={territories} />
           {page.results.length === 0 && (
             <EmptyState title="No people match.">
               Search covers names in every language, record keys such as a QID,

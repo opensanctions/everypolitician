@@ -283,6 +283,9 @@ class Person(Shape):
     updated_at: datetime
     changed_at: datetime
     records: list[RecordRead]
+    # The territories the person is of: their nationality and citizenship, and the
+    # countries their offices lie in.
+    country_ids: list[int]
 
 
 class PersonDetail(Person):
