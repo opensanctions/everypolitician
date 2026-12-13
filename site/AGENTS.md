@@ -22,6 +22,11 @@ The public site (`app/(public)/`) and the admin (`app/(admin)/admin/`) are separ
 root layouts with separate stylesheets, so neither one's CSS reaches the other. Both
 follow the same rules:
 
+- Bootstrap is the design system on both sides, compiled from each side's tokens, so
+  its utilities and react-bootstrap components already carry the design. Before writing
+  a class, look for a utility or component, then for a Bootstrap variable
+  (`node_modules/bootstrap/scss/_variables.scss`) that closes the gap, set in the side's
+  `variables.scss`. A class is for what Bootstrap cannot express.
 - Every colour, length and font weight is a named token. Colours come only from the
   ramps in `styles/_palette.scss`, fonts from `styles/_fonts.scss`, and each side names
   the rest in its own `variables.scss`.
@@ -47,18 +52,18 @@ Public site (`styles/public/`):
 Admin (`styles/admin/`), a dense working tool; the reasoning behind each rule is in the
 comments of `styles/admin/variables.scss`:
 
-- Bootstrap is compiled from the admin tokens, so its utilities and components are the
-  design: `d-flex gap-2`, `text-body-secondary`, `small`, `Card`, `Badge`, `InputGroup`
-  and the rest. Use them before writing a class, and close a gap in the design with a
-  Bootstrap variable in `variables.scss`, before the import, rather than a new class.
+- The admin's tokens behind Bootstrap's classes: `text-body-secondary` is `$fg-muted`,
+  `text-body-tertiary` is `$fg-subtle`, `bg-body-tertiary` is `$bg-muted`, `small` is
+  `$font-size-sm`, and `font-monospace` is the code font. Cards, badges, dialogs and
+  input groups are themed in `variables.scss` and `globals.scss`.
 - A CSS module is for what Bootstrap has no notion of: the fixed-height density, the
   code font, the admin table and a component's own layout, such as a grid. It uses only
   the tokens and mixins of `variables.scss`.
 - Density comes from fixed heights (28px controls and rows, 40px bars, 36px panel
   headers); padding is derived from them with `fill-height`, never set by hand.
-- Spacing follows the 4px grid, which is Bootstrap's spacer scale: 4px inside controls,
-  8px between controls, 12px panel padding, 16px page gutter, 24px between sections,
-  32px only in empty states.
+- Spacing follows the 4px grid, which is Bootstrap's spacer scale: 4px inside controls
+  (`1`), 8px between controls (`2`), 12px panel padding (`3`), 16px page gutter (`4`),
+  24px between sections (`5`), 32px only in empty states (`6`).
 - Status is a word first; colour marks only the exception, never a healthy state.
 - Nothing casts a shadow at rest, and nothing is larger than the view's one title.
 
