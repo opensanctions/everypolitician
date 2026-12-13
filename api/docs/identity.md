@@ -1,6 +1,6 @@
 ---
 description: Identity of resources — records as the handle for external IDs and for merging and splitting, writes by key, the IDs the export mints.
-date: 2026-12-08
+date: 2026-12-13
 tags: [identity, records, merging, deduplication, identifiers, wikidata, zavod, export]
 ---
 
@@ -53,6 +53,20 @@ Writes address record keys, never the application's IDs: `PATCH
 holds it now. A key with no record creates a resource and the record. With `same_as`,
 the new record is attached to the resource that holds the named records instead, and
 records that sit on several resources merge them first. Attach is a merge judgement.
+
+Creating without a key
+
+- `POST /persons`, `/positions`, `/bodies`, `/territories` and `/tenures` create a
+  resource whose only record is its `ep` record. Each takes the body a create by key
+  takes, facts included, needs the same fields, and refuses `same_as`, which would
+  merge rather than create. A tenure still folds into its one match, answering 200.
+- Only user accounts create without a key; a job is refused whatever its roles. A job
+  always creates by key, since only a key makes a re-run update what the first run
+  wrote instead of adding a duplicate. This is the one rule that reads an account's
+  kind rather than its roles, because a role cannot say it: a job given an editor's
+  role would otherwise get these routes too.
+- A resource created without a key is known by its `ep` ID alone until a job attaches
+  a record to it or merges it.
 
 ## Merge and split
 

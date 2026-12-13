@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from cadre.api.audit import add_history_route
 from cadre.api.fact import add_fact_routes
 from cadre.api.params import (
+    CREATE_DESCRIPTION,
     MERGE_DESCRIPTION,
     NOTE,
     AsOfQuery,
@@ -14,7 +15,7 @@ from cadre.api.params import (
     OperationDep,
     SearchQuery,
 )
-from cadre.authz import Action, Authz, AuthzDep, Resource, requires
+from cadre.authz import Action, Authz, AuthzDep, Resource, requires, requires_user
 from cadre.db import ConnDep
 from cadre.logic import exposure, removal
 from cadre.logic import person as logic
@@ -213,6 +214,21 @@ async def write_person(
     await commit(conn, op)
     if created:
         response.status_code = status.HTTP_201_CREATED
+    return await answer(conn, op.authz, person)
+
+
+@router.post(
+    "",
+    summary="Create a person without a record key",
+    description=CREATE_DESCRIPTION,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[PERSON_WRITE, requires_user()],
+)
+async def create_person(
+    conn: ConnDep, data: PersonWrite, op: OperationDep
+) -> PersonDetail:
+    person, _ = await logic.write_person(conn, None, None, data, op)
+    await commit(conn, op)
     return await answer(conn, op.authz, person)
 
 

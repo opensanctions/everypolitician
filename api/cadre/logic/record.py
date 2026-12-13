@@ -208,11 +208,13 @@ async def save_resource(
     table: Table,
     existing_id: int | None,
     columns: dict[str, Any],
-    namespace: str,
-    key: str,
+    namespace: str | None,
+    key: str | None,
     same_as: Sequence[RecordRef],
 ) -> tuple[RowMapping, bool, bool]:
     """Insert or update a resource and attach the records of the write.
+
+    Without a key, the write creates a resource whose only record is its `ep` record.
 
     Returns the row, whether it was created, and whether it was created or changed.
     `changed_at` moves when a column differs from what is stored or a record is newly
@@ -232,9 +234,11 @@ async def save_resource(
         row = await update_resource(conn, table, existing_id, columns)
 
     resource_id = row["id"]
-    _, added = await attach_record(
-        conn, resource, namespace, key, resource_id, loc=("path",)
-    )
+    added = False
+    if namespace is not None and key is not None:
+        _, added = await attach_record(
+            conn, resource, namespace, key, resource_id, loc=("path",)
+        )
     for i, ref in enumerate(same_as):
         loc = ("body", "same_as", i)
         _, ref_added = await attach_record(

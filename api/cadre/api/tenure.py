@@ -5,6 +5,7 @@ from fastapi import APIRouter, Query, Response, status
 from cadre.api.audit import add_history_route
 from cadre.api.fact import add_fact_routes
 from cadre.api.params import (
+    CREATE_DESCRIPTION,
     MERGE_DESCRIPTION,
     NOTE,
     AsOfQuery,
@@ -12,7 +13,7 @@ from cadre.api.params import (
     OffsetQuery,
     OperationDep,
 )
-from cadre.authz import Action, Resource, requires
+from cadre.authz import Action, Resource, requires, requires_user
 from cadre.db import ConnDep
 from cadre.exc import NotFound
 from cadre.logic import exposure
@@ -122,6 +123,25 @@ async def write_tenure(
     await commit(conn, op)
     if created:
         response.status_code = status.HTTP_201_CREATED
+    return await logic.read_tenure(conn, tenure)
+
+
+@router.post(
+    "",
+    summary="Create a tenure without a record key",
+    description=CREATE_DESCRIPTION,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[TENURE_WRITE, requires_user()],
+)
+async def create_tenure(
+    conn: ConnDep, data: TenureWrite, response: Response, op: OperationDep
+) -> TenureDetail:
+    """A tenure that folds into its one structural match among the live tenures
+    of the pair answers that tenure, with 200."""
+    tenure, created = await logic.write_tenure(conn, None, None, data, op)
+    await commit(conn, op)
+    if not created:
+        response.status_code = status.HTTP_200_OK
     return await logic.read_tenure(conn, tenure)
 
 

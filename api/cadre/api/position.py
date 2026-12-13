@@ -5,6 +5,7 @@ from fastapi import APIRouter, Query, Response, status
 from cadre.api.audit import add_history_route
 from cadre.api.fact import add_fact_routes
 from cadre.api.params import (
+    CREATE_DESCRIPTION,
     MERGE_DESCRIPTION,
     NOTE,
     LimitQuery,
@@ -12,7 +13,7 @@ from cadre.api.params import (
     OperationDep,
     SearchQuery,
 )
-from cadre.authz import Action, Resource, requires
+from cadre.authz import Action, Resource, requires, requires_user
 from cadre.db import ConnDep
 from cadre.logic import exposure
 from cadre.logic import position as logic
@@ -146,6 +147,21 @@ async def write_position(
     await commit(conn, op)
     if created:
         response.status_code = status.HTTP_201_CREATED
+    return await logic.read_position(conn, position)
+
+
+@router.post(
+    "",
+    summary="Create a position without a record key",
+    description=CREATE_DESCRIPTION,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[POSITION_WRITE, requires_user()],
+)
+async def create_position(
+    conn: ConnDep, data: PositionWrite, op: OperationDep
+) -> PositionDetail:
+    position, _ = await logic.write_position(conn, None, None, data, op)
+    await commit(conn, op)
     return await logic.read_position(conn, position)
 
 

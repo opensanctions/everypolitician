@@ -5,6 +5,7 @@ from fastapi import APIRouter, Query, Response, status
 from cadre.api.audit import add_history_route
 from cadre.api.fact import add_fact_routes
 from cadre.api.params import (
+    CREATE_DESCRIPTION,
     MERGE_DESCRIPTION,
     NOTE,
     LimitQuery,
@@ -12,7 +13,7 @@ from cadre.api.params import (
     OperationDep,
     SearchQuery,
 )
-from cadre.authz import Action, Resource, requires
+from cadre.authz import Action, Resource, requires, requires_user
 from cadre.db import ConnDep
 from cadre.logic import body as logic
 from cadre.logic.operation import commit
@@ -109,6 +110,19 @@ async def write_body(
     await commit(conn, op)
     if created:
         response.status_code = status.HTTP_201_CREATED
+    return await logic.read_body(conn, body)
+
+
+@router.post(
+    "",
+    summary="Create a body without a record key",
+    description=CREATE_DESCRIPTION,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[BODY_WRITE, requires_user()],
+)
+async def create_body(conn: ConnDep, data: BodyWrite, op: OperationDep) -> BodyDetail:
+    body, _ = await logic.write_body(conn, None, None, data, op)
+    await commit(conn, op)
     return await logic.read_body(conn, body)
 
 

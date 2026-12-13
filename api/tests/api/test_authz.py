@@ -4,6 +4,7 @@ from typing import Any
 import pytest
 from httpx2 import AsyncClient
 
+from cadre.model import AccountKind
 from tests.conftest import ClientFactory
 
 GERMANY: dict[str, Any] = {"code": "de", "label": "Germany", "level": "national"}
@@ -87,6 +88,30 @@ async def test_an_account_writes_only_what_its_roles_permit(
     assert response.status_code == status, response.text
     if status == 403:
         assert response.json()["errors"] == []
+
+
+@pytest.mark.parametrize(
+    ("kind", "role", "path", "json", "status"),
+    [
+        (AccountKind.user, "data-editor", "/api/1/persons", {"label": "Scholz"}, 201),
+        (AccountKind.job, "admin", "/api/1/persons", {"label": "Scholz"}, 403),
+        (AccountKind.user, "data-editor", "/api/1/territories", MUNICH, 403),
+        (AccountKind.user, "policy-editor", "/api/1/territories", MUNICH, 201),
+    ],
+)
+@pytest.mark.asyncio
+async def test_only_a_user_creates_without_a_key(
+    client: AsyncClient,
+    client_as: ClientFactory,
+    kind: AccountKind,
+    role: str,
+    path: str,
+    json: dict[str, Any],
+    status: int,
+) -> None:
+    await client.patch(DE, json=GERMANY)
+    response = await (await client_as(role, kind=kind)).post(path, json=json)
+    assert response.status_code == status, response.text
 
 
 @pytest.mark.parametrize(

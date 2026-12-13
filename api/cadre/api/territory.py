@@ -5,6 +5,7 @@ from fastapi import APIRouter, Query, Response, status
 from cadre.api.audit import add_history_route
 from cadre.api.fact import add_fact_routes
 from cadre.api.params import (
+    CREATE_DESCRIPTION,
     MERGE_DESCRIPTION,
     NOTE,
     LimitQuery,
@@ -12,7 +13,7 @@ from cadre.api.params import (
     OperationDep,
     SearchQuery,
 )
-from cadre.authz import Action, Resource, requires
+from cadre.authz import Action, Resource, requires, requires_user
 from cadre.db import ConnDep
 from cadre.logic import territory as logic
 from cadre.logic.operation import commit
@@ -126,6 +127,21 @@ async def write_territory(
     await commit(conn, op)
     if created:
         response.status_code = status.HTTP_201_CREATED
+    return await logic.read_territory(conn, territory)
+
+
+@router.post(
+    "",
+    summary="Create a territory without a record key",
+    description=CREATE_DESCRIPTION,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[TERRITORY_WRITE, requires_user()],
+)
+async def create_territory(
+    conn: ConnDep, data: TerritoryWrite, op: OperationDep
+) -> TerritoryDetail:
+    territory, _ = await logic.write_territory(conn, None, None, data, op)
+    await commit(conn, op)
     return await logic.read_territory(conn, territory)
 
 

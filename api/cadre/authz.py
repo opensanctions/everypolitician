@@ -18,7 +18,7 @@ from cadre.auth import OptionalAccountDep
 from cadre.exc import Forbidden, Unauthorized
 from cadre.logs import get_logger
 from cadre.model import Account
-from cadre.model.account import ADMIN, DATA_VIEWER
+from cadre.model.account import ADMIN, DATA_VIEWER, AccountKind
 
 log = get_logger(__name__)
 
@@ -129,5 +129,23 @@ def requires(resource: Resource, action: Action) -> params.Depends:
 
     def check(authz: AuthzDep) -> None:
         authz.require(resource, action)
+
+    return params.Depends(check)
+
+
+def requires_user() -> params.Depends:
+    """Return a route dependency that admits only user accounts, never jobs.
+
+    For the routes that create without a record key. A job always creates by key,
+    since only a key makes a re-run update what the first run wrote instead of adding
+    a duplicate; a role cannot say this, as a job may hold an editor's role.
+    """
+
+    def check(authz: AuthzDep) -> None:
+        if authz.account is None:
+            raise Unauthorized("Creating without a key needs a bearer token")
+        if authz.account.kind != AccountKind.user:
+            msg = f"Account {authz.account.id} is a job, which creates by record key"
+            raise Forbidden(msg)
 
     return params.Depends(check)

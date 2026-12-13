@@ -86,12 +86,14 @@ async def list_persons(
 
 async def write_person(
     conn: AsyncConnection,
-    namespace: str,
-    key: str,
+    namespace: str | None,
+    key: str | None,
     data: PersonWrite,
     op: Operation,
 ) -> tuple[Person, bool]:
     """Create or update the person holding a record; returns it and whether created.
+
+    Without a key, it creates one whose only record is its `ep` record.
 
     A death date the write changes, or a `same_as` merge brings, is carried into the
     person's tenures, whose `ended_on` and status follow it. A suppressed person

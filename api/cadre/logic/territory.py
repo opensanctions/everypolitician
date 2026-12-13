@@ -103,12 +103,14 @@ async def list_territories(
 
 async def write_territory(
     conn: AsyncConnection,
-    namespace: str,
-    key: str,
+    namespace: str | None,
+    key: str | None,
     data: TerritoryWrite,
     op: Operation,
 ) -> tuple[Territory, bool]:
     """Create or update the territory holding a record; returns it and whether created.
+
+    Without a key, it creates one whose only record is its `ep` record.
 
     Only the fields the write gives are changed. A change to the code, label or
     parent re-derives the facts of the positions in the territory or below it, which

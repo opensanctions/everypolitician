@@ -32,6 +32,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.authz import Action, Authz, Resource
 from cadre.exc import InvalidWrite, NotFound
+from cadre.keys import NAMESPACE_EP
 from cadre.logic.coded import differs
 from cadre.logic.operation import Operation
 from cadre.logic.record import (
@@ -221,8 +222,8 @@ async def save_with_facts(
     table: Table,
     existing_id: int | None,
     columns: dict[str, Any],
-    namespace: str,
-    key: str,
+    namespace: str | None,
+    key: str | None,
     same_as: Sequence[RecordRef],
     facts: FactsWrite | None,
     op: Operation,
@@ -230,8 +231,8 @@ async def save_with_facts(
 ) -> tuple[RowMapping, bool]:
     """Save a resource as `save_resource` does, then add the write's facts.
 
-    The facts attach to the record the write addresses, and their author is the
-    operation's account. With `pick`, the picked columns are computed first, from
+    The facts attach to the record the write addresses, or to the `ep` record of a
+    resource created without a key, and their author is the operation's account. With `pick`, the picked columns are computed first, from
     the facts the resource will hold after the write, the claims this write
     deprecates left out, and saved with the rest.
     """
@@ -260,6 +261,8 @@ async def save_with_facts(
         conn, table, existing_id, columns, namespace, key, same_as
     )
     if rows:
+        if namespace is None or key is None:
+            namespace, key = NAMESPACE_EP, str(row["id"])
         record = {"resource": table.name, "namespace": namespace, "key": key}
         if await add_facts(conn, record, rows, op.account.id):
             await mark_changed(conn, table, [row["id"]])

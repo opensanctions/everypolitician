@@ -180,12 +180,14 @@ async def list_tenures(
 
 async def write_tenure(
     conn: AsyncConnection,
-    namespace: str,
-    key: str,
+    namespace: str | None,
+    key: str | None,
     data: TenureWrite,
     op: Operation,
 ) -> tuple[Tenure, bool]:
     """Create or update the tenure holding a record; returns it and whether created.
+
+    Without a key, it creates one whose only record is its `ep` record.
 
     Each end given must name a record of an existing person or position. The
     persons the tenure names before and after the write are reindexed, since the

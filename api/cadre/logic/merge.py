@@ -26,7 +26,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from cadre.exc import NotFound
+from cadre.exc import InvalidWrite, NotFound
 from cadre.keys import NAMESPACE_EP, validate_record_key
 from cadre.logic.coded import drop_index_row, noun, referring_columns
 from cadre.logic.operation import Operation
@@ -50,8 +50,8 @@ NOTHING: frozenset[str] = frozenset()
 async def resolve_target(
     conn: AsyncConnection,
     table: Table,
-    namespace: str,
-    key: str,
+    namespace: str | None,
+    key: str | None,
     same_as: Sequence[RecordRef],
     op: Operation,
     *,
@@ -65,8 +65,14 @@ async def resolve_target(
     one resource is the target, several are merged first and the survivor is the
     target. The second value says whether a merge happened, for a writer whose
     derived state the losers moved. A key in the `ep` namespace is one of the
-    application's own ids and must already exist.
+    application's own ids and must already exist. Without a key the write creates a
+    resource whose only record is its `ep` record, so it may name no `same_as`.
     """
+    if namespace is None or key is None:
+        if same_as:
+            msg = "A write without a record key creates; it cannot name same_as"
+            raise InvalidWrite(msg, loc=("body", "same_as"))
+        return None, False
     validate_record_key(namespace, key, loc=("path",))
     for i, ref in enumerate(same_as):
         validate_record_key(ref.namespace, ref.key, loc=("body", "same_as", i))

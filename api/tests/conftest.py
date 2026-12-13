@@ -37,7 +37,9 @@ ROOT = Path(__file__).parent.parent
 
 
 class ClientFactory(Protocol):
-    async def __call__(self, *roles: str, anonymous: bool = False) -> AsyncClient: ...
+    async def __call__(
+        self, *roles: str, anonymous: bool = False, kind: AccountKind = AccountKind.job
+    ) -> AsyncClient: ...
 
 
 TABLES = ", ".join(t.name for t in metadata.sorted_tables)
@@ -89,12 +91,18 @@ def roles() -> list[str]:
     return ["admin"]
 
 
+@pytest.fixture
+def kind() -> AccountKind:
+    """The kind of the test's account, and so of the shared client."""
+    return AccountKind.job
+
+
 @pytest_asyncio.fixture
-async def credentials(conn: AsyncConnection, roles: list[str]) -> tuple[Account, str]:
-    """A job account and its secret, committed so that the API sees them."""
-    created = await create_account(
-        conn, AccountKind.job, "test", None, roles or ["data-viewer"]
-    )
+async def credentials(
+    conn: AsyncConnection, roles: list[str], kind: AccountKind
+) -> tuple[Account, str]:
+    """The test's account and its secret, committed so that the API sees them."""
+    created = await create_account(conn, kind, "test", None, roles or ["data-viewer"])
     await conn.commit()
     return created
 
@@ -123,11 +131,13 @@ async def client_as(
     """Make clients that call the API as a new account with the given roles, or none."""
     async with AsyncExitStack() as stack:
 
-        async def make(*roles: str, anonymous: bool = False) -> AsyncClient:
+        async def make(
+            *roles: str, anonymous: bool = False, kind: AccountKind = AccountKind.job
+        ) -> AsyncClient:
             headers: dict[str, str] = {}
             if not anonymous:
                 _, secret = await create_account(
-                    conn, AccountKind.job, "test", None, roles or ["data-viewer"]
+                    conn, kind, "test", None, roles or ["data-viewer"]
                 )
                 await conn.commit()
                 headers = bearer(secret)

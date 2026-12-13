@@ -32,6 +32,8 @@ Writes
   creates and answers 201; otherwise the holder is updated and the answer is 200. The
   application's IDs are never minted by a client, so a write to an unknown `ep` key is
   404.
+- A user account may also create with `POST /<resource>`, which mints only the `ep`
+  record (`identity.md`); jobs always create by key.
 - A write changes only the fields it gives, as in JSON Merge Patch, so several jobs can
   write one resource, each sending only what it knows. Records are only ever added by a
   write.

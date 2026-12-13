@@ -111,12 +111,14 @@ async def list_positions(
 
 async def write_position(
     conn: AsyncConnection,
-    namespace: str,
-    key: str,
+    namespace: str | None,
+    key: str | None,
     data: PositionWrite,
     op: Operation,
 ) -> tuple[Position, bool]:
     """Create or update the position holding a record; returns it and whether created.
+
+    Without a key, it creates one whose only record is its `ep` record.
 
     Only the fields the write gives are changed, so a crawler re-sending a position
     leaves the type an alignment set alone. A write that leaves the territory empty

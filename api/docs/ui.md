@@ -92,6 +92,20 @@ Releases
 - Admin ships with the site, not with the API. Like a job, it tracks the API as built,
   with no backward compatibility.
 
+## To build
+
+- A data editor creates persons, positions and bodies from a "New" button on their
+  list. The dialog asks for a name and the one link the resource cannot be created
+  without: nothing more for a person, a territory for a position or a body. Admin
+  is not a reference manager; everything else is set on the page the dialog opens
+  once it has created the resource.
+- While the name is typed, the dialog lists the closest matches from reconcile, with
+  the territory as context once one is picked, each linked to its page. Creating stays
+  one click away; the list is there so that the dialog does not become the main source
+  of duplicates.
+- These dialogs, and adding a holder, create without a key (`identity.md`). The tenures
+  admin has created under `admin` keys keep those records.
+
 ## Open
 
 API contract
@@ -114,3 +128,10 @@ Scope
 - Whether a fact's author shows by name, since reading accounts needs admin.
 - In which order the public page types move to this API, and the coverage each needs
   first.
+
+Creating
+
+- Whether territories get a "New" dialog, which would ask for a parent and a level as
+  well, or stay with the jobs that write them.
+- Whether the dialog asks for a source for the name it writes, as the form for adding
+  facts does.

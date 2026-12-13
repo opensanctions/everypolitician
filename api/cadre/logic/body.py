@@ -69,12 +69,14 @@ async def list_bodies(
 
 async def write_body(
     conn: AsyncConnection,
-    namespace: str,
-    key: str,
+    namespace: str | None,
+    key: str | None,
     data: BodyWrite,
     op: Operation,
 ) -> tuple[Body, bool]:
     """Create or update the body holding a record; returns it and whether created.
+
+    Without a key, it creates one whose only record is its `ep` record.
 
     Only the fields the write gives are changed.
     """

@@ -34,6 +34,12 @@ NoteQuery = Annotated[
     ),
 ]
 
+CREATE_DESCRIPTION = (
+    "Creates a resource whose only record is its `ep` record, from the body a create "
+    "by record key takes; `same_as` is refused. Only user accounts may call it: a job "
+    "creates by record key, so that its re-runs update what it wrote."
+)
+
 MERGE_DESCRIPTION = (
     "Folds the resources holding the given records into the one with the lowest id "
     "and answers its detail read; records all on one resource are a no-op. Records, "

@@ -7,7 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.logic.audit import read_events
-from cadre.model import Account, audit_event_table
+from cadre.model import Account, AccountKind, audit_event_table
 from cadre.shapes.audit import EventRead, TouchedResource
 from tests.conftest import ClientFactory
 
@@ -63,8 +63,16 @@ WORLD: list[tuple[str, str, dict[str, Any]]] = [
 # resource whose record's first fact it names.
 Id = tuple[str, str]
 Fact = tuple[str, str, str]
-# A touched resource by record key, or by code for a coded resource.
+# A touched resource by record key, or by code for a coded resource; `new` is the
+# resource the call creates without a key.
 CODED = {"body_type", "position_type", "regime", "rule"}
+CREATES: dict[str, Any] = {
+    "territory": named("T4", level="national", parent=EU),
+    "body": named("B4", territory=ref("t1")),
+    "position": named("P4", territory=ref("t1")),
+    "person": named("H4"),
+    "tenure": {"person": ref("h1"), "position": ref("p1")},
+}
 
 RULE = {"regime_code": "A", "label": "A-3", "levels": ["national"], "scope": "domestic"}
 COURT = ("PATCH", "/body-types/court", {"label": "Court"})
@@ -107,6 +115,10 @@ def resource_rows(resource: str, keys: list[str]) -> list[Any]:
 
 
 ROWS: list[Any] = [
+    *[
+        ("POST", f"/{PREFIXES[resource]}", {}, body, [(resource, "new")], [])
+        for resource, body in CREATES.items()
+    ],
     *resource_rows("territory", ["t1", "t2", "t3"]),
     *resource_rows("body", ["b1", "b2", "b3"]),
     *resource_rows("position", ["p1", "p2", "p3"]),
@@ -263,6 +275,12 @@ ROWS: list[Any] = [
 ]
 
 
+@pytest.fixture
+def kind() -> AccountKind:
+    """A user account, since only users create without a key."""
+    return AccountKind.user
+
+
 @pytest_asyncio.fixture
 async def world(client: AsyncClient, seeded: None) -> None:
     for resource, key, body in WORLD:
@@ -332,10 +350,10 @@ async def test_every_write_leaves_one_event_of_its_call(
     refs = [
         TouchedResource(
             resource=resource,
-            ref=key
-            if resource in CODED
-            else str(accounts[key])
+            ref=str(accounts[key])
             if resource == "account"
+            else key
+            if resource in CODED or key == "new"
             else str(await resource_id(client, resource, key)),
         )
         for resource, key in touched
@@ -350,6 +368,11 @@ async def test_every_write_leaves_one_event_of_its_call(
         method, "/api/1" + template.format(**values), json=body, params=query
     )
     assert response.is_success, response.text
+    for i, touched_ref in enumerate(refs):
+        if touched_ref.ref == "new":
+            refs[i] = TouchedResource(
+                resource=touched_ref.resource, ref=str(response.json()["id"])
+            )
 
     event = await latest_event(conn)
     assert event.action == f"{method} {template}"
