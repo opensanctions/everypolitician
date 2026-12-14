@@ -23,12 +23,17 @@ import menu from '@/styles/admin/Menu.module.scss';
  *
  * Territories are too many for a `FilterMenu`, so the menu starts with a search box
  * and lists what it finds. Each hit links to the list at `path` with that territory
- * set beside the view's other filters, `params`, starting again at the first page.
+ * set as `name` beside the view's other filters, `params`, starting again at the
+ * first page.
  */
 export default function TerritoryFilterMenu({
+  label = 'Territory',
+  name = 'territory',
   path,
   params,
 }: {
+  label?: string;
+  name?: string;
   path: string;
   params: ViewParams;
 }) {
@@ -47,7 +52,7 @@ export default function TerritoryFilterMenu({
     >
       <DropdownToggle as="button" type="button" className={styles.chip}>
         <Plus aria-hidden="true" />
-        Territory
+        {label}
       </DropdownToggle>
       <DropdownMenu className={menu.menu}>
         <div className="px-2 pb-2">
@@ -68,7 +73,7 @@ export default function TerritoryFilterMenu({
           <DropdownItem
             key={t.id}
             as={Link}
-            href={viewHref(path, { ...params, territory: [t.id] })}
+            href={viewHref(path, { ...params, [name]: [t.id] })}
             className={[
               menu.item,
               t.status !== 'active' && 'text-body-tertiary',

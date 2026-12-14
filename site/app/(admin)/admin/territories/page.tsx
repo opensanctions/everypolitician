@@ -9,6 +9,7 @@ import ListSearch from '@/components/admin/ListSearch';
 import Pager from '@/components/admin/Pager';
 import Refused from '@/components/admin/Refused';
 import TerritoriesTable from '@/components/admin/TerritoriesTable';
+import TerritoryFilterMenu from '@/components/admin/TerritoryFilterMenu';
 import TerritoryName from '@/components/admin/TerritoryName';
 import Toolbar from '@/components/admin/Toolbar';
 import { PAGE_SIZE, type SearchValue } from '@/lib/admin/view';
@@ -82,6 +83,12 @@ export default async function TerritoriesPage({ searchParams }: Props) {
               {level}
             </FilterPill>
           ))}
+          <TerritoryFilterMenu
+            label="Parent"
+            name="parent"
+            path={TERRITORIES_PATH}
+            params={{ q: view.q, level: view.level }}
+          />
           <FilterMenu
             label="Level"
             options={LEVELS.map((level) => ({
