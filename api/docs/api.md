@@ -105,3 +105,6 @@ Reads
 
 - Whether reads embed the parent or related resources, or only IDs.
 - Whether `records` on every read stays cheap once resources carry dozens of them.
+- Whether the `territory` filter on positions and bodies should reach every territory
+  below the given one, as it does on persons, rather than match it exactly. To be
+  settled by what the jobs and other clients find easier to use.
