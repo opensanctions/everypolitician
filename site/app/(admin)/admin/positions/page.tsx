@@ -11,6 +11,7 @@ import Pager from '@/components/admin/Pager';
 import PositionsTable from '@/components/admin/PositionsTable';
 import PositionTypeName from '@/components/admin/PositionTypeName';
 import Refused from '@/components/admin/Refused';
+import TerritoryFilterMenu from '@/components/admin/TerritoryFilterMenu';
 import TerritoryName from '@/components/admin/TerritoryName';
 import Toolbar from '@/components/admin/Toolbar';
 import { PAGE_SIZE, type SearchValue } from '@/lib/admin/view';
@@ -147,6 +148,16 @@ export default async function PositionsPage({ searchParams }: Props) {
               {status}
             </FilterPill>
           ))}
+          <TerritoryFilterMenu
+            path={POSITIONS_PATH}
+            params={{
+              q: view.q,
+              type: view.type,
+              aligned: view.aligned,
+              status: view.status,
+              body: view.body,
+            }}
+          />
           <FilterMenu
             label="Type"
             options={[

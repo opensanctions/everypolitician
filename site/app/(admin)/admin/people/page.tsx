@@ -10,6 +10,7 @@ import NewPersonButton from '@/components/admin/NewPersonButton';
 import Pager from '@/components/admin/Pager';
 import PersonsTable from '@/components/admin/PersonsTable';
 import Refused from '@/components/admin/Refused';
+import TerritoryFilterMenu from '@/components/admin/TerritoryFilterMenu';
 import TerritoryName from '@/components/admin/TerritoryName';
 import Toolbar from '@/components/admin/Toolbar';
 import { PERSONS_PATH } from '@/lib/admin/paths';
@@ -97,6 +98,10 @@ export default async function PeoplePage({ searchParams }: Props) {
               {status}
             </FilterPill>
           ))}
+          <TerritoryFilterMenu
+            path={PERSONS_PATH}
+            params={{ q: view.q, status: view.status }}
+          />
           <FilterMenu
             label="Status"
             options={PERSON_STATUSES.map((status) => ({
