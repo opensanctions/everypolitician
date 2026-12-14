@@ -1,6 +1,6 @@
-.PHONY: check lint typecheck format territory-base regime-data mysociety-ep mysociety-ep-qids
+.PHONY: check lint typecheck test format territory-base regime-data mysociety-ep mysociety-ep-qids
 
-check: lint typecheck
+check: lint typecheck test
 
 lint:
 	ruff check .
@@ -8,6 +8,9 @@ lint:
 
 typecheck:
 	mypy
+
+test:
+	pytest -q
 
 format:
 	ruff check --fix .

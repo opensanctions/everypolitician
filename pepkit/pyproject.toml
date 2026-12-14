@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "opensanctions-pepkit"
+version = "0.0.0"
+description = "Shared research tools for EveryPolitician jobs."
+authors = [{ name = "OpenSanctions", email = "info@opensanctions.org" }]
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "httpx2 >= 2.18, < 3.0",
+    "rigour >= 2.6.3",
+    "sqlalchemy >= 2.0, < 3.0",
+    "psycopg[binary] >= 3.2, < 4.0",
+]
+
+[dependency-groups]
+dev = [
+    "ruff",
+    "mypy >= 1.13, < 3.0",
+    "pytest >= 9.0, < 10.0",
+]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["pepkit", "README.md"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["pepkit"]
+
+[tool.mypy]
+strict = true
+packages = ["pepkit", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
