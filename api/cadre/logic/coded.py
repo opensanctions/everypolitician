@@ -1,8 +1,8 @@
-"""Reads and writes shared by the reference resources, which are addressed by code.
+"""Writes and reads by code, and row operations shared across resources.
 
-Body types, position types, regimes and rules carry no records: their code is the
-primary key and the only address. The comparison and reference checks here serve the
-record-addressed resources as well.
+Body types, position types, regimes and rules use their code as the primary key.
+Links and pages use a combination of columns with `upsert_by`. Record-addressed
+resources also use the row comparison, foreign key checks and index cleanup here.
 """
 
 from collections.abc import Mapping, Sequence

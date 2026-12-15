@@ -3,7 +3,8 @@ from typing import Annotated
 from fastapi import APIRouter, Query, Response, status
 
 from cadre.api.params import LimitQuery, OffsetQuery, OperationDep
-from cadre.authz import Action, Resource, requires
+from cadre.auth import requires
+from cadre.authz import Action, Resource
 from cadre.db import ConnDep
 from cadre.logic import position_page as logic
 from cadre.logic.operation import commit

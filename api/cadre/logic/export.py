@@ -18,15 +18,13 @@ from followthemoney.schema import Schema
 from followthemoney.statement import Statement
 from followthemoney.types import registry
 from rigour.time import datetime_iso
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.logic import dates
-from cadre.logic.exposure import fold_person, positions_by_id, tenure_exposures
+from cadre.logic.exposure import person_exposures, positions_by_id
 from cadre.logic.fact import live_facts_of
-from cadre.logic.tenure import live_tenures_of_persons
+from cadre.logic.person import undecided_persons
 from cadre.model import (
-    DECIDED,
     Fact,
     Person,
     Position,
@@ -258,17 +256,12 @@ async def exported_persons(
     whenever the sweep last ran. Their live tenures go along whatever their own
     exposure, unless the position end resolves to nothing.
     """
-    as_of = now.date()
-    held = await live_tenures_of_persons(conn, [p.id for p in persons])
-    tenures = [t for ts in held.values() for t in ts]
-    answered = {e.tenure: e for e in await tenure_exposures(conn, tenures, as_of)}
-    kept: list[tuple[Person, PersonExposure, list[Tenure]]] = []
-    for person in persons:
-        own = [t for t in held.get(person.id, []) if t.id in answered]
-        exposure = fold_person(person, [answered[t.id] for t in own], as_of)
-        if exposure.regimes and exposure.retained:
-            kept.append((person, exposure, own))
-    return kept
+    batch = await person_exposures(conn, persons, now.date())
+    return [
+        (person, exposure, tenures)
+        for person, exposure, tenures in batch
+        if exposure.regimes and exposure.retained
+    ]
 
 
 async def export_batch(
@@ -325,20 +318,7 @@ async def export_statements(
     """
     recent: OrderedDict[int, str] = OrderedDict()
     after = 0
-    while True:
-        stmt = (
-            select(person_table)
-            .where(
-                person_table.c.id > after,
-                person_table.c.merged_into_id.is_(None),
-                person_table.c.status.not_in([s.value for s in DECIDED]),
-            )
-            .order_by(person_table.c.id)
-            .limit(EXPORT_BATCH)
-        )
-        persons = [Person(**row._mapping) for row in await conn.execute(stmt)]
-        if not persons:
-            return
+    while persons := await undecided_persons(conn, after, EXPORT_BATCH):
         for statement in await export_batch(conn, persons, recent, now):
             yield statement
         after = persons[-1].id

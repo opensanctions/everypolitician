@@ -21,17 +21,18 @@ import time
 from typing import Annotated
 
 import jwt
-from fastapi import Depends, Request
+from fastapi import Depends, Request, params
 from fastapi.concurrency import run_in_threadpool
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.security.http import HTTPBase
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre import settings
+from cadre.authz import Action, Authz, Resource
 from cadre.db import ConnDep
-from cadre.exc import Unauthorized
+from cadre.exc import Forbidden, Unauthorized
 from cadre.logic import account as account_logic
-from cadre.model import Account
+from cadre.model import Account, AccountKind
 
 IAP_SCHEME = "IAP"
 IAP_ISSUER = "https://cloud.google.com/iap"
@@ -145,3 +146,41 @@ async def require_account(account: OptionalAccountDep) -> Account:
 
 
 AccountDep = Annotated[Account, Depends(require_account)]
+
+
+def get_authz(account: OptionalAccountDep) -> Authz:
+    return Authz(account)
+
+
+AuthzDep = Annotated[Authz, Depends(get_authz)]
+
+
+def requires(resource: Resource, action: Action) -> params.Depends:
+    """Return a route dependency that requires one permission of the caller.
+
+    For routes whose resource is fixed by the path:
+    `dependencies=[requires(Resource.territory, Action.write)]`.
+    """
+
+    def check(authz: AuthzDep) -> None:
+        authz.require(resource, action)
+
+    return params.Depends(check)
+
+
+def requires_user() -> params.Depends:
+    """Return a route dependency that admits only user accounts, never jobs.
+
+    For the routes that create without a record key. A job always creates by key,
+    since only a key makes a re-run update what the first run wrote instead of adding
+    a duplicate; a role cannot say this, as a job may hold an editor's role.
+    """
+
+    def check(authz: AuthzDep) -> None:
+        if authz.account is None:
+            raise Unauthorized("Creating without a key needs a bearer token")
+        if authz.account.kind != AccountKind.user:
+            msg = f"Account {authz.account.id} is a job, which creates by record key"
+            raise Forbidden(msg)
+
+    return params.Depends(check)

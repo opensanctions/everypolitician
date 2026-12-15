@@ -19,18 +19,16 @@ from cadre.exc import InvalidWrite
 from cadre.logic.coded import drop_index_row
 from cadre.logic.exposure import (
     ONE_DAY,
-    fold_person,
     person_exposure,
+    person_exposures,
     person_retention,
     system_cutoff,
-    tenure_exposures,
 )
 from cadre.logic.fact import purge_facts, record_join
 from cadre.logic.operation import Operation
-from cadre.logic.person import get_person
+from cadre.logic.person import get_person, undecided_persons
 from cadre.logic.reconcile import index_person
 from cadre.logic.record import update_resource
-from cadre.logic.tenure import live_tenures_of_persons
 from cadre.model import (
     DECIDED,
     Person,
@@ -76,20 +74,6 @@ async def computed_status(
 ) -> tuple[PersonStatus, date | None]:
     """Return the status a person's exposure gives on a day, and when they lapsed."""
     return status_of(person, await person_exposure(conn, person, as_of))
-
-
-async def batch_statuses(
-    conn: AsyncConnection, persons: Sequence[Person], as_of: date
-) -> list[tuple[PersonStatus, date | None]]:
-    """Return `computed_status` for each of the persons, reading them in one go."""
-    held = await live_tenures_of_persons(conn, [p.id for p in persons])
-    tenures = [t for ts in held.values() for t in ts]
-    answered = {e.tenure: e for e in await tenure_exposures(conn, tenures, as_of)}
-    statuses = []
-    for person in persons:
-        own = [answered[t.id] for t in held.get(person.id, []) if t.id in answered]
-        statuses.append(status_of(person, fold_person(person, own, as_of)))
-    return statuses
 
 
 async def persons_with_facts(
@@ -144,23 +128,11 @@ async def refresh_person_statuses(
     """
     changed = slimmed = 0
     after = 0
-    while True:
-        stmt = (
-            select(person_table)
-            .where(
-                person_table.c.id > after,
-                person_table.c.merged_into_id.is_(None),
-                person_table.c.status.not_in([s.value for s in DECIDED]),
-            )
-            .order_by(person_table.c.id)
-            .limit(SWEEP_BATCH)
-        )
-        persons = [Person(**row._mapping) for row in await conn.execute(stmt)]
-        if not persons:
-            return changed, slimmed
-        statuses = await batch_statuses(conn, persons, as_of)
+    while persons := await undecided_persons(conn, after, SWEEP_BATCH):
+        batch = await person_exposures(conn, persons, as_of)
         with_facts = await persons_with_facts(conn, [p.id for p in persons])
-        for person, (status, start) in zip(persons, statuses, strict=True):
+        for person, exposure, _ in batch:
+            status, start = status_of(person, exposure)
             if status != person.status:
                 person = await set_status(conn, person, status)
                 changed += 1
@@ -171,6 +143,7 @@ async def refresh_person_statuses(
                 slimmed += 1
         await conn.commit()
         after = persons[-1].id
+    return changed, slimmed
 
 
 def withheld(authz: Authz, person: Person) -> bool:

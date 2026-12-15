@@ -6,7 +6,8 @@ from fastapi import APIRouter, Path
 from sqlalchemy import Table
 
 from cadre.api.params import LimitQuery, OffsetQuery
-from cadre.authz import Action, Resource, requires
+from cadre.auth import requires
+from cadre.authz import Action, Resource
 from cadre.db import ConnDep
 from cadre.logic.audit import read_history
 from cadre.shapes.audit import EventRead

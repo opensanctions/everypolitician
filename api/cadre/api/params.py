@@ -5,8 +5,7 @@ from typing import Annotated, Any
 
 from fastapi import Depends, Query, Request
 
-from cadre.auth import AccountDep
-from cadre.authz import AuthzDep
+from cadre.auth import AccountDep, AuthzDep
 from cadre.logic.operation import Operation
 from cadre.shapes.common import ListSort
 

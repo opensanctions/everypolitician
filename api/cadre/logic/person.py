@@ -54,6 +54,23 @@ async def get_person_by_key(conn: AsyncConnection, namespace: str, key: str) -> 
     return Person(**await get_resource_by_key(conn, person_table, namespace, key))
 
 
+async def undecided_persons(
+    conn: AsyncConnection, after: int, limit: int
+) -> list[Person]:
+    """Read the next batch of live persons without a restriction or suppression."""
+    stmt = (
+        select(person_table)
+        .where(
+            person_table.c.id > after,
+            person_table.c.merged_into_id.is_(None),
+            person_table.c.status.not_in([s.value for s in DECIDED]),
+        )
+        .order_by(person_table.c.id)
+        .limit(limit)
+    )
+    return [Person(**row._mapping) for row in await conn.execute(stmt)]
+
+
 async def list_persons(
     conn: AsyncConnection,
     limit: int,

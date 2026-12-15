@@ -1,6 +1,7 @@
 from datetime import UTC, date, datetime
 
 import pytest
+from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.logic.body import get_body_by_key, write_body
@@ -8,6 +9,7 @@ from cadre.logic.exposure import (
     discard_reason,
     fold_regimes,
     person_exposure,
+    person_exposures,
     person_retention,
     position_exposure,
     position_topics,
@@ -34,6 +36,7 @@ from cadre.model import (
     Tenure,
     TenureStatus,
     Territory,
+    tenure_table,
 )
 from cadre.shapes.body import BodyWrite
 from cadre.shapes.common import RecordRef
@@ -584,3 +587,37 @@ async def test_person_exposure_reads_live_tenures_and_their_positions(
     t1 = await get_tenure_by_key(conn, "test", "T1")
     one = await tenure_exposure(conn, t1, date(2020, 5, 10))
     assert one is not None and one.retention == chancellor.retention
+
+
+@pytest.mark.asyncio
+async def test_batch_exposure_matches_individual_reads_in_input_order(
+    conn: AsyncConnection, seeded: None, op: Operation
+) -> None:
+    as_of = date(2020, 5, 10)
+    position = PositionWrite(label="Minister", territory=ref("rigour", "eu"))
+    await write_position(conn, "test", "office", position, op)
+    holder, _ = await write_person(conn, "test", "a", PersonWrite(label="A"), op)
+    minor = PersonWrite(label="B", facts={"birthDate": [FactWrite(value="2010")]})
+    discarded, _ = await write_person(conn, "test", "b", minor, op)
+    empty, _ = await write_person(conn, "test", "c", PersonWrite(label="C"), op)
+    for key in ("a", "b"):
+        data = TenureWrite(person=ref("test", key), position=ref("test", "office"))
+        await write_tenure(conn, "test", key, data, op)
+
+    persons = [empty, holder, discarded]
+    batch = await person_exposures(conn, persons, as_of)
+    assert [p for p, _, _ in batch] == persons
+    assert [len(own) for _, _, own in batch] == [0, 1, 1]
+    for person, exposure, own in batch:
+        assert exposure == await person_exposure(conn, person, as_of)
+        assert [t.id for t in own] == [e.tenure for e in exposure.tenures]
+
+    # A normal write refuses an unresolved position.
+    await conn.execute(
+        update(tenure_table)
+        .where(tenure_table.c.person_key == "a")
+        .values(position_key="missing")
+    )
+    assert await person_exposures(conn, [holder], as_of) == [
+        (holder, await person_exposure(conn, holder, as_of), [])
+    ]

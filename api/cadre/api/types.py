@@ -4,7 +4,8 @@ from fastapi import APIRouter, Query, Response, status
 
 from cadre.api.audit import add_coded_history_route
 from cadre.api.params import NOTE, LimitQuery, OffsetQuery, OperationDep
-from cadre.authz import Action, Resource, requires
+from cadre.auth import requires
+from cadre.authz import Action, Resource
 from cadre.db import ConnDep
 from cadre.logic import types as logic
 from cadre.logic.operation import commit

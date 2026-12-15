@@ -16,7 +16,8 @@ from cadre.api.params import (
     SearchQuery,
     SortQuery,
 )
-from cadre.authz import Action, Authz, AuthzDep, Resource, requires, requires_user
+from cadre.auth import AuthzDep, requires, requires_user
+from cadre.authz import Action, Authz, Resource
 from cadre.db import ConnDep
 from cadre.logic import exposure, removal
 from cadre.logic import person as logic

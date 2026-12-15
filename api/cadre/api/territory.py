@@ -14,7 +14,8 @@ from cadre.api.params import (
     SearchQuery,
     SortQuery,
 )
-from cadre.authz import Action, Resource, requires, requires_user
+from cadre.auth import requires, requires_user
+from cadre.authz import Action, Resource
 from cadre.db import ConnDep
 from cadre.logic import territory as logic
 from cadre.logic.operation import commit

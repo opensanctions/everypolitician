@@ -40,6 +40,7 @@ from cadre.exc import InvalidWrite, NotFound
 from cadre.keys import NAMESPACE_EP
 from cadre.logic.coded import drop_index_row, noun
 from cadre.logic.fact import SCHEMATA, fact_values, record_join
+from cadre.logic.record import person_record_join, position_record_join
 from cadre.model import (
     PersonStatus,
     Rank,
@@ -285,18 +286,8 @@ async def positions_held(conn: AsyncConnection, person_id: int) -> list[Held]:
         select(position.c.id, position.c.label, position.c.territory_id)
         .distinct()
         .select_from(
-            tenure.join(
-                persons,
-                (persons.c.resource == person_table.name)
-                & (persons.c.namespace == tenure.c.person_namespace)
-                & (persons.c.key == tenure.c.person_key),
-            )
-            .join(
-                positions,
-                (positions.c.resource == position.name)
-                & (positions.c.namespace == tenure.c.position_namespace)
-                & (positions.c.key == tenure.c.position_key),
-            )
+            tenure.join(persons, person_record_join(persons))
+            .join(positions, position_record_join(positions))
             .join(position, position.c.id == positions.c.resource_id)
         )
         .where(
@@ -688,12 +679,7 @@ def stale_persons() -> Select[int]:
     )
     persons = record_table.alias("persons")
     positions = record_table.alias("positions")
-    named = tenure.join(
-        persons,
-        (persons.c.resource == person.name)
-        & (persons.c.namespace == tenure.c.person_namespace)
-        & (persons.c.key == tenure.c.person_key),
-    )
+    named = tenure.join(persons, person_record_join(persons))
     tenure_changed = (
         select(tenure.c.id)
         .select_from(named)
@@ -707,12 +693,9 @@ def stale_persons() -> Select[int]:
     position_changed = (
         select(tenure.c.id)
         .select_from(
-            named.join(
-                positions,
-                (positions.c.resource == position.name)
-                & (positions.c.namespace == tenure.c.position_namespace)
-                & (positions.c.key == tenure.c.position_key),
-            ).join(position, position.c.id == positions.c.resource_id)
+            named.join(positions, position_record_join(positions)).join(
+                position, position.c.id == positions.c.resource_id
+            )
         )
         .where(
             persons.c.resource_id == person.c.id,

@@ -1,24 +1,18 @@
-"""Authorization: the roles, the permissions they grant, and the check routes ask for.
+"""Authorization: roles, the permissions they grant and the checks on a caller.
 
 A permission is a whole resource and an action. Roles exist only here, as a hard-coded
 mapping from slug to permissions; an account names its roles in `account.roles`, read
 from the database on every request. A caller without an account may do nothing.
-
-This module is where later rules go, such as one that needs more than a resource and an
-action. Routes ask for the plain cases with `requires`; logic takes the injected `Authz`
-where the resource is only known after a lookup.
+Routes check fixed permissions through `cadre.auth.requires`. Logic checks the
+caller's `Authz` when the resource is only known after a lookup.
 """
 
 from enum import StrEnum
-from typing import Annotated
 
-from fastapi import Depends, params
-
-from cadre.auth import OptionalAccountDep
 from cadre.exc import Forbidden, Unauthorized
 from cadre.logs import get_logger
 from cadre.model import Account
-from cadre.model.account import ADMIN, DATA_VIEWER, AccountKind
+from cadre.model.account import ADMIN, DATA_VIEWER
 
 log = get_logger(__name__)
 
@@ -111,41 +105,3 @@ class Authz:
             raise Unauthorized(f"To {action} a {resource} needs a bearer token")
         msg = f"Account {self.account.id} may not {action} a {resource}"
         raise Forbidden(msg)
-
-
-def get_authz(account: OptionalAccountDep) -> Authz:
-    return Authz(account)
-
-
-AuthzDep = Annotated[Authz, Depends(get_authz)]
-
-
-def requires(resource: Resource, action: Action) -> params.Depends:
-    """Return a route dependency that requires one permission of the caller.
-
-    For routes whose resource is fixed by the path:
-    `dependencies=[requires(Resource.territory, Action.write)]`.
-    """
-
-    def check(authz: AuthzDep) -> None:
-        authz.require(resource, action)
-
-    return params.Depends(check)
-
-
-def requires_user() -> params.Depends:
-    """Return a route dependency that admits only user accounts, never jobs.
-
-    For the routes that create without a record key. A job always creates by key,
-    since only a key makes a re-run update what the first run wrote instead of adding
-    a duplicate; a role cannot say this, as a job may hold an editor's role.
-    """
-
-    def check(authz: AuthzDep) -> None:
-        if authz.account is None:
-            raise Unauthorized("Creating without a key needs a bearer token")
-        if authz.account.kind != AccountKind.user:
-            msg = f"Account {authz.account.id} is a job, which creates by record key"
-            raise Forbidden(msg)
-
-    return params.Depends(check)

@@ -62,10 +62,9 @@ async def commit(conn: AsyncConnection, op: Operation) -> None:
     event_id = (
         await conn.execute(event.returning(audit_event_table.c.id))
     ).scalar_one()
-    if op.touched:
-        rows = [
-            {"event_id": event_id, "resource": resource, "ref": ref}
-            for resource, ref in sorted(op.touched)
-        ]
-        await conn.execute(insert(audit_resource_table), rows)
+    rows = [
+        {"event_id": event_id, "resource": resource, "ref": ref}
+        for resource, ref in sorted(op.touched)
+    ]
+    await conn.execute(insert(audit_resource_table), rows)
     await conn.commit()

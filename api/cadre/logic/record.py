@@ -15,6 +15,7 @@ from typing import Any
 from sqlalchemy import (
     Column,
     ColumnElement,
+    FromClause,
     RowMapping,
     Select,
     Table,
@@ -32,7 +33,7 @@ from cadre.exc import Conflict, InvalidWrite, Loc, Merged, NotFound
 from cadre.keys import NAMESPACE_EP
 from cadre.logic.coded import check_unreferenced, differs, drop_index_row, noun
 from cadre.logic.operation import Operation
-from cadre.model import Record, record_table, tenure_table
+from cadre.model import Record, person_table, position_table, record_table, tenure_table
 from cadre.shapes.common import ListSort, RecordRef
 
 # Column pairs that name a resource by one of its records, by the resource they name.
@@ -279,6 +280,24 @@ async def update_resource(
     )
     row: RowMapping = (await conn.execute(stmt)).one()._mapping
     return row
+
+
+def person_record_join(records: FromClause) -> ColumnElement[bool]:
+    """Join a tenure to the record naming its holder."""
+    return (
+        (records.c.resource == person_table.name)
+        & (records.c.namespace == tenure_table.c.person_namespace)
+        & (records.c.key == tenure_table.c.person_key)
+    )
+
+
+def position_record_join(records: FromClause) -> ColumnElement[bool]:
+    """Join a tenure to the record naming its position."""
+    return (
+        (records.c.resource == position_table.name)
+        & (records.c.namespace == tenure_table.c.position_namespace)
+        & (records.c.key == tenure_table.c.position_key)
+    )
 
 
 def record_columns(resource: str) -> Select[tuple[str, str]]:

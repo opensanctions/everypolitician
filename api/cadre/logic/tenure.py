@@ -27,6 +27,8 @@ from cadre.logic.record import (
     get_resource,
     get_resource_by_key,
     page_resources,
+    person_record_join,
+    position_record_join,
     record_columns,
     records_for,
     resolve_records,
@@ -303,18 +305,8 @@ async def pairs_with_several_tenures(conn: AsyncConnection) -> list[tuple[int, i
     stmt = (
         select(persons.c.resource_id, positions.c.resource_id)
         .select_from(table)
-        .join(
-            persons,
-            (persons.c.resource == person_table.name)
-            & (persons.c.namespace == table.c.person_namespace)
-            & (persons.c.key == table.c.person_key),
-        )
-        .join(
-            positions,
-            (positions.c.resource == position_table.name)
-            & (positions.c.namespace == table.c.position_namespace)
-            & (positions.c.key == table.c.position_key),
-        )
+        .join(persons, person_record_join(persons))
+        .join(positions, position_record_join(positions))
         .where(table.c.merged_into_id.is_(None))
         .group_by(persons.c.resource_id, positions.c.resource_id)
         .having(func.count() > 1)
@@ -362,12 +354,7 @@ async def live_tenures_of_persons(
     table = tenure_table
     stmt = (
         select(table, record_table.c.resource_id.label("holder_id"))
-        .join(
-            record_table,
-            (record_table.c.resource == person_table.name)
-            & (record_table.c.namespace == table.c.person_namespace)
-            & (record_table.c.key == table.c.person_key),
-        )
+        .join(record_table, person_record_join(record_table))
         .where(
             table.c.merged_into_id.is_(None),
             record_table.c.resource_id.in_(person_ids),

@@ -17,7 +17,11 @@ from rigour.dates import prefix_interval, starts_after
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from cadre.logic.tenure import live_tenures_of_person, resolve_ends
+from cadre.logic.tenure import (
+    live_tenures_of_person,
+    live_tenures_of_persons,
+    resolve_ends,
+)
 from cadre.logic.territory import territory_chain
 from cadre.logic.world import cached_by_world
 from cadre.model import (
@@ -479,6 +483,21 @@ async def tenure_exposure(
     """Answer one tenure's windows and retention; None when its position is unresolved."""
     answers = await tenure_exposures(conn, [tenure], as_of)
     return answers[0] if answers else None
+
+
+async def person_exposures(
+    conn: AsyncConnection, persons: Sequence[Person], as_of: date
+) -> list[tuple[Person, PersonExposure, list[Tenure]]]:
+    """Return each person with their exposure and resolved tenures, in input order."""
+    held = await live_tenures_of_persons(conn, [p.id for p in persons])
+    tenures = [t for ts in held.values() for t in ts]
+    answered = {e.tenure: e for e in await tenure_exposures(conn, tenures, as_of)}
+    results = []
+    for person in persons:
+        own = [t for t in held.get(person.id, []) if t.id in answered]
+        exposure = fold_person(person, [answered[t.id] for t in own], as_of)
+        results.append((person, exposure, own))
+    return results
 
 
 async def person_exposure(
