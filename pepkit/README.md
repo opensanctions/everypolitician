@@ -16,15 +16,36 @@ entry holds the latest fetched entity, including its revision. Reads accept item
 up to seven days old by default. Pass a shorter or longer `max_age` as a
 `timedelta`, or zero duration to bypass all cached items.
 
-## Leadership evidence
+## Wikidata appointment research
 
-`pepkit.leadership.collect` takes Wikidata and SPARQL clients and a mapping
-of QIDs to `Body` objects. Each caller supplies a vocabulary of roles, the
-properties that identify their holders, accepted P39 qualifiers and any
-reviewed office links. The reader discovers dedicated offices in both
-directions, rechecks statements on their source items and groups the terms
-on each body. Inspect `body.offices` and `body.issues` after collection.
-The caller decides jurisdiction, eligibility, alignment and publication.
+* `pepkit.orgs` provides organisation evidence, country and subclass queries,
+  and bounded ownership and parent traversal. `Organisation.evidence()`
+  returns the source claims with their qualifiers, dates and references.
+* `pepkit.positions` distinguishes generic titles from specific offices.
+  Callers supply a `Roles` vocabulary, including appointment properties,
+  allowed refinements and reviewed links to specific offices.
+* `pepkit.tenures` collects evidence from an organisation, a person or a
+  position. Pass the same Wikidata and SPARQL clients throughout a run.
+  A resolver takes an item and returns a fresh `Body` for organisations
+  understood by the caller, or `None` to leave a lead.
+
+```python
+from pepkit.tenures import from_organisation, from_person, from_position
+
+result = from_organisation(wd, service, body)
+for term in result.appointments():
+    print(term.holder.qid, term.position.role.title, term.key, term.reference)
+
+one_person = from_person(wd, service, person_item, resolve)
+one_office = from_position(wd, service, office_item, resolve)
+```
+
+For a batch, `collect(wd, service, bodies)` accepts a mapping of QIDs to
+fresh bodies, populates their offices and returns a `Research` result.
+Inspect the leads and issues on each body as well as the result's leads
+and skipped claims. A person lookup only expands the subject's own terms.
+`comparisons(position)` describes pairs of source claims. The caller owns
+publication policy and the destination determines tenure identity.
 
 Jobs using the same cache share per-host request pacing and Retry-After
 cooldowns. Query batches split on timeouts. Successful batches are reusable.
