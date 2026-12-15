@@ -1,13 +1,13 @@
 """Discover enterprises, keeping ownership evidence separate from SOE markers."""
 
-from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, timedelta
 
 from cadet import Territory
+from pepkit import orgs
 from pepkit.sparql import SparqlClient
-from pepkit.wikidata import Claim, Item, WikidataClient
+from pepkit.wikidata import Item, WikidataClient
 
 from jobs.wikidata.territories import areas_for, country_qids
 
@@ -34,73 +34,17 @@ LINKS = ("P127", "P749")
 
 
 def classes(service: SparqlClient, age: timedelta) -> dict[str, set[str]]:
-    """One reusable subclass closure, including municipal and historic forms."""
-    roots = EXCLUDED | {SOE, MUNICIPAL}
-    values = " ".join(f"wd:{q}" for q in sorted(roots))
-    query = f"""SELECT DISTINCT ?class ?root WHERE {{
-        VALUES ?root {{ {values} }} ?class wdt:P279* ?root .
-    }}"""
-    result = {q: {q} for q in roots}
-    for row in service.select(query, age):
-        result.setdefault(row["class"].qid, set()).add(row["root"].qid)
-    return result
+    return orgs.subclasses(EXCLUDED | {SOE, MUNICIPAL}, service, age)
 
 
 def typed(service: SparqlClient, age: timedelta) -> dict[str, set[str]]:
-    """Start at the narrow end of each property and reuse the index across countries.
-
-    WDQS can time out if it starts by enumerating every item in Germany.
-    """
-    result: dict[str, set[str]] = defaultdict(set)
-    for prop in ("P31", "P1454"):
-        query = f"""SELECT DISTINCT ?item ?country WHERE {{
-      hint:Query hint:optimizer "None" .
-      VALUES ?base {{ wd:Q270791 wd:Q1780371 }}
-      ?class wdt:P279* ?base .
-      ?statement ps:{prop} ?class .
-      ?item p:{prop} ?statement ; wdt:P17 ?country .
-    }}"""
-        for row in service.select(query, age):
-            if row["country"].item_id:
-                result[row["country"].qid].add(row["item"].qid)
-    return dict(result)
+    return orgs.typed({SOE, MUNICIPAL}, service, age)
 
 
 def ownership(
     service: SparqlClient, root: str, areas: set[str], age: timedelta
 ) -> dict[str, set[str]]:
-    """Walk domestic ownership edges backwards from public actors in the dump.
-
-    The dump is a review queue. Never use these links to publish a body or
-    choose its jurisdiction without checking the source items.
-    """
-    types = " ".join(f"wd:{q}" for q in sorted(GOVERNMENT))
-    query = f"""SELECT DISTINCT ?actor WHERE {{
-        VALUES ?kind {{ {types} }}
-        ?actor wdt:P31 ?kind ; wdt:P17 wd:{root} .
-    }}"""
-    actors = areas | {row["actor"].qid for row in service.select(query, age)}
-    edges: dict[str, list[tuple[str, str]]] = defaultdict(list)
-    for prop in LINKS:
-        query = f"""SELECT DISTINCT ?item ?owner WHERE {{
-            ?item wdt:P17 wd:{root} ; wdt:{prop} ?owner .
-        }}"""
-        for row in service.select(query, age):
-            if owner := row["owner"].item_id:
-                edges[owner].append((prop, row["item"].qid))
-    paths: dict[str, set[str]] = defaultdict(set)
-    frontier: list[tuple[str, tuple[str, ...]]] = [(key, (key,)) for key in actors]
-    for _ in range(3):
-        following: list[tuple[str, tuple[str, ...]]] = []
-        for parent, path in frontier:
-            for prop, child in edges[parent]:
-                if child in path or child in actors:
-                    continue
-                chain = (child, prop, *path)
-                paths[child].add(" ".join(chain))
-                following.append((child, chain))
-        frontier = following
-    return dict(paths)
+    return orgs.domestic_paths(GOVERNMENT, LINKS, service, root, areas, age)
 
 
 @dataclass
@@ -128,36 +72,12 @@ class Country:
         return {q for p in LINKS for q in item.current_qids(p, self.today)}
 
     def owners(self, wd: WikidataClient, items: Iterable[Item]) -> dict[str, Item]:
-        seen: dict[str, Item] = {}
-        frontier = list(items)
-        for _ in range(3):
-            keys = (
-                {q for i in frontier for q in self.parents(i)}
-                - self.areas.keys()
-                - seen.keys()
-            )
-            if not keys:
-                break
-            fetched = wd.fetch_items(sorted(keys))
-            seen.update(fetched)
-            frontier = list(fetched.values())
-        return seen
+        return orgs.related(wd, items, self.today, LINKS, depth=3, exclude=self.areas)
 
     def jurisdiction(
         self, item: Item, owners: dict[str, Item]
     ) -> tuple[str | None, str]:
-        types = {
-            t
-            for p in ("P31", "P1454")
-            for c in item.claims(p)
-            if c.current(self.today)
-            and (q := c.qid)
-            and all(
-                end.get("snaktype") == "novalue" or Claim({"mainsnak": end}).time
-                for end in c.data.get("qualifiers", {}).get("P582", [])
-            )
-            for t in self.types.get(q, set()) | {q}
-        }
+        types = orgs.Organisation(item).types(self.today, self.types)
         if types & REVIEW_TYPES:
             return None, "uncertain legal form or foreign state control"
         if types & EXCLUDED:

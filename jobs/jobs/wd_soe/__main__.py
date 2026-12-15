@@ -9,8 +9,9 @@ from pathlib import Path
 from cadet import CadreClient
 from httpx2 import HTTPError
 from pepkit.cache import RateLimited
-from pepkit.leadership import Body, label
+from pepkit.orgs import label
 from pepkit.sparql import QLEVER, SparqlClient
+from pepkit.tenures import Body
 from pepkit.wikidata import WikidataClient
 
 from jobs.wd_soe.discover import (
@@ -21,7 +22,7 @@ from jobs.wd_soe.discover import (
     ownership,
     typed,
 )
-from jobs.wd_soe.roles import ROLES
+from jobs.wd_soe.roles import ALIGNMENTS, ROLES
 from jobs.wikidata import EU27
 from jobs.wikidata.publish import Publisher
 from jobs.wikidata.report import Report, publish_bodies
@@ -112,7 +113,9 @@ def run(
         len(bodies),
         len(paths),
     )
-    job = Publisher("wd_soe", "soe", "wikidata-soe-seat", country.areas)
+    job = Publisher(
+        "wd_soe", "soe", "wikidata-soe-seat", country.areas, alignments=ALIGNMENTS
+    )
     publish_bodies(
         client,
         wd,

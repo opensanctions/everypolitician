@@ -1,14 +1,14 @@
 """Resolve a complete body against cadre before writing any part of it."""
 
-from collections import defaultdict
 from collections.abc import Callable
-from dataclasses import dataclass
-from itertools import combinations
+from dataclasses import dataclass, field
 from typing import Any
 
 from cadet import CadreClient, NotFound, PositionDetail, RecordRef, Territory
 from followthemoney import model
-from pepkit.leadership import Body, Office, Term, label
+from pepkit.orgs import label
+from pepkit.positions import Position
+from pepkit.tenures import TIES, Appointment, Body, comparisons
 from pepkit.wikidata import Item, WikidataClient
 
 from jobs.wikidata import MissingLink
@@ -33,9 +33,21 @@ class Publisher:
     areas: dict[str, Territory]
     territory_namespace: str = "wikidata"
 
-    def term_ref(self, term: Term) -> RecordRef:
-        ns = TENURE_NAMESPACE if term.person_side else self.seat_namespace
+    alignments: dict[str, str] = field(default_factory=dict)
+
+    def term_ref(self, term: Appointment) -> RecordRef:
+        ns = namespace(term.prop, self.seat_namespace)
         return RecordRef(namespace=ns, key=term.key)
+
+
+def namespace(prop: str, seat_namespace: str) -> str:
+    if prop == "P39":
+        return TENURE_NAMESPACE
+    if prop == "P1308":
+        return "wikidata-p1308"
+    if prop in TIES:
+        return "wikidata-org-role"
+    return seat_namespace
 
 
 BODY_FACTS = {
@@ -152,10 +164,11 @@ def prepare_position(
     job: Publisher,
     body: Body,
     body_id: int | None,
-    office: Office,
+    office: Position,
     positions: list[PositionDetail],
 ) -> Write:
     role = office.role
+    alignment = job.alignments.get(role.key)
     origin = f"{job.source}:{role.key}"
     refs = [job.term_ref(t) for t in sorted(office.terms, key=lambda t: t.key)]
     item = office.item
@@ -195,15 +208,15 @@ def prepare_position(
             for r in old.records
         ):
             raise Conflict("conflicting dedicated office QID")
-        if old.position_type_code and old.position_type_code != role.alignment:
+        if old.position_type_code and old.position_type_code != alignment:
             body.issue(
                 role.key, "preserved existing alignment " + old.position_type_code
             )
     if not old or old.body_id is None:
         data["body"] = wd_ref(body.item.qid)
-    if role.alignment and (not old or not old.position_type_code):
-        data["position_type_code"] = role.alignment
-    elif not role.alignment:
+    if alignment and (not old or not old.position_type_code):
+        data["position_type_code"] = alignment
+    elif not alignment:
         body.issue(role.key, "review position alignment")
 
     title = f"{role.title}, {label(body.item)}"
@@ -247,48 +260,53 @@ def prepare_person(client: CadreClient, wd: WikidataClient, holder: Item) -> Wri
 def prepare_term(
     client: CadreClient,
     job: Publisher,
-    term: Term,
+    term: Appointment,
     person: Write,
     position: Write,
     linked: dict[str, Item],
+    body: Body,
 ) -> Write:
     ref = job.term_ref(term)
     old = lookup(client.get_tenure, ref)
     if old and not same_ends(old, person.existing, position.existing):
         raise Conflict(f"would reassign tenure {old.id}")
-    origin = ORIGIN if term.person_side else job.source
+    origin = job.source if ref.namespace == job.seat_namespace else ORIGIN
     facts = tenure_facts(term.source, term.claim, linked, origin)
+    if old:
+        # A later correction can contradict another source on a folded tenure.
+        # Inspect the underlying facts before cadre picks the aggregate dates.
+        for prop in ("startDate", "endDate", "periodStart", "periodEnd"):
+            for stored in old.facts.get(prop, []):
+                if stored.rank.value == "deprecated" or (
+                    stored.namespace,
+                    stored.key,
+                ) == (ref.namespace, ref.key):
+                    continue
+                if any(
+                    not (
+                        f["value"].startswith(stored.value)
+                        or stored.value.startswith(f["value"])
+                    )
+                    for f in facts.get(prop, [])
+                ):
+                    body.issue(
+                        f"{term.key} {stored.key}",
+                        f"conflicting {prop} inside tenure {old.id}",
+                    )
     data = {"person": person.ref, "position": position.ref, "facts": facts}
     return Write(ref, data, TENURE_FACTS, origin, old.id if old else None)
 
 
-def review_dates(body: Body, office: Office) -> None:
-    by_person: dict[str, list[Term]] = defaultdict(list)
-    for t in office.terms:
-        by_person[t.holder.qid].append(t)
-    for q, terms in by_person.items():
-        if len(terms) > 1 and any(
-            not any(len(d) >= 7 for p in ("P580", "P582") for d in t.claim.dates(p))
-            for t in terms
-        ):
-            body.issue(q, "possible duplicate terms for " + office.role.key)
-        for a, b in combinations(terms, 2):
-            # Two sources may agree on one boundary but give different days
-            # or months for the other. Cadre decides what folds.
-            for prop, other in (("P580", "P582"), ("P582", "P580")):
-                common = {d[:7] for d in a.claim.dates(prop) if len(d) >= 7}
-                if not any(d[:7] in common for d in b.claim.dates(prop)):
-                    continue
-                if any(
-                    not (x.startswith(y) or y.startswith(x))
-                    for x in a.claim.dates(other)
-                    for y in b.claim.dates(other)
-                ):
-                    body.issue(
-                        f"{a.key} {b.key}",
-                        "inconsistent term dates for " + office.role.key,
-                    )
-                    break
+def review_dates(body: Body, office: Position) -> None:
+    for a, b, reason in comparisons(office):
+        if reason in {
+            "undated evidence",
+            "imprecise evidence",
+            "incomplete boundaries",
+        }:
+            body.issue(a.holder.qid, "possible duplicate terms for " + office.role.key)
+        elif reason in {"inconsistent term dates", "overlapping service"}:
+            body.issue(f"{a.key} {b.key}", reason + " for " + office.role.key)
 
 
 @dataclass
@@ -314,6 +332,8 @@ def prepare(
     job: Publisher,
     body: Body,
     linked: dict[str, Item],
+    *,
+    partial: bool = False,
 ) -> Publication:
     record = prepare_body(client, job, body)
     plan = Publication(record, {}, {}, [])
@@ -323,12 +343,19 @@ def prepare(
         else []
     )
     holders = [t.holder for o in body.offices.values() for t in o.terms]
-    for namespace, items, props in [
+    sources: list[tuple[str, list[Item], set[str]]] = [
         (job.seat_namespace, [body.item], set(body.roles.seats)),
         (TENURE_NAMESPACE, holders, {"P39"}),
-    ]:
+        ("wikidata-org-role", holders, set(TIES)),
+        (
+            "wikidata-p1308",
+            [o.item for o in body.offices.values() if o.item],
+            {"P1308"},
+        ),
+    ]
+    for namespace, items, props in [] if partial else sources:
         keys = {r.key for p in known for r in p.records if r.namespace == namespace}
-        if namespace == TENURE_NAMESPACE:
+        if namespace != job.seat_namespace:
             # A vanished P39 may be the only way we ever discovered its holder.
             missing = {key.partition("-")[0] for key in keys} - {i.qid for i in items}
             items = [*items, *wd.fetch_items(sorted(missing)).values()]
@@ -344,15 +371,31 @@ def prepare(
         except Conflict as exc:
             body.issue(role.key, str(exc))
             continue
-        plan.positions[role.key] = position
+        accepted = []
         for term in office.terms:
             q = term.holder.qid
             try:
                 person = plan.people.get(q) or prepare_person(client, wd, term.holder)
-                tenure = prepare_term(client, job, term, person, position, linked)
+                tenure = prepare_term(client, job, term, person, position, linked, body)
             except (Conflict, MissingLink) as exc:
                 body.issue(term.key, str(exc))
                 continue
-            plan.people[q] = person
+            accepted.append((term, person, tenure))
+        # Never attach a rejected statement as an alias of a new position.
+        if len(accepted) != len(office.terms):
+            if not accepted:
+                continue
+            subset = Position(role, office.item, [t for t, _, _ in accepted])
+            try:
+                position = prepare_position(
+                    client, job, body, record.existing, subset, known
+                )
+            except Conflict as exc:
+                body.issue(role.key, str(exc))
+                continue
+        plan.positions[role.key] = position
+        for term, person, tenure in accepted:
+            tenure.data["position"] = position.ref
+            plan.people[term.holder.qid] = person
             plan.tenures.append(tenure)
     return plan

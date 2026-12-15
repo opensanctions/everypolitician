@@ -9,14 +9,14 @@ import pytest
 from cadet import CadreClient, Territory
 from httpx2 import Client, MockTransport, Request, Response
 from pepkit import Cache
-from pepkit.leadership import Body, collect
+from pepkit.positions import generic_positions
 from pepkit.sparql import QLEVER, SparqlClient
+from pepkit.tenures import Body, collect
 from pepkit.wikidata import Claim, Item, WikidataClient
 
-from jobs.wd_person.positions import generic_positions
 from jobs.wd_soe.__main__ import run
 from jobs.wd_soe.discover import MUNICIPAL, SOE, Country, ownership, typed
-from jobs.wd_soe.roles import GENERIC, ROLES
+from jobs.wd_soe.roles import ALIGNMENTS, GENERIC, ROLES
 from jobs.wikidata.publish import Publisher, prepare
 from jobs.wikidata.report import Report
 from tests.test_wd_person import Row, cited, claim, entity, link, term, when
@@ -426,7 +426,13 @@ def test_turnover_and_dedicated_office(monkeypatch: pytest.MonkeyPatch) -> None:
             plan = prepare(
                 client,
                 wd,
-                Publisher("wd_soe", "soe", "wikidata-soe-seat", country().areas),
+                Publisher(
+                    "wd_soe",
+                    "soe",
+                    "wikidata-soe-seat",
+                    country().areas,
+                    alignments=ALIGNMENTS,
+                ),
                 body,
                 {},
             )
@@ -499,9 +505,9 @@ def test_ownership_outage_keeps_typed_bodies(monkeypatch: pytest.MonkeyPatch) ->
 
 def test_scoped_titles_cannot_be_imported_as_standalone_positions() -> None:
     assert GENERIC.keys() <= generic_positions()
-    assert GENERIC["Q623268"].alignment == "soe.senior_executive"
-    assert GENERIC["Q428322"].alignment == "soe.head"
-    assert GENERIC["Q1255921"].alignment is None
+    assert ALIGNMENTS.get(GENERIC["Q623268"].key) == "soe.senior_executive"
+    assert ALIGNMENTS.get(GENERIC["Q428322"].key) == "soe.head"
+    assert ALIGNMENTS.get(GENERIC["Q1255921"].key) is None
 
 
 def test_country_and_kingdom() -> None:

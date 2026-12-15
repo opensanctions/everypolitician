@@ -4,13 +4,16 @@ import csv
 import logging
 from collections import Counter
 from collections.abc import Callable
+from pathlib import Path
 from typing import TextIO
 
 from cadet import CadreClient
-from pepkit.leadership import Body, collect, label
+from pepkit.orgs import label
 from pepkit.sparql import SparqlClient
+from pepkit.tenures import Body, collect
 from pepkit.wikidata import WikidataClient
 
+from jobs.wikidata.evidence import write_evidence
 from jobs.wikidata.facts import Facts
 from jobs.wikidata.person import LINKS as BIO_LINKS
 from jobs.wikidata.publish import Conflict, Publication, Publisher, prepare
@@ -31,7 +34,11 @@ class Report:
         header: bool = True,
         *,
         body_column: str = "body",
+        output: Path | None = None,
     ):
+        self.output = output
+        self.ids: dict[str, int] = {}
+        self.positions: dict[tuple[str, str], int] = {}
         self.code = code
         self.writer = csv.writer(stream)
         self.counts: Counter[str] = Counter()
@@ -72,6 +79,11 @@ class Report:
         cadre_id: int | None = None,
         dates: tuple[str, str, str] = ("", "", ""),
     ) -> None:
+        if cadre_id:
+            if kind == "tenure":
+                self.ids[record] = cadre_id
+            if kind == "position":
+                self.positions[key, role] = cadre_id
         self.counts[kind] += 1
         self.writer.writerow(
             [
@@ -159,7 +171,7 @@ def publish_bodies(
     *,
     require_holder: bool = False,
 ) -> None:
-    collect(wd, service, bodies)
+    research = collect(wd, service, bodies)
     terms = [t for b in bodies.values() for o in b.offices.values() for t in o.terms]
     keys = {q for t in terms for p in LINKS for q in t.claim.qualifier_qids(p)}
     keys.update(q for t in terms for p in BIO_LINKS for q in t.holder.qids(p))
@@ -181,4 +193,13 @@ def publish_bodies(
             report.records(body, plan, dry_run)
         for evidence, reason in body.issues:
             report.row("review", body.item.qid, reason, evidence, name=label(body.item))
+    if report.output:
+        write_evidence(
+            report.output,
+            report.code,
+            research,
+            dict.fromkeys(bodies, job),
+            report.ids,
+            report.positions,
+        )
     log.info("%s: %s", report.code, dict(report.counts))

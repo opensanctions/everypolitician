@@ -3,7 +3,9 @@
 from datetime import UTC, date, datetime
 
 from cadet import Territory
-from pepkit.leadership import Body, Role, Roles, label
+from pepkit.orgs import by_country, label
+from pepkit.positions import Role, Roles
+from pepkit.tenures import Body
 from pepkit.wikidata import Item
 
 from jobs.wikidata import EU27
@@ -12,15 +14,22 @@ from jobs.wikidata.report import Report
 from jobs.wikidata.runner import Session, run, select
 from jobs.wikidata.territories import areas_for, country_qids, country_root
 
-LEADER = Role("leader", "Party Leader", "party.head")
-DEPUTY = Role("deputy-leader", "Deputy Party Leader", "party.deputy")
+ALIGNMENTS = {
+    "leader": "party.head",
+    "deputy-leader": "party.deputy",
+    "treasurer": "party.senior_official",
+    "board-member": "party.board_member",
+}
+
+LEADER = Role("leader", "Party Leader")
+DEPUTY = Role("deputy-leader", "Deputy Party Leader")
 # P488 can describe the leader or a separate presiding chair. Likewise a
 # secretary-general can be the party leader. Neither proves seniority alone.
-CHAIR = Role("chair", "Chair", None)
-SECRETARY = Role("secretary-general", "Secretary-General", None)
-VICE_CHAIR = Role("deputy-chair", "Deputy Chair", None)
-TREASURER = Role("treasurer", "Treasurer", "party.senior_official")
-BOARD = Role("board-member", "Board Member", "party.board_member")
+CHAIR = Role("chair", "Chair")
+SECRETARY = Role("secretary-general", "Secretary-General")
+VICE_CHAIR = Role("deputy-chair", "Deputy Chair")
+TREASURER = Role("treasurer", "Treasurer")
+BOARD = Role("board-member", "Board Member")
 ROLES = Roles(
     {"P488": CHAIR, "P3975": SECRETARY, "P3320": BOARD},
     {
@@ -83,18 +92,13 @@ def discover(
 ) -> tuple[Publisher, dict[str, Body]]:
     root = country_root(report.code)
     areas = areas_for(root, api.territories)
-    job = Publisher("wd_party", "party", "wikidata-party-seat", areas)
-    places = " ".join("wd:" + q for q in sorted(country_qids(root, areas)))
-    rows = api.service.select(
-        f"""SELECT DISTINCT ?item ?class WHERE {{
-        VALUES ?country {{ {places} }}
-        ?item wdt:P17 ?country ; wdt:P31 ?class .
-        ?class wdt:P279* wd:Q7278 .
-    }}""",
-        api.wd.max_age,
+    job = Publisher(
+        "wd_party", "party", "wikidata-party-seat", areas, alignments=ALIGNMENTS
     )
-    parties = {r["item"].qid for r in rows}
-    classes = {r["class"].qid for r in rows}
+    candidates = by_country(
+        api.service, country_qids(root, areas), "Q7278", api.wd.max_age
+    )
+    parties = set(candidates)
     keys = select(parties, selected)
     items = api.wd.fetch_items(keys)
     today = datetime.now(UTC).date()
@@ -104,7 +108,7 @@ def discover(
         if not item:
             report.row("review", q, "missing party")
             continue
-        area, reason = jurisdiction(item, root, areas, classes, parties, today)
+        area, reason = jurisdiction(item, root, areas, candidates[q], parties, today)
         if area:
             bodies[item.qid] = Body(item, area, ROLES)
         else:

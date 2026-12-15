@@ -13,9 +13,9 @@ from pathlib import Path
 from cadet import CadreClient, Territory
 from httpx2 import Client
 from pepkit import Cache
-from pepkit.leadership import Body
 from pepkit.requests import PacedTransport
 from pepkit.sparql import SparqlClient
+from pepkit.tenures import Body
 from pepkit.wikidata import WikidataClient
 
 from jobs.wikidata.publish import Publisher
@@ -58,7 +58,11 @@ def csv_report(
         else nullcontext(sys.stdout)
     ) as stream:
         yield Report(
-            code, stream, header=bool(output) or index == 0, body_column=column
+            code,
+            stream,
+            header=bool(output) or index == 0,
+            body_column=column,
+            output=output / code if output else None,
         )
 
 

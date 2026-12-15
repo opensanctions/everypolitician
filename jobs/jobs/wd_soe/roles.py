@@ -1,35 +1,40 @@
 """Map Wikidata appointments at state-owned enterprises."""
 
-from pepkit.leadership import Role, Roles
+from pepkit.positions import Role, Roles
 
-CEO = Role("ceo", "Chief Executive", "soe.head")
-CHAIR_CEO = Role("chair-ceo", "Chair and Chief Executive", "soe.head")
-CFO = Role("cfo", "Chief Financial Officer", "soe.senior_executive")
-DEPUTY_MANAGING = Role(
-    "deputy-managing-director", "Deputy Managing Director", "soe.senior_executive"
-)
-DEPUTY_MANAGER = Role(
-    "deputy-general-manager", "Deputy General Manager", "soe.senior_executive"
-)
-DIRECTOR = Role("director", "Director", None)
-DIRECTOR_GENERAL = Role("director-general", "Director General", "soe.head")
-PRESIDENT = Role("president", "President", None)
-CHAIR = Role("chair", "Chairperson", "soe.chair")
-SUPERVISORY_CHAIR = Role(
-    "supervisory-chair", "Chair of the Supervisory Board", "soe.chair"
-)
-SUPERVISORY_DEPUTY = Role(
-    "supervisory-deputy", "Deputy Chair of the Supervisory Board", "soe.board_member"
-)
-SUPERVISORY = Role(
-    "supervisory-member", "Member of the Supervisory Board", "soe.board_member"
-)
-DEPUTY = Role("deputy-chair", "Deputy Chair of the Board", "soe.board_member")
-EXECUTIVE = Role(
-    "executive-member", "Member of the Executive Board", "soe.senior_executive"
-)
-MANAGING = Role("managing-director", "Managing Director", "soe.senior_executive")
-BOARD = Role("board-member", "Member of the Board", "soe.board_member")
+ALIGNMENTS = {
+    "ceo": "soe.head",
+    "chair-ceo": "soe.head",
+    "cfo": "soe.senior_executive",
+    "deputy-managing-director": "soe.senior_executive",
+    "deputy-general-manager": "soe.senior_executive",
+    "director-general": "soe.head",
+    "chair": "soe.chair",
+    "supervisory-chair": "soe.chair",
+    "supervisory-deputy": "soe.board_member",
+    "supervisory-member": "soe.board_member",
+    "deputy-chair": "soe.board_member",
+    "executive-member": "soe.senior_executive",
+    "managing-director": "soe.senior_executive",
+    "board-member": "soe.board_member",
+}
+
+CEO = Role("ceo", "Chief Executive")
+CHAIR_CEO = Role("chair-ceo", "Chair and Chief Executive")
+CFO = Role("cfo", "Chief Financial Officer")
+DEPUTY_MANAGING = Role("deputy-managing-director", "Deputy Managing Director")
+DEPUTY_MANAGER = Role("deputy-general-manager", "Deputy General Manager")
+DIRECTOR = Role("director", "Director")
+DIRECTOR_GENERAL = Role("director-general", "Director General")
+PRESIDENT = Role("president", "President")
+CHAIR = Role("chair", "Chairperson")
+SUPERVISORY_CHAIR = Role("supervisory-chair", "Chair of the Supervisory Board")
+SUPERVISORY_DEPUTY = Role("supervisory-deputy", "Deputy Chair of the Supervisory Board")
+SUPERVISORY = Role("supervisory-member", "Member of the Supervisory Board")
+DEPUTY = Role("deputy-chair", "Deputy Chair of the Board")
+EXECUTIVE = Role("executive-member", "Member of the Executive Board")
+MANAGING = Role("managing-director", "Managing Director")
+BOARD = Role("board-member", "Member of the Board")
 
 SEATS = {
     "P169": CEO,

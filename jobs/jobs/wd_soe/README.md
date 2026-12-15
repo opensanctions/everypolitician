@@ -35,11 +35,14 @@ enterprises. Focused runs skip the ownership-only review queue.
 * P169, P1037, P488, P5052 and P3320 statements and their P2868 qualifiers
   describe company-side appointments. On people the job reads P39 scoped
   by P108 or P2389 and follows dedicated office items linked by P2389 or
-  P2388. It keeps past and present non-deprecated terms and their citations.
+  P2388. Dedicated offices can also name their holders through P1308.
+  Role-qualified employment and membership statements can add terms.
+  It keeps past and present non-deprecated terms and their citations.
 * Each QID uses `wikidata`. A generated position groups one enterprise's
   statements for the same role using their GUIDs as records. The namespaces
   are `wikidata-soe-seat` for enterprise statements and `wikidata-p39` for
-  person statements, shared with `wd_person`. The same GUID identifies a
+  P39 statements, shared with `wd_person`. Officeholder claims use
+  `wikidata-p1308` and role-qualified ties use `wikidata-org-role`. The same GUID identifies a
   tenure on the tenure resource. Cadre may fold overlapping evidence into
   a single tenure. A dedicated office's QID takes precedence.
 * The body is aligned to `soe`. Clear roles receive position types. Ambiguous
@@ -48,6 +51,9 @@ enterprises. Focused runs skip the ownership-only review queue.
   when their source is revisited and are left intact.
 
 ## Reading the reports
+
+See [appointment evidence](../wikidata/README.md#appointment-evidence) for the
+six research reports written alongside each country CSV.
 
 The CSV goes to stdout or one file per country in `--output`. A published row
 includes the cadre ID returned by the API. Count distinct tenure IDs to count

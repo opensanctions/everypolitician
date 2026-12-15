@@ -6,17 +6,18 @@ Run python -m jobs.wd_person Q7747 with a data-viewer and data-editor token.
 import argparse
 import logging
 import os
+from pathlib import Path
 
 from cadet import CadreClient, NotFound, RecordRef
-from httpx2 import Client
-from pepkit import Cache
-from pepkit.wikidata import Item, WikidataClient
+from pepkit.wikidata import Item
 
 from jobs.wd_person.positions import Offices, check_tenures, collect, publish_offices
 from jobs.wikidata.facts import ORIGIN as ORIGIN
 from jobs.wikidata.facts import Facts, write_record
 from jobs.wikidata.person import MANAGED
 from jobs.wikidata.person import person_facts as person_facts
+from jobs.wikidata.publish import lookup, wd_ref
+from jobs.wikidata.runner import session
 
 log = logging.getLogger("jobs.wd_person")
 
@@ -63,10 +64,14 @@ def publish(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("qid")
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--output", type=Path, help="Directory for position research reports"
+    )
     parser.add_argument(
         "--positions",
         action="store_true",
-        help="Import P39 positions and tenures for offices with a known territory.",
+        help="Probe offices and organisations for this person’s appointments.",
     )
     parser.add_argument(
         "--refresh",
@@ -74,15 +79,27 @@ def main() -> None:
         help="Reread the person and all linked items from Wikidata.",
     )
     args = parser.parse_args()
+    if args.output and not args.positions:
+        parser.error("--output requires --positions")
     logging.basicConfig(level=logging.INFO)
     logging.getLogger("httpx2").setLevel(logging.WARNING)
     if not os.environ.get("CADRE_API_TOKEN"):
         raise SystemExit("CADRE_API_TOKEN is not set")
-    with Cache() as cache, Client(timeout=60) as http, CadreClient() as client:
-        wd = WikidataClient(cache, http, refresh=args.refresh)
+    with session(args.refresh) as api:
+        client, wd = api.client, api.wd
         item = wd.fetch_item(args.qid)
         if item is None or not (facts := person_facts(wd, item)):
             log.info("Skipped %s, no named human found", args.qid)
             return
-        offices = collect(client, wd, item) if args.positions else None
-        publish(client, item, facts, offices)
+        offices = collect(client, wd, item, api.service) if args.positions else None
+        if not args.dry_run:
+            publish(client, item, facts, offices)
+        elif offices:
+            old = lookup(client.get_person, wd_ref(item.qid))
+            check_tenures(client, item, old.id if old else None, offices)
+            log.info(
+                "Previewed %d appointments",
+                sum(1 for _ in offices.research.appointments()),
+            )
+        if args.output and offices:
+            offices.report(args.output, item)

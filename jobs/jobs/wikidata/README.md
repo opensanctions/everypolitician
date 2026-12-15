@@ -19,6 +19,19 @@ The [SOE job](../wd_soe/README.md) retains its original interface and needs
 limit a run to specific eligible QIDs. Separate runs should use distinct
 output directories. Omit `--output` to write CSV to stdout.
 
+## Person research
+
+```sh
+python -m jobs.wd_person Q115671639 --positions --dry-run --output /tmp/person-preview
+```
+
+Omit `--dry-run` to write the person and their positions. The optional
+`--positions` flag includes reverse searches for body seats and officeholder
+statements. To expand implicit roles the job requires a classified body in
+cadre and a role vocabulary for its type. Other bodies and other holders
+go to the follow-up report. Standalone offices retain the territory checks
+used by the P39 importer. Without `--positions` the job writes biographies only.
+
 ## Political parties
 
 Pass EU country codes or `--eu27`. Discovery looks for parties and subclasses
@@ -35,6 +48,21 @@ leader and subordinate official open. Their alignment needs review.
 
 ## International organisations
 
+Screen the full candidate register without writing to cadre.
+
+```sh
+python -m jobs.wd_io_screen --output /tmp/io-screen
+```
+
+The register in `intl_orgs.csv` contains the 197 gov.igo entries from
+zavod's international organisation list. The screen records candidate
+bodies, office links and people with qualifying statement patterns.
+It includes weak links such as representatives *to* a body. Verify the
+actual institution, title and holder before approving a role. Supply
+`--zavod-statements /path/to/statements.pack` for a comparison against
+a local wd_soe snapshot using its organisation and role IDs.
+
+The importer's `--all` covers the reviewed subset with configured roles.
 Pass one or more of `eu`, `un`, `zz` or use `--all`. To expand the registry
 in `wd_io.py`, check the institution, its scope, head property, office QID
 and generic titles on Wikidata. Specify any additional organs directed by the
@@ -42,6 +70,36 @@ same office explicitly. The job checks the direction links at import time.
 P17 often names a host country and never selects a registry entry's territory.
 The Commission has a president and a separate secretary-general. At the UN
 the secretary-general heads the organisation.
+
+## Appointment evidence
+
+The reader combines organisation seats, P1308 officeholders, dedicated
+and scoped P39 statements, and P108, P463, P1416 or party P102 statements
+qualified with a recognised role (P39 or P2868). Bare ties and uncertain
+roles are leads. Explicit acting or interim markers require review.
+A person holding a generic office needs a clear organisation. A dedicated
+office can group evidence from several directions.
+
+The existing summary CSV remains available. With `--output`, each scope
+also has a directory of research reports. The person job writes these files
+directly to its output directory.
+
+| File | How to use it |
+| --- | --- |
+| organisations.csv | Inspect classification, territory and source relationships. |
+| positions.csv | Check roles, office QIDs and proposed alignments. |
+| appointments.csv | Inspect each statement, its dates, citation and resolved tenure ID. |
+| reconciliation.csv | Compare claims for the same holder and role with observed cadre IDs. |
+| leads.csv | Follow up other holders, unresolved links, conflicts and skipped evidence. |
+| coverage.csv | Compare source paths, including people and positions unique to one path. |
+
+A shared start month can corroborate service even if one end is missing.
+Different days in the same field conflict. Year-only and undated evidence
+can remain separate. Only cadre folds new keys. Replaying a known key
+updates facts and does not trigger a new fold. Compare source dates even
+when two statements already resolve to the same tenure. No job requests
+explicit tenure merges. Count distinct tenure IDs across paths because
+one stored tenure can have several sources.
 
 ## Review and replay
 
@@ -52,11 +110,11 @@ Wikidata's multilingual default (`mul`), then rigour's preferred languages.
 Remaining ties use Wikidata language tag order. Reimporting a record retires
 surplus translations from the same job and account on that record.
 
-Only bodies with publishable terms enter these two imports. Both directions
+Only bodies with publishable terms enter the party and international imports. Both directions
 of appointment evidence are retained, including historical terms. Cadre
 decides which sources describe the same tenure. QIDs use `wikidata`. The
-statement namespaces are `wikidata-party-seat`, `wikidata-io-seat` and
-`wikidata-p39`. A generated position groups statement records by body and
+statement namespaces are `wikidata-party-seat`, `wikidata-io-seat`, `wikidata-soe-seat`,
+`wikidata-p39`, `wikidata-p1308` and `wikidata-org-role`. A generated position groups statement records by body and
 role. A dedicated office retains its QID.
 
 Inspect review rows for unmapped roles, competing links, imprecise dates
