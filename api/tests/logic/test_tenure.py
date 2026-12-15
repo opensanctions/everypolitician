@@ -32,12 +32,20 @@ from cadre.logic.tenure import (
     write_tenure,
 )
 from cadre.logic.territory import write_territory
-from cadre.model import Account, Level, Rank, Tenure, TenureStatus, record_table
-from cadre.shapes.common import RecordRef
+from cadre.model import (
+    Account,
+    Level,
+    Rank,
+    Tenure,
+    TenureStatus,
+    record_table,
+    tenure_table,
+)
+from cadre.shapes.common import RecordRef, SortOrder
 from cadre.shapes.fact import FactWrite
 from cadre.shapes.person import PersonWrite
 from cadre.shapes.position import PositionWrite
-from cadre.shapes.tenure import TenureWrite
+from cadre.shapes.tenure import TenureSort, TenureWrite
 from cadre.shapes.territory import TerritoryWrite
 
 
@@ -566,6 +574,42 @@ async def test_list_filters_by_person_position_and_status(
     ids = [(await get_tenure_by_key(conn, "test", k)).id for k in expected]
     assert [t.id for t in results] == ids
     assert total == len(expected)
+
+
+@pytest.mark.parametrize(
+    ("sort", "order", "expected"),
+    [
+        (None, SortOrder.asc, ["T1", "T2", "T3", "T4"]),
+        (TenureSort.start, SortOrder.desc, ["T2", "T3", "T1", "T4"]),
+        (TenureSort.start, SortOrder.asc, ["T1", "T3", "T2", "T4"]),
+        (TenureSort.end, SortOrder.desc, ["T2", "T1", "T4", "T3"]),
+        (TenureSort.end, SortOrder.asc, ["T3", "T4", "T1", "T2"]),
+        (TenureSort.person, SortOrder.asc, ["T2", "T4", "T3", "T1"]),
+        (TenureSort.person, SortOrder.desc, ["T3", "T1", "T2", "T4"]),
+        (TenureSort.position, SortOrder.asc, ["T2", "T1", "T3", "T4"]),
+        (TenureSort.position, SortOrder.desc, ["T3", "T4", "T2", "T1"]),
+    ],
+)
+@pytest.mark.asyncio
+async def test_list_reads_in_the_chosen_order(
+    conn: AsyncConnection,
+    tenures: None,
+    sort: TenureSort | None,
+    order: SortOrder,
+    expected: list[str],
+) -> None:
+    for key, values in [
+        ("T1", {"start_date": "2021-12", "end_date": "2025-05"}),
+        ("T2", {"start_date": "2025-05"}),
+        ("T3", {"term_start": "2022-01", "end_date": "2023"}),
+        ("T4", {"term_end": "2024"}),
+    ]:
+        row = await get_tenure_by_key(conn, "test", key)
+        stmt = update(tenure_table).where(tenure_table.c.id == row.id)
+        await conn.execute(stmt.values(**values))
+    results, _ = await list_tenures(conn, 10, 0, sort=sort, order=order)
+    ids = [(await get_tenure_by_key(conn, "test", k)).id for k in expected]
+    assert [t.id for t in results] == ids
 
 
 @pytest.mark.asyncio

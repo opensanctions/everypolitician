@@ -17,7 +17,7 @@ from cadre.logic.territory import (
     write_territory,
 )
 from cadre.model import Level, Status, territory_table
-from cadre.shapes.common import ListSort, RecordRef
+from cadre.shapes.common import ListSort, RecordRef, SortOrder
 from cadre.shapes.fact import FactWrite
 from cadre.shapes.reconcile import TerritoryScope
 from cadre.shapes.territory import TerritoryWrite
@@ -173,18 +173,33 @@ async def test_unknown_territory_is_not_found(conn: AsyncConnection) -> None:
 
 
 @pytest.mark.parametrize(
-    ("sort", "expected"),
+    ("sort", "order", "expected"),
     [
-        (None, ["fr", "at"]),
-        (ListSort.changed, ["de", "at"]),
-        (ListSort.created, ["de", "fr"]),
-        (ListSort.label, ["fr", "de"]),
+        (None, SortOrder.asc, ["fr", "at"]),
+        (ListSort.changed, SortOrder.desc, ["de", "at"]),
+        (ListSort.changed, SortOrder.asc, ["de", "fr"]),
+        (ListSort.created, SortOrder.desc, ["de", "fr"]),
+        (ListSort.created, SortOrder.asc, ["at", "de"]),
+        (ListSort.label, SortOrder.asc, ["fr", "de"]),
+        (ListSort.label, SortOrder.desc, ["fr", "at"]),
     ],
-    ids=["id", "changed newest first", "created ties by label", "label"],
+    ids=[
+        "id",
+        "changed newest first",
+        "changed oldest first",
+        "created ties by label",
+        "created ties by label either way",
+        "label A to Z",
+        "label Z to A",
+    ],
 )
 @pytest.mark.asyncio
 async def test_list_pages_in_the_chosen_order(
-    conn: AsyncConnection, op: Operation, sort: ListSort | None, expected: list[str]
+    conn: AsyncConnection,
+    op: Operation,
+    sort: ListSort | None,
+    order: SortOrder,
+    expected: list[str],
 ) -> None:
     for code, label, created, changed in [
         ("de", "Germany", 2, 2),
@@ -200,7 +215,9 @@ async def test_list_pages_in_the_chosen_order(
                 changed_at=datetime(2026, 1, changed, tzinfo=UTC),
             )
         )
-    rows, total = await list_territories(conn, limit=2, offset=1, sort=sort)
+    rows, total = await list_territories(
+        conn, limit=2, offset=1, sort=sort, order=order
+    )
     assert total == 3
     assert [r.code for r in rows] == expected
 

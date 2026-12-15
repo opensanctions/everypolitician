@@ -6,11 +6,16 @@ import FilterLink from '@/components/admin/FilterLink';
 import Id from '@/components/admin/Id';
 import Missing from '@/components/admin/Missing';
 import Num from '@/components/admin/Num';
+import SortHeader, { type TableSorting } from '@/components/admin/SortHeader';
 import Stamp from '@/components/admin/Stamp';
 import StatusText from '@/components/admin/StatusText';
 import TerritoryName from '@/components/admin/TerritoryName';
 import { territoryHref } from '@/lib/admin/paths';
-import type { TerritoryDetail, TerritoryRead } from '@/lib/cadre/types';
+import type {
+  ListSort,
+  TerritoryDetail,
+  TerritoryRead,
+} from '@/lib/cadre/types';
 
 /**
  * List one page of territories with their level, parent, population and status.
@@ -22,21 +27,30 @@ export default function TerritoriesTable({
   territories,
   parents,
   parentHref,
+  sorting,
 }: {
   territories: TerritoryRead[];
   parents: Map<number, TerritoryDetail>;
   parentHref: (id: number) => string;
+  sorting?: TableSorting<ListSort>;
 }) {
   return (
     <DataTable>
       <thead>
         <tr>
-          <th>Territory</th>
+          <SortHeader column="label" sorting={sorting}>
+            Territory
+          </SortHeader>
           <th>Level</th>
           <th>Parent</th>
           <th className="text-end">Population</th>
           <th>Status</th>
-          <th>Changed</th>
+          <SortHeader column="changed" sorting={sorting}>
+            Changed
+          </SortHeader>
+          <SortHeader column="created" sorting={sorting}>
+            Created
+          </SortHeader>
         </tr>
       </thead>
       <tbody>
@@ -76,6 +90,9 @@ export default function TerritoriesTable({
               </td>
               <td>
                 <Stamp at={territory.changed_at} />
+              </td>
+              <td>
+                <Stamp at={territory.created_at} />
               </td>
             </tr>
           );

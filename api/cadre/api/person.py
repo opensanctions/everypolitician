@@ -13,6 +13,7 @@ from cadre.api.params import (
     LimitQuery,
     OffsetQuery,
     OperationDep,
+    OrderQuery,
     SearchQuery,
     SortQuery,
 )
@@ -23,7 +24,7 @@ from cadre.logic import exposure, removal
 from cadre.logic import person as logic
 from cadre.logic.operation import commit
 from cadre.model import Person, PersonStatus, person_table
-from cadre.shapes.common import MergeWrite, Page
+from cadre.shapes.common import MergeWrite, Page, SortOrder
 from cadre.shapes.exposure import PersonExposure
 from cadre.shapes.person import PersonDetail, PersonHit, PersonRead, PersonWrite
 from cadre.shapes.reconcile import ReconcileQuery
@@ -65,6 +66,7 @@ async def list_persons(
         ),
     ] = None,
     sort: SortQuery = None,
+    order: OrderQuery = SortOrder.asc,
 ) -> Page[PersonRead]:
     """Restricted persons are listed only to callers who may decide about them."""
     withhold = not authz.can(Resource.person, Action.remove)
@@ -77,6 +79,7 @@ async def list_persons(
         statuses=person_status,
         territories=territory,
         sort=sort,
+        order=order,
     )
     results = await logic.read_persons(conn, rows)
     return Page(results=results, total=total, limit=limit, offset=offset)

@@ -29,6 +29,7 @@ from cadre.logic.record import (
     records_for,
     resolve_ref,
     resolve_refs,
+    sort_order,
 )
 from cadre.logic.text import require_label
 from cadre.logic.world import bump_world
@@ -41,7 +42,7 @@ from cadre.model import (
     record_table,
     territory_table,
 )
-from cadre.shapes.common import ListSort, RecordRef
+from cadre.shapes.common import ListSort, RecordRef, SortOrder
 from cadre.shapes.reconcile import ReconcileQuery, TerritoryScope
 from cadre.shapes.territory import (
     TerritoryDetail,
@@ -84,6 +85,7 @@ async def list_territories(
     parents: list[int] | None = None,
     query: str | None = None,
     sort: ListSort | None = None,
+    order: SortOrder = SortOrder.asc,
 ) -> tuple[list[Territory], int]:
     """List territories, optionally filtered by level, parent and a search of the
     reconcile index.
@@ -99,7 +101,12 @@ async def list_territories(
     if query and (found := search(territory_table, query)) is not None:
         conditions.append(found)
     rows, total = await page_resources(
-        conn, territory_table, conditions, limit, offset, sort
+        conn,
+        territory_table,
+        conditions,
+        limit,
+        offset,
+        sort_order(territory_table, sort, order),
     )
     return [Territory(**row) for row in rows], total
 

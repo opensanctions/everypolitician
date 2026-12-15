@@ -7,7 +7,7 @@ from fastapi import Depends, Query, Request
 
 from cadre.auth import AccountDep, AuthzDep
 from cadre.logic.operation import Operation
-from cadre.shapes.common import ListSort
+from cadre.shapes.common import ListSort, SortOrder
 
 LimitQuery = Annotated[int, Query(ge=1, le=1000)]
 OffsetQuery = Annotated[int, Query(ge=0)]
@@ -25,10 +25,14 @@ SortQuery = Annotated[
     ListSort | None,
     Query(
         description=(
-            "Changed and created read newest first, label A to Z; ties fall back to "
-            "label, then id. In id order when absent."
+            "Ties fall back to label, A to Z, then id, since a job's bulk writes "
+            "share one timestamp. In id order when absent."
         )
     ),
+]
+OrderQuery = Annotated[
+    SortOrder,
+    Query(description="The direction of the sort's own key; its ties never turn."),
 ]
 AsOfQuery = Annotated[
     date | None, Query(description="The day the answer is for; today when absent.")

@@ -2,6 +2,7 @@
 
 from collections.abc import Sequence
 from datetime import datetime
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
@@ -35,6 +36,18 @@ class TenureWrite(ResourceWrite):
             "stays."
         ),
     )
+
+
+class TenureSort(StrEnum):
+    """The order a list of tenures is read in.
+
+    Both ends are offered since a caller listing one end's tenures sorts by the other.
+    """
+
+    start = "start"
+    end = "end"
+    person = "person"
+    position = "position"
 
 
 class TenureRead(BaseModel):

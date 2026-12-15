@@ -13,9 +13,13 @@ import Pager from '@/components/admin/Pager';
 import Refused from '@/components/admin/Refused';
 import TerritoryFilterMenu from '@/components/admin/TerritoryFilterMenu';
 import TerritoryName from '@/components/admin/TerritoryName';
-import SortButtons from '@/components/admin/SortButtons';
 import Toolbar from '@/components/admin/Toolbar';
-import { DEFAULT_SORT, PAGE_SIZE, type SearchValue } from '@/lib/admin/view';
+import {
+  DEFAULT_SORT,
+  PAGE_SIZE,
+  sortQuery,
+  type SearchValue,
+} from '@/lib/admin/view';
 import { BODIES_PATH } from '@/lib/admin/paths';
 import {
   bodiesHref,
@@ -36,7 +40,7 @@ type Props = { searchParams: Promise<Record<string, SearchValue>> };
 
 async function load(view: BodiesView) {
   const [page, types, typeLabels, me] = await Promise.all([
-    listBodies({ ...view, sort: view.sort ?? DEFAULT_SORT }),
+    listBodies({ ...view, ...sortQuery(view, DEFAULT_SORT) }),
     listBodyTypes(),
     bodyTypeLabels(),
     getMe(),
@@ -86,6 +90,7 @@ export default async function BodiesPage({ searchParams }: Props) {
             type: view.type,
             territory: view.territory,
             sort: view.sort,
+            order: view.order,
           }}
         />
         <div className="d-flex flex-wrap align-items-center gap-2">
@@ -118,7 +123,12 @@ export default async function BodiesPage({ searchParams }: Props) {
           ))}
           <TerritoryFilterMenu
             path={BODIES_PATH}
-            params={{ q: view.q, type: view.type, sort: view.sort }}
+            params={{
+              q: view.q,
+              type: view.type,
+              sort: view.sort,
+              order: view.order,
+            }}
           />
           <FilterMenu
             label="Type"
@@ -130,11 +140,15 @@ export default async function BodiesPage({ searchParams }: Props) {
             }))}
           />
         </div>
-        <SortButtons sort={view.sort} hrefFor={(sort) => go({ sort })} />
       </div>
       <div className="px-4 pb-4">
         <Frame>
           <BodiesTable
+            sorting={{
+              current: view,
+              fallback: DEFAULT_SORT,
+              hrefFor: (next) => go({ sort: next.sort, order: next.order }),
+            }}
             bodies={page.results}
             typeLabels={typeLabels}
             territories={labels.territories}

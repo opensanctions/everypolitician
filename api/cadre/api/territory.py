@@ -11,6 +11,7 @@ from cadre.api.params import (
     LimitQuery,
     OffsetQuery,
     OperationDep,
+    OrderQuery,
     SearchQuery,
     SortQuery,
 )
@@ -20,7 +21,7 @@ from cadre.db import ConnDep
 from cadre.logic import territory as logic
 from cadre.logic.operation import commit
 from cadre.model import Level, territory_table
-from cadre.shapes.common import MergeWrite, Page
+from cadre.shapes.common import MergeWrite, Page, SortOrder
 from cadre.shapes.reconcile import ReconcileQuery
 from cadre.shapes.territory import (
     TerritoryDetail,
@@ -49,9 +50,17 @@ async def list_territories(
     ] = None,
     q: SearchQuery = None,
     sort: SortQuery = None,
+    order: OrderQuery = SortOrder.asc,
 ) -> Page[TerritoryRead]:
     rows, total = await logic.list_territories(
-        conn, limit, offset, levels=level, parents=parent, query=q, sort=sort
+        conn,
+        limit,
+        offset,
+        levels=level,
+        parents=parent,
+        query=q,
+        sort=sort,
+        order=order,
     )
     results = await logic.read_territories(conn, rows)
     return Page(results=results, total=total, limit=limit, offset=offset)

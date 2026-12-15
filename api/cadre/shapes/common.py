@@ -109,6 +109,13 @@ class ListSort(StrEnum):
     label = "label"
 
 
+class SortOrder(StrEnum):
+    """The direction a list is read in its sort."""
+
+    asc = "asc"
+    desc = "desc"
+
+
 class Page[T](BaseModel):
     """One page of a listing."""
 

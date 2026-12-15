@@ -2,11 +2,13 @@ import 'server-only';
 
 import { TERRITORIES_PATH } from '@/lib/admin/paths';
 import {
+  DEFAULT_SORT,
+  LIST_SORTS,
   PAGE_SIZE,
   among,
   ints,
   offset,
-  sort,
+  sorting,
   text,
   viewHref,
   type SearchValue,
@@ -18,6 +20,7 @@ import { resourceLoader } from '@/lib/cadre/load';
 import type {
   Level,
   ListSort,
+  SortOrder,
   TerritoryDetail,
   TerritoryHit,
   TerritoryRead,
@@ -30,6 +33,7 @@ export type TerritoriesView = {
   level: Level[];
   parent: number[];
   sort?: ListSort;
+  order?: SortOrder;
   offset: number;
 };
 
@@ -41,7 +45,7 @@ export function parseTerritoriesView(
     q: text(params.q),
     level: among(params.level, LEVELS),
     parent: ints(params.parent),
-    sort: sort(params.sort),
+    ...sorting(params, LIST_SORTS, DEFAULT_SORT),
     offset: offset(params.offset),
   };
 }
@@ -53,6 +57,7 @@ export function territoriesHref(view: Partial<TerritoriesView>): string {
     level: view.level,
     parent: view.parent,
     sort: view.sort,
+    order: view.order,
     offset: view.offset || undefined,
   });
 }
@@ -66,6 +71,7 @@ export function listTerritories(
       limit: PAGE_SIZE,
       offset: view.offset,
       sort: view.sort,
+      order: view.order,
       q: view.q,
       level: view.level,
       parent: view.parent,

@@ -4,11 +4,12 @@ import Id from '@/components/admin/Id';
 import Missing from '@/components/admin/Missing';
 import PartialDate from '@/components/admin/PartialDate';
 import PersonLink from '@/components/admin/PersonLink';
+import SortHeader, { type TableSorting } from '@/components/admin/SortHeader';
 import Stamp from '@/components/admin/Stamp';
 import StatusText from '@/components/admin/StatusText';
 import TerritoryName from '@/components/admin/TerritoryName';
 import { personsHref } from '@/lib/cadre/persons';
-import type { PersonRead, TerritoryDetail } from '@/lib/cadre/types';
+import type { ListSort, PersonRead, TerritoryDetail } from '@/lib/cadre/types';
 
 /**
  * List one page of persons with their dates, countries and status.
@@ -20,20 +21,29 @@ import type { PersonRead, TerritoryDetail } from '@/lib/cadre/types';
 export default function PersonsTable({
   persons,
   countries,
+  sorting,
 }: {
   persons: PersonRead[];
   countries: Map<number, TerritoryDetail>;
+  sorting?: TableSorting<ListSort>;
 }) {
   return (
     <DataTable>
       <thead>
         <tr>
-          <th>Name</th>
+          <SortHeader column="label" sorting={sorting}>
+            Name
+          </SortHeader>
           <th>Born</th>
           <th>Died</th>
           <th>Country</th>
           <th>Status</th>
-          <th>Changed</th>
+          <SortHeader column="changed" sorting={sorting}>
+            Changed
+          </SortHeader>
+          <SortHeader column="created" sorting={sorting}>
+            Created
+          </SortHeader>
         </tr>
       </thead>
       <tbody>
@@ -76,6 +86,9 @@ export default function PersonsTable({
             </td>
             <td>
               <Stamp at={person.changed_at} />
+            </td>
+            <td>
+              <Stamp at={person.created_at} />
             </td>
           </tr>
         ))}

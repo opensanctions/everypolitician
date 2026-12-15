@@ -18,24 +18,39 @@ import type {
   PersonDetail,
   PersonStatus,
   PositionDetail,
+  SortOrder,
   TenureDetail,
   TenureRead,
+  TenureSort,
 } from '@/lib/cadre/types';
 
+/** The orders a position's holders offer, each a sortable column of its table. */
+export const HOLDER_SORTS: readonly TenureSort[] = ['start', 'end', 'person'];
+
+/** The orders a person's tenures offer, each a sortable column of its table. */
+export const HELD_SORTS: readonly TenureSort[] = ['start', 'end', 'position'];
+
+export const DEFAULT_TENURE_SORT: TenureSort = 'start';
+
 /**
- * Return a page of a person's or a position's tenures, in id order, and how many.
+ * Return a page of a person's or a position's tenures, and how many.
  *
- * `personStatus` keeps the tenures whose holder is in one of those statuses.
+ * `personStatus` keeps the tenures whose holder is in one of those statuses. Without
+ * a `sort` they are in id order.
  */
 export function listTenures({
   person,
   position,
   personStatus,
+  sort,
+  order,
   offset,
 }: {
   person?: number;
   position?: number;
   personStatus?: PersonStatus[];
+  sort?: TenureSort;
+  order?: SortOrder;
   offset: number;
 }): Promise<{ results: TenureRead[]; total: number }> {
   return cadreFetch('/tenures', {
@@ -45,6 +60,8 @@ export function listTenures({
       person,
       position,
       person_status: personStatus,
+      sort,
+      order,
     },
   });
 }

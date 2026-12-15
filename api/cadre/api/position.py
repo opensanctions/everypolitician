@@ -11,6 +11,7 @@ from cadre.api.params import (
     LimitQuery,
     OffsetQuery,
     OperationDep,
+    OrderQuery,
     SearchQuery,
     SortQuery,
 )
@@ -21,7 +22,7 @@ from cadre.logic import exposure
 from cadre.logic import position as logic
 from cadre.logic.operation import commit
 from cadre.model import PositionSuccessor, Status, position_table
-from cadre.shapes.common import MergeWrite, Page
+from cadre.shapes.common import MergeWrite, Page, SortOrder
 from cadre.shapes.exposure import PositionExposure
 from cadre.shapes.position import (
     PositionDetail,
@@ -60,6 +61,7 @@ async def list_positions(
     ] = None,
     q: SearchQuery = None,
     sort: SortQuery = None,
+    order: OrderQuery = SortOrder.asc,
 ) -> Page[PositionRead]:
     rows, total = await logic.list_positions(
         conn,
@@ -72,6 +74,7 @@ async def list_positions(
         statuses=status,
         query=q,
         sort=sort,
+        order=order,
     )
     results = await logic.read_positions(conn, rows)
     return Page(results=results, total=total, limit=limit, offset=offset)

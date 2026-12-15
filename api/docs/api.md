@@ -66,18 +66,27 @@ Reads
 - Single reads and write responses embed the resource's live facts across all its
   records; lists don't.
 - Lists take `limit` and `offset` and answer `results`, `total`, `limit`, `offset`, in
-  ID order unless a `sort` is given. A list filter is a query parameter that can repeat: values of one parameter
-  are alternatives, different parameters must all hold. A code nothing holds matches
+  ID order unless a `sort` is given. A list filter is a query parameter that can
+  repeat: values of one parameter are alternatives, different parameters must all
+  hold. A code nothing holds matches
   nothing, an empty page rather than 404.
 - Territories, positions, bodies and persons take `q`, a search of the reconcile index
   (`reconcile.md`): every word must prefix a word of its names, record keys or
   neighbours' labels. It filters and does not rank.
-- Territories, positions, bodies and persons take `sort`: `changed` or `created`,
-  newest first, or `label`, A to Z. Ties fall back to label, then ID, since a job's
-  bulk writes share one timestamp. ID order stays the default so a client paging
-  through a list while others write does not skip rows.
+- A sorted list reads its key in `order`, `asc` unless `desc` is given; the ties it
+  falls back to never turn. Sorting serves the admin's tables, so the direction a
+  column starts in is the site's choice. ID order stays the default so a client
+  paging through a list while others write does not skip rows.
+- Territories, positions, bodies and persons take `sort`: `changed`, `created` or
+  `label`, a missing label last either way. Ties fall back to label, A to Z, then ID,
+  since a job's bulk writes share one timestamp.
 - A tenure list takes `person_status`, the status of the person holding the tenure,
   so a position's holders can leave out those whose exposure has lapsed.
+- A tenure list takes `sort`: `start` or `end`, the term's dates standing in for the
+  tenure's own; an undated start is last either way and an open end counts as the
+  latest. `person` and `position` sort by that end's label, so a list of one end's
+  tenures can sort by the other. Ties fall back to start, newest first, then person,
+  position and ID.
 
 Errors
 

@@ -12,6 +12,7 @@ from cadre.api.params import (
     LimitQuery,
     OffsetQuery,
     OperationDep,
+    OrderQuery,
 )
 from cadre.auth import requires, requires_user
 from cadre.authz import Action, Resource
@@ -21,9 +22,9 @@ from cadre.logic import exposure
 from cadre.logic import tenure as logic
 from cadre.logic.operation import commit
 from cadre.model import PersonStatus, TenureStatus, tenure_table
-from cadre.shapes.common import MergeWrite, Page
+from cadre.shapes.common import MergeWrite, Page, SortOrder
 from cadre.shapes.exposure import TenureExposure
-from cadre.shapes.tenure import TenureDetail, TenureRead, TenureWrite
+from cadre.shapes.tenure import TenureDetail, TenureRead, TenureSort, TenureWrite
 
 TENURE_READ = requires(Resource.tenure, Action.read)
 TENURE_WRITE = requires(Resource.tenure, Action.write)
@@ -50,6 +51,15 @@ async def list_tenures(
         list[PersonStatus] | None,
         Query(description="Held by a person in any of these statuses"),
     ] = None,
+    sort: Annotated[
+        TenureSort | None,
+        Query(
+            description="Start or end, the term's dates standing in, or the label of "
+            "the person or the position. Ties fall back to start, newest first, then "
+            "person, position and id. In id order when absent."
+        ),
+    ] = None,
+    order: OrderQuery = SortOrder.asc,
 ) -> Page[TenureRead]:
     rows, total = await logic.list_tenures(
         conn,
@@ -59,6 +69,8 @@ async def list_tenures(
         positions=position,
         statuses=tenure_status,
         person_statuses=person_status,
+        sort=sort,
+        order=order,
     )
     results = await logic.read_tenures(conn, rows)
     return Page(results=results, total=total, limit=limit, offset=offset)

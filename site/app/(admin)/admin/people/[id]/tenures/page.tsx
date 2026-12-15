@@ -7,14 +7,19 @@ import { personHref } from '@/lib/admin/paths';
 import {
   PAGE_SIZE,
   offset as readOffset,
-  offsetHref,
+  sortQuery,
+  sorting,
   text,
   viewHref,
   type SearchValue,
 } from '@/lib/admin/view';
 import { labelsFor } from '@/lib/cadre/labels';
 import { loadPerson } from '@/lib/cadre/persons';
-import { listTenures } from '@/lib/cadre/tenures';
+import {
+  DEFAULT_TENURE_SORT,
+  HELD_SORTS,
+  listTenures,
+} from '@/lib/cadre/tenures';
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -31,7 +36,12 @@ export default async function PersonTenuresPage({
   const query = await searchParams;
   const offset = readOffset(query.offset);
   const opened = text(query.tenure);
-  const page = await listTenures({ person: person.id, offset });
+  const sorted = sorting(query, HELD_SORTS, DEFAULT_TENURE_SORT);
+  const page = await listTenures({
+    person: person.id,
+    ...sortQuery(sorted, DEFAULT_TENURE_SORT),
+    offset,
+  });
   const { positions } = await labelsFor({
     positions: page.results.map((t) => t.position_id),
   });
@@ -48,19 +58,28 @@ export default async function PersonTenuresPage({
         tenures={page.results}
         positions={positions}
         territories={territories}
-        tenureHref={(tenure) => viewHref(path, { offset: at, tenure })}
+        sorting={{
+          current: sorted,
+          fallback: DEFAULT_TENURE_SORT,
+          hrefFor: (next) => viewHref(path, next),
+        }}
+        tenureHref={(tenure) =>
+          viewHref(path, { ...sorted, offset: at, tenure })
+        }
       />
       {page.results.length === 0 && <EmptyState title="No tenures." />}
       <Pager
         offset={offset}
         limit={PAGE_SIZE}
         total={page.total}
-        hrefFor={offsetHref(path)}
+        hrefFor={(next) =>
+          viewHref(path, { ...sorted, offset: next || undefined })
+        }
       />
       {opened && (
         <TenureDialogFor
           id={opened}
-          closeHref={viewHref(path, { offset: at })}
+          closeHref={viewHref(path, { ...sorted, offset: at })}
         />
       )}
     </Frame>

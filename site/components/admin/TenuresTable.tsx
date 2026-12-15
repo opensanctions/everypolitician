@@ -9,12 +9,14 @@ import PartialDate from '@/components/admin/PartialDate';
 import PersonLink from '@/components/admin/PersonLink';
 import PositionLink from '@/components/admin/PositionLink';
 import RecordRef from '@/components/admin/RecordRef';
+import SortHeader, { type TableSorting } from '@/components/admin/SortHeader';
 import StatusText from '@/components/admin/StatusText';
 import TerritoryLink from '@/components/admin/TerritoryLink';
 import type {
   PersonDetail,
   PositionDetail,
   TenureRead,
+  TenureSort,
   TerritoryDetail,
 } from '@/lib/cadre/types';
 
@@ -77,10 +79,12 @@ function sources(tenure: TenureRead): string {
 export default function TenuresTable({
   tenures,
   tenureHref,
+  sorting,
   ...ends
 }: {
   tenures: TenureRead[];
   tenureHref: (id: number) => string;
+  sorting?: TableSorting<TenureSort>;
 } & (
   | {
       positions: Map<number, PositionDetail>;
@@ -94,15 +98,23 @@ export default function TenuresTable({
       <thead>
         <tr>
           {holders ? (
-            <th>Person</th>
+            <SortHeader column="person" sorting={sorting}>
+              Person
+            </SortHeader>
           ) : (
             <>
-              <th>Position</th>
+              <SortHeader column="position" sorting={sorting}>
+                Position
+              </SortHeader>
               <th>Territory</th>
             </>
           )}
-          <th>Start</th>
-          <th>End</th>
+          <SortHeader column="start" sorting={sorting}>
+            Start
+          </SortHeader>
+          <SortHeader column="end" sorting={sorting}>
+            End
+          </SortHeader>
           <th>Status</th>
           <th>Sources</th>
           <th>

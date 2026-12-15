@@ -3245,6 +3245,12 @@ export interface components {
      */
     Scope: 'domestic' | 'foreign' | 'io' | 'any';
     /**
+     * SortOrder
+     * @description The direction a list is read in its sort.
+     * @enum {string}
+     */
+    SortOrder: 'asc' | 'desc';
+    /**
      * Status
      * @enum {string}
      */
@@ -3389,6 +3395,14 @@ export interface components {
       /** Records */
       records: components['schemas']['RecordRead'][];
     };
+    /**
+     * TenureSort
+     * @description The order a list of tenures is read in.
+     *
+     *     Both ends are offered since a caller listing one end's tenures sorts by the other.
+     * @enum {string}
+     */
+    TenureSort: 'start' | 'end' | 'person' | 'position';
     /**
      * TenureStatus
      * @enum {string}
@@ -3645,8 +3659,10 @@ export interface operations {
         parent?: number[] | null;
         /** @description Every word prefixes a word of what reconcile searches: names in every language, record keys and the labels of neighbours. It filters and does not rank. */
         q?: string | null;
-        /** @description Changed and created read newest first, label A to Z; ties fall back to label, then id. In id order when absent. */
+        /** @description Ties fall back to label, A to Z, then id, since a job's bulk writes share one timestamp. In id order when absent. */
         sort?: components['schemas']['ListSort'] | null;
+        /** @description The direction of the sort's own key; its ties never turn. */
+        order?: components['schemas']['SortOrder'];
       };
       header?: never;
       path?: never;
@@ -4668,8 +4684,10 @@ export interface operations {
         parent?: number[] | null;
         /** @description Every word prefixes a word of what reconcile searches: names in every language, record keys and the labels of neighbours. It filters and does not rank. */
         q?: string | null;
-        /** @description Changed and created read newest first, label A to Z; ties fall back to label, then id. In id order when absent. */
+        /** @description Ties fall back to label, A to Z, then id, since a job's bulk writes share one timestamp. In id order when absent. */
         sort?: components['schemas']['ListSort'] | null;
+        /** @description The direction of the sort's own key; its ties never turn. */
+        order?: components['schemas']['SortOrder'];
       };
       header?: never;
       path?: never;
@@ -5630,8 +5648,10 @@ export interface operations {
         status?: components['schemas']['Status'][] | null;
         /** @description Every word prefixes a word of what reconcile searches: names in every language, record keys and the labels of neighbours. It filters and does not rank. */
         q?: string | null;
-        /** @description Changed and created read newest first, label A to Z; ties fall back to label, then id. In id order when absent. */
+        /** @description Ties fall back to label, A to Z, then id, since a job's bulk writes share one timestamp. In id order when absent. */
         sort?: components['schemas']['ListSort'] | null;
+        /** @description The direction of the sort's own key; its ties never turn. */
+        order?: components['schemas']['SortOrder'];
       };
       header?: never;
       path?: never;
@@ -7458,8 +7478,10 @@ export interface operations {
         status?: components['schemas']['PersonStatus'][] | null;
         /** @description Held a position in, or is a national or citizen of, any of these territories or below them, by id, as the reconcile index records it */
         territory?: number[] | null;
-        /** @description Changed and created read newest first, label A to Z; ties fall back to label, then id. In id order when absent. */
+        /** @description Ties fall back to label, A to Z, then id, since a job's bulk writes share one timestamp. In id order when absent. */
         sort?: components['schemas']['ListSort'] | null;
+        /** @description The direction of the sort's own key; its ties never turn. */
+        order?: components['schemas']['SortOrder'];
       };
       header?: never;
       path?: never;
@@ -8734,6 +8756,10 @@ export interface operations {
         status?: components['schemas']['TenureStatus'][] | null;
         /** @description Held by a person in any of these statuses */
         person_status?: components['schemas']['PersonStatus'][] | null;
+        /** @description Start or end, the term's dates standing in, or the label of the person or the position. Ties fall back to start, newest first, then person, position and id. In id order when absent. */
+        sort?: components['schemas']['TenureSort'] | null;
+        /** @description The direction of the sort's own key; its ties never turn. */
+        order?: components['schemas']['SortOrder'];
       };
       header?: never;
       path?: never;

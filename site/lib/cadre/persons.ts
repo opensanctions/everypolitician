@@ -2,11 +2,13 @@ import 'server-only';
 
 import { PERSONS_PATH } from '@/lib/admin/paths';
 import {
+  DEFAULT_SORT,
+  LIST_SORTS,
   PAGE_SIZE,
   among,
   ints,
   offset,
-  sort,
+  sorting,
   text,
   viewHref,
   type SearchValue,
@@ -20,6 +22,7 @@ import type {
   PersonHit,
   PersonRead,
   PersonStatus,
+  SortOrder,
 } from '@/lib/cadre/types';
 
 export const PERSON_STATUSES: readonly PersonStatus[] = [
@@ -35,6 +38,7 @@ export type PersonsView = {
   status: PersonStatus[];
   territory: number[];
   sort?: ListSort;
+  order?: SortOrder;
   offset: number;
 };
 
@@ -46,7 +50,7 @@ export function parsePersonsView(
     q: text(params.q),
     status: among(params.status, PERSON_STATUSES),
     territory: ints(params.territory),
-    sort: sort(params.sort),
+    ...sorting(params, LIST_SORTS, DEFAULT_SORT),
     offset: offset(params.offset),
   };
 }
@@ -58,6 +62,7 @@ export function personsHref(view: Partial<PersonsView>): string {
     status: view.status,
     territory: view.territory,
     sort: view.sort,
+    order: view.order,
     offset: view.offset || undefined,
   });
 }
@@ -76,6 +81,7 @@ export function listPersons(
       limit: PAGE_SIZE,
       offset: view.offset,
       sort: view.sort,
+      order: view.order,
       q: view.q,
       status: view.status,
       territory: view.territory,

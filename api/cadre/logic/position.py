@@ -29,6 +29,7 @@ from cadre.logic.record import (
     records_for,
     resolve_ref,
     resolve_refs,
+    sort_order,
     update_resource,
 )
 from cadre.logic.territory import (
@@ -48,7 +49,7 @@ from cadre.model import (
     position_type_table,
     territory_table,
 )
-from cadre.shapes.common import ListSort, RecordRef
+from cadre.shapes.common import ListSort, RecordRef, SortOrder
 from cadre.shapes.position import (
     PositionDetail,
     PositionHit,
@@ -84,6 +85,7 @@ async def list_positions(
     statuses: list[Status] | None = None,
     query: str | None = None,
     sort: ListSort | None = None,
+    order: SortOrder = SortOrder.asc,
 ) -> tuple[list[Position], int]:
     """List positions, optionally filtered by territory, body, type, alignment,
     status and a search of the reconcile index.
@@ -106,7 +108,9 @@ async def list_positions(
         conditions.append(table.c.status.in_(statuses))
     if query and (found := search(table, query)) is not None:
         conditions.append(found)
-    rows, total = await page_resources(conn, table, conditions, limit, offset, sort)
+    rows, total = await page_resources(
+        conn, table, conditions, limit, offset, sort_order(table, sort, order)
+    )
     return [Position(**row) for row in rows], total
 
 

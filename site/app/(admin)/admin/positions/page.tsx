@@ -13,9 +13,13 @@ import PositionTypeName from '@/components/admin/PositionTypeName';
 import Refused from '@/components/admin/Refused';
 import TerritoryFilterMenu from '@/components/admin/TerritoryFilterMenu';
 import TerritoryName from '@/components/admin/TerritoryName';
-import SortButtons from '@/components/admin/SortButtons';
 import Toolbar from '@/components/admin/Toolbar';
-import { DEFAULT_SORT, PAGE_SIZE, type SearchValue } from '@/lib/admin/view';
+import {
+  DEFAULT_SORT,
+  PAGE_SIZE,
+  sortQuery,
+  type SearchValue,
+} from '@/lib/admin/view';
 import { POSITIONS_PATH } from '@/lib/admin/paths';
 import { getMe } from '@/lib/cadre/accounts';
 import { formatNumber } from '@/lib/cadre/format';
@@ -41,7 +45,7 @@ type Props = { searchParams: Promise<Record<string, SearchValue>> };
 
 async function load(view: PositionsView) {
   const [page, types, typeLabels, me] = await Promise.all([
-    listPositions({ ...view, sort: view.sort ?? DEFAULT_SORT }),
+    listPositions({ ...view, ...sortQuery(view, DEFAULT_SORT) }),
     listPositionTypes(),
     positionTypeLabels(),
     getMe(),
@@ -95,6 +99,7 @@ export default async function PositionsPage({ searchParams }: Props) {
             territory: view.territory,
             body: view.body,
             sort: view.sort,
+            order: view.order,
           }}
         />
         <div className="d-flex flex-wrap align-items-center gap-2">
@@ -159,6 +164,7 @@ export default async function PositionsPage({ searchParams }: Props) {
               status: view.status,
               body: view.body,
               sort: view.sort,
+              order: view.order,
             }}
           />
           <FilterMenu
@@ -186,11 +192,15 @@ export default async function PositionsPage({ searchParams }: Props) {
             }))}
           />
         </div>
-        <SortButtons sort={view.sort} hrefFor={(sort) => go({ sort })} />
       </div>
       <div className="px-4 pb-4">
         <Frame>
           <PositionsTable
+            sorting={{
+              current: view,
+              fallback: DEFAULT_SORT,
+              hrefFor: (next) => go({ sort: next.sort, order: next.order }),
+            }}
             positions={page.results}
             typeLabels={typeLabels}
             territories={labels.territories}

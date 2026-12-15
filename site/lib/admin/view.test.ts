@@ -1,17 +1,22 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  DEFAULT_SORT,
+  LIST_SORTS,
   among,
   ints,
   offset,
+  nextSorting,
   offsetHref,
-  sort,
+  sorting,
   text,
   texts,
   viewHref,
   type SearchValue,
+  type Sorting,
   type ViewParams,
 } from '@/lib/admin/view';
+import type { ListSort } from '@/lib/cadre/types';
 
 describe('view', () => {
   it.each<[ViewParams, string]>([
@@ -54,13 +59,31 @@ describe('view', () => {
     expect(among(undefined, statuses)).toEqual([]);
   });
 
-  it.each<[SearchValue, string | undefined]>([
-    [undefined, undefined],
-    ['changed', undefined],
-    ['newest', undefined],
-    [['label', 'created'], 'label'],
-  ])('reads sort %o as %o, the default left out', (value, read) => {
-    expect(sort(value)).toBe(read);
+  it.each<[Record<string, SearchValue>, Sorting<ListSort>]>([
+    [{}, {}],
+    [{ sort: 'changed', order: 'desc' }, {}],
+    [{ sort: 'newest', order: 'up' }, {}],
+    [{ sort: ['label', 'created'] }, { sort: 'label' }],
+    [{ sort: 'label', order: 'asc' }, { sort: 'label' }],
+    [
+      { sort: 'label', order: 'desc' },
+      { sort: 'label', order: 'desc' },
+    ],
+    [{ order: 'asc' }, { order: 'asc' }],
+  ])('reads %o as %o, the defaults left out', (params, read) => {
+    expect(sorting(params, LIST_SORTS, DEFAULT_SORT)).toEqual(read);
+  });
+
+  it.each<[ListSort, Sorting<ListSort>, Sorting<ListSort>]>([
+    ['label', {}, { sort: 'label' }],
+    ['label', { sort: 'label' }, { sort: 'label', order: 'desc' }],
+    ['label', { sort: 'label', order: 'desc' }, {}],
+    ['created', { sort: 'label', order: 'desc' }, { sort: 'created' }],
+    ['changed', {}, { order: 'asc' }],
+    ['changed', { order: 'asc' }, {}],
+    ['changed', { sort: 'label' }, {}],
+  ])('turns a click on %s from %o to %o', (column, current, next) => {
+    expect(nextSorting(column, current, DEFAULT_SORT)).toEqual(next);
   });
 
   it.each<[number, string]>([

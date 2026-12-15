@@ -2,10 +2,12 @@ import 'server-only';
 
 import { BODIES_PATH } from '@/lib/admin/paths';
 import {
+  DEFAULT_SORT,
+  LIST_SORTS,
   PAGE_SIZE,
   ints,
   offset,
-  sort,
+  sorting,
   text,
   texts,
   viewHref,
@@ -20,6 +22,7 @@ import type {
   BodyRead,
   BodyWrite,
   ListSort,
+  SortOrder,
 } from '@/lib/cadre/types';
 
 /** The search, filters and page of the bodies list, as its URL carries them. */
@@ -28,6 +31,7 @@ export type BodiesView = {
   type: string[];
   territory: number[];
   sort?: ListSort;
+  order?: SortOrder;
   offset: number;
 };
 
@@ -39,7 +43,7 @@ export function parseBodiesView(
     q: text(params.q),
     type: texts(params.type),
     territory: ints(params.territory),
-    sort: sort(params.sort),
+    ...sorting(params, LIST_SORTS, DEFAULT_SORT),
     offset: offset(params.offset),
   };
 }
@@ -51,6 +55,7 @@ export function bodiesHref(view: Partial<BodiesView>): string {
     type: view.type,
     territory: view.territory,
     sort: view.sort,
+    order: view.order,
     offset: view.offset || undefined,
   });
 }
@@ -64,6 +69,7 @@ export function listBodies(
       limit: PAGE_SIZE,
       offset: view.offset,
       sort: view.sort,
+      order: view.order,
       q: view.q,
       body_type: view.type,
       territory: view.territory,

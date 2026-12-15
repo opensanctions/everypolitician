@@ -4,7 +4,7 @@ A tenure names its person and position by records, resolved through the record t
 on every read, so a merge that moves the records moves the tenure with no update.
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
 from functools import partial
 from itertools import combinations
@@ -12,7 +12,15 @@ from typing import Any
 
 from rigour.dates import ended_before, starts_after
 from rigour.langs import LangStr
-from sqlalchemy import ColumnElement, func, select, tuple_
+from sqlalchemy import (
+    ColumnElement,
+    FromClause,
+    Table,
+    func,
+    nulls_last,
+    select,
+    tuple_,
+)
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.exc import Conflict
@@ -24,6 +32,7 @@ from cadre.logic.operation import Operation
 from cadre.logic.reconcile import index_person
 from cadre.logic.record import (
     delete_resource,
+    directed,
     get_resource,
     get_resource_by_key,
     page_resources,
@@ -45,8 +54,8 @@ from cadre.model import (
     record_table,
     tenure_table,
 )
-from cadre.shapes.common import RecordRef
-from cadre.shapes.tenure import TenureDetail, TenureRead, TenureWrite
+from cadre.shapes.common import RecordRef, SortOrder
+from cadre.shapes.tenure import TenureDetail, TenureRead, TenureSort, TenureWrite
 
 log = get_logger(__name__)
 
@@ -158,6 +167,8 @@ async def list_tenures(
     positions: list[int] | None = None,
     statuses: list[TenureStatus] | None = None,
     person_statuses: list[PersonStatus] | None = None,
+    sort: TenureSort | None = None,
+    order: SortOrder = SortOrder.asc,
 ) -> tuple[list[Tenure], int]:
     """List tenures, optionally filtered by person, position, status and the status
     of the person holding them.
@@ -187,8 +198,54 @@ async def list_tenures(
             .where(person_table.c.status.in_([s.value for s in person_statuses]))
         )
         conditions.append(tuple_(table.c[namespace], table.c[key]).in_(records))
-    rows, total = await page_resources(conn, table, conditions, limit, offset)
+    clauses = None if sort is None else tenure_order(sort, order)
+    rows, total = await page_resources(conn, table, conditions, limit, offset, clauses)
     return [Tenure(**row) for row in rows], total
+
+
+def tenure_order(
+    sort: TenureSort, order: SortOrder = SortOrder.asc
+) -> list[ColumnElement[Any]]:
+    """Return the order-by clauses of a tenure list read in the given sort.
+
+    Dates are the tenure's own, else its term's, as the admin shows them; partial ISO
+    dates sort as text. An undated start and a missing label are last either way; an
+    open end is the latest, which is where Postgres puts nulls by default. Any sort
+    falls back to start, newest first, then the person's label, then the position's,
+    then id.
+    """
+    table = tenure_table
+    columns = {
+        TenureSort.start: func.coalesce(table.c.start_date, table.c.term_start),
+        TenureSort.end: func.coalesce(table.c.end_date, table.c.term_end),
+        TenureSort.person: end_label(person_table, person_record_join),
+        TenureSort.position: end_label(position_table, position_record_join),
+    }
+
+    def key(s: TenureSort, direction: SortOrder) -> ColumnElement[Any]:
+        clause = directed(columns[s], direction)
+        return clause if s == TenureSort.end else nulls_last(clause)
+
+    fallback = [
+        (TenureSort.start, SortOrder.desc),
+        (TenureSort.person, SortOrder.asc),
+        (TenureSort.position, SortOrder.asc),
+    ]
+    ties = [key(s, direction) for s, direction in fallback if s != sort]
+    return [key(sort, order), *ties, table.c.id]
+
+
+def end_label(
+    resource: Table, joined: Callable[[FromClause], ColumnElement[bool]]
+) -> ColumnElement[Any]:
+    """Select the label of the resource at one end of each tenure, for ordering."""
+    return (
+        select(resource.c.label)
+        .select_from(record_table)
+        .join(resource, resource.c.id == record_table.c.resource_id)
+        .where(joined(record_table))
+        .scalar_subquery()
+    )
 
 
 async def write_tenure(

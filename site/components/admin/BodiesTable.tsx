@@ -3,10 +3,16 @@ import BodyTypeName from '@/components/admin/BodyTypeName';
 import DataTable from '@/components/admin/DataTable';
 import Id from '@/components/admin/Id';
 import Missing from '@/components/admin/Missing';
+import SortHeader, { type TableSorting } from '@/components/admin/SortHeader';
 import Stamp from '@/components/admin/Stamp';
 import StatusText from '@/components/admin/StatusText';
 import TerritoryLink from '@/components/admin/TerritoryLink';
-import type { BodyDetail, BodyRead, TerritoryDetail } from '@/lib/cadre/types';
+import type {
+  BodyDetail,
+  BodyRead,
+  ListSort,
+  TerritoryDetail,
+} from '@/lib/cadre/types';
 
 /** List one page of bodies with their type, territory, the body they are part of, and status. */
 export default function BodiesTable({
@@ -14,22 +20,31 @@ export default function BodiesTable({
   typeLabels,
   territories,
   parents,
+  sorting,
 }: {
   bodies: BodyRead[];
   typeLabels: Map<string, string>;
   territories: Map<number, TerritoryDetail>;
   parents: Map<number, BodyDetail>;
+  sorting?: TableSorting<ListSort>;
 }) {
   return (
     <DataTable>
       <thead>
         <tr>
-          <th>Body</th>
+          <SortHeader column="label" sorting={sorting}>
+            Body
+          </SortHeader>
           <th>Type</th>
           <th>Territory</th>
           <th>Part of</th>
           <th>Status</th>
-          <th>Changed</th>
+          <SortHeader column="changed" sorting={sorting}>
+            Changed
+          </SortHeader>
+          <SortHeader column="created" sorting={sorting}>
+            Created
+          </SortHeader>
         </tr>
       </thead>
       <tbody>
@@ -64,6 +79,9 @@ export default function BodiesTable({
               </td>
               <td>
                 <Stamp at={body.changed_at} />
+              </td>
+              <td>
+                <Stamp at={body.created_at} />
               </td>
             </tr>
           );

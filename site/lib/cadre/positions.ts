@@ -2,11 +2,13 @@ import 'server-only';
 
 import { POSITIONS_PATH } from '@/lib/admin/paths';
 import {
+  DEFAULT_SORT,
+  LIST_SORTS,
   PAGE_SIZE,
   among,
   ints,
   offset,
-  sort,
+  sorting,
   text,
   texts,
   viewHref,
@@ -21,6 +23,7 @@ import type {
   PositionHit,
   PositionRead,
   PositionWrite,
+  SortOrder,
   Status,
 } from '@/lib/cadre/types';
 
@@ -39,6 +42,7 @@ export type PositionsView = {
   territory: number[];
   body: number[];
   sort?: ListSort;
+  order?: SortOrder;
   offset: number;
 };
 
@@ -53,7 +57,7 @@ export function parsePositionsView(
     status: among(params.status, STATUSES),
     territory: ints(params.territory),
     body: ints(params.body),
-    sort: sort(params.sort),
+    ...sorting(params, LIST_SORTS, DEFAULT_SORT),
     offset: offset(params.offset),
   };
 }
@@ -68,6 +72,7 @@ export function positionsHref(view: Partial<PositionsView>): string {
     territory: view.territory,
     body: view.body,
     sort: view.sort,
+    order: view.order,
     offset: view.offset || undefined,
   });
 }
@@ -81,6 +86,7 @@ export function listPositions(
       limit: PAGE_SIZE,
       offset: view.offset,
       sort: view.sort,
+      order: view.order,
       q: view.q,
       position_type: view.type,
       aligned: view.aligned,

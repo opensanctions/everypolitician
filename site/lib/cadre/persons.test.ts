@@ -10,8 +10,8 @@ describe('persons view', () => {
     [{ q: ['Q567', 'x'], offset: '20' }, '/admin/people/?q=Q567&offset=20'],
     [{ offset: 'next' }, '/admin/people/'],
     [
-      { sort: 'created', offset: '20' },
-      '/admin/people/?sort=created&offset=20',
+      { sort: 'created', order: 'asc', offset: '20' },
+      '/admin/people/?sort=created&order=asc&offset=20',
     ],
     [
       { status: ['lapsed', 'gone'], territory: ['190', 'x'] },
