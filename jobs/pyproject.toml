@@ -12,6 +12,7 @@ dependencies = [
     "httpx2 >= 2.18, < 3.0",
     "rigour >= 2.6.3",
     "pyyaml >= 6.0, < 7.0",
+    "pydantic >= 2.13, < 3.0",
 ]
 
 [dependency-groups]
