@@ -1,0 +1,132 @@
+"""Attribute Wikidata facts to the statements that support them."""
+
+from collections.abc import Iterable
+from typing import Any
+
+from cadet import CadreClient, RecordRef
+from followthemoney import Schema
+from followthemoney.types import registry
+from httpx2 import Response
+from pepkit.wikidata import Item, languages
+from rigour.langs import MULTI_LANG, PREFERRED_LANG, PREFERRED_LANGS
+
+ORIGIN = "wd_person"
+Facts = dict[str, list[dict[str, Any]]]
+
+
+class FactBuilder:
+    """Collect one record's facts, preferring direct citations over the item revision."""
+
+    def __init__(self, schema: Schema, item: Item, origin: str = ORIGIN) -> None:
+        self.origin = origin
+        self.schema = schema
+        self.revision = item.revision_url
+        self.facts: Facts = {}
+        self._seen: dict[tuple[str, str, str | None], dict[str, Any]] = {}
+
+    def add(
+        self,
+        prop: str,
+        raw: str,
+        source_url: str | None = None,
+        *,
+        lang: str | None = None,
+        rank: str = "web",
+    ) -> None:
+        field = self.schema.get(prop)
+        assert field is not None, prop
+        value = field.type.clean(raw, format=field.format)
+        if not value:
+            return
+        key = (prop, value, lang)
+        if key in self._seen:
+            existing = self._seen[key]
+            if source_url and existing["source_url"] == self.revision:
+                existing.update(source_url=source_url, original_value=raw)
+            return
+        fact = {
+            "value": value,
+            "original_value": raw,
+            "lang": lang,
+            "source_url": source_url or self.revision,
+            "rank": rank,
+            "origin": self.origin,
+        }
+        self._seen[key] = fact
+        self.facts.setdefault(prop, []).append(fact)
+
+    def labels(
+        self,
+        prop: str,
+        values: Iterable[tuple[str, str]],
+        source_url: str | None = None,
+    ) -> None:
+        """Keep every name spelling, but only one translation per source claim."""
+        field = self.schema.get(prop)
+        assert field is not None, prop
+        # FtM models individual name parts as strings.
+        if field.type == registry.name or prop.endswith("Name") or prop == "nameSuffix":
+            for lang, value in languages(values):
+                self.add(prop, value, source_url, lang=lang)
+            return
+
+        # Sort the original tags so en wins over en-gb after normalization,
+        # independently of the order in which the cache returned the labels.
+        choices: dict[str, str] = {}
+        for lang, value in languages(sorted(values)):
+            if field.type.clean(value, format=field.format):
+                choices.setdefault(lang, value)
+        for lang in (PREFERRED_LANG, MULTI_LANG, *PREFERRED_LANGS, *choices):
+            if lang in choices:
+                self.add(prop, choices[lang], source_url, lang=lang)
+                return
+
+
+def retire_stale(
+    client: CadreClient,
+    ref: RecordRef,
+    author: int,
+    managed: set[str],
+    facts: Facts,
+    stored: Facts,
+    origin: str = ORIGIN,
+) -> int:
+    """Retire only this author's contributions from a fully refreshed record."""
+    sent = {
+        (prop, f["value"], f["lang"]) for prop, values in facts.items() for f in values
+    }
+    stale = [
+        f["id"]
+        for prop, values in stored.items()
+        if prop in managed
+        for f in values
+        if f["author"] == author
+        and f["origin"] == origin
+        and f["namespace"] == ref.namespace
+        and f["key"] == ref.key
+        and f["rank"] != "deprecated"
+        and (prop, f["value"], f["lang"]) not in sent
+    ]
+    if stale:
+        client.post("facts/_delete", {"ids": stale})
+    return len(stale)
+
+
+def write_record(
+    client: CadreClient,
+    author: int,
+    resource: str,
+    ref: RecordRef,
+    body: dict[str, Any],
+    managed: set[str],
+    origin: str = ORIGIN,
+    *,
+    folded: bool = False,
+) -> tuple[Response, int]:
+    """Refresh a record. Existing terms can share endpoints with another source."""
+    facts = body["facts"]
+    response = client.write(resource, ref, {"facts": facts} if folded else body)
+    retired = retire_stale(
+        client, ref, author, managed, facts, response.json()["facts"], origin
+    )
+    return response, retired

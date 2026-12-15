@@ -1,17 +1,27 @@
 """Describe a person's birthplace using the geography at their birth."""
 
-from collections.abc import Iterator
+from calendar import monthrange
 from dataclasses import dataclass
 
 from normality import latinize_text
 from pepkit.wikidata import Claim, Item, WikidataClient
-from rigour.dates import prefix_interval
 from rigour.territories import get_territory_by_qid
+
+from jobs.wikidata import MissingLink
 
 
 def dated(claim: Claim) -> bool:
     qualifiers = claim.data.get("qualifiers", {})
     return "P580" in qualifiers or "P582" in qualifiers
+
+
+def last_day(prefix: str) -> str:
+    """Expand a validated Wikidata date, including years before 1000."""
+    if len(prefix) == 4:
+        return prefix + "-12-31"
+    if len(prefix) == 7:
+        return f"{prefix}-{monthrange(int(prefix[:4]), int(prefix[5:]))[1]}"
+    return prefix
 
 
 def at_birth(item: Item, prop: str, birth: str | None) -> list[Claim]:
@@ -21,7 +31,8 @@ def at_birth(item: Item, prop: str, birth: str | None) -> list[Claim]:
         return item.best(prop)
     if birth is None:
         return []
-    when = prefix_interval(birth)
+    start = birth + "0000-01-01"[len(birth) :]
+    end = last_day(birth)
     valid = []
     for claim in claims:
         if not dated(claim):
@@ -29,9 +40,9 @@ def at_birth(item: Item, prop: str, birth: str | None) -> list[Claim]:
         limits = claim.data["qualifiers"]
         starts = [Claim({"mainsnak": s}).time for s in limits.get("P580", [])]
         ends = [Claim({"mainsnak": s}).time for s in limits.get("P582", [])]
-        if any(s is None or prefix_interval(s).start > when.start for s in starts):
+        if any(s is None or s + "0000-01-01"[len(s) :] > start for s in starts):
             continue
-        if any(e is None or prefix_interval(e).end < when.end for e in ends):
+        if any(e is None or last_day(e) < end for e in ends):
             continue
         valid.append(claim)
     return valid
@@ -63,7 +74,11 @@ class Birthplace:
 
 
 def birthplace(wd: WikidataClient, place: Item, birth: str | None) -> Birthplace:
-    """Include one administrative parent and the country when unambiguous."""
+    """Include one administrative parent in the label and return the country separately."""
+    territory = get_territory_by_qid(place.qid)
+    if territory and territory.is_country:
+        return Birthplace({}, territory.code)
+
     parents = {c.qid for c in at_birth(place, "P131", birth) if c.qid}
     parent = None
     if len(parents) == 1:
@@ -72,7 +87,7 @@ def birthplace(wd: WikidataClient, place: Item, birth: str | None) -> Birthplace
         if key != place.qid and not (territory and territory.is_country):
             parent = wd.fetch_item(key)
             if parent is None:
-                raise RuntimeError(f"Missing administrative parent {key}")
+                raise MissingLink(f"Missing administrative parent {key}")
 
     # A building often has only an undated country. Its city can carry the
     # historical borders needed to interpret that assertion.
@@ -90,19 +105,10 @@ def birthplace(wd: WikidataClient, place: Item, birth: str | None) -> Birthplace
     }
     country = get_territory_by_qid(countries.pop()) if len(countries) == 1 else None
     labels = names(place, birth)
-    parent_names = names(parent, birth) if parent else {}
-
-    def parts(lang: str, label: str) -> Iterator[str]:
-        yield label
-        city = parent_names.get(lang)
-        if city and city != label:
-            yield city
-        if country:
-            # Use a familiar short form such as SU only where rigour knows it.
-            short = country.code[:2]
-            yield (short if short in country.codes else country.code).upper()
-
-    return Birthplace(
-        {lang: ", ".join(parts(lang, label)) for lang, label in labels.items()},
-        country.code if country else None,
-    )
+    if parent:
+        parent_names = names(parent, birth)
+        for lang, label in labels.items():
+            city = parent_names.get(lang)
+            if city and city != label:
+                labels[lang] = f"{label}, {city}"
+    return Birthplace(labels, country.code if country else None)
