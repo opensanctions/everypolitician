@@ -1,20 +1,29 @@
 """Read complete Wikidata items for jobs that follow claims across many QIDs."""
 
-import time
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from datetime import date, timedelta
+from decimal import Decimal, InvalidOperation
 from itertools import batched
 from typing import Any
 
-from httpx2 import Client, TransportError
+from followthemoney.types import registry
+from httpx2 import Client
 from rigour.ids.wikidata import is_qid
+from rigour.urls import clean_url
 
 from pepkit.cache import Cache
+from pepkit.requests import request
 
 API = "https://www.wikidata.org/w/api.php"
-USER_AGENT = "EveryPolitician/pepkit (https://everypolitician.org)"
 PROPS = "info|sitelinks/urls|aliases|labels|descriptions|claims"
+
+
+def languages(values: Iterable[tuple[str, str]]) -> Iterator[tuple[str, str]]:
+    """Keep multilingual text in the language codes accepted by cadre."""
+    for language, value in values:
+        if (lang := registry.language.clean(language)) is not None:
+            yield lang, value
 
 
 @dataclass(frozen=True)
@@ -22,6 +31,25 @@ class Claim:
     """Keep the original statement available for qualifiers and references."""
 
     data: dict[str, Any]
+
+    @property
+    def statement_id(self) -> str | None:
+        """Identify the same statement across corrections to its value or qualifiers."""
+        key = self.data.get("id")
+        return key if isinstance(key, str) and key else None
+
+    @property
+    def reference_url(self) -> str | None:
+        """Return the first web citation in Wikidata's reference order."""
+        for reference in self.data.get("references", []):
+            for snak in reference.get("snaks", {}).get("P854", []):
+                value = snak.get("datavalue", {}).get("value")
+                if not isinstance(value, str):
+                    continue
+                url = value.strip()
+                if url.lower().startswith(("http://", "https://")) and clean_url(url):
+                    return url
+        return None
 
     @property
     def rank(self) -> str:
@@ -58,6 +86,38 @@ class Claim:
             return None
         return prefix
 
+    def dates(self, prop: str) -> Iterator[str]:
+        """Read the dates qualifying a statement at their original precision."""
+        for snak in self.data.get("qualifiers", {}).get(prop, []):
+            if (value := Claim({"mainsnak": snak}).time) is not None:
+                yield value
+
+    def qualifier_qids(self, prop: str) -> Iterator[str]:
+        """Follow item links that qualify this statement."""
+        for snak in self.data.get("qualifiers", {}).get(prop, []):
+            if (qid := Claim({"mainsnak": snak}).qid) is not None:
+                yield qid
+
+    def current(self, today: date) -> bool:
+        """Exclude assertions with an elapsed end or a future start."""
+        day = today.isoformat()
+        return (
+            self.rank != "deprecated"
+            and all(s <= day[: len(s)] for s in self.dates("P580"))
+            and all(e >= day[: len(e)] for e in self.dates("P582"))
+        )
+
+
+def statement_key(claim: Claim) -> str | None:
+    """Keep a term's record key stable when Wikidata corrects its dates."""
+    owner, _, suffix = (claim.statement_id or "").partition("$")
+    # Older GUIDs can start with a lowercase q. Keep the opaque suffix intact.
+    owner = owner.upper()
+    key = f"{owner}-{suffix}"
+    if not is_qid(owner) or not suffix or not registry.entity.validate(key):
+        return None
+    return key
+
 
 @dataclass(frozen=True)
 class Item:
@@ -70,6 +130,13 @@ class Item:
     def qid(self) -> str:
         """Return the canonical QID, which may differ after a Wikidata merge."""
         return str(self.data["id"])
+
+    @property
+    def revision_url(self) -> str:
+        """Cite the exact version of the item that supplied a fact."""
+        return (
+            f"https://www.wikidata.org/wiki/{self.qid}?oldid={self.data['lastrevid']}"
+        )
 
     @property
     def labels(self) -> Iterator[tuple[str, str]]:
@@ -99,6 +166,32 @@ class Item:
             if (qid := claim.qid) is not None:
                 yield qid
 
+    def current_qids(self, prop: str, today: date) -> set[str]:
+        """Include all current links even when another link is preferred."""
+        return {key for c in self.claims(prop) if c.current(today) and (key := c.qid)}
+
+    def population(self) -> tuple[int | None, str | None]:
+        """Return the most recent population at best rank and its observation date."""
+        observations: list[tuple[str, int]] = []
+        for claim in self.best("P1082"):
+            if not isinstance(claim.value, dict):
+                continue
+            try:
+                amount = Decimal(str(claim.value.get("amount")))
+            except InvalidOperation:
+                continue
+            if (
+                amount.is_finite()
+                and amount >= 0
+                and amount == amount.to_integral_value()
+            ):
+                observations.append((max(claim.dates("P585"), default=""), int(amount)))
+        if not observations:
+            return None, None
+        latest = max(day for day, _ in observations)
+        amounts = {n for day, n in observations if day == latest}
+        return (amounts.pop() if len(amounts) == 1 else None), latest or None
+
 
 class WikidataClient:
     """Share a cache and a synchronous HTTP session across a job's lookups."""
@@ -106,6 +199,7 @@ class WikidataClient:
     def __init__(self, cache: Cache, http: Client, *, refresh: bool = False) -> None:
         self.cache = cache
         self.http = http
+        self._refreshed: set[str] = set()
         self.max_age = timedelta(0) if refresh else timedelta(days=7)
 
     def fetch_item(self, qid: str) -> Item | None:
@@ -117,11 +211,14 @@ class WikidataClient:
         for key in keys:
             if not is_qid(key):
                 raise ValueError(f"Invalid Wikidata QID: {key}")
-        items = self.cache.get_items(keys, self.max_age)
+        cached = keys if self.max_age else [k for k in keys if k in self._refreshed]
+        items = self.cache.get_items(cached) if cached else {}
         for group in batched((key for key in keys if key not in items), 50):
             fetched = self._fetch(group)
             self.cache.put_items(fetched)
             items.update(fetched)
+            if not self.max_age:
+                self._refreshed.update(fetched)
         return {key: Item(key, items[key]) for key in keys if key in items}
 
     def _fetch(self, group: tuple[str, ...]) -> dict[str, dict[str, Any]]:
@@ -131,35 +228,24 @@ class WikidataClient:
             "props": PROPS,
             "format": "json",
         }
-        for attempt in range(4):
-            delay = 2 ** (attempt + 1)
-            try:
-                response = self.http.get(
-                    API, params=params, headers={"User-Agent": USER_AGENT}
-                )
-                if response.status_code == 429 or response.status_code >= 500:
-                    retry = response.headers.get("Retry-After", "")
-                    if retry.isdigit():
-                        delay = max(delay, int(retry))
-                    raise RuntimeError(f"Wikidata returned HTTP {response.status_code}")
-                response.raise_for_status()
-                result = response.json()
-                # A single deleted item can fail the entire batch under HTTP 200.
-                error = result.get("error", {})
-                if error.get("code") == "no-such-entity":
-                    if len(group) == 1:
-                        return {}
-                    return {
-                        k: v for key in group for k, v in self._fetch((key,)).items()
-                    }
-                if "entities" not in result:
-                    raise RuntimeError(f"Wikidata request failed: {error}")
-                return _entities(group, result["entities"])
-            except (TransportError, ValueError, RuntimeError):
-                if attempt == 3:
-                    raise
-                time.sleep(delay)
-        raise AssertionError("unreachable")
+        params["maxlag"] = "5"
+
+        def parse(result: dict[str, Any]) -> dict[str, dict[str, Any]] | None:
+            error = result.get("error", {})
+            if error.get("code") == "no-such-entity":
+                return None
+            if not isinstance(result.get("entities"), dict):
+                raise TypeError(f"Wikidata request failed: {error}")
+            return _entities(group, result["entities"])
+
+        items = request(self.cache, self.http, API, params, parse)
+        if items is not None:
+            return items
+        # A deleted item can fail an entire batch under HTTP 200.
+        if len(group) == 1:
+            return {}
+        mid = len(group) // 2
+        return self._fetch(group[:mid]) | self._fetch(group[mid:])
 
 
 def _entities(
