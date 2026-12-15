@@ -1,0 +1,256 @@
+"""Collect a person's offices and terms before publishing any part of the import."""
+
+import csv
+import logging
+from collections import defaultdict
+from dataclasses import dataclass, field
+from functools import cache
+from pathlib import Path
+from typing import Any
+
+from cadet import CadreClient, NotFound, RecordRef, Tenure
+from pepkit.wikidata import Claim, Item, WikidataClient, statement_key
+
+from jobs.wikidata.facts import write_record
+from jobs.wikidata.terms import (
+    LINKS,
+    POSITION_FACTS,
+    TENURE_FACTS,
+    TENURE_NAMESPACE,
+    position_facts,
+    same_ends,
+    tenure_facts,
+    vanished,
+)
+
+log = logging.getLogger("jobs.wd_person")
+
+
+@cache
+def generic_positions() -> set[str]:
+    """Recognise titles like 'mayor' that cannot identify an office on their own."""
+    # Includes peploop/generic_positions.csv at 1a6cec5 and generic SOE roles.
+    # Check only the target itself. A specific office may subclass a generic one.
+    with Path(__file__).with_name("generic_positions.csv").open(encoding="utf-8") as f:
+        return {row["qid"] for row in csv.DictReader(f)}
+
+
+@dataclass
+class Offices:
+    """Keep one position per canonical QID and one tenure per P39 statement."""
+
+    positions: dict[str, dict[str, Any]] = field(default_factory=dict)
+    tenures: dict[str, dict[str, Any]] = field(default_factory=dict)
+    existing_ids: dict[str, int] = field(default_factory=dict)
+    skipped_positions: set[str] = field(default_factory=set)
+    skipped_statements: int = 0
+
+    def skip(self, person: Item, claim: Claim, reason: str) -> None:
+        self.skipped_statements += 1
+        log.warning(
+            "Skipped %s P39 %s (%s): %s",
+            person.qid,
+            claim.statement_id or "without ID",
+            claim.qid or "without target",
+            reason,
+        )
+
+
+class UnresolvedOffice(Exception):
+    """A source ambiguity that affects only the terms of this office."""
+
+
+def _territory(
+    client: CadreClient, item: Item, known: dict[str, int | None]
+) -> RecordRef:
+    # A missing local jurisdiction must not turn a municipal office into a national one.
+    prop = "P1001" if item.best("P1001") else "P17"
+    refs: dict[int, RecordRef] = {}
+    for claim in item.best(prop):
+        qid = claim.qid
+        if qid is None:
+            raise UnresolvedOffice(f"unknown {prop} value")
+        ref = client.ref("wikidata", qid)
+        if qid not in known:
+            try:
+                known[qid] = client.get_territory(ref).id
+            except NotFound:
+                known[qid] = None
+        territory_id = known[qid]
+        if territory_id is None:
+            raise UnresolvedOffice(f"unresolved {prop} territory {qid}")
+        refs.setdefault(territory_id, ref)
+    if not refs:
+        raise UnresolvedOffice("missing jurisdiction and country")
+    if len(refs) > 1:
+        raise UnresolvedOffice(f"conflicting {prop} territories")
+    return next(iter(refs.values()))
+
+
+def _position(
+    client: CadreClient, item: Item, requested: set[str], known: dict[str, int | None]
+) -> tuple[dict[str, Any], int | None]:
+    ref = client.ref("wikidata", item.qid)
+    aliases = [client.ref("wikidata", q) for q in sorted(requested - {item.qid})]
+    ids = set()
+    for key in [ref, *aliases]:
+        try:
+            ids.add(client.get_position(key).id)
+        except NotFound:
+            pass
+    if len(ids) > 1:
+        raise UnresolvedOffice(
+            f"redirect would merge different positions at {item.qid}"
+        )
+    facts = position_facts(item, aliases)
+    body: dict[str, Any] = {"facts": facts, "same_as": aliases}
+    if not ids:
+        if not facts.get("name") and not facts.get("alias"):
+            raise UnresolvedOffice("missing position name")
+        body["territory"] = _territory(client, item, known)
+    return body, next(iter(ids), None)
+
+
+def collect(client: CadreClient, wd: WikidataClient, person: Item) -> Offices:
+    """Prepare all usable terms, including past offices hidden by preferred rank."""
+    result = Offices()
+    claims: dict[str, Claim] = {}
+    targets: set[str] = set()
+    for claim in person.claims("P39"):
+        if claim.rank == "deprecated":
+            continue
+        key = statement_key(claim)
+        if key is None:
+            result.skip(person, claim, "invalid or missing statement ID")
+        elif claim.qid is None:
+            result.skip(person, claim, "no position QID")
+        elif claim.qid in generic_positions():
+            result.skipped_positions.add(claim.qid)
+            result.skip(person, claim, "generic position")
+        else:
+            claims[key] = claim
+            targets.add(claim.qid)
+            for prop in LINKS:
+                targets.update(claim.qualifier_qids(prop))
+
+    items = wd.fetch_items(sorted(targets))
+    groups: dict[str, dict[str, Claim]] = defaultdict(dict)
+    for key, claim in claims.items():
+        assert claim.qid is not None
+        target = items.get(claim.qid)
+        if target is None:
+            result.skipped_positions.add(claim.qid)
+            result.skip(person, claim, "missing position item")
+        elif target.qid in generic_positions():
+            result.skipped_positions.add(target.qid)
+            result.skip(person, claim, f"redirect to generic position {target.qid}")
+        else:
+            groups[target.qid][key] = claim
+
+    known: dict[str, int | None] = {}
+    holder = client.ref("wikidata", person.qid)
+    for qid, group in groups.items():
+        requested = {q for c in group.values() if (q := c.qid)}
+        item = max(
+            (items[q] for q in sorted(requested)), key=lambda i: i.data["lastrevid"]
+        )
+        try:
+            body, existing_id = _position(client, item, requested, known)
+        except UnresolvedOffice as exc:
+            result.skipped_positions.add(qid)
+            for claim in group.values():
+                result.skip(person, claim, str(exc))
+            continue
+        result.positions[qid] = body
+        if existing_id is not None:
+            result.existing_ids[qid] = existing_id
+        for key, claim in group.items():
+            result.tenures[key] = {
+                "person": holder,
+                "position": client.ref("wikidata", qid),
+                "facts": tenure_facts(person, claim, items),
+            }
+    return result
+
+
+def check_tenures(
+    client: CadreClient, person: Item, person_id: int | None, offices: Offices
+) -> set[str]:
+    """Protect shared tenures from reassignment and flag vanished P39s for review."""
+    known: dict[str, Tenure] = {}
+    if person_id is not None:
+        known = {
+            record.key: tenure
+            for tenure in client.all_tenures(person=person_id)
+            for record in tenure.records
+            if record.namespace == TENURE_NAMESPACE
+        }
+
+    existing = set()
+    for key, body in offices.tenures.items():
+        tenure = known.get(key)
+        if tenure is None:
+            # A key missing on this person could already belong to another holder.
+            try:
+                tenure = client.get_tenure(client.ref(TENURE_NAMESPACE, key))
+            except NotFound:
+                continue
+        position_id = offices.existing_ids.get(body["position"].key)
+        if not same_ends(tenure, person_id, position_id):
+            raise RuntimeError(f"P39 {key} would reassign tenure {tenure.id}")
+        existing.add(key)
+
+    # A skipped but still present statement has already been reported by collect.
+    missing = vanished(set(known), [person], {"P39"})
+    for key in sorted(missing):
+        log.warning(
+            "Review tenure %s: P39 %s disappeared or was deprecated, left intact",
+            known[key].id,
+            key,
+        )
+    log.info("%d previously imported P39s require review", len(missing))
+    return existing
+
+
+def publish_offices(
+    client: CadreClient, offices: Offices, author: int, existing: set[str]
+) -> None:
+    """Write offices before their holders' terms, refreshing each source record."""
+    for resource, namespace, records, managed, skipped in (
+        (
+            "positions",
+            "wikidata",
+            offices.positions,
+            POSITION_FACTS,
+            len(offices.skipped_positions),
+        ),
+        (
+            "tenures",
+            TENURE_NAMESPACE,
+            offices.tenures,
+            TENURE_FACTS,
+            offices.skipped_statements,
+        ),
+    ):
+        created = retired = 0
+        for key, body in records.items():
+            ref = client.ref(namespace, key)
+            response, count = write_record(
+                client,
+                author,
+                resource,
+                ref,
+                body,
+                managed,
+                folded=resource == "tenures" and key in existing,
+            )
+            created += int(response.status_code == 201)
+            retired += count
+        log.info(
+            "%s: %d created, %d updated, %d skipped, %d facts retired",
+            resource,
+            created,
+            len(records) - created,
+            skipped,
+            retired,
+        )

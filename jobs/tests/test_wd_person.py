@@ -1,12 +1,14 @@
 import json
 from typing import Any
 
+import pytest
 from cadet import CadreClient
 from httpx2 import Client, MockTransport, Request, Response
 from pepkit import Cache
 from pepkit.wikidata import Item, WikidataClient
 
 from jobs.wd_person import ORIGIN, person_facts, publish
+from jobs.wd_person.positions import collect
 
 Row = dict[str, Any]
 
@@ -204,3 +206,317 @@ def test_refresh_by_record_and_author() -> None:
         facts["name"][0]["value"] = "Alex Jones"
         publish(client, item, facts)
         assert deleted == [6, 1]
+
+
+def term(key: str, qid: str, rank: str = "normal", **qualifiers: Row) -> Row:
+    return {"id": f"Q100${key}", **link(qid, rank, **qualifiers)}
+
+
+def test_offices(caplog: pytest.LogCaptureFixture) -> None:
+    roster = "https://example.org/roster"
+    charter = "https://example.org/charter"
+    first = term(
+        "first",
+        "Q201",
+        P580=when("1998-06-00", 10),
+        P582=when("2002-05-04"),
+        P768=link("Q300"),
+        P4100=link("Q301"),
+    )
+    first["id"] = "q100$First-aB"
+    person = entity(
+        "Q100",
+        "Alex Smith",
+        P31=[link("Q5")],
+        P39=[
+            cited(first, roster, charter),
+            term("second", "Q200", "preferred", P585=when("2010-00-00", 9)),
+            cited(term("national", "Q202"), roster),
+            term("known", "Q203"),
+            term("generic", "Q30185", P1001=link("Q400")),
+            term("missing", "Q204"),
+            term("ambiguous", "Q205"),
+            term("conflict", "Q206"),
+            term("removed", "Q207", "deprecated"),
+            link("Q208"),
+        ],
+    )
+    mayor = entity(
+        "Q200",
+        "Mayor of Example",
+        P279=[link("Q30185")],
+        P1001=[link("Q400")],
+        P17=[link("Q401")],
+        P571=[cited(when("1900-00-00", 9), charter)],
+        P576=[when("2012-01-01")],
+        P1342=[claim({"amount": "+2"}), claim({"amount": "+1"}, "preferred")],
+    )
+    mayor["aliases"]["en"] = [label("Example mayor")]
+    mayor["descriptions"]["en"] = label(" ")
+    mayor["descriptions"]["de"] = label("Bürgermeister der Stadt", "de")
+    mayor["descriptions"]["fr"] = label("maire de la ville", "fr")
+    district = entity("Q300", "South")
+    district["labels"]["fr"] = label("Sud", "fr")
+    group = entity("Q301", "")
+    group["labels"] = {
+        "fr": label("Groupe bleu", "fr"),
+        "mul": label("Blue group", "mul"),
+    }
+    items = {
+        "Q200": mayor,
+        "Q201": mayor,
+        "Q202": entity("Q202", "Minister of Finance", P17=[link("Q401")]),
+        "Q203": entity("Q203", "Existing office"),
+        "Q204": entity(
+            "Q204", "Local office", P1001=[link("Q404")], P17=[link("Q401")]
+        ),
+        "Q205": entity("Q205", "Ambiguous", P1001=[link("Q400"), link("Q401")]),
+        "Q206": entity("Q209", "Merged on Wikidata"),
+        "Q300": district,
+        "Q301": group,
+    }
+
+    def wikidata(request: Request) -> Response:
+        keys = request.url.params["ids"].split("|")
+        assert keys == sorted(items)
+        return Response(200, json={"entities": items})
+
+    def cadre(request: Request) -> Response:
+        assert request.method == "GET"
+        path = request.url.path
+        key = path.split("/")[-1]
+        now = "2026-01-01T00:00:00Z"
+        row: Row = {
+            "id": int(key[1:]),
+            "label": key,
+            "records": [],
+            "facts": {},
+            "status": "active",
+            "created_at": now,
+            "updated_at": now,
+            "changed_at": now,
+        }
+        if "/territories/" in path and key in ("Q400", "Q401"):
+            row.update(
+                level="municipal" if key == "Q400" else "national",
+                code=None,
+                parent_id=None,
+                population=None,
+                is_country=key == "Q401",
+            )
+        elif "/positions/" in path and key in ("Q203", "Q206", "Q209"):
+            row.update(
+                territory_id=401,
+                position_type_code="legislature.member",
+                expected_size=10,
+                body_id=1,
+            )
+        else:
+            return Response(404, json={"detail": "Unknown QID"})
+        return Response(200, json=row)
+
+    with (
+        Cache("sqlite://") as cache,
+        Client(transport=MockTransport(wikidata)) as http,
+        CadreClient(transport=MockTransport(cadre)) as client,
+    ):
+        wd = WikidataClient(cache, http)
+        result = collect(client, wd, Item("Q99", person))
+        assert set(result.positions) == {"Q200", "Q202", "Q203"}
+        assert result.existing_ids == {"Q203": 203}
+        assert set(result.positions["Q203"]) == {"same_as", "facts"}
+        assert result.positions["Q202"]["territory"] == client.ref("wikidata", "Q401")
+        position = result.positions["Q200"]
+        assert position["territory"] == client.ref("wikidata", "Q400")
+        assert position["same_as"] == [client.ref("wikidata", "Q201")]
+        facts = position["facts"]
+        assert {k: [f["value"] for f in v] for k, v in facts.items()} == {
+            "name": ["Mayor of Example"],
+            "alias": ["Example mayor"],
+            "description": ["maire de la ville"],
+            "wikidataId": ["Q200", "Q201"],
+            "inceptionDate": ["1900"],
+            "dissolutionDate": ["2012-01-01"],
+            "numberOfSeats": ["1"],
+        }
+        assert facts["description"][0]["lang"] == "fra"
+        assert facts["wikidataId"][1]["rank"] == "deprecated"
+        assert facts["inceptionDate"][0]["source_url"] == charter
+        assert facts["name"][0]["source_url"].endswith("Q200?oldid=1234")
+
+        assert set(result.tenures) == {
+            "Q100-First-aB",
+            "Q100-second",
+            "Q100-national",
+            "Q100-known",
+        }
+        for key in ("Q100-First-aB", "Q100-second"):
+            assert result.tenures[key]["person"] == client.ref("wikidata", "Q100")
+            assert result.tenures[key]["position"] == client.ref("wikidata", "Q200")
+        dates = result.tenures["Q100-First-aB"]["facts"]
+        assert {k: [f["value"] for f in v] for k, v in dates.items()} == {
+            "startDate": ["1998-06"],
+            "endDate": ["2002-05-04"],
+            "constituency": ["South"],
+            "politicalGroup": ["Blue group"],
+        }
+        assert dates["politicalGroup"][0]["lang"] == "mul"
+        assert all(f["source_url"] == roster for v in dates.values() for f in v)
+        assert result.tenures["Q100-second"]["facts"]["date"][0]["value"] == "2010"
+        assert (
+            result.tenures["Q100-national"]["facts"]["sourceUrl"][0]["value"] == roster
+        )
+        fallback = result.tenures["Q100-known"]["facts"]["sourceUrl"][0]
+        assert (
+            fallback["source_url"]
+            == fallback["value"]
+            == Item("Q100", person).revision_url
+        )
+        assert result.skipped_statements == 5
+        assert result.skipped_positions == {"Q30185", "Q204", "Q205", "Q209"}
+        assert "Q100$missing (Q204): unresolved P1001 territory Q404" in caplog.text
+        assert "conflicting P1001 territories" in caplog.text
+        assert "redirect would merge" in caplog.text
+
+
+def test_refresh_tenures(caplog: pytest.LogCaptureFixture) -> None:
+    now = "2026-01-01T00:00:00Z"
+    timestamps = {"created_at": now, "updated_at": now}
+    common: Row = {**timestamps, "changed_at": now, "records": []}
+    person = {"namespace": "wikidata", "key": "Q100"}
+    position = {"namespace": "wikidata", "key": "Q200"}
+    stored: Row = {
+        **common,
+        "id": 33,
+        "person": person,
+        "position": position,
+        "person_id": 11,
+        "position_id": 22,
+        "status": "unknown",
+        "start_date": "2021",
+        "end_date": None,
+        "term_start": None,
+        "term_end": None,
+        "declaration_date": None,
+        "ended_on": None,
+        "records": [
+            {**timestamps, "namespace": "wikidata-p39", "key": key}
+            for key in ("Q100-term", "Q100-gone", "Q100-deprecated", "Q999-other")
+        ],
+    }
+    writes: list[tuple[str, Row]] = []
+    deleted: list[int] = []
+    old: Row = {
+        "id": 1,
+        "key": "Q100-term",
+        "namespace": "wikidata-p39",
+        "author": 5,
+        "origin": ORIGIN,
+        "rank": "web",
+        "value": "2021",
+        "lang": None,
+        "source_url": "https://example.org/old",
+    }
+
+    def serve(request: Request) -> Response:
+        path = request.url.path.split("/api/1/")[-1]
+        if request.method == "GET":
+            if path == "me":
+                return Response(200, json={"id": 5})
+            if path == "persons/r/wikidata/Q100":
+                return Response(
+                    200,
+                    json={
+                        **common,
+                        "id": 11,
+                        "label": "Alex Smith",
+                        "status": "active",
+                        "birth_date": None,
+                        "death_date": None,
+                        "country_ids": [],
+                        "facts": {},
+                    },
+                )
+            if path == "positions/r/wikidata/Q200":
+                return Response(
+                    200,
+                    json={
+                        **common,
+                        "id": 22,
+                        "label": "Minister",
+                        "status": "active",
+                        "territory_id": 123,
+                        "position_type_code": None,
+                        "body_id": None,
+                        "expected_size": None,
+                        "facts": {},
+                    },
+                )
+            if path == "tenures":
+                assert request.url.params["person"] == "11"
+                return Response(200, json={"results": [stored], "total": 1})
+            assert path == "tenures/r/wikidata-p39/Q100-new"
+            return Response(404, json={"detail": "Missing tenure"})
+
+        body = json.loads(request.content)
+        if path == "facts/_delete":
+            deleted.extend(body["ids"])
+            return Response(204)
+        writes.append((path, body))
+        if path == "tenures/r/wikidata-p39/Q100-term":
+            rows = [
+                old.copy(),
+                {**old, "id": 2, "author": 6},
+                {**old, "id": 3, "key": "Q100-gone"},
+            ]
+            return Response(200, json={"id": 33, "facts": {"startDate": rows}})
+        return Response(201, json={"id": 11, "facts": {}})
+
+    new_url = "https://example.org/correction"
+    corrected = cited(term("term", "Q200", P580=when("2021-08-01")), new_url)
+    item = Item(
+        "Q100",
+        entity(
+            "Q100",
+            "Alex Smith",
+            P31=[link("Q5")],
+            P39=[
+                corrected,
+                term("new", "Q200"),
+                term("deprecated", "Q200", "deprecated"),
+            ],
+        ),
+    )
+    with (
+        Cache("sqlite://") as cache,
+        Client() as http,
+        CadreClient(transport=MockTransport(serve)) as client,
+    ):
+        cache.put_items({"Q200": entity("Q200", "Minister")})
+        wd = WikidataClient(cache, http)
+        facts = person_facts(wd, item)
+        offices = collect(client, wd, item)
+        publish(client, item, facts, offices)
+        assert [path for path, _ in writes] == [
+            "persons/r/wikidata/Q100",
+            "positions/r/wikidata/Q200",
+            "tenures/r/wikidata-p39/Q100-term",
+            "tenures/r/wikidata-p39/Q100-new",
+        ]
+        assert set(writes[2][1]) == {"facts"}
+        start = writes[2][1]["facts"]["startDate"][0]
+        assert start["value"] == "2021-08-01" and start["source_url"] == new_url
+        assert writes[3][1]["person"] == person and writes[3][1]["position"] == position
+        assert deleted == [1]
+        assert "Q100-gone" in caplog.text and "Q100-deprecated" in caplog.text
+        assert "Q999-other" not in caplog.text
+
+        old.update(id=4, value="2021-08-01")
+        publish(client, item, facts, offices)
+        assert writes[:4] == writes[4:] and deleted == [1]
+
+        writes.clear()
+        stored["position_id"] = 99
+        with pytest.raises(RuntimeError, match="would reassign tenure"):
+            publish(client, item, facts, offices)
+        assert not writes
