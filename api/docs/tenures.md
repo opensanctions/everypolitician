@@ -63,7 +63,8 @@ Dates
   write sets that. A past death of the holder ends the tenure whatever its dates say.
   Exposure uses tenures with or without dates (`exposure.md`).
 - `ended_on` is the date a tenure counts as over from, for retention. A future date
-  never reaches it, and a declaration date may set it without ending the status.
+  never reaches it. A declaration date or the body's legislative calendar
+  (`terms.md`) may set it without ending the status.
 - Time alone never revives an ended tenure.
 
 Succession

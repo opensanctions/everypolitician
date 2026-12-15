@@ -19,11 +19,13 @@ from cadre.auth import requires, requires_user
 from cadre.authz import Action, Resource
 from cadre.db import ConnDep
 from cadre.logic import body as logic
+from cadre.logic import term as terms
 from cadre.logic.operation import commit
-from cadre.model import body_table
+from cadre.model import Term, body_table
 from cadre.shapes.body import BodyDetail, BodyHit, BodyRead, BodyWrite
 from cadre.shapes.common import MergeWrite, Page, SortOrder
 from cadre.shapes.reconcile import ReconcileQuery
+from cadre.shapes.term import TermWrite
 
 BODY_READ = requires(Resource.body, Action.read)
 BODY_WRITE = requires(Resource.body, Action.write)
@@ -155,6 +157,44 @@ async def delete_body_by_key(
 ) -> None:
     body = await logic.get_body_by_key(conn, namespace, key)
     await logic.delete_body(conn, body.id, op)
+    await commit(conn, op)
+
+
+@router.get("/{body_id}/terms", summary="List a body's terms", dependencies=[BODY_READ])
+async def list_terms(conn: ConnDep, body_id: int) -> list[Term]:
+    """The full legislative calendar, newest start first."""
+    body = await logic.get_body(conn, body_id)
+    return await terms.list_terms(conn, [body.id])
+
+
+@router.post(
+    "/{body_id}/terms",
+    summary="Add a legislative term",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[BODY_WRITE],
+)
+async def add_term(
+    conn: ConnDep, op: OperationDep, body_id: int, data: TermWrite
+) -> Term:
+    """A start month already held returns 409. A year-only start reserves the year.
+    Terms are immutable. Delete and add to correct one. Existing tenures pick up
+    calendar changes on reprocessing.
+    """
+    term = await terms.add_term(conn, body_id, data, op)
+    await commit(conn, op)
+    return term
+
+
+@router.delete(
+    "/{body_id}/terms/{term_id}",
+    summary="Delete a legislative term",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[BODY_WRITE, NOTE],
+)
+async def delete_term(
+    conn: ConnDep, op: OperationDep, body_id: int, term_id: int
+) -> None:
+    await terms.delete_term(conn, body_id, term_id, op)
     await commit(conn, op)
 
 

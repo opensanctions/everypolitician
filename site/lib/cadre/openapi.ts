@@ -261,6 +261,49 @@ export interface paths {
     patch: operations['write_body_api_1_bodies_r__namespace___key__patch'];
     trace?: never;
   };
+  '/api/1/bodies/{body_id}/terms': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List a body's terms
+     * @description The full legislative calendar, newest start first.
+     */
+    get: operations['list_terms_api_1_bodies__body_id__terms_get'];
+    put?: never;
+    /**
+     * Add a legislative term
+     * @description A start month already held returns 409. A year-only start reserves the year.
+     *     Terms are immutable. Delete and add to correct one. Existing tenures pick up
+     *     calendar changes on reprocessing.
+     */
+    post: operations['add_term_api_1_bodies__body_id__terms_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/1/bodies/{body_id}/terms/{term_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete a legislative term */
+    delete: operations['delete_term_api_1_bodies__body_id__terms__term_id__delete'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/1/bodies/r/{namespace}/{key}/facts': {
     parameters: {
       query?: never;
@@ -752,7 +795,7 @@ export interface paths {
     put?: never;
     /**
      * Lift a person's restriction or suppression
-     * @description The person takes the status their exposure gives today, active or lapsed. Admin only.
+     * @description The person takes the status their exposure gives today, active, grace or lapsed. Admin only.
      */
     post: operations['release_person_api_1_persons__person_id___release_post'];
     delete?: never;
@@ -2469,11 +2512,11 @@ export interface components {
      * PersonStatus
      * @description Whether cadre processes a person's data.
      *
-     *     Processing stops when the legal basis runs out (lapsed), is overridden by an
-     *     objection or erasure (suppressed), or is in dispute (restricted).
+     *     Active people are retained. Grace allows time for review before lapse.
+     *     System discards skip visible grace. Restriction and suppression are decisions.
      * @enum {string}
      */
-    PersonStatus: 'active' | 'lapsed' | 'restricted' | 'suppressed';
+    PersonStatus: 'active' | 'grace' | 'lapsed' | 'restricted' | 'suppressed';
     /**
      * PersonWrite
      * @description A person: a holder of positions; everything beyond the label is facts.
@@ -3350,10 +3393,10 @@ export interface components {
      *
      *     The ends come back as written beside the resources holding them now; the date
      *     columns are picked from the tenure's Occupancy facts and no write can set them.
-     *     `ended_on` is the date the tenure counts as over from, for retention: the end
-     *     date, else the term end, else the declaration date, a death of the holder
-     *     replacing any of them when earlier; null while nothing says it is over, or the
-     *     date is still to come.
+     *     `ended_on` uses the end date, then the term end. If both are missing,
+     *     the later of a matching legislative calendar end and the declaration
+     *     date counts for exposure and retention. An earlier death takes precedence.
+     *     The value is null if the end is unknown or still to come.
      */
     TenureRead: {
       /** Id */
@@ -3440,6 +3483,44 @@ export interface components {
        * @default unknown
        */
       status: components['schemas']['TenureStatus'] | null;
+    };
+    /**
+     * Term
+     * @description One immutable period in a body's legislative calendar.
+     */
+    Term: {
+      /** Id */
+      id: number;
+      /** Body Id */
+      body_id: number;
+      /** Label */
+      label: string | null;
+      /** Start Date */
+      start_date: string;
+      /** End Date */
+      end_date: string;
+      /** Source Url */
+      source_url: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
+    /**
+     * TermWrite
+     * @description A legislative term. Both dates accept YYYY, YYYY-MM or YYYY-MM-DD.
+     */
+    TermWrite: {
+      audit?: components['schemas']['AuditWrite'] | null;
+      /** Start Date */
+      start_date: string;
+      /** End Date */
+      end_date: string;
+      /** Label */
+      label?: string | null;
+      /** Source Url */
+      source_url?: string | null;
     };
     /**
      * TerritoryDetail
@@ -5335,6 +5416,240 @@ export interface operations {
         content: {
           'application/json': components['schemas']['BodyDetail'];
         };
+      };
+      /** @description Malformed or integrity-violating request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Missing or invalid bearer token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The account lacks the permission */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No such resource or record */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Record attached to another resource */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  list_terms_api_1_bodies__body_id__terms_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        body_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Term'][];
+        };
+      };
+      /** @description Malformed or integrity-violating request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Missing or invalid bearer token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The account lacks the permission */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No such resource or record */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Record attached to another resource */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  add_term_api_1_bodies__body_id__terms_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        body_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TermWrite'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Term'];
+        };
+      };
+      /** @description Malformed or integrity-violating request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Missing or invalid bearer token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The account lacks the permission */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No such resource or record */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Record attached to another resource */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  delete_term_api_1_bodies__body_id__terms__term_id__delete: {
+    parameters: {
+      query?: {
+        /** @description Why the write was made, for its audit event: the `audit.note` of a call that has no body. */
+        note?: string | null;
+      };
+      header?: never;
+      path: {
+        body_id: number;
+        term_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Malformed or integrity-violating request */
       400: {

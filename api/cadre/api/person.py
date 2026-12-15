@@ -172,7 +172,7 @@ async def suppress_person(
     "/{person_id}/_release",
     summary="Lift a person's restriction or suppression",
     description=(
-        "The person takes the status their exposure gives today, active or lapsed. "
+        "The person takes the status their exposure gives today, active, grace or lapsed. "
         "Admin only."
     ),
     dependencies=[PERSON_REMOVE, NOTE],

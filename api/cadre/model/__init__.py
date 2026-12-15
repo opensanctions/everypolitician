@@ -25,6 +25,7 @@ from cadre.model.regime import (
     rule_table,
 )
 from cadre.model.tenure import Tenure, TenureStatus, tenure_table
+from cadre.model.term import Term, term_table
 from cadre.model.territory import Level, Status, Territory, territory_table
 from cadre.model.types import (
     BodyType,
@@ -63,6 +64,7 @@ __all__ = [
     "Status",
     "Tenure",
     "TenureStatus",
+    "Term",
     "Territory",
     "account_table",
     "audit_event_table",
@@ -82,6 +84,7 @@ __all__ = [
     "regime_table",
     "rule_table",
     "tenure_table",
+    "term_table",
     "territory_table",
     "world_table",
 ]

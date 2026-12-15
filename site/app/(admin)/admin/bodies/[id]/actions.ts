@@ -9,6 +9,7 @@ import {
 import { BODIES_PATH, bodyHref } from '@/lib/admin/paths';
 import { writeBody } from '@/lib/cadre/bodies';
 import { deleteResource, mergeResources } from '@/lib/cadre/client';
+import { createTerm, deleteTerm } from '@/lib/cadre/terms';
 
 /** Align a body to the picked type, or leave it unaligned on an empty one. */
 export async function setBodyTypeAction(form: FormData): Promise<ActionResult> {
@@ -70,4 +71,31 @@ export async function deleteBodyAction(form: FormData): Promise<ActionResult> {
     },
     { refreshPage: false },
   );
+}
+
+/** Keep partial dates at the precision the editor supplied. */
+export async function createTermAction(form: FormData): Promise<ActionResult> {
+  return attempt(async () => {
+    await createTerm(
+      formId(form),
+      {
+        label: formText(form, 'label') || null,
+        start_date: formText(form, 'start_date'),
+        end_date: formText(form, 'end_date'),
+        source_url: formText(form, 'source_url') || null,
+      },
+      formText(form, 'note'),
+    );
+  });
+}
+
+/** Remove the selected term from this body. */
+export async function deleteTermAction(form: FormData): Promise<ActionResult> {
+  return attempt(async () => {
+    await deleteTerm(
+      formId(form),
+      formId(form, 'term_id'),
+      formText(form, 'note'),
+    );
+  });
 }

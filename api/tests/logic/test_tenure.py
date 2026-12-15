@@ -650,3 +650,32 @@ async def test_ends_are_not_deleted_while_a_tenure_names_them(
         await get_tenure_by_key(conn, "test", "T1")
     with pytest.raises(InvalidWrite):
         await delete_position(conn, chancellor, op)
+
+
+@pytest.mark.parametrize(
+    ("dates", "died", "expected"),
+    [
+        ({"term_start": "2017-10-31", "start_date": "2017-11"}, None, "2021-10"),
+        ({"term_start": "2017-11", "start_date": "2017-10"}, None, None),
+        ({"term_start": "2017", "start_date": "2017-10"}, None, None),
+        ({"start_date": "2017-10"}, None, "2021-10"),
+        ({"start_date": "2017"}, None, None),
+        ({"start_date": "2017-10", "declaration_date": "2019"}, None, "2021-10"),
+        ({"start_date": "2017-10", "declaration_date": "2022"}, None, "2022"),
+        ({"start_date": "2018-01", "declaration_date": "2021-01"}, None, "2021"),
+        (
+            {"start_date": "2018-01", "declaration_date": "2022-01-01"},
+            None,
+            "2022-01-01",
+        ),
+        ({"start_date": "2017-10", "end_date": "2020"}, None, "2020"),
+        ({"start_date": "2017-10", "term_end": "2020"}, None, "2020"),
+        ({"start_date": "2017-10"}, "2019", "2019"),
+        ({"start_date": "2025-01", "declaration_date": "2025"}, None, None),
+    ],
+)
+def test_calendar_dates_only_open_ends_by_the_preferred_start_month(
+    dates: dict[str, str], died: str | None, expected: str | None
+) -> None:
+    calendar = {"2017-10": "2021-10", "2018-01": "2021", "2025-01": "2099"}
+    assert tenure_ended_on(dated(**dates).model_dump(), NOW, died, calendar) == expected

@@ -19,6 +19,8 @@ async def test_openapi_lists_the_routes(client: AsyncClient) -> None:
         "/api/1/bodies/_reconcile",
         "/api/1/bodies/{body_id}",
         "/api/1/bodies/{body_id}/history",
+        "/api/1/bodies/{body_id}/terms",
+        "/api/1/bodies/{body_id}/terms/{term_id}",
         "/api/1/bodies/r/{namespace}/{key}",
         "/api/1/bodies/r/{namespace}/{key}/facts",
         "/api/1/positions",

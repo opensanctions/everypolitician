@@ -16,7 +16,7 @@ PORT = env_int("CADRE_PORT", 8000)
 IAP_AUDIENCES = [
     a.strip() for a in env_str("CADRE_IAP_AUDIENCES", "").split(",") if a.strip()
 ]
-# How long a lapsed person keeps their facts before the sweep slims them: six months.
+# How long facts survive after retention ends, including for system discards.
 LAPSE_GRACE = timedelta(days=183)
 
 TITLE = "cadre"
@@ -43,6 +43,10 @@ attaches further records to the resource written, merging the resources that alr
 hold them; a merge a rule refuses rejects the write whole. A write commits once, after
 every check ran, so a failure leaves nothing behind. `DELETE` frees the resource's keys
 and is refused while any row still refers to it.
+
+**Legislative terms.** A body's terms are listed together, newest first. Add
+one by `POST /bodies/{body_id}/terms` and remove one by
+`DELETE /bodies/{body_id}/terms/{term_id}`. Conflicting starts return 409.
 
 **Facts.** Territories, bodies, positions, persons and tenures carry facts, per-value
 statements by FollowTheMoney property with their own source and rank. A write sends them

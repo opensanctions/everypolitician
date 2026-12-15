@@ -300,16 +300,23 @@ async def positions_held(conn: AsyncConnection, person_id: int) -> list[Held]:
     return [Held(*row) for row in await conn.execute(stmt)]
 
 
+# Jobs can still supply names for lapsed people between sweeps.
+INDEXABLE_PERSON_STATUSES = (PersonStatus.active, PersonStatus.grace)
+
+
 async def index_person(conn: AsyncConnection, person_id: int) -> None:
     """Refresh a person's index row, or drop it if the person is gone or merged away.
 
-    A slimmed person, who has no label, is not indexed: there is nothing left to
-    reconcile against, and jobs reach them by their records. Nor is a restricted
-    person, whose data is kept but not used.
+    Only a named active or grace person can be reconciled. Jobs can still
+    reach everyone by their records.
     """
     resource = person_table.name
     row = await live_row(conn, person_table, person_id)
-    if row is None or row["label"] is None or row["status"] == PersonStatus.restricted:
+    if (
+        row is None
+        or row["label"] is None
+        or row["status"] not in INDEXABLE_PERSON_STATUSES
+    ):
         await drop_index_row(conn, resource, str(person_id))
         return
     facts = await fact_values(conn, resource, person_id)
@@ -710,7 +717,7 @@ def stale_persons() -> Select[int]:
         .where(
             person.c.merged_into_id.is_(None),
             person.c.label.is_not(None),
-            person.c.status != PersonStatus.restricted.value,
+            person.c.status.in_(INDEXABLE_PERSON_STATUSES),
             stale(person, tenure_changed, position_changed),
         )
     )

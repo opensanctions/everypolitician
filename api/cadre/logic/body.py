@@ -23,6 +23,7 @@ from cadre.logic.record import (
     resolve_refs,
     sort_order,
 )
+from cadre.logic.term import check_calendar_merge
 from cadre.logic.territory import expand_territories
 from cadre.logic.text import require_label
 from cadre.model import Body, body_table, body_type_table, territory_table
@@ -168,6 +169,7 @@ async def check_merge(conn: AsyncConnection, ids: Sequence[int]) -> None:
 
     Repointing the loser's children would put the survivor below itself.
     """
+    await check_calendar_merge(conn, ids)
     for body_id in ids:
         above = await bodies_above(conn, body_id) & set(ids)
         if above:

@@ -29,6 +29,7 @@ describe('value parts', () => {
   });
 
   it.each([
+    ['grace', 'bg-info-subtle'],
     ['lapsed', 'bg-light'],
     ['restricted', 'bg-warning-subtle'],
     ['suppressed', 'bg-danger-subtle'],

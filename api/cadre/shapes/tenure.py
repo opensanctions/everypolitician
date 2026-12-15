@@ -55,10 +55,10 @@ class TenureRead(BaseModel):
 
     The ends come back as written beside the resources holding them now; the date
     columns are picked from the tenure's Occupancy facts and no write can set them.
-    `ended_on` is the date the tenure counts as over from, for retention: the end
-    date, else the term end, else the declaration date, a death of the holder
-    replacing any of them when earlier; null while nothing says it is over, or the
-    date is still to come.
+    `ended_on` uses the end date, then the term end. If both are missing,
+    the later of a matching legislative calendar end and the declaration
+    date counts for exposure and retention. An earlier death takes precedence.
+    The value is null if the end is unknown or still to come.
     """
 
     id: int

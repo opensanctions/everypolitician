@@ -11,6 +11,7 @@ vi.mock('@/app/(admin)/admin/people/[id]/actions', () => ({
 describe('PersonRemove', () => {
   it.each([
     ['active', ['Restrict', 'Suppress']],
+    ['grace', ['Restrict', 'Suppress']],
     ['lapsed', ['Restrict', 'Suppress']],
     ['restricted', ['Release', 'Suppress']],
     ['suppressed', ['Release']],

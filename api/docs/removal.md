@@ -1,25 +1,30 @@
 ---
 description: Removal — the states in which cadre stops processing a person's data because the legal justification for it has ended or is contested.
-date: 2026-12-13
+date: 2026-12-15
 tags: [removal, data-protection, gdpr, retention, person, exposure, status, tenure]
 ---
 
 # Removal
 
-Cadre does not remove data of its own accord. A person's data is processed because their
-exposure justifies it; removal happens when that justification runs out, is overridden
-by the person's claim, or is in dispute. Each case is a state of the person, set by a
-different cause and lifted by a different event. Removal never blocks a person
-permanently: whatever their state, cadre still learns when they take a new office.
+A new office can bring a person back into exposure. Cadre keeps the link to
+their tenures even after it removes their personal facts. Grace gives editors
+time to classify an office and reconcile its holders.
 
 ## Rules
 
 Status
 
-- A person's `status` is `active`, `lapsed`, `restricted` or `suppressed`:
-  - `lapsed`: the person has no regime exposure any more. Every tenure is past what its
-    rules retain, or a system rule discards the person. After a grace period the
-    profile is slimmed to what is essentially a tombstone.
+- Every new person starts in `grace`. The sweep updates the stored status from the
+  person's exposure and the date. A new qualifying tenure or alignment takes effect
+  in this status at the next sweep.
+  - `active` means a rule retains the person.
+  - `grace` keeps the person visible for review during the first 183 days without
+    retention. A labelled person in grace can be reconciled, just like an active one.
+  - `lapsed` follows expiry of grace. A system discard for age or death goes
+    directly to `lapsed` and keeps the same deletion deadline. Lapsed people
+    stay out of reconciliation even when a job supplies a new name.
+- Export checks exposure and retention on the day of export. Grace confers neither.
+- A human can override the computed status.
   - `suppressed`: the person has made a successful claim under the GDPR, an objection
     (Art. 21) or a request for erasure (Art. 17), and cadre must stop processing their data and remember
     not to process it again. It ends only on a re-assessment, which a change in the
@@ -28,10 +33,6 @@ Status
     the objection is not yet decided (Art. 18). The data is kept but not used. It is temporary,
     ending when the dispute is resolved, into the person's normal state or into
     suppression.
-- `active` and `lapsed` are computed from the person's tenures and the system rules:
-  a person is lapsed once nothing retains them. The column is a denormalisation for
-  ease of access; since lapse moves with time and with policy, without any write to
-  the person, a sweep keeps it current.
 - `restricted` and `suppressed` are decisions, set and lifted by a human, and outrank
   the computed value: the sweep never overwrites them. When a decision is lifted, the
   person takes the computed value at once.
@@ -61,7 +62,10 @@ Continuity
 
 Lapse
 
-- A person who has been lapsed for six months, the grace period, is slimmed.
+- The clock starts on the day after the last day of retention. For a person
+  never retained or discarded as a minor it starts on the creation date.
+  Reimporting the person does not restart the clock.
+- The sweep slims the person once 183 days have passed without retention.
 - Slimming deletes the person's facts and label. Deletion is hard: retiring keeps the
   row and would keep the data. Records and tenures stay, and so do the
   person's life dates at full precision, since the system rules and the tenures' ends

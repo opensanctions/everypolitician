@@ -6,6 +6,7 @@ import { parsePersonsView, personsHref } from '@/lib/cadre/persons';
 describe('persons view', () => {
   it.each<[Record<string, SearchValue>, string]>([
     [{}, '/admin/people/'],
+    [{ status: 'grace' }, '/admin/people/?status=grace'],
     [{ q: ' merkel ', offset: '0' }, '/admin/people/?q=merkel'],
     [{ q: ['Q567', 'x'], offset: '20' }, '/admin/people/?q=Q567&offset=20'],
     [{ offset: 'next' }, '/admin/people/'],

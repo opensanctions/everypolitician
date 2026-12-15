@@ -44,7 +44,7 @@ async def test_patch_creates_updates_lists_and_deletes(client: AsyncClient) -> N
     params = {"person": [person.json()["id"], 999], "status": "ended"}
     page = (await client.get("/api/1/tenures", params=params)).json()
     assert page["results"] == [{k: v for k, v in by_key.items() if k != "facts"}]
-    for person_status, total in [("active", 1), ("lapsed", 0)]:
+    for person_status, total in [("active", 0), ("grace", 1), ("lapsed", 0)]:
         params = {"position": position.json()["id"], "person_status": person_status}
         page = (await client.get("/api/1/tenures", params=params)).json()
         assert page["total"] == total

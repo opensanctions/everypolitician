@@ -145,6 +145,11 @@ export default function TenuresTable({
                     resolved={tenure.person_id}
                     record={tenure.person}
                   />
+                  {person?.status === 'grace' && (
+                    <span className="ms-2">
+                      <StatusText status={person.status} />
+                    </span>
+                  )}
                 </td>
               ) : (
                 <>

@@ -1,10 +1,9 @@
 """Removal: the states in which cadre stops processing a person's data.
 
-`active` and `lapsed` follow the person's exposure and are kept current by the sweep
-in `cadre reprocess`; `restricted` and `suppressed` are decided by a human and outrank
-them. Slimming deletes a removed person's facts and label, keeping their life dates,
-records and tenures: a job writing by a known key reaches the
-same person, and a new office still makes them exposed.
+`active`, `grace` and `lapsed` follow exposure and the clock. The sweep in
+`cadre reprocess` keeps them current. Human decisions to restrict or suppress
+a person take precedence. Slimming deletes the facts and label but keeps life
+dates, records and tenures so a new office can bring the same person back.
 """
 
 from collections.abc import Sequence
@@ -46,7 +45,7 @@ SWEEP_BATCH = 100
 def lapse_start(person: Person, exposure: PersonExposure) -> date | None:
     """Return the first day nothing retains the person; None while something does.
 
-    A person never retained, or discarded as a minor, lapses from their creation.
+    For a person never retained or discarded as a minor, count from creation.
     """
     if exposure.retained:
         return None
@@ -63,16 +62,23 @@ def lapse_start(person: Person, exposure: PersonExposure) -> date | None:
 def status_of(
     person: Person, exposure: PersonExposure
 ) -> tuple[PersonStatus, date | None]:
-    """Return the status an exposure gives the person, and when they lapsed."""
+    """Return the computed status and the first day the sweep may slim the person.
+
+    System discards skip visible grace but keep the same deletion deadline.
+    """
     start = lapse_start(person, exposure)
-    status = PersonStatus.active if start is None else PersonStatus.lapsed
-    return status, start
+    if start is None:
+        return PersonStatus.active, None
+    slim_on = start + settings.LAPSE_GRACE
+    if exposure.discarded is None and exposure.as_of < slim_on:
+        return PersonStatus.grace, slim_on
+    return PersonStatus.lapsed, slim_on
 
 
 async def computed_status(
     conn: AsyncConnection, person: Person, as_of: date
 ) -> tuple[PersonStatus, date | None]:
-    """Return the status a person's exposure gives on a day, and when they lapsed."""
+    """Return the status a person's exposure gives on a day, and the slimming deadline."""
     return status_of(person, await person_exposure(conn, person, as_of))
 
 
@@ -122,8 +128,8 @@ async def refresh_person_statuses(
     """Set every undecided person's computed status, and slim the long lapsed.
 
     For `cadre reprocess`: lapse moves with the clock and with policy, without a
-    write to the person. A person is slimmed once they have been lapsed for
-    `LAPSE_GRACE`, and again on every run that finds facts a job sent since.
+    write to the person. Slim at the deadline and again on every run that
+    finds facts a job sent since.
     Commits after each batch. Returns how many statuses changed and how many persons were slimmed.
     """
     changed = slimmed = 0
@@ -132,11 +138,13 @@ async def refresh_person_statuses(
         batch = await person_exposures(conn, persons, as_of)
         with_facts = await persons_with_facts(conn, [p.id for p in persons])
         for person, exposure, _ in batch:
-            status, start = status_of(person, exposure)
+            status, slim_on = status_of(person, exposure)
             if status != person.status:
                 person = await set_status(conn, person, status)
                 changed += 1
-            if start is None or start + settings.LAPSE_GRACE > as_of:
+            if slim_on is None or slim_on > as_of:
+                if status == PersonStatus.lapsed and person.label is not None:
+                    await drop_index_row(conn, person_table.name, str(person.id))
                 continue
             if person.label is not None or person.id in with_facts:
                 await slim_person(conn, person)

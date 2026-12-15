@@ -16,12 +16,12 @@ from cadre.model.base import (
 class PersonStatus(StrEnum):
     """Whether cadre processes a person's data.
 
-    Processing stops when the legal basis runs out (lapsed), is overridden by an
-    objection or erasure (suppressed), or is in dispute (restricted).
+    Active people are retained. Grace allows time for review before lapse.
+    System discards skip visible grace. Restriction and suppression are decisions.
     """
 
     active = "active"
-    # Nothing retains the person any more; computed by the sweep.
+    grace = "grace"
     lapsed = "lapsed"
     # Kept but not used while a dispute is open; decided by a human.
     restricted = "restricted"
@@ -45,7 +45,7 @@ person_table = Table(
     # sooner wins.
     Column("birth_date", Text),
     Column("death_date", Text),
-    Column("status", Text, nullable=False, server_default=PersonStatus.active.value),
+    Column("status", Text, nullable=False, server_default=PersonStatus.grace.value),
     merged_into_column("person"),
     merged_into_index("person"),
     *timestamp_columns(),

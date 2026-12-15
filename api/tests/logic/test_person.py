@@ -146,7 +146,7 @@ async def test_delete_frees_the_keys(conn: AsyncConnection, op: Operation) -> No
         ({"query": "angela q2"}, []),
         ({"query": "chancellor"}, ["Q1"]),
         ({"statuses": [PersonStatus.lapsed]}, ["Q3"]),
-        ({"statuses": [PersonStatus.active, PersonStatus.lapsed]}, ["Q1", "Q2", "Q3"]),
+        ({"statuses": [PersonStatus.grace, PersonStatus.lapsed]}, ["Q1", "Q2", "Q3"]),
         ({"territories": ["de-by"]}, ["Q1"]),
         ({"territories": ["de"]}, ["Q1", "Q2"]),
         ({"territories": ["de", "fr"]}, ["Q1", "Q2"]),

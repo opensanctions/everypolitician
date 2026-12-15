@@ -6,10 +6,9 @@ import type { PersonStatus, Status, TenureStatus } from '@/lib/cadre/types';
 // active, a person cadre processes, a tenure still held, an account that may sign in.
 const HEALTHY = new Set(['active', 'current', 'enabled']);
 
-// A person cadre stops processing shows as a pill, coloured by how far it reaches:
-// lapsed follows from exposure, restricted and suppressed are an admin's decision.
-// Badge's own default fill is primary, so the quiet grey pill names `light`.
+// Grace and lapse follow exposure. Restriction and suppression are decisions.
 const PERSON_PILLS: Partial<Record<string, { bg: string; text?: string }>> = {
+  grace: { bg: 'info-subtle', text: 'info' },
   lapsed: { bg: 'light' },
   restricted: { bg: 'warning-subtle', text: 'warning' },
   suppressed: { bg: 'danger-subtle', text: 'danger' },

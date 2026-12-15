@@ -260,6 +260,7 @@ class PersonStatus(StrEnum):
     """Whether cadre processes a person's data."""
 
     active = "active"
+    grace = "grace"
     lapsed = "lapsed"
     restricted = "restricted"
     suppressed = "suppressed"

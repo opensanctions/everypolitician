@@ -36,7 +36,9 @@ async def test_only_admin_decides_removal_and_a_suppressed_person_takes_no_write
     body = {"facts": {"name": [{"value": "Olaf Scholz"}]}}
     created = await client.patch("/api/1/persons/r/wikidata/Q61053", json=body)
     person_id = created.json()["id"]
-    assert created.json()["status"] == "active"
+    assert created.json()["status"] == "grace"
+    assert (await client.get("/api/1/persons?status=grace")).json()["total"] == 1
+    assert (await client.get("/api/1/persons?status=active")).json()["total"] == 0
     editor = await client_as("data-editor")
     for action in ("_restrict", "_suppress", "_release"):
         path = f"/api/1/persons/{person_id}/{action}"
@@ -54,7 +56,7 @@ async def test_only_admin_decides_removal_and_a_suppressed_person_takes_no_write
     assert refused.status_code == 400
 
     released = await client.post(f"/api/1/persons/{person_id}/_release")
-    assert released.json()["status"] == "lapsed"
+    assert released.json()["status"] == "grace"
     restricted = await client.post(f"/api/1/persons/{person_id}/_restrict")
     assert restricted.json()["status"] == "restricted"
 

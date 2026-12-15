@@ -83,6 +83,7 @@ REGIME = (
     {"label": "C", "issuer": EU},
 )
 RESTRICT = ("POST", "/persons/{h1}/_restrict", None)
+TERM = {"start_date": "2017-10", "end_date": "2021"}
 SUCCESSOR = ("PATCH", "/positions/r/test/p1/successors", {"successor": ref("p2")})
 
 
@@ -121,6 +122,22 @@ ROWS: list[Any] = [
     ],
     *resource_rows("territory", ["t1", "t2", "t3"]),
     *resource_rows("body", ["b1", "b2", "b3"]),
+    (
+        "POST",
+        "/bodies/{body_id}/terms",
+        {"body_id": ("body", "b1")},
+        TERM,
+        [("body", "b1")],
+        [],
+    ),
+    (
+        "DELETE",
+        "/bodies/{body_id}/terms/{term_id}",
+        {"body_id": ("body", "b1"), "term_id": 1},
+        None,
+        [("body", "b1")],
+        [("POST", "/bodies/{b1}/terms", TERM)],
+    ),
     *resource_rows("position", ["p1", "p2", "p3"]),
     *resource_rows("person", ["h1", "h2", "h3"]),
     (
@@ -325,8 +342,9 @@ async def test_every_write_leaves_one_event_of_its_call(
     before: list[tuple[str, str, Any]],
 ) -> None:
     h1 = await resource_id(client, "person", "h1")
+    b1 = await resource_id(client, "body", "b1")
     for before_method, before_path, before_body in before:
-        path = "/api/1" + before_path.format(h1=h1)
+        path = "/api/1" + before_path.format(h1=h1, b1=b1)
         response = await client.request(before_method, path, json=before_body)
         assert response.is_success, response.text
     values: dict[str, Any] = {"namespace": "test"}

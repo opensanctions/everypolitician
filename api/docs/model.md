@@ -40,6 +40,8 @@ The candidate types are in `jobs/data/types.yml`, the regimes and rules in `jobs
   jurisdiction, a party's or a church's subnational organisation being a body of its
   own in its territory; its seat is where it sits; its parent is the body it is part
   of, a committee's legislature.
+- **term**: one legislative period on a body's calendar. Its dates can bound
+  open tenures for exposure and retention (`terms.md`).
 - **position**: its territory is the one that entrusts the function, always set and
   independent of the body's, since most positions have no body and some (diplomats)
   sit in a body elsewhere; a write that gives none takes the body's. Its FtM

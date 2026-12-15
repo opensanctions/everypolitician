@@ -1,6 +1,6 @@
 ---
 description: Conventions of the HTTP API — addressing by id, record key or code, write semantics, merges, reads, the error body — and the questions still open.
-date: 2026-12-13
+date: 2026-12-15
 tags: [api, http, records, errors, pagination, merging]
 ---
 
@@ -80,8 +80,9 @@ Reads
 - Territories, positions, bodies and persons take `sort`: `changed`, `created` or
   `label`, a missing label last either way. Ties fall back to label, A to Z, then ID,
   since a job's bulk writes share one timestamp.
-- A tenure list takes `person_status`, the status of the person holding the tenure,
-  so a position's holders can leave out those whose exposure has lapsed.
+- The person list takes `status` and the tenure list takes `person_status` to filter
+  by the holder's stored status. Both accept `grace` alongside `active`, `lapsed`,
+  `restricted` and `suppressed`. A holder in grace can have a current tenure.
 - A tenure list takes `sort`: `start` or `end`, the term's dates standing in for the
   tenure's own; an undated start is last either way and an open end counts as the
   latest. `person` and `position` sort by that end's label, so a list of one end's
@@ -104,6 +105,9 @@ Resources
 - Territories: `jobs/territory_base` writes rigour's set and is the truth for their
   names. The `parent` filter lists the territories directly below, not every one under
   it.
+- A body's terms form a single calendar, addressed by body ID and listed
+  newest first. A data editor adds a term by POST and deletes it by term ID.
+  Terms have no records. A conflicting start returns 409 (`terms.md`).
 - Persons: the `territory` filter reads the territories the reconcile index records for
   a person, so a position moved to another territory reaches its holders with the
   sweep. Only admin restricts, suppresses or releases a person (`removal.md`).

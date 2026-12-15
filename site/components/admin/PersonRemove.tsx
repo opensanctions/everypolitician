@@ -34,6 +34,7 @@ const DECISIONS: Record<
 // person's data is already gone, so restricting them would hold nothing back.
 const OFFERED: Record<PersonStatus, PersonDecision[]> = {
   active: ['restrict', 'suppress'],
+  grace: ['restrict', 'suppress'],
   lapsed: ['restrict', 'suppress'],
   restricted: ['release', 'suppress'],
   suppressed: ['release'],

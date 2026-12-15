@@ -25,6 +25,7 @@ import { countAll } from '@/lib/cadre/client';
 import { formatRef } from '@/lib/cadre/format';
 import { getBody, getTerritory, listBodyTypes } from '@/lib/cadre/labels';
 import { canEditData, isAdmin } from '@/lib/cadre/roles';
+import { loadTerms } from '@/lib/cadre/terms';
 
 type Props = React.PropsWithChildren<{ params: Promise<{ id: string }> }>;
 
@@ -50,13 +51,14 @@ export default async function BodyLayout({ params, children }: Props) {
   if (String(body.id) !== id) redirect(bodyHref(body.id));
 
   const me = await getMe();
-  const [territory, seat, parent, types, positions, history] =
+  const [territory, seat, parent, types, positions, terms, history] =
     await Promise.all([
       getTerritory(body.territory_id),
       body.seat_id === null ? null : getTerritory(body.seat_id),
       body.parent_id === null ? null : getBody(body.parent_id),
       listBodyTypes(),
       countAll('/positions', { body: body.id }),
+      loadTerms(body.id),
       isAdmin(me) ? countAll(`/bodies/${body.id}/history`) : null,
     ]);
   const editable = canEditData(me);
@@ -139,6 +141,11 @@ export default async function BodyLayout({ params, children }: Props) {
         tabs={[
           { label: 'Facts', href: base, count: facts },
           { label: 'Positions', href: `${base}positions/`, count: positions },
+          {
+            label: 'Terms',
+            href: `${base}terms/`,
+            count: 'item' in terms ? terms.item.length : undefined,
+          },
           { label: 'Similar', href: `${base}similar/` },
           {
             label: 'Records',
