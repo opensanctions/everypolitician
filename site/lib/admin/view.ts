@@ -2,8 +2,26 @@
 // linked, reloaded and stepped through with the back button. These build those URLs
 // and read them back from Next's `searchParams`.
 
+import type { ListSort } from '@/lib/cadre/types';
+
 /** How many rows every admin list, tab and history shows per page. */
 export const PAGE_SIZE = 20;
+
+/** The orders an index list offers, each with the label its sort buttons show. */
+export const LIST_SORTS: readonly [ListSort, string][] = [
+  ['changed', 'Modified'],
+  ['created', 'Created'],
+  ['label', 'Name'],
+];
+
+/** The order an index list reads in when its URL names none. */
+export const DEFAULT_SORT: ListSort = 'changed';
+
+/** Read a list's sort; an absent or unknown one is the default, left out of the URL. */
+export function sort(value: SearchValue): ListSort | undefined {
+  const allowed = LIST_SORTS.map(([s]) => s);
+  return among(value, allowed).find((s) => s !== DEFAULT_SORT);
+}
 
 /** A value of Next's `searchParams`: absent, once, or repeated. */
 export type SearchValue = string | string[] | undefined;

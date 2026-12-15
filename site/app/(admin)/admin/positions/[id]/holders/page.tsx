@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import EmptyState from '@/components/admin/EmptyState';
 import Frame from '@/components/admin/Frame';
 import HolderAdd from '@/components/admin/HolderAdd';
@@ -8,12 +10,12 @@ import { positionHref } from '@/lib/admin/paths';
 import {
   PAGE_SIZE,
   offset as readOffset,
-  offsetHref,
   text,
   viewHref,
   type SearchValue,
 } from '@/lib/admin/view';
 import { getMe } from '@/lib/cadre/accounts';
+import { PERSON_STATUSES } from '@/lib/cadre/persons';
 import { labelsFor } from '@/lib/cadre/labels';
 import { loadPosition } from '@/lib/cadre/positions';
 import { canEditData } from '@/lib/cadre/roles';
@@ -34,8 +36,15 @@ export default async function PositionHoldersPage({
   const query = await searchParams;
   const offset = readOffset(query.offset);
   const opened = text(query.tenure);
+  const lapsed = text(query.lapsed) === '1' ? '1' : undefined;
   const [page, me] = await Promise.all([
-    listTenures({ position: position.id, offset }),
+    listTenures({
+      position: position.id,
+      personStatus: lapsed
+        ? undefined
+        : PERSON_STATUSES.filter((s) => s !== 'lapsed'),
+      offset,
+    }),
     getMe(),
   ]);
   const { persons } = await labelsFor({
@@ -43,32 +52,42 @@ export default async function PositionHoldersPage({
   });
   const path = `${positionHref(position.id)}holders/`;
   const at = offset || undefined;
+  const lapsedToggle = lapsed ? undefined : '1';
 
   return (
     <div className="d-flex flex-column gap-2">
-      {canEditData(me) && (
-        <div className="d-flex justify-content-end small">
-          <HolderAdd positionId={position.id} />
-        </div>
-      )}
+      <div className="d-flex justify-content-end align-items-center gap-2 small">
+        <Link
+          href={viewHref(path, { lapsed: lapsedToggle })}
+          className={`btn btn-sm btn-outline-secondary${lapsed ? ' active' : ''}`}
+          aria-current={lapsed ? 'page' : undefined}
+        >
+          Show lapsed
+        </Link>
+        {canEditData(me) && <HolderAdd positionId={position.id} />}
+      </div>
       <Frame>
         <TenuresTable
           tenures={page.results}
           persons={persons}
-          tenureHref={(tenure) => viewHref(path, { offset: at, tenure })}
+          tenureHref={(tenure) =>
+            viewHref(path, { lapsed, offset: at, tenure })
+          }
         />
         {page.results.length === 0 && <EmptyState title="No holders." />}
         <Pager
           offset={offset}
           limit={PAGE_SIZE}
           total={page.total}
-          hrefFor={offsetHref(path)}
+          hrefFor={(next) =>
+            viewHref(path, { lapsed, offset: next || undefined })
+          }
         />
       </Frame>
       {opened && (
         <TenureDialogFor
           id={opened}
-          closeHref={viewHref(path, { offset: at })}
+          closeHref={viewHref(path, { lapsed, offset: at })}
         />
       )}
     </div>

@@ -66,12 +66,18 @@ Reads
 - Single reads and write responses embed the resource's live facts across all its
   records; lists don't.
 - Lists take `limit` and `offset` and answer `results`, `total`, `limit`, `offset`, in
-  ID order. A list filter is a query parameter that can repeat: values of one parameter
+  ID order unless a `sort` is given. A list filter is a query parameter that can repeat: values of one parameter
   are alternatives, different parameters must all hold. A code nothing holds matches
   nothing, an empty page rather than 404.
 - Territories, positions, bodies and persons take `q`, a search of the reconcile index
   (`reconcile.md`): every word must prefix a word of its names, record keys or
-  neighbours' labels. It filters and does not rank, so the list stays in ID order.
+  neighbours' labels. It filters and does not rank.
+- Territories, positions, bodies and persons take `sort`: `changed` or `created`,
+  newest first, or `label`, A to Z. Ties fall back to label, then ID, since a job's
+  bulk writes share one timestamp. ID order stays the default so a client paging
+  through a list while others write does not skip rows.
+- A tenure list takes `person_status`, the status of the person holding the tenure,
+  so a position's holders can leave out those whose exposure has lapsed.
 
 Errors
 
@@ -108,3 +114,5 @@ Reads
 - Whether the `territory` filter on positions and bodies should reach every territory
   below the given one, as it does on persons, rather than match it exactly. To be
   settled by what the jobs and other clients find easier to use.
+- Once search ranks, whether a list with `q` reads in relevance order by default, and
+  whether `relevance` becomes a `sort` value.

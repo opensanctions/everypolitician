@@ -12,6 +12,7 @@ from cadre.api.params import (
     OffsetQuery,
     OperationDep,
     SearchQuery,
+    SortQuery,
 )
 from cadre.authz import Action, Resource, requires, requires_user
 from cadre.db import ConnDep
@@ -46,9 +47,10 @@ async def list_territories(
         Query(description="Directly below any of these territories, by id"),
     ] = None,
     q: SearchQuery = None,
+    sort: SortQuery = None,
 ) -> Page[TerritoryRead]:
     rows, total = await logic.list_territories(
-        conn, limit, offset, levels=level, parents=parent, query=q
+        conn, limit, offset, levels=level, parents=parent, query=q, sort=sort
     )
     results = await logic.read_territories(conn, rows)
     return Page(results=results, total=total, limit=limit, offset=offset)

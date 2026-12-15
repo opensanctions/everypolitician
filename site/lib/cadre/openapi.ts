@@ -2078,6 +2078,12 @@ export interface components {
       | 'municipal'
       | 'submunicipal';
     /**
+     * ListSort
+     * @description The order a list of resources is read in.
+     * @enum {string}
+     */
+    ListSort: 'changed' | 'created' | 'label';
+    /**
      * Match
      * @description How the query's terms combine: any of them, ranked, or all of them.
      * @enum {string}
@@ -3637,8 +3643,10 @@ export interface operations {
         level?: components['schemas']['Level'][] | null;
         /** @description Directly below any of these territories, by id */
         parent?: number[] | null;
-        /** @description Every word prefixes a word of what reconcile searches: names in every language, record keys and the labels of neighbours. Filters, in id order; it does not rank. */
+        /** @description Every word prefixes a word of what reconcile searches: names in every language, record keys and the labels of neighbours. It filters and does not rank. */
         q?: string | null;
+        /** @description Changed and created read newest first, label A to Z; ties fall back to label, then id. In id order when absent. */
+        sort?: components['schemas']['ListSort'] | null;
       };
       header?: never;
       path?: never;
@@ -4658,8 +4666,10 @@ export interface operations {
         body_type?: string[] | null;
         /** @description Part of any of these bodies, by id */
         parent?: number[] | null;
-        /** @description Every word prefixes a word of what reconcile searches: names in every language, record keys and the labels of neighbours. Filters, in id order; it does not rank. */
+        /** @description Every word prefixes a word of what reconcile searches: names in every language, record keys and the labels of neighbours. It filters and does not rank. */
         q?: string | null;
+        /** @description Changed and created read newest first, label A to Z; ties fall back to label, then id. In id order when absent. */
+        sort?: components['schemas']['ListSort'] | null;
       };
       header?: never;
       path?: never;
@@ -5618,8 +5628,10 @@ export interface operations {
         aligned?: boolean | null;
         /** @description In any of these statuses */
         status?: components['schemas']['Status'][] | null;
-        /** @description Every word prefixes a word of what reconcile searches: names in every language, record keys and the labels of neighbours. Filters, in id order; it does not rank. */
+        /** @description Every word prefixes a word of what reconcile searches: names in every language, record keys and the labels of neighbours. It filters and does not rank. */
         q?: string | null;
+        /** @description Changed and created read newest first, label A to Z; ties fall back to label, then id. In id order when absent. */
+        sort?: components['schemas']['ListSort'] | null;
       };
       header?: never;
       path?: never;
@@ -7440,12 +7452,14 @@ export interface operations {
       query?: {
         limit?: number;
         offset?: number;
-        /** @description Every word prefixes a word of what reconcile searches: names in every language, record keys and the labels of neighbours. Filters, in id order; it does not rank. */
+        /** @description Every word prefixes a word of what reconcile searches: names in every language, record keys and the labels of neighbours. It filters and does not rank. */
         q?: string | null;
         /** @description In any of these statuses */
         status?: components['schemas']['PersonStatus'][] | null;
         /** @description Held a position in, or is a national or citizen of, any of these territories or below them, by id, as the reconcile index records it */
         territory?: number[] | null;
+        /** @description Changed and created read newest first, label A to Z; ties fall back to label, then id. In id order when absent. */
+        sort?: components['schemas']['ListSort'] | null;
       };
       header?: never;
       path?: never;
@@ -8718,6 +8732,8 @@ export interface operations {
         position?: number[] | null;
         /** @description In any of these statuses, as stored */
         status?: components['schemas']['TenureStatus'][] | null;
+        /** @description Held by a person in any of these statuses */
+        person_status?: components['schemas']['PersonStatus'][] | null;
       };
       header?: never;
       path?: never;

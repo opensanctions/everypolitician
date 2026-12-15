@@ -25,6 +25,7 @@ export type FactsRead = Schemas['PositionDetail']['facts'];
 export type FactsWrite = NonNullable<Schemas['PositionWrite']['facts']>;
 export type Language = Schemas['Language'];
 export type Level = Schemas['Level'];
+export type ListSort = Schemas['ListSort'];
 export type PersonDetail = Schemas['PersonDetail'];
 export type PersonExposure = Schemas['PersonExposure'];
 export type PersonHit = Schemas['PersonHit'];

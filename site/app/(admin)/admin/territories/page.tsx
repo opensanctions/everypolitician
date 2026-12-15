@@ -11,8 +11,9 @@ import Refused from '@/components/admin/Refused';
 import TerritoriesTable from '@/components/admin/TerritoriesTable';
 import TerritoryFilterMenu from '@/components/admin/TerritoryFilterMenu';
 import TerritoryName from '@/components/admin/TerritoryName';
+import SortButtons from '@/components/admin/SortButtons';
 import Toolbar from '@/components/admin/Toolbar';
-import { PAGE_SIZE, type SearchValue } from '@/lib/admin/view';
+import { DEFAULT_SORT, PAGE_SIZE, type SearchValue } from '@/lib/admin/view';
 import { TERRITORIES_PATH } from '@/lib/admin/paths';
 import { labelsFor } from '@/lib/cadre/labels';
 import { LEVELS, formatNumber } from '@/lib/cadre/format';
@@ -29,7 +30,10 @@ export const metadata: Metadata = { title: 'Territories' };
 type Props = { searchParams: Promise<Record<string, SearchValue>> };
 
 async function load(view: TerritoriesView) {
-  const page = await listTerritories(view);
+  const page = await listTerritories({
+    ...view,
+    sort: view.sort ?? DEFAULT_SORT,
+  });
   const labels = await labelsFor({
     territories: [...page.results.map((t) => t.parent_id), ...view.parent],
   });
@@ -57,7 +61,11 @@ export default async function TerritoriesPage({ searchParams }: Props) {
           placeholder="Search names, aliases, codes and record keys"
           path={TERRITORIES_PATH}
           q={view.q}
-          params={{ level: view.level, parent: view.parent }}
+          params={{
+            level: view.level,
+            parent: view.parent,
+            sort: view.sort,
+          }}
         />
         <div className="d-flex flex-wrap align-items-center gap-2">
           {view.parent.map((id) => {
@@ -87,7 +95,7 @@ export default async function TerritoriesPage({ searchParams }: Props) {
             label="Parent"
             name="parent"
             path={TERRITORIES_PATH}
-            params={{ q: view.q, level: view.level }}
+            params={{ q: view.q, level: view.level, sort: view.sort }}
           />
           <FilterMenu
             label="Level"
@@ -98,6 +106,7 @@ export default async function TerritoriesPage({ searchParams }: Props) {
             }))}
           />
         </div>
+        <SortButtons sort={view.sort} hrefFor={(sort) => go({ sort })} />
       </div>
       <div className="px-4 pb-4">
         <Frame>

@@ -12,6 +12,7 @@ from cadre.api.params import (
     OffsetQuery,
     OperationDep,
     SearchQuery,
+    SortQuery,
 )
 from cadre.authz import Action, Resource, requires, requires_user
 from cadre.db import ConnDep
@@ -43,6 +44,7 @@ async def list_bodies(
         list[int] | None, Query(description="Part of any of these bodies, by id")
     ] = None,
     q: SearchQuery = None,
+    sort: SortQuery = None,
 ) -> Page[BodyRead]:
     rows, total = await logic.list_bodies(
         conn,
@@ -52,6 +54,7 @@ async def list_bodies(
         body_types=body_type,
         parents=parent,
         query=q,
+        sort=sort,
     )
     results = await logic.read_bodies(conn, rows)
     return Page(results=results, total=total, limit=limit, offset=offset)

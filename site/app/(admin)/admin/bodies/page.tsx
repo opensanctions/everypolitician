@@ -13,8 +13,9 @@ import Pager from '@/components/admin/Pager';
 import Refused from '@/components/admin/Refused';
 import TerritoryFilterMenu from '@/components/admin/TerritoryFilterMenu';
 import TerritoryName from '@/components/admin/TerritoryName';
+import SortButtons from '@/components/admin/SortButtons';
 import Toolbar from '@/components/admin/Toolbar';
-import { PAGE_SIZE, type SearchValue } from '@/lib/admin/view';
+import { DEFAULT_SORT, PAGE_SIZE, type SearchValue } from '@/lib/admin/view';
 import { BODIES_PATH } from '@/lib/admin/paths';
 import {
   bodiesHref,
@@ -35,7 +36,7 @@ type Props = { searchParams: Promise<Record<string, SearchValue>> };
 
 async function load(view: BodiesView) {
   const [page, types, typeLabels, me] = await Promise.all([
-    listBodies(view),
+    listBodies({ ...view, sort: view.sort ?? DEFAULT_SORT }),
     listBodyTypes(),
     bodyTypeLabels(),
     getMe(),
@@ -81,7 +82,11 @@ export default async function BodiesPage({ searchParams }: Props) {
           placeholder="Search names, aliases and record keys"
           path={BODIES_PATH}
           q={view.q}
-          params={{ type: view.type, territory: view.territory }}
+          params={{
+            type: view.type,
+            territory: view.territory,
+            sort: view.sort,
+          }}
         />
         <div className="d-flex flex-wrap align-items-center gap-2">
           {view.territory.map((id) => {
@@ -113,7 +118,7 @@ export default async function BodiesPage({ searchParams }: Props) {
           ))}
           <TerritoryFilterMenu
             path={BODIES_PATH}
-            params={{ q: view.q, type: view.type }}
+            params={{ q: view.q, type: view.type, sort: view.sort }}
           />
           <FilterMenu
             label="Type"
@@ -125,6 +130,7 @@ export default async function BodiesPage({ searchParams }: Props) {
             }))}
           />
         </div>
+        <SortButtons sort={view.sort} hrefFor={(sort) => go({ sort })} />
       </div>
       <div className="px-4 pb-4">
         <Frame>

@@ -26,7 +26,7 @@ from cadre.logic.territory import expand_territories
 from cadre.logic.text import require_label
 from cadre.model import Body, body_table, body_type_table, territory_table
 from cadre.shapes.body import BodyDetail, BodyHit, BodyRead, BodyWrite
-from cadre.shapes.common import RecordRef
+from cadre.shapes.common import ListSort, RecordRef
 from cadre.shapes.reconcile import ReconcileQuery
 
 RESOURCE = body_table.name
@@ -48,6 +48,7 @@ async def list_bodies(
     body_types: list[str] | None = None,
     parents: list[int] | None = None,
     query: str | None = None,
+    sort: ListSort | None = None,
 ) -> tuple[list[Body], int]:
     """List bodies, optionally filtered by territory, body type, parent and a search
     of the reconcile index.
@@ -63,7 +64,9 @@ async def list_bodies(
         conditions.append(body_table.c.parent_id.in_(parents))
     if query and (found := search(body_table, query)) is not None:
         conditions.append(found)
-    rows, total = await page_resources(conn, body_table, conditions, limit, offset)
+    rows, total = await page_resources(
+        conn, body_table, conditions, limit, offset, sort
+    )
     return [Body(**row) for row in rows], total
 
 

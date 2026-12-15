@@ -8,6 +8,7 @@ from fastapi import Depends, Query, Request
 from cadre.auth import AccountDep
 from cadre.authz import AuthzDep
 from cadre.logic.operation import Operation
+from cadre.shapes.common import ListSort
 
 LimitQuery = Annotated[int, Query(ge=1, le=1000)]
 OffsetQuery = Annotated[int, Query(ge=0)]
@@ -16,8 +17,17 @@ SearchQuery = Annotated[
     Query(
         description=(
             "Every word prefixes a word of what reconcile searches: names in every "
-            "language, record keys and the labels of neighbours. Filters, in id "
-            "order; it does not rank."
+            "language, record keys and the labels of neighbours. It filters and "
+            "does not rank."
+        )
+    ),
+]
+SortQuery = Annotated[
+    ListSort | None,
+    Query(
+        description=(
+            "Changed and created read newest first, label A to Z; ties fall back to "
+            "label, then id. In id order when absent."
         )
     ),
 ]

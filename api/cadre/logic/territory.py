@@ -41,7 +41,7 @@ from cadre.model import (
     record_table,
     territory_table,
 )
-from cadre.shapes.common import RecordRef
+from cadre.shapes.common import ListSort, RecordRef
 from cadre.shapes.reconcile import ReconcileQuery, TerritoryScope
 from cadre.shapes.territory import (
     TerritoryDetail,
@@ -83,6 +83,7 @@ async def list_territories(
     levels: list[Level] | None = None,
     parents: list[int] | None = None,
     query: str | None = None,
+    sort: ListSort | None = None,
 ) -> tuple[list[Territory], int]:
     """List territories, optionally filtered by level, parent and a search of the
     reconcile index.
@@ -97,7 +98,9 @@ async def list_territories(
         conditions.append(territory_table.c.parent_id.in_(parents))
     if query and (found := search(territory_table, query)) is not None:
         conditions.append(found)
-    rows, total = await page_resources(conn, territory_table, conditions, limit, offset)
+    rows, total = await page_resources(
+        conn, territory_table, conditions, limit, offset, sort
+    )
     return [Territory(**row) for row in rows], total
 
 

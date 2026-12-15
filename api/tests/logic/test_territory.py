@@ -1,4 +1,7 @@
+from datetime import UTC, datetime
+
 import pytest
+from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.exc import InvalidWrite, NotFound
@@ -13,8 +16,8 @@ from cadre.logic.territory import (
     territories_below,
     write_territory,
 )
-from cadre.model import Level, Status
-from cadre.shapes.common import RecordRef
+from cadre.model import Level, Status, territory_table
+from cadre.shapes.common import ListSort, RecordRef
 from cadre.shapes.fact import FactWrite
 from cadre.shapes.reconcile import TerritoryScope
 from cadre.shapes.territory import TerritoryWrite
@@ -169,13 +172,37 @@ async def test_unknown_territory_is_not_found(conn: AsyncConnection) -> None:
         await get_territory_by_key(conn, "rigour", "xx")
 
 
+@pytest.mark.parametrize(
+    ("sort", "expected"),
+    [
+        (None, ["fr", "at"]),
+        (ListSort.changed, ["de", "at"]),
+        (ListSort.created, ["de", "fr"]),
+        (ListSort.label, ["fr", "de"]),
+    ],
+    ids=["id", "changed newest first", "created ties by label", "label"],
+)
 @pytest.mark.asyncio
-async def test_list_pages_in_id_order(conn: AsyncConnection, op: Operation) -> None:
-    for code in ["de", "fr", "it"]:
-        await write_territory(conn, "rigour", code, germany(code=code), op)
-    rows, total = await list_territories(conn, limit=2, offset=1)
+async def test_list_pages_in_the_chosen_order(
+    conn: AsyncConnection, op: Operation, sort: ListSort | None, expected: list[str]
+) -> None:
+    for code, label, created, changed in [
+        ("de", "Germany", 2, 2),
+        ("fr", "France", 1, 3),
+        ("at", "Austria", 2, 1),
+    ]:
+        await write_territory(conn, "rigour", code, germany(code=code, label=label), op)
+        await conn.execute(
+            update(territory_table)
+            .where(territory_table.c.code == code)
+            .values(
+                created_at=datetime(2026, 1, created, tzinfo=UTC),
+                changed_at=datetime(2026, 1, changed, tzinfo=UTC),
+            )
+        )
+    rows, total = await list_territories(conn, limit=2, offset=1, sort=sort)
     assert total == 3
-    assert [r.code for r in rows] == ["fr", "it"]
+    assert [r.code for r in rows] == expected
 
 
 @pytest.mark.parametrize(

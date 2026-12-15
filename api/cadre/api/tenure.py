@@ -19,7 +19,7 @@ from cadre.exc import NotFound
 from cadre.logic import exposure
 from cadre.logic import tenure as logic
 from cadre.logic.operation import commit
-from cadre.model import TenureStatus, tenure_table
+from cadre.model import PersonStatus, TenureStatus, tenure_table
 from cadre.shapes.common import MergeWrite, Page
 from cadre.shapes.exposure import TenureExposure
 from cadre.shapes.tenure import TenureDetail, TenureRead, TenureWrite
@@ -45,6 +45,10 @@ async def list_tenures(
         list[TenureStatus] | None,
         Query(alias="status", description="In any of these statuses, as stored"),
     ] = None,
+    person_status: Annotated[
+        list[PersonStatus] | None,
+        Query(description="Held by a person in any of these statuses"),
+    ] = None,
 ) -> Page[TenureRead]:
     rows, total = await logic.list_tenures(
         conn,
@@ -53,6 +57,7 @@ async def list_tenures(
         persons=person,
         positions=position,
         statuses=tenure_status,
+        person_statuses=person_status,
     )
     results = await logic.read_tenures(conn, rows)
     return Page(results=results, total=total, limit=limit, offset=offset)

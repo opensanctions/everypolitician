@@ -5,6 +5,7 @@ import {
   PAGE_SIZE,
   ints,
   offset,
+  sort,
   text,
   texts,
   viewHref,
@@ -18,6 +19,7 @@ import type {
   BodyHit,
   BodyRead,
   BodyWrite,
+  ListSort,
 } from '@/lib/cadre/types';
 
 /** The search, filters and page of the bodies list, as its URL carries them. */
@@ -25,6 +27,7 @@ export type BodiesView = {
   q?: string;
   type: string[];
   territory: number[];
+  sort?: ListSort;
   offset: number;
 };
 
@@ -36,6 +39,7 @@ export function parseBodiesView(
     q: text(params.q),
     type: texts(params.type),
     territory: ints(params.territory),
+    sort: sort(params.sort),
     offset: offset(params.offset),
   };
 }
@@ -46,6 +50,7 @@ export function bodiesHref(view: Partial<BodiesView>): string {
     q: view.q,
     type: view.type,
     territory: view.territory,
+    sort: view.sort,
     offset: view.offset || undefined,
   });
 }
@@ -58,6 +63,7 @@ export function listBodies(
     query: {
       limit: PAGE_SIZE,
       offset: view.offset,
+      sort: view.sort,
       q: view.q,
       body_type: view.type,
       territory: view.territory,

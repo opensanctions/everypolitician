@@ -101,6 +101,14 @@ class MergeWrite(BaseModel):
     audit: AuditWrite | None = None
 
 
+class ListSort(StrEnum):
+    """The order a list of resources is read in."""
+
+    changed = "changed"
+    created = "created"
+    label = "label"
+
+
 class Page[T](BaseModel):
     """One page of a listing."""
 

@@ -37,7 +37,7 @@ from cadre.model import (
     PersonStatus,
     person_table,
 )
-from cadre.shapes.common import RecordRef
+from cadre.shapes.common import ListSort, RecordRef
 from cadre.shapes.person import PersonDetail, PersonHit, PersonRead, PersonWrite
 from cadre.shapes.reconcile import ReconcileQuery, TerritoryScope
 
@@ -62,6 +62,7 @@ async def list_persons(
     query: str | None = None,
     statuses: list[PersonStatus] | None = None,
     territories: list[int] | None = None,
+    sort: ListSort | None = None,
 ) -> tuple[list[Person], int]:
     """List persons, optionally filtered by a search of the reconcile index, status
     and the territories they held office in or are of, leaving out restricted ones
@@ -80,7 +81,9 @@ async def list_persons(
     if territories:
         below = await expand_territories(conn, territories, TerritoryScope.below)
         conditions.append(in_territories(person_table, below))
-    rows, total = await page_resources(conn, person_table, conditions, limit, offset)
+    rows, total = await page_resources(
+        conn, person_table, conditions, limit, offset, sort
+    )
     return [Person(**row) for row in rows], total
 
 

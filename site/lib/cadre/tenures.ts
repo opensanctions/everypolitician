@@ -16,23 +16,36 @@ import type {
   FactProperty,
   Language,
   PersonDetail,
+  PersonStatus,
   PositionDetail,
   TenureDetail,
   TenureRead,
 } from '@/lib/cadre/types';
 
-/** Return a page of a person's or a position's tenures, in id order, and how many. */
+/**
+ * Return a page of a person's or a position's tenures, in id order, and how many.
+ *
+ * `personStatus` keeps the tenures whose holder is in one of those statuses.
+ */
 export function listTenures({
   person,
   position,
+  personStatus,
   offset,
 }: {
   person?: number;
   position?: number;
+  personStatus?: PersonStatus[];
   offset: number;
 }): Promise<{ results: TenureRead[]; total: number }> {
   return cadreFetch('/tenures', {
-    query: { limit: PAGE_SIZE, offset, person, position },
+    query: {
+      limit: PAGE_SIZE,
+      offset,
+      person,
+      position,
+      person_status: personStatus,
+    },
   });
 }
 

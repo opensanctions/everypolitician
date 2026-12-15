@@ -14,6 +14,7 @@ from cadre.api.params import (
     OffsetQuery,
     OperationDep,
     SearchQuery,
+    SortQuery,
 )
 from cadre.authz import Action, Authz, AuthzDep, Resource, requires, requires_user
 from cadre.db import ConnDep
@@ -62,6 +63,7 @@ async def list_persons(
             )
         ),
     ] = None,
+    sort: SortQuery = None,
 ) -> Page[PersonRead]:
     """Restricted persons are listed only to callers who may decide about them."""
     withhold = not authz.can(Resource.person, Action.remove)
@@ -73,6 +75,7 @@ async def list_persons(
         q,
         statuses=person_status,
         territories=territory,
+        sort=sort,
     )
     results = await logic.read_persons(conn, rows)
     return Page(results=results, total=total, limit=limit, offset=offset)

@@ -6,6 +6,7 @@ import {
   among,
   ints,
   offset,
+  sort,
   text,
   viewHref,
   type SearchValue,
@@ -14,6 +15,7 @@ import { cadreFetch } from '@/lib/cadre/client';
 import { CadreError } from '@/lib/cadre/errors';
 import { resourceLoader } from '@/lib/cadre/load';
 import type {
+  ListSort,
   PersonDetail,
   PersonHit,
   PersonRead,
@@ -32,6 +34,7 @@ export type PersonsView = {
   q?: string;
   status: PersonStatus[];
   territory: number[];
+  sort?: ListSort;
   offset: number;
 };
 
@@ -43,6 +46,7 @@ export function parsePersonsView(
     q: text(params.q),
     status: among(params.status, PERSON_STATUSES),
     territory: ints(params.territory),
+    sort: sort(params.sort),
     offset: offset(params.offset),
   };
 }
@@ -53,6 +57,7 @@ export function personsHref(view: Partial<PersonsView>): string {
     q: view.q,
     status: view.status,
     territory: view.territory,
+    sort: view.sort,
     offset: view.offset || undefined,
   });
 }
@@ -70,6 +75,7 @@ export function listPersons(
     query: {
       limit: PAGE_SIZE,
       offset: view.offset,
+      sort: view.sort,
       q: view.q,
       status: view.status,
       territory: view.territory,

@@ -21,6 +21,7 @@ from sqlalchemy import (
     delete,
     func,
     insert,
+    nulls_last,
     select,
     tuple_,
     update,
@@ -32,7 +33,7 @@ from cadre.keys import NAMESPACE_EP
 from cadre.logic.coded import check_unreferenced, differs, drop_index_row, noun
 from cadre.logic.operation import Operation
 from cadre.model import Record, record_table, tenure_table
-from cadre.shapes.common import RecordRef
+from cadre.shapes.common import ListSort, RecordRef
 
 # Column pairs that name a resource by one of its records, by the resource they name.
 # A delete is refused while one names a record of the resource, which would otherwise
@@ -183,10 +184,13 @@ async def page_resources(
     conditions: Sequence[ColumnElement[bool]],
     limit: int,
     offset: int,
+    sort: ListSort | None = None,
 ) -> tuple[list[RowMapping], int]:
-    """Return one page of rows matching all conditions, in id order, and the total.
+    """Return one page of rows matching all conditions, and the total.
 
-    Tombstones are never listed.
+    Without a sort the rows are in id order. A sort by time reads newest first; any
+    sort falls back to label, then id, since a job's bulk writes share one
+    transaction's timestamp. Tombstones are never listed.
     """
     if "merged_into_id" in table.c:
         conditions = [*conditions, table.c.merged_into_id.is_(None)]
@@ -195,12 +199,24 @@ async def page_resources(
     stmt = (
         select(table)
         .where(*conditions)
-        .order_by(table.c.id)
+        .order_by(*sort_order(table, sort))
         .limit(limit)
         .offset(offset)
     )
     rows = [row._mapping for row in await conn.execute(stmt)]
     return rows, total or 0
+
+
+def sort_order(table: Table, sort: ListSort | None) -> list[ColumnElement[Any]]:
+    """Return the order-by clauses of a list read in the given sort."""
+    if sort is None:
+        return [table.c.id]
+    order: list[ColumnElement[Any]] = []
+    if sort == ListSort.changed:
+        order.append(table.c.changed_at.desc())
+    elif sort == ListSort.created:
+        order.append(table.c.created_at.desc())
+    return [*order, nulls_last(table.c.label.asc()), table.c.id]
 
 
 async def save_resource(

@@ -35,6 +35,7 @@ from cadre.logic.record import (
 )
 from cadre.logs import get_logger
 from cadre.model import (
+    PersonStatus,
     Tenure,
     TenureStatus,
     person_table,
@@ -154,8 +155,10 @@ async def list_tenures(
     persons: list[int] | None = None,
     positions: list[int] | None = None,
     statuses: list[TenureStatus] | None = None,
+    person_statuses: list[PersonStatus] | None = None,
 ) -> tuple[list[Tenure], int]:
-    """List tenures, optionally filtered by person, position and status.
+    """List tenures, optionally filtered by person, position, status and the status
+    of the person holding them.
 
     A person or position filter matches the tenures whose end names any record of the
     resource. Several values of one filter widen the match; different filters narrow
@@ -174,6 +177,14 @@ async def list_tenures(
             conditions.append(tuple_(table.c[namespace], table.c[key]).in_(records))
     if statuses:
         conditions.append(table.c.status.in_([s.value for s in statuses]))
+    if person_statuses:
+        resource, namespace, key = ENDS["person"]
+        records = (
+            record_columns(resource)
+            .join(person_table, person_table.c.id == record_table.c.resource_id)
+            .where(person_table.c.status.in_([s.value for s in person_statuses]))
+        )
+        conditions.append(tuple_(table.c[namespace], table.c[key]).in_(records))
     rows, total = await page_resources(conn, table, conditions, limit, offset)
     return [Tenure(**row) for row in rows], total
 

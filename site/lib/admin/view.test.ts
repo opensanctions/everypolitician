@@ -5,6 +5,7 @@ import {
   ints,
   offset,
   offsetHref,
+  sort,
   text,
   texts,
   viewHref,
@@ -51,6 +52,15 @@ describe('view', () => {
       'active',
     ]);
     expect(among(undefined, statuses)).toEqual([]);
+  });
+
+  it.each<[SearchValue, string | undefined]>([
+    [undefined, undefined],
+    ['changed', undefined],
+    ['newest', undefined],
+    [['label', 'created'], 'label'],
+  ])('reads sort %o as %o, the default left out', (value, read) => {
+    expect(sort(value)).toBe(read);
   });
 
   it.each<[number, string]>([

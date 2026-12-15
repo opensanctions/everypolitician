@@ -6,6 +6,7 @@ import {
   among,
   ints,
   offset,
+  sort,
   text,
   viewHref,
   type SearchValue,
@@ -16,6 +17,7 @@ import { LEVELS } from '@/lib/cadre/format';
 import { resourceLoader } from '@/lib/cadre/load';
 import type {
   Level,
+  ListSort,
   TerritoryDetail,
   TerritoryHit,
   TerritoryRead,
@@ -27,6 +29,7 @@ export type TerritoriesView = {
   q?: string;
   level: Level[];
   parent: number[];
+  sort?: ListSort;
   offset: number;
 };
 
@@ -38,6 +41,7 @@ export function parseTerritoriesView(
     q: text(params.q),
     level: among(params.level, LEVELS),
     parent: ints(params.parent),
+    sort: sort(params.sort),
     offset: offset(params.offset),
   };
 }
@@ -48,6 +52,7 @@ export function territoriesHref(view: Partial<TerritoriesView>): string {
     q: view.q,
     level: view.level,
     parent: view.parent,
+    sort: view.sort,
     offset: view.offset || undefined,
   });
 }
@@ -60,6 +65,7 @@ export function listTerritories(
     query: {
       limit: PAGE_SIZE,
       offset: view.offset,
+      sort: view.sort,
       q: view.q,
       level: view.level,
       parent: view.parent,

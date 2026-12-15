@@ -12,6 +12,7 @@ from cadre.api.params import (
     OffsetQuery,
     OperationDep,
     SearchQuery,
+    SortQuery,
 )
 from cadre.authz import Action, Resource, requires, requires_user
 from cadre.db import ConnDep
@@ -57,6 +58,7 @@ async def list_positions(
         list[Status] | None, Query(description="In any of these statuses")
     ] = None,
     q: SearchQuery = None,
+    sort: SortQuery = None,
 ) -> Page[PositionRead]:
     rows, total = await logic.list_positions(
         conn,
@@ -68,6 +70,7 @@ async def list_positions(
         aligned=aligned,
         statuses=status,
         query=q,
+        sort=sort,
     )
     results = await logic.read_positions(conn, rows)
     return Page(results=results, total=total, limit=limit, offset=offset)
