@@ -21,8 +21,27 @@ class FactBuilder:
         self.origin = origin
         self.schema = schema
         self.revision = item.revision_url
-        self.facts: Facts = {}
         self._seen: dict[tuple[str, str, str | None], dict[str, Any]] = {}
+
+    def _is_name(self, prop: str) -> bool:
+        # FtM models individual name parts as strings.
+        field = self.schema.properties[prop]
+        return (
+            field.type == registry.name or prop.endswith("Name") or prop == "nameSuffix"
+        )
+
+    @property
+    def facts(self) -> Facts:
+        """Choose tags after collecting all claims that can supply a spelling."""
+        facts: Facts = {}
+        for (prop, value, lang), fact in self._seen.items():
+            if self._is_name(prop) and lang != PREFERRED_LANG:
+                if (prop, value, PREFERRED_LANG) in self._seen:
+                    continue
+                if lang != MULTI_LANG and (prop, value, MULTI_LANG) in self._seen:
+                    continue
+            facts.setdefault(prop, []).append(fact)
+        return facts
 
     def add(
         self,
@@ -44,7 +63,7 @@ class FactBuilder:
             if source_url and existing["source_url"] == self.revision:
                 existing.update(source_url=source_url, original_value=raw)
             return
-        fact = {
+        self._seen[key] = {
             "value": value,
             "original_value": raw,
             "lang": lang,
@@ -52,8 +71,6 @@ class FactBuilder:
             "rank": rank,
             "origin": self.origin,
         }
-        self._seen[key] = fact
-        self.facts.setdefault(prop, []).append(fact)
 
     def labels(
         self,
@@ -62,16 +79,14 @@ class FactBuilder:
         source_url: str | None = None,
     ) -> None:
         """Keep every name spelling, but only one translation per source claim."""
-        field = self.schema.get(prop)
-        assert field is not None, prop
-        # FtM models individual name parts as strings.
-        if field.type == registry.name or prop.endswith("Name") or prop == "nameSuffix":
+        if self._is_name(prop):
             for lang, value in languages(values):
                 self.add(prop, value, source_url, lang=lang)
             return
 
         # Sort the original tags so en wins over en-gb after normalization,
         # independently of the order in which the cache returned the labels.
+        field = self.schema.properties[prop]
         choices: dict[str, str] = {}
         for lang, value in languages(sorted(values)):
             if field.type.clean(value, format=field.format):

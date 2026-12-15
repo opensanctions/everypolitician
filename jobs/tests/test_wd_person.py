@@ -3,12 +3,14 @@ from typing import Any
 
 import pytest
 from cadet import CadreClient
+from followthemoney import model
 from httpx2 import Client, MockTransport, Request, Response
 from pepkit import Cache
 from pepkit.wikidata import Item, WikidataClient
 
 from jobs.wd_person import ORIGIN, person_facts, publish
 from jobs.wd_person.positions import collect
+from jobs.wikidata.facts import FactBuilder
 
 Row = dict[str, Any]
 
@@ -76,11 +78,19 @@ def test_biography() -> None:
             link("Q30", "deprecated"),
         ],
     )
-    person["labels"].update(mul=label("Alex Smith", "mul"), zz=label("Unknown", "zz"))
+    person["labels"].update(
+        mul=label("Alex Smith", "mul"),
+        de=label("Alex Smith", "de"),
+        ru=label("Алекс Смит", "ru"),
+        zz=label("Unknown", "zz"),
+    )
     person["aliases"]["en"] = [label("A. Smith"), label("A. Smith")]
-    person["aliases"]["ru"] = [label("А. Смит", "ru")]
+    person["aliases"]["ru"] = [label("А. Смит", "ru"), label("Алекс Смит", "ru")]
+    person["aliases"]["mul"] = [label("Алекс Смит", "mul")]
     first = entity("Q101", "Alex")
-    first["labels"]["ru"] = label("Алекс", "ru")
+    first["labels"].update(fr=label("Alex", "fr"), ru=label("Алекс", "ru"))
+    last = entity("Q102", "Smith")
+    last["labels"].update(de=label("Smith", "de"), fr=label("Smith", "fr"))
     hospital = entity("Q103", "Hospital", P131=[link("Q104")], P17=[link("Q159")])
     hospital["labels"].update(
         ru=label("Больница", "ru"),
@@ -102,7 +112,7 @@ def test_biography() -> None:
         cache.put_items(
             {
                 "Q101": first,
-                "Q102": entity("Q102", "Smith"),
+                "Q102": last,
                 "Q103": hospital,
                 "Q104": city,
             }
@@ -112,8 +122,8 @@ def test_biography() -> None:
         assert {
             k: [(f["value"], f["lang"]) for f in values] for k, values in facts.items()
         } == {
-            "name": [("Alex Smith", "eng"), ("Alex Smith", "mul")],
-            "alias": [("A. Smith", "eng"), ("А. Смит", "rus")],
+            "name": [("Alex Smith", "eng"), ("Алекс Смит", "rus")],
+            "alias": [("A. Smith", "eng"), ("А. Смит", "rus"), ("Алекс Смит", "mul")],
             "wikidataId": [("Q100", None), ("Q99", None)],
             "firstName": [("Alex", "eng"), ("Алекс", "rus")],
             "lastName": [("Smith", "eng")],
@@ -134,6 +144,26 @@ def test_biography() -> None:
             assert facts[prop][0]["source_url"] == profile
         assert facts["citizenship"][1]["source_url"] == revision
         assert not person_facts(wd, Item("Q104", city))
+
+        # Separate claims can supply the same name part in either order.
+        claims = [
+            ([("fr", "Jean"), ("de", "Jean"), ("mul", "Lee")], register),
+            ([("en", " Lee "), ("fr", "Lee")], profile),
+        ]
+        for order in (claims, claims[::-1]):
+            builder = FactBuilder(model["Person"], Item("Q100", person))
+            for labels, source in order:
+                builder.labels("middleName", labels, source)
+            parts = builder.facts["middleName"]
+            assert {(f["value"], f["lang"]) for f in parts} == {
+                ("Jean", "fra"),
+                ("Jean", "deu"),
+                ("Lee", "eng"),
+            }
+            winner = next(f for f in parts if f["lang"] == "eng")
+            assert (
+                winner["source_url"] == profile and winner["original_value"] == " Lee "
+            )
 
         # Two equally ranked places still represent two claims.
         person["claims"]["P19"][1]["rank"] = "preferred"
@@ -166,6 +196,8 @@ def test_refresh_by_record_and_author() -> None:
         {**old, "id": 2, "author": 6},
         {**old, "id": 3, "key": "Q99"},
         {**old, "id": 4, "origin": "other"},
+        {**old, "id": 8, "lang": "mul"},
+        {**old, "id": 9, "lang": "fra", "author": 6},
     ]
     birthplace = {**old, **facts["birthPlace"][0], "id": 5}
     places = [
@@ -190,7 +222,7 @@ def test_refresh_by_record_and_author() -> None:
         assert body["same_as"] == [{"namespace": "wikidata", "key": "Q99"}]
         writes.append(body)
         stored = {
-            "name": rows,
+            "name": [f for f in rows if f["id"] not in deleted],
             "birthPlace": [f for f in places if f["id"] not in deleted],
         }
         return Response(
@@ -199,13 +231,13 @@ def test_refresh_by_record_and_author() -> None:
 
     with CadreClient(transport=MockTransport(serve)) as client:
         assert publish(client, item, facts) == 12
-        assert deleted == [6]
+        assert deleted == [8, 6]
         publish(client, item, facts)
-        assert writes[0] == writes[1] and deleted == [6]
+        assert writes[0] == writes[1] and deleted == [8, 6]
         assert writes[0]["facts"]["name"][0]["origin"] == ORIGIN
         facts["name"][0]["value"] = "Alex Jones"
         publish(client, item, facts)
-        assert deleted == [6, 1]
+        assert deleted == [8, 6, 1]
 
 
 def term(key: str, qid: str, rank: str = "normal", **qualifiers: Row) -> Row:

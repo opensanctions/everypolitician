@@ -103,8 +103,13 @@ one stored tenure can have several sources.
 
 ## Review and replay
 
-Wikidata imports keep all supported languages for names, aliases and name
-parts. For birthplaces, descriptions, constituencies and political groups,
+Wikidata imports keep distinct spellings of names, aliases and name parts.
+Within each property, compare spellings after FollowTheMoney cleaning. For
+an exact match keep only English (`eng`) if available, otherwise only the
+multilingual default (`mul`) if available. When neither exists, keep all
+supported language tags. A Russian name can still match a `mul` alias.
+
+For birthplaces, descriptions, constituencies and political groups,
 each distinct source value gets one translation. English comes first, then
 Wikidata's multilingual default (`mul`), then rigour's preferred languages.
 Remaining ties use Wikidata language tag order. Reimporting a record retires
