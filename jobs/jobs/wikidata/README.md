@@ -19,6 +19,9 @@ The [SOE job](../wd_soe/README.md) retains its original interface and needs
 limit a run to specific eligible QIDs. Separate runs should use distinct
 output directories. Omit `--output` to write CSV to stdout.
 
+The [positions job](../wd_positions/README.md) imports every office of one
+country, untyped, for alignment.
+
 ## Person research
 
 ```sh

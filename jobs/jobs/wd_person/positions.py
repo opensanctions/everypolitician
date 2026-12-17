@@ -84,9 +84,13 @@ class UnresolvedOffice(Exception):
     """A source ambiguity that affects only the terms of this office."""
 
 
-def _territory(
+def office_territory(
     client: CadreClient, item: Item, known: dict[str, int | None]
 ) -> RecordRef:
+    """Resolve an office's jurisdiction, else its country, to one cadre territory.
+
+    `known` memoises territory ids by QID across the offices of a run.
+    """
     # A missing local jurisdiction must not turn a municipal office into a national one.
     prop = "P1001" if item.best("P1001") else "P17"
     refs: dict[int, RecordRef] = {}
@@ -111,9 +115,13 @@ def _territory(
     return next(iter(refs.values()))
 
 
-def _position(
+def office_record(
     client: CadreClient, item: Item, requested: set[str], known: dict[str, int | None]
 ) -> tuple[dict[str, Any], int | None]:
+    """Build the write for a standalone office and find the position it updates.
+
+    The territory is only set on create, so a refresh never moves a position.
+    """
     ref = client.ref("wikidata", item.qid)
     aliases = [client.ref("wikidata", q) for q in sorted(requested - {item.qid})]
     ids = set()
@@ -131,7 +139,7 @@ def _position(
     if not ids:
         if not facts.get("name") and not facts.get("alias"):
             raise UnresolvedOffice("missing position name")
-        body["territory"] = _territory(client, item, known)
+        body["territory"] = office_territory(client, item, known)
     return body, next(iter(ids), None)
 
 
@@ -214,7 +222,7 @@ def collect(
             key=lambda i: i.revision,
         )
         try:
-            data, existing_id = _position(client, item, requested, known)
+            data, existing_id = office_record(client, item, requested, known)
         except UnresolvedOffice as exc:
             result.skipped_positions.add(qid)
             research.leads.append((qid, str(exc)))
