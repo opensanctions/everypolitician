@@ -11,8 +11,8 @@ from pepkit import Cache
 from pepkit.wikidata import Item, WikidataClient
 
 from jobs.wd_positions import body_target, run
-from tests.test_position_alignment import territory
 from tests.test_wd_person import Row, claim, entity, link
+from tests.test_wd_soe import territory
 
 ORG = {"P159": [link("Q64")]}
 ITEMS = {
@@ -76,7 +76,8 @@ def test_positions_are_created_in_their_territory_with_untyped_bodies(
             writes.append((path, json.loads(request.content)))
             return Response(201, json={"id": len(writes), "facts": {}})
         if path == "territories/r/wikidata/Q183":
-            return Response(200, json=territory(1, "Germany", None))
+            detail = territory("Q183", 1).model_dump(mode="json") | {"facts": {}}
+            return Response(200, json=detail)
         return Response(404, json={"detail": path})
 
     out = StringIO()
