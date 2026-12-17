@@ -7,8 +7,7 @@ from datetime import date
 from itertools import batched
 
 from cadet import Territory
-from pepkit.sparql import SparqlClient
-from pepkit.wikidata import Item, WikidataClient, languages
+from pepkit.wikidata import Item, SparqlClient, WikidataClient, languages
 from rigour.territories import get_territories
 
 from jobs.wd_territories.spec import Membership, Spec

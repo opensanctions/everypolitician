@@ -14,9 +14,8 @@ from cadet import CadreClient, Territory
 from httpx2 import Client
 from pepkit import Cache
 from pepkit.requests import PacedTransport
-from pepkit.sparql import SparqlClient
-from pepkit.tenures import Body
-from pepkit.wikidata import WikidataClient
+from pepkit.wikidata import SparqlClient, WikidataClient
+from pepkit.wikidata.tenures import Body
 
 from jobs.wikidata.publish import Publisher
 from jobs.wikidata.report import Report, publish_bodies

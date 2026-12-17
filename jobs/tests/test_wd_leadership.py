@@ -5,9 +5,9 @@ from unittest.mock import Mock
 
 import pytest
 from cadet import Level
-from pepkit.positions import generic_positions
-from pepkit.tenures import Body, Research, compare
 from pepkit.wikidata import Claim, Item
+from pepkit.wikidata.positions import generic_positions
+from pepkit.wikidata.tenures import Body, Research, compare
 
 from jobs import wd_io, wd_party
 from jobs.wd_io_screen import candidates

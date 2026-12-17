@@ -22,21 +22,29 @@ Use `refdata_path("terms.csv")` from `pepkit.refdata` to open a file in the
 monorepo's [`data/`](../data/README.md) directory. Set `PEPKIT_REFDATA_PATH` to read
 another copy. A missing directory or file raises `MissingRefData`.
 
+## Wikidata
+
+`pepkit.wikidata` exports the core: `WikidataClient` fetches items in batches
+through the cache, `Item` and `Claim` read the entity JSON at its stated ranks and
+precision, `SparqlClient` runs cached SELECT queries against WDQS or QLever, and
+`pick_label` and `languages` keep text in the languages cadre accepts. Create the
+clients once per run and pass them to the research modules below.
+
 ## Wikidata appointment research
 
-* `pepkit.orgs` provides organisation evidence, country and subclass queries,
+* `pepkit.wikidata.orgs` provides organisation evidence, country and subclass queries,
   and bounded ownership and parent traversal. `Organisation.evidence()`
   returns the source claims with their qualifiers, dates and references.
-* `pepkit.positions` distinguishes generic titles from specific offices.
+* `pepkit.wikidata.positions` distinguishes generic titles from specific offices.
   Callers supply a `Roles` vocabulary, including appointment properties,
   allowed refinements and reviewed links to specific offices.
-* `pepkit.tenures` collects evidence from an organisation, a person or a
+* `pepkit.wikidata.tenures` collects evidence from an organisation, a person or a
   position. Pass the same Wikidata and SPARQL clients throughout a run.
   A resolver takes an item and returns a fresh `Body` for organisations
   understood by the caller, or `None` to leave a lead.
 
 ```python
-from pepkit.tenures import from_organisation, from_person, from_position
+from pepkit.wikidata.tenures import from_organisation, from_person, from_position
 
 result = from_organisation(wd, service, body)
 for term in result.appointments():

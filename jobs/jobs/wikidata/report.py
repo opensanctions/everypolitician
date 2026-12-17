@@ -8,10 +8,8 @@ from pathlib import Path
 from typing import TextIO
 
 from cadet import CadreClient
-from pepkit.orgs import label
-from pepkit.sparql import SparqlClient
-from pepkit.tenures import Body, collect
-from pepkit.wikidata import WikidataClient
+from pepkit.wikidata import SparqlClient, WikidataClient, label
+from pepkit.wikidata.tenures import Body, collect
 
 from jobs.wikidata.evidence import write_evidence
 from jobs.wikidata.facts import Facts

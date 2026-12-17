@@ -9,11 +9,12 @@ from functools import cache
 from typing import TYPE_CHECKING
 
 from pepkit.refdata import refdata_path
-from pepkit.sparql import SparqlClient
-from pepkit.wikidata import Claim, Item, WikidataClient
+from pepkit.wikidata.client import WikidataClient
+from pepkit.wikidata.model import Claim, Item
+from pepkit.wikidata.sparql import SparqlClient
 
 if TYPE_CHECKING:
-    from pepkit.tenures import Appointment, Body
+    from pepkit.wikidata.tenures import Appointment, Body
 
 
 @cache

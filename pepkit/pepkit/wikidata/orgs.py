@@ -7,8 +7,9 @@ from datetime import date, timedelta
 
 from rigour.ids.wikidata import is_qid
 
-from pepkit.sparql import SparqlClient
-from pepkit.wikidata import Claim, Item, WikidataClient, languages
+from pepkit.wikidata.client import WikidataClient
+from pepkit.wikidata.model import Claim, Item
+from pepkit.wikidata.sparql import SparqlClient
 
 RELATIONS = ("P127", "P749", "P361")
 PROPERTIES = (
@@ -22,24 +23,6 @@ PROPERTIES = (
     "P2388",
     *RELATIONS,
 )
-
-
-def label(item: Item) -> str:
-    return pick_label(item.labels)[1]
-
-
-def pick_label(values: Iterable[tuple[str, str]]) -> tuple[str, str]:
-    """Choose one display label and its cadre language code.
-
-    Use this where a label goes out alongside its language, such as a CSV row
-    built from SPARQL `rdfs:label` bindings. Returns empty strings when no
-    label is in a language cadre accepts.
-    """
-    names = dict(languages(values))
-    for lang in ("eng", "mul"):
-        if names.get(lang):
-            return lang, names[lang]
-    return min(((v, k) for k, v in names.items()), default=("", ""))[::-1]
 
 
 @dataclass(frozen=True)

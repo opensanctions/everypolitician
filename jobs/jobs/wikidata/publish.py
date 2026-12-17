@@ -6,12 +6,10 @@ from typing import Any
 
 from cadet import CadreClient, NotFound, PositionDetail, RecordRef, Territory
 from followthemoney import model
-from pepkit.orgs import label
-from pepkit.positions import Position
-from pepkit.tenures import TIES, Appointment, Body, comparisons
-from pepkit.wikidata import Item, WikidataClient
+from pepkit.wikidata import Item, MissingLink, WikidataClient, label
+from pepkit.wikidata.positions import Position
+from pepkit.wikidata.tenures import TIES, Appointment, Body, comparisons
 
-from jobs.wikidata import MissingLink
 from jobs.wikidata.facts import ORIGIN, FactBuilder, Facts, write_record
 from jobs.wikidata.person import MANAGED, person_facts
 from jobs.wikidata.terms import (

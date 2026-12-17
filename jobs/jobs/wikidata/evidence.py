@@ -6,9 +6,9 @@ from collections.abc import Mapping
 from contextlib import ExitStack
 from pathlib import Path
 
-from pepkit.orgs import Organisation, label
-from pepkit.tenures import Research, comparisons
-from pepkit.wikidata import statement_key
+from pepkit.wikidata import label, statement_key
+from pepkit.wikidata.orgs import Organisation
+from pepkit.wikidata.tenures import Research, comparisons
 
 from jobs.wikidata.publish import Publisher, namespace
 

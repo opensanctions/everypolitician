@@ -72,7 +72,7 @@ def test_reuse_items_across_jobs(database: None) -> None:
 def test_sparql_reuse(database: None, monkeypatch: pytest.MonkeyPatch) -> None:
     from httpx2 import Client, MockTransport, Request, Response
 
-    from pepkit.sparql import SparqlClient
+    from pepkit.wikidata import SparqlClient
 
     seen: list[str] = []
     monkeypatch.setattr("pepkit.requests.time.sleep", lambda delay: None)
@@ -141,7 +141,7 @@ def test_split_over_budget_query(monkeypatch: pytest.MonkeyPatch) -> None:
 
     from httpx2 import Client, MockTransport, Request, Response
 
-    from pepkit.sparql import SparqlClient
+    from pepkit.wikidata import SparqlClient
 
     monkeypatch.setattr("pepkit.requests.time.sleep", lambda delay: None)
 
@@ -169,7 +169,7 @@ def test_long_cooldown_does_not_extend_on_retry(
     from httpx2 import Client, MockTransport, Request, Response
 
     from pepkit.cache import RateLimited
-    from pepkit.sparql import QLEVER, SparqlClient
+    from pepkit.wikidata import QLEVER, SparqlClient
 
     now = 1000.0
     monkeypatch.setattr("pepkit.cache.time.time", lambda: now)

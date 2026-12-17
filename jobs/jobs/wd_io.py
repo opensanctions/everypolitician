@@ -2,8 +2,8 @@
 
 from dataclasses import dataclass, field
 
-from pepkit.positions import Role, Roles
-from pepkit.tenures import Body
+from pepkit.wikidata.positions import Role, Roles
+from pepkit.wikidata.tenures import Body
 
 from jobs.wd_io_screen import candidates
 from jobs.wikidata.publish import Publisher

@@ -10,8 +10,7 @@ import yaml
 from cadet import CadreClient, Level, Territory
 from httpx2 import Client, MockTransport, Request, Response
 from pepkit import Cache
-from pepkit.sparql import SparqlClient
-from pepkit.wikidata import Item, WikidataClient
+from pepkit.wikidata import Item, SparqlClient, WikidataClient
 
 from jobs.wd_territories import lau
 from jobs.wd_territories.__main__ import main

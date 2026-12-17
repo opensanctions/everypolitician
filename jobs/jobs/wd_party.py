@@ -3,10 +3,10 @@
 from datetime import UTC, date, datetime
 
 from cadet import Territory
-from pepkit.orgs import by_country, label
-from pepkit.positions import Role, Roles
-from pepkit.tenures import Body
-from pepkit.wikidata import Item
+from pepkit.wikidata import Item, label
+from pepkit.wikidata.orgs import by_country
+from pepkit.wikidata.positions import Role, Roles
+from pepkit.wikidata.tenures import Body
 
 from jobs.wikidata import EU27
 from jobs.wikidata.publish import Publisher

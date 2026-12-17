@@ -9,10 +9,9 @@ import pytest
 from cadet import CadreClient, Territory
 from httpx2 import Client, MockTransport, Request, Response
 from pepkit import Cache
-from pepkit.positions import generic_positions
-from pepkit.sparql import QLEVER, SparqlClient
-from pepkit.tenures import Body, collect
-from pepkit.wikidata import Claim, Item, WikidataClient
+from pepkit.wikidata import QLEVER, Claim, Item, SparqlClient, WikidataClient
+from pepkit.wikidata.positions import generic_positions
+from pepkit.wikidata.tenures import Body, collect
 
 from jobs.wd_soe.__main__ import run
 from jobs.wd_soe.discover import MUNICIPAL, SOE, Country, ownership, typed

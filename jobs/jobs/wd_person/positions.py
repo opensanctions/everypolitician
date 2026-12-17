@@ -6,9 +6,8 @@ from pathlib import Path
 from typing import Any
 
 from cadet import CadreClient, NotFound, RecordRef, Tenure
-from pepkit.sparql import SparqlClient
-from pepkit.tenures import Body, Research, from_person, person_offices
-from pepkit.wikidata import Claim, Item, WikidataClient
+from pepkit.wikidata import Claim, Item, SparqlClient, WikidataClient
+from pepkit.wikidata.tenures import Body, Research, from_person, person_offices
 
 from jobs import wd_io, wd_party
 from jobs.wd_soe import roles as soe

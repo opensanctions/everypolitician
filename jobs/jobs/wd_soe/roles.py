@@ -1,6 +1,6 @@
 """Map Wikidata appointments at state-owned enterprises."""
 
-from pepkit.positions import Role, Roles
+from pepkit.wikidata.positions import Role, Roles
 
 ALIGNMENTS = {
     "ceo": "soe.head",

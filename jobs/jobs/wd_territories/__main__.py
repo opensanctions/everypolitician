@@ -13,8 +13,7 @@ from cadet import CadreClient
 from httpx2 import Client
 from pepkit import Cache
 from pepkit.requests import PacedTransport
-from pepkit.sparql import SparqlClient
-from pepkit.wikidata import WikidataClient
+from pepkit.wikidata import SparqlClient, WikidataClient
 
 from jobs.wd_territories import lau
 from jobs.wd_territories.inventory import Unit, discover, outside_inventory, resolve

@@ -29,7 +29,3 @@ EU27 = [
     "es",
     "se",
 ]
-
-
-class MissingLink(RuntimeError):
-    """A confirmed missing linked item makes a record unsafe to refresh."""

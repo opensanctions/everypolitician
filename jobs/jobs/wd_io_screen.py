@@ -9,11 +9,9 @@ from pathlib import Path
 from followthemoney.util import make_entity_id
 from httpx2 import Client
 from pepkit import Cache
-from pepkit.orgs import label
-from pepkit.positions import SCOPE, links, office_links
-from pepkit.sparql import SparqlClient
-from pepkit.tenures import related_people
-from pepkit.wikidata import WikidataClient
+from pepkit.wikidata import SparqlClient, WikidataClient, label
+from pepkit.wikidata.positions import SCOPE, links, office_links
+from pepkit.wikidata.tenures import related_people
 
 
 # gov.igo entries from zavod.shed.wikidata.igo.INTL_ORGS, December 2026.

@@ -5,8 +5,10 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from itertools import combinations
 
-from pepkit.orgs import label
-from pepkit.positions import (
+from pepkit.wikidata.client import WikidataClient
+from pepkit.wikidata.lang import label
+from pepkit.wikidata.model import Claim, Item, statement_key
+from pepkit.wikidata.positions import (
     SCOPE,
     Position,
     Role,
@@ -15,8 +17,7 @@ from pepkit.positions import (
     generic_positions,
     links,
 )
-from pepkit.sparql import SparqlClient, Value
-from pepkit.wikidata import Claim, Item, WikidataClient, statement_key
+from pepkit.wikidata.sparql import SparqlClient, Value
 
 TIES = ("P108", "P463", "P1416", "P102")
 SEATS = ("P169", "P488", "P1037", "P3320", "P5052", "P3975")

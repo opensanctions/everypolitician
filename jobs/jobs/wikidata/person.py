@@ -3,10 +3,9 @@
 import logging
 
 from followthemoney import model
-from pepkit.wikidata import Item, WikidataClient
+from pepkit.wikidata import Item, MissingLink, WikidataClient
 from rigour.territories import get_territory_by_qid
 
-from jobs.wikidata import MissingLink
 from jobs.wikidata.facts import FactBuilder, Facts
 from jobs.wikidata.place import birthplace
 

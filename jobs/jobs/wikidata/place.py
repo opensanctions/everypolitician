@@ -4,10 +4,8 @@ from calendar import monthrange
 from dataclasses import dataclass
 
 from normality import latinize_text
-from pepkit.wikidata import Claim, Item, WikidataClient
+from pepkit.wikidata import Claim, Item, MissingLink, WikidataClient
 from rigour.territories import get_territory_by_qid
-
-from jobs.wikidata import MissingLink
 
 
 def dated(claim: Claim) -> bool:

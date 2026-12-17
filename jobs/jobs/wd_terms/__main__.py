@@ -14,9 +14,8 @@ from pathlib import Path
 
 from httpx2 import Client
 from pepkit import Cache
-from pepkit.orgs import pick_label
 from pepkit.refdata import refdata_root
-from pepkit.sparql import SparqlClient, Value
+from pepkit.wikidata import SparqlClient, Value, pick_label
 
 CUTOFF = "1945"
 PRECISION = {9: 4, 10: 7, 11: 10}

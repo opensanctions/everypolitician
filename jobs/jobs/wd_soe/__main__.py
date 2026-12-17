@@ -9,10 +9,8 @@ from pathlib import Path
 from cadet import CadreClient
 from httpx2 import HTTPError
 from pepkit.cache import RateLimited
-from pepkit.orgs import label
-from pepkit.sparql import QLEVER, SparqlClient
-from pepkit.tenures import Body
-from pepkit.wikidata import WikidataClient
+from pepkit.wikidata import QLEVER, SparqlClient, WikidataClient, label
+from pepkit.wikidata.tenures import Body
 
 from jobs.wd_soe.discover import (
     MUNICIPAL,
