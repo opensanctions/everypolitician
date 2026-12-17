@@ -92,7 +92,8 @@ rules:
     position_types:
       - type: armed_forces.head
       - type: armed_forces.senior_officer
-        note: read as including equivalent naval and air ranks (admirals, air marshals)
+      - type: armed_forces.general_officer
+        note: read as general officers, Brigadier-General and above, with naval and air equivalents
 
   - code: CA-PCMLTFA-FOREIGN-SOE
     label: Presidents of foreign state-owned companies and banks
@@ -235,7 +236,8 @@ rules:
     position_types:
       - type: armed_forces.head
       - type: armed_forces.senior_officer
-        note: read as including flag officers (admirals) of the Royal Canadian Navy
+      - type: armed_forces.general_officer
+        note: read as general officers, Brigadier-General and above, with naval and air equivalents
 
   - code: CA-PCMLTFA-SOE
     label: Presidents of federal and provincial Crown corporations
@@ -363,8 +365,6 @@ rules:
     scope: io
     position_types:
       - type: sports.head
-      - type: sports.chair
-        note: the president, where the president rather than a CEO leads the body
 
 issues:
   - "Paragraph (j) 'holder of any prescribed office or position' (foreign and domestic) is an empty hook: the Regulations prescribe no offices, so no rule is recorded for it."

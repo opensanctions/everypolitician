@@ -101,7 +101,7 @@ rules:
     position_types:
       - type: court.judge_appeal
         note: Federal Court judges sit both at first instance and in the Full Court on appeal
-      - type: court.judge
+      - type: court.judge_lower
         note: Federal Court of Australia only, not the Federal Circuit and Family Court
       - type: court.president
         note: the Chief Justice of the Federal Court
@@ -119,7 +119,7 @@ rules:
     position_types:
       - type: court.judge_appeal
         note: judges of the Court of Appeal, which is part of the Supreme Court in most States
-      - type: court.judge
+      - type: court.judge_lower
         note: trial division judges of the Supreme Court only, not District or County Court judges
       - type: court.president
         note: the Chief Justice of each Supreme Court
@@ -272,7 +272,6 @@ rules:
     scope: domestic
     position_types:
       - type: armed_forces.senior_officer
-        note: Vice Admiral (OF-8) and above, above the type's OF-7 floor
       - type: armed_forces.head
         note: Chief of Navy
 
@@ -288,7 +287,6 @@ rules:
     scope: domestic
     position_types:
       - type: armed_forces.senior_officer
-        note: Lieutenant General (OF-8) and above, above the type's OF-7 floor
       - type: armed_forces.head
         note: Chief of Army
 
@@ -304,7 +302,6 @@ rules:
     scope: domestic
     position_types:
       - type: armed_forces.senior_officer
-        note: Air Marshal (OF-8) and above, above the type's OF-7 floor
       - type: armed_forces.head
         note: Chief of Air Force
 
@@ -478,7 +475,7 @@ rules:
         note: presidents of the courts covered
       - type: court.judge_appeal
         note: appeal courts of general jurisdiction
-      - type: court.judge
+      - type: court.judge_lower
         note: judgment; superior courts of general jurisdiction (e.g. common-law high courts) only, not every first-instance court
 
   - code: AU-AMLCTF-FOREIGN-DIPLOMATS
@@ -507,7 +504,7 @@ rules:
     position_types:
       - type: armed_forces.head
       - type: armed_forces.senior_officer
-        note: judgment on "high ranking"; no threshold in the text, unlike the domestic 3-star line
+        note: judgment on "high ranking"; three-star, as the domestic line
 
   - code: AU-AMLCTF-FOREIGN-GOVERNMENT-BODIES
     label: Heads and board members of foreign government bodies
@@ -600,7 +597,7 @@ issues:
   - "missing type: special envoy or special representative of a state (bodyless or diplomatic_mission), for 1-5(p)(v) Special Representative; partly covered by diplomatic_mission.head."
   - "Local level: Australian local government areas are linked as [subregional, municipal]; which rigour level they sit at needs checking. Only council heads are domestic PEPs, no councillors or council CEOs, and there is no population threshold."
   - "Territory Administrators include external territories (Norfolk Island, Christmas and Cocos Islands) that are not self-governing; 'regional' is approximate there."
-  - "Foreign 'other court of general jurisdiction' read literally covers lower general courts in many systems; court.judge is linked with a superior-courts-only note."
+  - "Foreign 'other court of general jurisdiction' read literally covers lower general courts in many systems; court.judge_lower is linked with a superior-courts-only note."
   - "IO PEP: 'public international organisation' is undefined in the Act. Chapeau and named items are one sentence and share conditions, so one rule."
   - "Risk tiering is not represented: under Rules 5-5, 6-23 and 6-24 foreign PEPs always trigger senior-manager approval and source of wealth and funds checks; domestic and IO PEPs only when the customer's ML/TF risk is high. A foreign PEP is treated as domestic where the service is provided through a permanent establishment in the same foreign country (5-5(2), 6-23(3))."
   - "Family members (spouse or de facto partner, children and their partners, parents; no siblings) and close associates are part of each PEP definition in the Act, not separate rules."

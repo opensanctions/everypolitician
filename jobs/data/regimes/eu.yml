@@ -154,6 +154,7 @@ rules:
         note: Ambassadors and chargés d'affaires, including permanent representatives to international organisations.
       - type: armed_forces.head
       - type: armed_forces.senior_officer
+        note: judgment on "high-ranking"; three-star, as FG25/3 reads the same words in the MLR
 
   - code: EU-AMLR-SOE-STATE
     label: Board and management of state-controlled enterprises

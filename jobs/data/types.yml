@@ -8,11 +8,16 @@
 #   <body_type>.<name>, bodyless types have no prefix.
 # - Role: head (executive lead), chair (presides over the board), deputy, member,
 #   board_member, senior, middle, junior.
-# - A committee or commission is a body of its parent's type.
+# - A committee or commission is a body of its parent's type. The administration of a
+#   legislature or court is an agency body with that legislature or court as parent.
+# - A grade or rank is typed only when it names its body, as military ranks name their
+#   service; a bare grade, rank or job title is not_a_position.
+# - An office held with cabinet rank is two positions: the office and the minister's
+#   seat.
 # - Types are added as instances need them, not as a full role ladder.
 # - Topics: body types carry the branch topic; position types add only what the body
 #   can't. Level topics come from the territory.
-# - Rules never link generic_role_or_rank.
+# - Rules never link unclassified or not_a_position.
 # - Types are never added for laws that are not PEP laws (e.g. FCPA).
 
 positions:
@@ -45,20 +50,27 @@ positions:
     description: The spouse of a head of state or ruler, where a source lists it as a position.
     topics: []
     examples: [First Lady of Angola, Consort of Kashmir]
-  - code: title
+  - code: honour
     body_type_code: null
     role: member
-    label: Title, honour or ceremonial office
+    label: Honour, title or ceremonial office
     description: An honour, title of nobility, court rank or ceremonial office without a function.
     topics: []
     examples: [Hero of the Soviet Union, Count of Dreux, Senior Fourth Rank (JP), Sheriff of Norwich, UNHCR Goodwill Ambassador]
-  - code: generic_role_or_rank
+  - code: unclassified
     body_type_code: null
     role: member
-    label: Generic role or rank (to classify)
-    description: A role or rank whose body or function is not known; a holding place that invites classification.
+    label: Unclassified (to review)
+    description: A public role whose body or function cannot yet be told; a holding place that invites review.
     topics: []
-    examples: [advisor (DK), chief inspector (DK), Oberjustizassessor, Female Youth Representative, collective farm team leader]
+    examples: [advisor (DK), chief inspector (DK), Female Youth Representative, collective farm team leader]
+  - code: not_a_position
+    body_type_code: null
+    role: member
+    label: Not a position
+    description: Reviewed and not a function in a body, such as an occupation, a bare grade or rank, or an item misclassified as a position; kept so it is not proposed again.
+    topics: []
+    examples: [surgical instrument maker, Akademischer Oberrat, Referendar, Oberjustizassessor, Hydraulischer Widder der alten Beerbacher Wasserversorgung]
   - code: notary
     body_type_code: null
     role: member
@@ -123,7 +135,7 @@ positions:
     body_type_code: legislature
     role: senior
     label: Office holder in a legislature
-    description: Holds an office within a legislature below its presiding officer, such as a committee chair, whip or shadow portfolio.
+    description: A member who holds an office within a legislature below its presiding officer, such as a committee chair, whip or shadow portfolio; the legislature's staff are agency positions.
     topics: []
     examples: [Chairperson of the Foreign Relations Committee of the Parliament of Georgia, Deputy Chairperson of the Tbilisi City Assembly, Leader of the Parliamentary Majority of Georgia, Shadow Portfolio Holder for Planning]
 
@@ -149,7 +161,7 @@ positions:
     description: A judge of an appellate court that is not the court of last instance.
     topics: [role.judge]
     examples: [Lord Justice of Appeal, Justice of the Court of Appeal of Newfoundland and Labrador, Advisor to the Imperial Court of Paris]
-  - code: court.judge
+  - code: court.judge_lower
     body_type_code: court
     role: member
     label: Judge of a lower court
@@ -297,24 +309,24 @@ positions:
   - code: armed_forces.senior_officer
     body_type_code: armed_forces
     role: senior
-    label: High-ranking officer
-    description: A flag or general officer, roughly NATO OF-7 and above.
+    label: Three-star officer or above
+    description: A general or flag officer of three-star rank (NATO OF-8) or above, or holds a command normally held at that rank.
     topics: []
-    examples: [Lieutenant General, Military Secretary (GB), Commander of the Paris Fire Brigade]
-  - code: armed_forces.middle_officer
+    examples: [Lieutenant General, Vice Admiral, Air Marshal]
+  - code: armed_forces.general_officer
+    body_type_code: armed_forces
+    role: senior
+    label: One- or two-star officer
+    description: A general or flag officer of one- or two-star rank (NATO OF-6 to OF-7), or holds a command normally held at that rank.
+    topics: []
+    examples: [Brigadier General, Major General, Commodore, Rear Admiral, Military Secretary (GB), Commander of the Paris Fire Brigade]
+  - code: armed_forces.officer
     body_type_code: armed_forces
     role: middle
-    label: Mid-ranking officer
-    description: An officer below the high-ranking threshold.
+    label: Officer or enlisted rank
+    description: An officer below general or flag rank, a warrant officer or an enlisted rank.
     topics: []
-    examples: [Brigadier General, Commodore, Colonel, Deputy Assistant Quartermaster-General]
-  - code: armed_forces.junior_rank
-    body_type_code: armed_forces
-    role: junior
-    label: Junior officer or enlisted rank
-    description: Junior officers, warrant officers and enlisted ranks.
-    topics: []
-    examples: [Command Chief Warrant Officer of the Army National Guard, Captain, Sergeant]
+    examples: [Colonel, Captain, Sergeant, Marineoberstabsarzt, Deputy Assistant Quartermaster-General, Command Chief Warrant Officer of the Army National Guard]
 
   # security_service
   - code: security_service.head
@@ -478,16 +490,9 @@ positions:
     body_type_code: sports
     role: head
     label: Head of a sports organisation
-    description: The executive lead of a sports governing body.
+    description: Leads or presides over a sports governing body or league, as its president, chair or executive lead.
     topics: []
-    examples: [Secretary General of FIFA, Head of Georgian Football]
-  - code: sports.chair
-    body_type_code: sports
-    role: chair
-    label: President of a sports organisation
-    description: Presides over a sports governing body or league.
-    topics: []
-    examples: [President of FIFA, President of the IOC, J. League chairman, President of the American League]
+    examples: [President of FIFA, Secretary General of FIFA, President of the IOC, Head of Georgian Football, J. League chairman, President of the American League]
   - code: sports.board_member
     body_type_code: sports
     role: board_member
@@ -634,9 +639,9 @@ positions:
     body_type_code: ngo
     role: head
     label: Head of a non-governmental organisation
-    description: Leads a foundation, association or other non-governmental organisation.
+    description: Leads or presides over a foundation, association or other non-governmental organisation, as its president, chair or executive lead.
     topics: []
-    examples: [President of the Open Society Foundations, President General of Le Souvenir Français, President of the Deutsche Mathematiker-Vereinigung]
+    examples: [President of the Open Society Foundations, President General of Le Souvenir Français, President of the Deutsche Mathematiker-Vereinigung, President of Amical Wikimedia, Domowina-Vorsitzender, chair of a foundation board]
   - code: ngo.board_member
     body_type_code: ngo
     role: board_member
@@ -644,13 +649,6 @@ positions:
     description: A member of the board of a foundation, association or other non-governmental organisation.
     topics: []
     examples: [trustee of a foundation]
-  - code: ngo.chair
-    body_type_code: ngo
-    role: chair
-    label: President or chair of a non-governmental organisation
-    description: Presides over the board of a foundation, association or other non-governmental organisation.
-    topics: []
-    examples: [President of Amical Wikimedia, chair of a foundation board]
 
 bodies:
   - code: government
@@ -685,9 +683,9 @@ bodies:
     examples: [Bundesbank, European Central Bank, BCEAO]
   - code: regulator
     label: Regulator
-    description: A financial or sector regulator.
+    description: An independent supervisory authority with enforcement powers over a sector or an area of law, financial regulators and data protection authorities included.
     topics: [gov.admin]
-    examples: [SEC, BaFin, NBTC, Texas Railroad Commission]
+    examples: [SEC, BaFin, NBTC, Texas Railroad Commission, CNIL]
   - code: agency
     label: Public agency
     description: Departments and indirect administration; the residual type for state bodies.

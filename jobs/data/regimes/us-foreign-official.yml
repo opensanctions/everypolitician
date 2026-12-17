@@ -43,7 +43,7 @@ rules:
       - type: court.president
       - type: court.judge_apex
       - type: court.judge_appeal
-      - type: court.judge
+      - type: court.judge_lower
         note: No seniority test; every judge is an officer of the government.
       - type: prosecution.head
       - type: prosecution.deputy
@@ -65,9 +65,8 @@ rules:
         note: No seniority test; a clerk counts.
       - type: armed_forces.head
       - type: armed_forces.senior_officer
-      - type: armed_forces.middle_officer
-        note: No seniority test.
-      - type: armed_forces.junior_rank
+      - type: armed_forces.general_officer
+      - type: armed_forces.officer
         note: No seniority test; enlisted ranks are government employees.
       - type: security_service.head
       - type: security_service.deputy

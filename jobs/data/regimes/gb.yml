@@ -184,7 +184,7 @@ rules:
       - type: diplomatic_mission.head
         note: ambassadors, high commissioners and chargés d'affaires, permanent or ad interim
       - type: armed_forces.senior_officer
-        note: judgment on "high-ranking"; FG25/3 sets Vice Admiral, Lieutenant General or Air Marshal and above for the UK
+        note: "FG25/3: Vice Admiral, Lieutenant General or Air Marshal and above"
       - type: armed_forces.head
 
   - code: GB-MLR-SOE
