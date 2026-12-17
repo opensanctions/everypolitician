@@ -1,10 +1,15 @@
-"""List legislative terms on Wikidata as CSV, without publishing to cadre."""
+"""Collect legislative terms from Wikidata into the CSV cadre's calendars load from.
+
+Each row is one term on the body that should carry it, ready for
+`jobs.wd_terms.load`. Terms Wikidata files on a whole parliament go to its
+houses instead, so that they meet the chambers cadre holds members of.
+"""
 
 import argparse
 import csv
 import os
 from collections import defaultdict
-from datetime import timedelta
+from datetime import date, timedelta
 from pathlib import Path
 
 from httpx2 import Client
@@ -12,56 +17,41 @@ from pepkit import Cache
 from pepkit.orgs import pick_label
 from pepkit.sparql import SparqlClient, Value
 
+CUTOFF = "1945"
 PRECISION = {9: 4, 10: 7, 11: 10}
+
+# Upper houses elected together with the lower house, which can take a
+# parliament's terms. Other upper houses renew in part or on their own cycle,
+# and a parliament's term would cut their members' tenures short.
+TOGETHER = {
+    "Q633872",  # Senate of the Republic (Italy)
+    "Q2993611",  # Senate of Nigeria
+    "Q855343",  # Senate of Spain
+    "Q1466018",  # Senate of Romania
+    "Q3955193",  # Senate of Puerto Rico
+}
 
 TERMS = """SELECT DISTINCT ?term WHERE {
   ?term wdt:P31/wdt:P279* wd:Q15238777 ; wdt:P13188 [] .
 }"""
 
-DETAILS = """SELECT ?term ?body ?country ?start ?startPrecision ?end ?endPrecision
-  ?previous ?next WHERE {{
+DETAILS = """SELECT ?term ?body ?start ?startPrecision ?end ?endPrecision WHERE {{
   VALUES ?term {{ {values} }}
   ?term wdt:P13188 ?body .
-  OPTIONAL {{ ?body wdt:P17/wdt:P297 ?country }}
   OPTIONAL {{ ?term p:P580 ?s . ?s a wikibase:BestRank ;
     psv:P580 [ wikibase:timeValue ?start ; wikibase:timePrecision ?startPrecision ] }}
   OPTIONAL {{ ?term p:P582 ?e . ?e a wikibase:BestRank ;
     psv:P582 [ wikibase:timeValue ?end ; wikibase:timePrecision ?endPrecision ] }}
-  OPTIONAL {{ ?term wdt:P155 ?previous }}
-  OPTIONAL {{ ?term wdt:P156 ?next }}
 }}"""
 
-# Chambers are often P527 parts of the national legislature; P194 also
-# points at member positions on some countries, which are not bodies.
-NATIONAL = """SELECT DISTINCT ?body ?country WHERE {
-  ?state wdt:P31 wd:Q3624078 ; wdt:P297 ?country .
-  FILTER NOT EXISTS { ?state wdt:P576 [] }
-  { ?state wdt:P194 ?body } UNION { ?state wdt:P194/wdt:P527 ?body }
-  FILTER NOT EXISTS { ?body wdt:P31/wdt:P279* wd:Q4164871 }
-}"""
+HOUSES = """SELECT DISTINCT ?body ?house ?upper WHERE {{
+  VALUES ?body {{ {values} }}
+  ?body wdt:P527 ?house .
+  ?house wdt:P31/wdt:P279* wd:Q10553309 .
+  BIND(EXISTS {{ ?house wdt:P31/wdt:P279* wd:Q637846 }} AS ?upper)
+}}"""
 
-TERM_COLUMNS = [
-    "body_qid",
-    "body_label",
-    "body_label_lang",
-    "country",
-    "term_qid",
-    "label",
-    "start_date",
-    "end_date",
-    "previous",
-    "next",
-    "source_url",
-]
-COVERAGE_COLUMNS = [
-    "country",
-    "body_qid",
-    "body_label",
-    "body_label_lang",
-    "terms",
-    "dated_start",
-    "dated_end",
-]
+COLUMNS = ["body_qid", "body_label", "label", "start_date", "end_date", "source_url"]
 
 
 def term_date(value: str, precision: int) -> str:
@@ -81,13 +71,18 @@ def when(row: dict[str, Value], key: str) -> str:
     return term_date(row[key].value, int(row[f"{key}Precision"].value))
 
 
-def qids(row: dict[str, Value], key: str) -> set[str]:
-    return {q} if key in row and (q := row[key].item_id) else set()
+def targets(body: str, houses: dict[str, dict[str, bool]]) -> list[str]:
+    """Name the bodies that carry a term Wikidata files on `body`.
+
+    A parliament with houses passes its terms to them, leaving out upper
+    houses not in `TOGETHER`; any other body keeps its own.
+    """
+    if body not in houses:
+        return [body]
+    return sorted(h for h, upper in houses[body].items() if not upper or h in TOGETHER)
 
 
-def labels(
-    service: SparqlClient, keys: set[str], max_age: timedelta
-) -> dict[str, tuple[str, str]]:
+def labels(service: SparqlClient, keys: set[str], max_age: timedelta) -> dict[str, str]:
     found: dict[str, list[tuple[str, str]]] = defaultdict(list)
     for row in service.batches(
         sorted(keys),
@@ -98,7 +93,7 @@ def labels(
         max_age,
     ):
         found[row["item"].qid].append((row["label"].lang or "", row["label"].value))
-    return {q: pick_label(found[q]) for q in keys}
+    return {q: pick_label(found[q])[1] for q in keys}
 
 
 def collect(service: SparqlClient, max_age: timedelta) -> list[dict[str, str]]:
@@ -111,69 +106,60 @@ def collect(service: SparqlClient, max_age: timedelta) -> list[dict[str, str]]:
         keys, lambda values: DETAILS.format(values=values), max_age
     ):
         term = seen[row["term"].qid, row["body"].qid]
-        term["previous"] |= qids(row, "previous")
-        term["next"] |= qids(row, "next")
-        if "country" in row:
-            term["country"].add(row["country"].value.lower())
         for key in ("start", "end"):
             if value := when(row, key):
                 term[key].add(value)
-    # Several best-rank values: keep the widest span and the lowest code so
-    # reruns produce the same rows.
+    # Several best-rank values: keep the widest span.
     return [
         {
             "body_qid": body,
-            "country": min(t["country"], default=""),
             "term_qid": qid,
             "start_date": min(t["start"], default=""),
             "end_date": max(t["end"], default=""),
-            "previous": min(t["previous"], default=""),
-            "next": min(t["next"], default=""),
-            "source_url": f"https://www.wikidata.org/wiki/{qid}",
         }
         for (qid, body), t in seen.items()
     ]
 
 
 def screen(service: SparqlClient, output: Path, max_age: timedelta) -> None:
-    terms = collect(service, max_age)
-    national: dict[str, set[str]] = defaultdict(set)
-    for row in service.select(NATIONAL, max_age):
-        national[row["body"].qid].add(row["country"].value.lower())
-    bodies = {t["body_qid"] for t in terms} | set(national)
-    names = labels(service, bodies | {t["term_qid"] for t in terms}, max_age)
-    by_body: dict[str, list[dict[str, str]]] = defaultdict(list)
-    for t in terms:
-        by_body[t["body_qid"]].append(t)
-        t["body_label_lang"], t["body_label"] = names[t["body_qid"]]
-        t["label"] = names[t["term_qid"]][1]
-    terms.sort(
-        key=lambda t: (t["country"], t["body_qid"], t["start_date"], t["term_qid"])
+    today = date.today().isoformat()
+    terms = [
+        t
+        for t in collect(service, max_age)
+        if t["end_date"] and CUTOFF <= t["start_date"] <= today[: len(t["start_date"])]
+    ]
+    houses: dict[str, dict[str, bool]] = defaultdict(dict)
+    for row in service.batches(
+        sorted({t["body_qid"] for t in terms}),
+        lambda values: HOUSES.format(values=values),
+        max_age,
+    ):
+        houses[row["body"].qid][row["house"].qid] = row["upper"].value == "true"
+    # One start per month on a body, as cadre requires; a direct link wins
+    # over one inherited from the parliament.
+    rows: dict[tuple[str, str], dict[str, str]] = {}
+    for t in sorted(terms, key=lambda t: (t["body_qid"] in houses, t["term_qid"])):
+        for body in targets(t["body_qid"], houses):
+            rows.setdefault((body, t["start_date"][:7]), {**t, "body_qid": body})
+    names = labels(
+        service,
+        {r["body_qid"] for r in rows.values()} | {r["term_qid"] for r in rows.values()},
+        max_age,
     )
     with (output / "terms.csv").open("w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, TERM_COLUMNS)
+        writer = csv.DictWriter(f, COLUMNS)
         writer.writeheader()
-        writer.writerows(terms)
-    rows = []
-    for body, countries in national.items():
-        found = by_body[body]
-        lang, name = names[body]
-        rows.append(
-            {
-                "country": min(countries),
-                "body_qid": body,
-                "body_label": name,
-                "body_label_lang": lang,
-                "terms": len(found),
-                "dated_start": sum(1 for t in found if t["start_date"]),
-                "dated_end": sum(1 for t in found if t["end_date"]),
-            }
-        )
-    rows.sort(key=lambda r: (r["country"], r["body_qid"]))
-    with (output / "coverage.csv").open("w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, COVERAGE_COLUMNS)
-        writer.writeheader()
-        writer.writerows(rows)
+        for r in sorted(rows.values(), key=lambda r: (r["body_qid"], r["start_date"])):
+            writer.writerow(
+                {
+                    "body_qid": r["body_qid"],
+                    "body_label": names[r["body_qid"]],
+                    "label": names[r["term_qid"]],
+                    "start_date": r["start_date"],
+                    "end_date": r["end_date"],
+                    "source_url": f"https://www.wikidata.org/wiki/{r['term_qid']}",
+                }
+            )
 
 
 if __name__ == "__main__":

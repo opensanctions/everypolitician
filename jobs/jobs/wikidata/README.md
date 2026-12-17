@@ -130,17 +130,18 @@ and shared cooldowns. Use `--refresh` for fresh source evidence.
 
 ## Legislative terms
 
-List every legislative term on Wikidata (items linked to their body with
-P13188) without writing to cadre.
+Collect terms from Wikidata into `jobs/wd_terms/data/terms.csv`, then add
+them to cadre's body calendars.
 
 ```sh
 python -m jobs.wd_terms
+python -m jobs.wd_terms.load            # preview against cadre
+python -m jobs.wd_terms.load --write
 ```
 
-The CSVs land in `jobs/wd_terms/data/` and are committed, so a rerun shows
-what changed on Wikidata.
-
-`terms.csv` has one row per term with the body, its country and the start
-and end dates at the precision Wikidata states. Current terms usually lack
-an end. `coverage.csv` lists the national legislatures and their chambers
-with term counts, including those with none.
+The committed CSV holds one row per term and body, from 1945 to today,
+with both dates and one start per month. A term Wikidata files on a whole
+parliament goes to its houses, except upper houses that renew on their
+own cycle; `TOGETHER` lists those elected with the lower house. The loader
+finds bodies by their `wikidata` record. Its report marks rows cadre holds
+no body for, and rows refused (409) because the body's start month is taken.

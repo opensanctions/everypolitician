@@ -1,0 +1,71 @@
+"""Add the committed Wikidata terms to cadre's body calendars.
+
+Previews by default; `--write` adds the terms. A body is found by its
+`wikidata` record; rows for bodies cadre doesn't hold are reported.
+"""
+
+import argparse
+import csv
+import logging
+import os
+import sys
+from collections import Counter
+from pathlib import Path
+
+from cadet import CadreClient, Conflict, InvalidWrite
+
+log = logging.getLogger("jobs.wd_terms.load")
+
+TERMS = Path(__file__).with_name("data") / "terms.csv"
+
+
+def load(client: CadreClient, write: bool) -> None:
+    cadre = {
+        r.key: body.id
+        for body in client.all_bodies()
+        for r in body.records
+        if r.namespace == "wikidata"
+    }
+    with TERMS.open(encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        rows = list(reader)
+        columns = [*(reader.fieldnames or []), "cadre_body", "status"]
+    for row in rows:
+        body = cadre.get(row["body_qid"])
+        row["cadre_body"] = str(body or "")
+        row["status"] = "add" if body else "no-body"
+        if not body or not write:
+            continue
+        try:
+            client.post(
+                f"bodies/{body}/terms",
+                {
+                    "start_date": row["start_date"],
+                    "end_date": row["end_date"],
+                    "label": row["label"] or None,
+                    "source_url": row["source_url"],
+                },
+            )
+            row["status"] = "added"
+        except Conflict:
+            row["status"] = "conflict"
+        except InvalidWrite as exc:
+            log.warning("%s on %s: %s", row["source_url"], body, exc)
+            row["status"] = "invalid"
+    writer = csv.DictWriter(sys.stdout, columns)
+    writer.writeheader()
+    writer.writerows(rows)
+    for status, count in sorted(Counter(r["status"] for r in rows).items()):
+        log.info("%s: %d", status, count)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write", action="store_true", help="Add the terms to cadre")
+    args = parser.parse_args()
+    if not os.environ.get("CADRE_API_TOKEN"):
+        parser.error("CADRE_API_TOKEN is required")
+    logging.basicConfig(level=logging.INFO)
+    logging.getLogger("httpx2").setLevel(logging.WARNING)
+    with CadreClient() as client:
+        load(client, args.write)
