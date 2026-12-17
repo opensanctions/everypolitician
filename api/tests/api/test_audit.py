@@ -84,6 +84,7 @@ REGIME = (
 )
 RESTRICT = ("POST", "/persons/{h1}/_restrict", None)
 TERM = {"start_date": "2017-10", "end_date": "2021"}
+PAGE = {"url": "https://example.org/p1"}
 SUCCESSOR = ("PATCH", "/positions/r/test/p1/successors", {"successor": ref("p2")})
 
 
@@ -197,12 +198,28 @@ ROWS: list[Any] = [
         [SUCCESSOR],
     ),
     (
-        "PATCH",
+        "POST",
         "/positions/r/{namespace}/{key}/pages",
         {"key": "p1"},
-        {"url": "https://example.org/p1"},
+        PAGE,
         [("position", "p1")],
         [],
+    ),
+    (
+        "POST",
+        "/positions/{position_id}/pages",
+        {"position_id": ("position", "p1")},
+        PAGE,
+        [("position", "p1")],
+        [],
+    ),
+    (
+        "PATCH",
+        "/positions/{position_id}/pages/{page_id}",
+        {"position_id": ("position", "p1"), "page_id": 1},
+        {"status": "rejected"},
+        [("position", "p1")],
+        [("POST", "/positions/r/test/p1/pages", PAGE)],
     ),
     *[
         (

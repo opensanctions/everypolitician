@@ -24,6 +24,7 @@ import { formatRef } from '@/lib/cadre/format';
 import { countAll } from '@/lib/cadre/client';
 import { getPositionExposure } from '@/lib/cadre/exposure';
 import { getBody, getTerritory, listPositionTypes } from '@/lib/cadre/labels';
+import { loadPositionPages } from '@/lib/cadre/positionPages';
 import { loadPosition, positionsHref } from '@/lib/cadre/positions';
 import { canEditData, isAdmin } from '@/lib/cadre/roles';
 
@@ -51,12 +52,13 @@ export default async function PositionLayout({ params, children }: Props) {
   if (String(position.id) !== id) redirect(positionHref(position.id));
 
   const me = await getMe();
-  const [territory, body, types, holders, exposure, history] =
+  const [territory, body, types, holders, pages, exposure, history] =
     await Promise.all([
       getTerritory(position.territory_id),
       position.body_id === null ? null : getBody(position.body_id),
       listPositionTypes(),
       countAll('/tenures', { position: position.id }),
+      loadPositionPages(position.id),
       getPositionExposure(position.id),
       isAdmin(me) ? countAll(`/positions/${position.id}/history`) : null,
     ]);
@@ -145,6 +147,11 @@ export default async function PositionLayout({ params, children }: Props) {
         tabs={[
           { label: 'Facts', href: base, count: facts },
           { label: 'Holders', href: `${base}holders/`, count: holders },
+          {
+            label: 'Pages',
+            href: `${base}pages/`,
+            count: 'item' in pages ? pages.item.length : undefined,
+          },
           {
             label: 'Exposure',
             href: `${base}exposure/`,

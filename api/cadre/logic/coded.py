@@ -1,7 +1,7 @@
 """Writes and reads by code, and row operations shared across resources.
 
 Body types, position types, regimes and rules use their code as the primary key.
-Links and pages use a combination of columns with `upsert_by`. Record-addressed
+Links use a combination of columns with `upsert_by`. Record-addressed
 resources also use the row comparison, foreign key checks and index cleanup here.
 """
 
@@ -109,21 +109,19 @@ async def upsert_by(
     table: Table,
     address: dict[str, Any],
     data: WriteModel,
-    on_create: dict[str, Any] | None = None,
 ) -> tuple[RowMapping, bool, bool]:
     """Create or change the row a set of columns addresses.
 
-    For rows without an id of their own, a link or a page, whose natural key is the
+    For rows without an id of their own, such as a link, whose natural key is the
     address. The write changes only the fields it gives, and `updated_at` moves on
     every write. Returns the row, whether it was created, and whether it was created
     or a value differs from what was stored, for the caller to mark its owner changed.
-    `on_create` holds columns set only when the row is new, such as its author.
     """
     match = [table.c[name] == value for name, value in address.items()]
     existing = (await conn.execute(select(table).where(*match))).one_or_none()
     columns = data.given(creating=existing is None)
     if existing is None:
-        values = {**address, **columns, **(on_create or {})}
+        values = {**address, **columns}
         insert_stmt = insert(table).values(**values).returning(table)
         return (await conn.execute(insert_stmt)).one()._mapping, True, True
     changed = differs(existing._mapping, columns)
