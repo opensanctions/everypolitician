@@ -211,7 +211,7 @@ def collect(
         assert position.item
         item = max(
             [position.item, *(items[q] for q in sorted(requested))],
-            key=lambda i: i.data["lastrevid"],
+            key=lambda i: i.revision,
         )
         try:
             data, existing_id = _position(client, item, requested, known)

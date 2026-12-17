@@ -1,27 +1,17 @@
 """Describe a person's birthplace using the geography at their birth."""
 
-from calendar import monthrange
 from dataclasses import dataclass
 
 from normality import latinize_text
 from rigour.territories import get_territory_by_qid
 
 from pepkit.wikidata.client import MissingLink, WikidataClient
+from pepkit.wikidata.dates import WikiDate
 from pepkit.wikidata.model import Claim, Item
 
 
 def _dated(claim: Claim) -> bool:
-    qualifiers = claim.data.get("qualifiers", {})
-    return "P580" in qualifiers or "P582" in qualifiers
-
-
-def _last_day(prefix: str) -> str:
-    """Expand a validated Wikidata date, including years before 1000."""
-    if len(prefix) == 4:
-        return prefix + "-12-31"
-    if len(prefix) == 7:
-        return f"{prefix}-{monthrange(int(prefix[:4]), int(prefix[5:]))[1]}"
-    return prefix
+    return claim.qualified("P580", "P582")
 
 
 def at_birth(item: Item, prop: str, birth: str | None) -> list[Claim]:
@@ -31,36 +21,34 @@ def at_birth(item: Item, prop: str, birth: str | None) -> list[Claim]:
         return item.best(prop)
     if birth is None:
         return []
-    start = birth + "0000-01-01"[len(birth) :]
-    end = _last_day(birth)
+    born = WikiDate(birth)
     valid = []
     for claim in claims:
         if not _dated(claim):
             continue
-        limits = claim.data["qualifiers"]
-        starts = [Claim({"mainsnak": s}).time for s in limits.get("P580", [])]
-        ends = [Claim({"mainsnak": s}).time for s in limits.get("P582", [])]
-        if any(s is None or s + "0000-01-01"[len(s) :] > start for s in starts):
+        starts = [s.date for s in claim.qualifiers("P580")]
+        ends = [s.date for s in claim.qualifiers("P582")]
+        if any(s is None or s.first_day > born.first_day for s in starts):
             continue
-        if any(e is None or _last_day(e) < end for e in ends):
+        if any(e is None or e.last_day < born.last_day for e in ends):
             continue
         valid.append(claim)
     return valid
 
 
 def _names(item: Item, birth: str | None) -> dict[str, str]:
-    historical = {
-        claim.value["language"]: claim.value["text"]
+    historical = dict(
+        name
         for claim in at_birth(item, "P1448", birth)
-        if _dated(claim) and isinstance(claim.value, dict)
-    }
+        if _dated(claim) and (name := claim.monolingual) is not None
+    )
     if not historical:
         return dict(item.labels)
     # A dated local name may have no English counterpart. Use the local script
     # to produce a Latin spelling instead of attaching a present-day city name.
     for native in item.best("P1705"):
-        if isinstance(native.value, dict):
-            local = historical.get(native.value["language"])
+        if (name := native.monolingual) is not None:
+            local = historical.get(name[0])
             if local:
                 historical.setdefault("en", latinize_text(local))
                 break

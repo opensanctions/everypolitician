@@ -47,8 +47,7 @@ class Organisation:
             if c.current(today)
             and (q := c.qid)
             and all(
-                end.get("snaktype") == "novalue" or Claim({"mainsnak": end}).time
-                for end in c.data.get("qualifiers", {}).get("P582", [])
+                end.snaktype == "novalue" or end.time for end in c.qualifiers("P582")
             )
             for t in classes.get(q, set()) | {q}
         }

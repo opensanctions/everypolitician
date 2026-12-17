@@ -81,16 +81,13 @@ def body_facts(item: Item, source: str) -> Facts:
     facts = FactBuilder(model["Organization"], item, source)
     facts.labels("name", item.labels)
     facts.labels("alias", item.aliases)
-    facts.labels(
-        "description",
-        ((d["language"], d["value"]) for d in item.data["descriptions"].values()),
-    )
+    facts.labels("description", item.descriptions)
     facts.add("wikidataId", item.qid)
     for old in aliases(item):
         facts.add("wikidataId", old.key, rank="deprecated")
     for c in item.best("P856"):
-        if isinstance(c.value, str):
-            facts.add("website", c.value, c.reference_url)
+        if c.text is not None:
+            facts.add("website", c.text, c.reference_url)
     for c in item.best("P571"):
         if c.time:
             facts.add("incorporationDate", c.time, c.reference_url)

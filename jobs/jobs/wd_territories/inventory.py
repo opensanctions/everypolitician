@@ -68,12 +68,12 @@ class Unit:
             observed,
             ended,
             status,
-            revision=item.data["lastrevid"],
+            revision=item.revision,
             codes={
                 prop: {
-                    c.value
+                    text
                     for c in item.best(prop)
-                    if c.current(today) and isinstance(c.value, str)
+                    if c.current(today) and (text := c.text) is not None
                 }
                 for prop in properties
                 if item.claims(prop)

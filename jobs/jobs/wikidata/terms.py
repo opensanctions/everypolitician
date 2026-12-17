@@ -29,10 +29,7 @@ def position_facts(item: Item, redirects: list[RecordRef]) -> Facts:
     office = FactBuilder(model["Position"], item)
     office.labels("name", item.labels)
     office.labels("alias", item.aliases)
-    office.labels(
-        "description",
-        ((d["language"], d["value"]) for d in item.data["descriptions"].values()),
-    )
+    office.labels("description", item.descriptions)
     office.add("wikidataId", item.qid)
     for old in redirects:
         office.add("wikidataId", old.key, rank="deprecated")

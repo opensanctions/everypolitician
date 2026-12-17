@@ -98,11 +98,7 @@ def describe(item: Item) -> dict[str, Any]:
         "revision": item.revision_url,
         "labels": [v for k, v in item.labels if k in ("de", "en")],
         "aliases": [v for k, v in item.aliases if k in ("de", "en")],
-        "description": [
-            v["value"]
-            for k, v in item.data["descriptions"].items()
-            if k in ("de", "en")
-        ],
+        "description": [v for k, v in item.descriptions if k in ("de", "en")],
         "claims": {
             p: [c.qid or c.value for c in item.best(p)]
             for p in ("P31", "P17", "P159", "P749", "P127", "P1448", "P856", "P576")

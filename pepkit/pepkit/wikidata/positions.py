@@ -45,7 +45,7 @@ class Roles:
     qualifiers: tuple[str, ...] = ("P108", "P2389")
 
     def qualify(self, role: Role, claim: Claim) -> Role | None:
-        qualifiers = claim.data.get("qualifiers", {}).get("P2868", [])
+        qualifiers = claim.qualifiers("P2868")
         if not qualifiers:
             return role
         qids = list(claim.qualifier_qids("P2868"))

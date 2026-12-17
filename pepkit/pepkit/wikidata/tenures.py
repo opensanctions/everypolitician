@@ -174,7 +174,6 @@ def ties_to(
             if c.rank == "deprecated" or not c.qid or c.qid not in bodies:
                 continue
             body = bodies[c.qid]
-            raw = c.data.get("qualifiers", {})
             values = [q for p in ROLE_QUALIFIERS for q in c.qualifier_qids(p)]
             evidence = statement_key(c) or person.qid
             if not values:
@@ -189,7 +188,7 @@ def ties_to(
             if (
                 len(roles) != 1
                 or None in roles
-                or len(values) != sum(len(raw.get(p, [])) for p in ROLE_QUALIFIERS)
+                or len(values) != sum(len(c.qualifiers(p)) for p in ROLE_QUALIFIERS)
                 or (prop == "P102" and prop not in body.roles.qualifiers)
             ):
                 body.issue(evidence, "ambiguous or unknown role on " + prop)
@@ -200,7 +199,9 @@ def ties_to(
                 c,
                 person,
                 prop=prop,
-                path=prop + "." + "+".join(p for p in ROLE_QUALIFIERS if p in raw),
+                path=prop
+                + "."
+                + "+".join(p for p in ROLE_QUALIFIERS if c.qualified(p)),
             )
 
 
