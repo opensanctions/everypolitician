@@ -25,8 +25,21 @@ PROPERTIES = (
 
 
 def label(item: Item) -> str:
-    names = dict(languages(item.labels))
-    return names.get("eng") or names.get("mul") or min(names.values(), default="")
+    return pick_label(item.labels)[1]
+
+
+def pick_label(values: Iterable[tuple[str, str]]) -> tuple[str, str]:
+    """Choose one display label and its cadre language code.
+
+    Use this where a label goes out alongside its language, such as a CSV row
+    built from SPARQL `rdfs:label` bindings. Returns empty strings when no
+    label is in a language cadre accepts.
+    """
+    names = dict(languages(values))
+    for lang in ("eng", "mul"):
+        if names.get(lang):
+            return lang, names[lang]
+    return min(((v, k) for k, v in names.items()), default=("", ""))[::-1]
 
 
 @dataclass(frozen=True)

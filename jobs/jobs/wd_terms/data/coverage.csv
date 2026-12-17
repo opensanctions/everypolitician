@@ -1,0 +1,401 @@
+country,body_qid,body_label,body_label_lang,terms,dated_start,dated_end
+ad,Q24824,General Council,eng,8,0,0
+ae,Q5440456,Federal Supreme Council,eng,0,0,0
+ag,Q1254104,Senate of Antigua and Barbuda,eng,0,0,0
+ag,Q1266832,House of Representatives of Antigua and Barbuda,eng,0,0,0
+ag,Q1280751,Parliament of Antigua and Barbuda,eng,0,0,0
+al,Q1135960,Parliament of Albania,eng,3,0,0
+am,Q1337463,National Assembly of Armenia,eng,6,0,0
+ao,Q1969479,National Assembly of Angola,eng,4,1,1
+ar,Q2118303,Argentine Senate,eng,0,0,0
+ar,Q629133,Chamber of Deputies of Argentina,eng,0,0,0
+ar,Q646190,Argentine National Congress,eng,0,0,0
+at,Q4817650,Austrian Parliament,eng,0,0,0
+at,Q557150,Federal Council of Austria,eng,0,0,0
+at,Q871363,National Council of Austria,eng,28,28,27
+au,Q382118,Parliament of Australia,eng,0,0,0
+au,Q783330,Australian Senate,eng,0,0,0
+au,Q783401,Australian House of Representatives,eng,0,0,0
+az,Q330600,National Assembly,eng,7,0,0
+ba,Q2604031,Parliamentary Assembly of Bosnia and Herzegovina,eng,0,0,0
+ba,Q2718547,House of Peoples of Bosnia and Herzegovina,eng,0,0,0
+ba,Q320268,House of Representatives of Bosnia and Herzegovina,eng,0,0,0
+bb,Q2565909,Parliament of Barbados,eng,0,0,0
+bb,Q570619,House of Assembly of Barbados,eng,0,0,0
+bb,Q586461,Senate of Barbados,eng,0,0,0
+bd,Q1684080,National Parliament of Bangladesh,eng,12,0,0
+be,Q1137059,Belgian Federal Parliament,eng,0,0,0
+be,Q1347545,Chamber of Representatives,eng,14,7,6
+be,Q1355042,Senate of Belgium,eng,14,0,0
+bf,Q619238,National Assembly of Burkina Faso,eng,0,0,0
+bg,Q639704,National Assembly of Bulgaria,eng,0,0,0
+bh,Q1334620,Consultative Council of Bahrain,eng,0,0,0
+bh,Q3242616,National Assembly of Bahrain,eng,0,0,0
+bh,Q4118178,Council of Representatives,eng,0,0,0
+bi,Q3510838,Senate,eng,0,0,0
+bi,Q7138930,Parliament of Burundi,eng,0,0,0
+bi,Q720003,National Assembly,eng,0,0,0
+bj,Q1969527,National Assembly,eng,0,0,0
+bn,Q2396996,Legislative Council of Brunei,eng,0,0,0
+bo,Q1968458,Plurinational Legislative Assembly,eng,3,0,0
+bo,Q20081431,Chamber of Deputies of Bolivia,eng,0,0,0
+bo,Q2948392,Senate of Bolivia,eng,0,0,0
+br,Q1834804,Chamber of Deputies,eng,0,0,0
+br,Q2119413,Federal Senate of Brazil,eng,0,0,0
+br,Q949699,National Congress of Brazil,eng,38,8,8
+bs,Q1572486,Parliament of The Bahamas,eng,0,0,0
+bs,Q2948139,House of Assembly,eng,0,0,0
+bs,Q3510833,Senate of the Bahamas,eng,0,0,0
+bt,Q2080399,Parliament of Bhutan,eng,0,0,0
+bt,Q2579023,National Assembly of Bhutan,eng,0,0,0
+bt,Q2668484,National Council of Bhutan,eng,0,0,0
+bw,Q859658,National Assembly of Botswana,eng,0,0,0
+by,Q1512428,Council of the Republic of Belarus,eng,0,0,0
+by,Q1649622,House of Representatives,eng,0,0,0
+by,Q1798607,National Assembly of Belarus,eng,8,0,0
+bz,Q1965042,National Assembly,eng,0,0,0
+bz,Q827490,Senate of Belize,eng,0,0,0
+bz,Q827805,House of Representatives,eng,2,0,0
+ca,Q383590,House of Commons of Canada,eng,0,0,0
+ca,Q475689,Parliament of Canada,eng,0,0,0
+ca,Q841180,Senate of Canada,eng,0,0,0
+cd,Q1574334,National Assembly,eng,0,0,0
+cd,Q282928,Parliament of the Democratic Republic of the Congo,eng,4,0,0
+cd,Q3510889,Senate of the Democratic Republic of the Congo,eng,0,0,0
+cf,Q1577158,National Assembly,eng,6,6,5
+cg,Q1969587,National Assembly,eng,4,0,0
+cg,Q3510840,Senate,eng,0,0,0
+cg,Q4345421,Parliament of the Republic of the Congo,eng,0,0,0
+ch,Q111541372,Political Institutions Committees,eng,0,0,0
+ch,Q111544292,Kommission für Rechtsfragen der Eidgenössischen Räte,deu,0,0,0
+ch,Q111568242,Foreign affairs committees of the Federal assemby,eng,0,0,0
+ch,Q111568484,Economic Affairs and Taxation Committees,eng,0,0,0
+ch,Q111579629,Security Policy Committees,eng,0,0,0
+ch,Q111901818,"Kommissionen für Wissenschaft, Bildung und Kultur der Eidgenössischen Räte",deu,0,0,0
+ch,Q111901894,"Kommissionen für Umwelt, Raumplanung und Energie der Eidgenössischen Räte",deu,0,0,0
+ch,Q111901929,Kommissionen für Verkehr und Fernmeldewesen der Eidgenössischen Räte,deu,0,0,0
+ch,Q112814509,Finanzkommissionen der Eidgenössischen Räte,deu,0,0,0
+ch,Q113585549,Geschäftsprüfungskommissionen der Eidgenössischen Räte,deu,0,0,0
+ch,Q124628617,Gerichtskommission der Vereinigten Bundesversammlung,deu,0,0,0
+ch,Q130355096,Die Mitte-Fraktion der Bundesversammlung,deu,0,0,0
+ch,Q609037,Council of States,eng,0,0,0
+ch,Q676078,National Council of Switzerland,eng,0,0,0
+ch,Q684719,Federal Assembly of Switzerland,eng,0,0,0
+ci,Q1573929,National Assembly,eng,0,0,0
+ci,Q27881014,Senate,eng,0,0,0
+ci,Q27881072,Parliament of Ivory Coast,eng,0,0,0
+cl,Q1968468,National Congress of Chile,eng,13,12,11
+cl,Q2119458,Senate of Chile,eng,0,0,0
+cl,Q2119518,Chamber of Deputies,eng,0,0,0
+cm,Q1634099,National Assembly of Cameroon,eng,0,0,0
+cm,Q25039919,Parliament of Cameroon,eng,10,0,0
+cm,Q3510836,Senate of Cameroon,eng,2,0,0
+cn,Q10891454,Special committee of the National People's Congress,eng,0,0,0
+cn,Q19211,National People's Congress,eng,14,7,6
+cn,Q19214,Standing Committee of the National People's Congress,eng,14,2,1
+co,Q1284236,Congress of Colombia,eng,0,0,0
+co,Q1571756,Chamber of Representatives of Colombia,eng,2,0,0
+co,Q2398781,Senate of Colombia,eng,1,0,0
+cr,Q1386962,Legislative Assembly of Costa Rica,eng,9,0,0
+cu,Q720753,National Assembly of People's Power,eng,0,0,0
+cv,Q1718790,National Assembly of Cape Verde,eng,2,2,2
+cy,Q1112381,House of Representatives,eng,12,12,11
+cz,Q2347172,Parliament of the Czech Republic,eng,10,7,7
+cz,Q320265,Chamber of Deputies of the Parliament of the Czech Republic,eng,0,0,0
+cz,Q389423,Senate of the Czech Republic,eng,0,0,0
+de,Q124565372,Enquete Commission Lessons from Afghanistan for Germany's future networked engagement,eng,0,0,0
+de,Q132798745,Junge Gruppe,deu,0,0,0
+de,Q1392283,chauffeur service of the German Bundestag,eng,0,0,0
+de,Q146138,Bundesrat of Germany,eng,0,0,0
+de,Q154797,Bundestag,eng,21,21,20
+de,Q28738484,Bundesrat Library,eng,0,0,0
+de,Q856510,Library of the German Bundestag,eng,0,0,0
+dj,Q1139363,National Assembly,eng,0,0,0
+dm,Q1297237,House of Assembly of Dominica,eng,1,0,0
+do,Q2119267,Senate of the Dominican Republic,eng,0,0,0
+do,Q320280,Chamber of Deputies,eng,0,0,0
+do,Q595411,Congress of the Dominican Republic,eng,0,0,0
+dz,Q2119509,Council of the Nation,eng,0,0,0
+dz,Q3142337,Parliament of Algeria,eng,0,0,0
+dz,Q633590,People's National Assembly,eng,0,0,0
+ec,Q1319595,National Assembly,eng,3,3,3
+ee,Q217799,Riigikogu,eng,0,0,0
+eg,Q1501976,House of Representatives,eng,1,0,0
+eg,Q2584535,Parliament of Egypt,eng,0,0,0
+eg,Q64744338,Senate of Egypt,eng,0,0,0
+eg,Q679245,Shura Council,eng,0,0,0
+er,Q2094027,National Assembly,eng,0,0,0
+es,Q219692,Cortes Generales,eng,17,16,15
+es,Q539149,Congress of Deputies,eng,0,0,0
+es,Q855343,Senate of Spain,eng,2,0,0
+et,Q1133185,House of Peoples' Representatives,eng,0,0,0
+et,Q257899,Federal Parliamentary Assembly,eng,0,0,0
+et,Q967407,House of Federation,eng,0,0,0
+fi,Q643412,Parliament of Finland,eng,39,5,5
+fj,Q4345425,Parliament of Fiji,eng,0,0,0
+fm,Q1287548,Congress of the Federated States of Micronesia,eng,7,7,6
+fr,Q193582,National Assembly,eng,17,16,16
+fr,Q215987,Senate,eng,0,0,0
+fr,Q632552,French Parliament,eng,0,0,0
+ga,Q1969545,National Assembly,eng,0,0,0
+ga,Q3510846,Senate,eng,0,0,0
+ga,Q4345413,Parliament of Gabon,eng,0,0,0
+gb,Q11005,House of Commons,eng,0,0,0
+gb,Q11007,House of Lords,eng,0,0,0
+gb,Q11010,Parliament of the United Kingdom,eng,0,0,0
+gd,Q1138354,House of Representatives of Grenada,eng,0,0,0
+gd,Q1253647,Parliament of Grenada,eng,0,0,0
+gd,Q1254591,Senate of Grenada,eng,0,0,0
+ge,Q141190086,Human Rights and Civil Integration Committee of the Parliament of Georgia,eng,0,0,0
+ge,Q141190087,"Education, Science and Youth Affairs Committee of the Parliament of Georgia",eng,0,0,0
+ge,Q141190088,Environmental Protection and Natural Resources Committee of the Parliament of Georgia,eng,0,0,0
+ge,Q141190976,Legal Issues Committee of the Parliament of Georgia,eng,0,0,0
+ge,Q141190977,Committee on Defense and Security of the Parliament of Georgia,eng,0,0,0
+ge,Q141190978,Budget and Finance Committee of the Parliament of Georgia,eng,0,0,0
+ge,Q141191381,Culture Committee of the Parliament of Georgia,eng,0,0,0
+ge,Q141191574,Healthcare and Social Issues Committee of the Parliament of Georgia,eng,0,0,0
+ge,Q141191841,Committee on Procedural Issues of the Parliament of Georgia,eng,0,0,0
+ge,Q141191842,Committee on Agriculture of the Parliament of Georgia,eng,0,0,0
+ge,Q141191843,Foreign Relations Committee of the Parliament of Georgia,eng,0,0,0
+ge,Q141192272,Committee on European Integration of the Parliament of Georgia,eng,0,0,0
+ge,Q141192391,Economic Policy Committee of the Parliament of Georgia,eng,0,0,0
+ge,Q141192392,Regional Policy and Self-Government Committee of the Parliament of Georgia,eng,0,0,0
+ge,Q141192585,Sports Committee of the Parliament of Georgia,eng,0,0,0
+ge,Q141192586,Committee on Diaspora of the Parliament of Georgia,eng,0,0,0
+ge,Q1417210,Parliament of Georgia,eng,9,9,0
+gh,Q1807513,Parliament of Ghana,eng,2,0,0
+gm,Q1427127,National Assembly of The Gambia,eng,3,0,0
+gn,Q1853235,National Assembly,eng,0,0,0
+gq,Q14759322,Senate of Equatorial Guinea,eng,0,0,0
+gq,Q16878152,Parliament of Equatorial Guinea,eng,5,0,0
+gq,Q775767,Chamber of People's Representatives,eng,0,0,0
+gr,Q16328804,Library of the Hellenic Parliament,eng,0,0,0
+gr,Q477089,Hellenic Parliament,eng,4,0,0
+gt,Q1136026,Congress of the Republic of Guatemala,eng,7,4,3
+gw,Q740533,National People's Assembly,eng,0,0,0
+gy,Q1512579,National Assembly,eng,1,0,0
+hn,Q1415847,National Congress of Honduras,eng,1,0,0
+hr,Q371576,Parliament of Croatia,eng,12,0,0
+ht,Q320287,Chamber of Deputies,eng,0,0,0
+ht,Q3510849,Senate of Haiti,eng,0,0,0
+ht,Q742110,Parliament of Haiti,eng,0,0,0
+hu,Q121745535,Olajbizottság,hun,0,0,0
+hu,Q125036723,Foreign Affairs Committee of the Hungarian Parliament,eng,0,0,0
+hu,Q648716,National Assembly,eng,43,0,0
+id,Q2118693,Regional Representative Council,eng,2,1,0
+id,Q2670027,the House of Representatives of the Republic of Indonesia,eng,6,3,3
+id,Q818711,People's Consultative Assembly,eng,0,0,0
+ie,Q1127591,Seanad Éireann,eng,0,0,0
+ie,Q129821,Oireachtas,eng,0,0,0
+ie,Q651981,Dáil Éireann,eng,0,0,0
+il,Q133396,Knesset,eng,25,22,22
+in,Q230003,Lok Sabha,eng,18,0,0
+in,Q244730,Rajya Sabha,eng,0,0,0
+in,Q695252,Parliament of India,eng,0,0,0
+iq,Q1973075,Council of Representatives of Iraq,eng,4,2,3
+ir,Q378605,Islamic Consultative Assembly,eng,9,2,0
+is,Q131279,Althing,eng,0,0,0
+it,Q1117578,Italian Parliament,eng,19,19,18
+it,Q633872,Senate of the Republic,eng,0,0,0
+it,Q841424,Chamber of Deputies of Italy,eng,0,0,0
+jm,Q122635,Parliament of Jamaica,eng,0,0,0
+jm,Q20080342,House of Representatives of Jamaica,eng,0,0,0
+jm,Q27897650,Senate of Jamaica,eng,0,0,0
+jo,Q320304,House of Representatives of Jordan,eng,0,0,0
+jo,Q3510854,Senate of Jordan,eng,0,0,0
+jo,Q820697,Parliament of Jordan,eng,0,0,0
+jp,Q202384,National Diet,eng,0,0,0
+jp,Q548911,House of Councillors to the Emperor,eng,0,0,0
+jp,Q659587,House of Representatives,eng,51,0,0
+ke,Q14468380,Parliament of Kenya,eng,5,1,0
+ke,Q1701225,National Assembly,eng,0,0,0
+ke,Q6978858,Senate of Kenya,eng,0,0,0
+kg,Q578193,Supreme Council,eng,9,0,0
+kh,Q1234896,National Assembly,eng,3,0,0
+kh,Q1320418,Parliament of Cambodia,eng,0,0,0
+kh,Q3055339,Senate of Cambodia,eng,0,0,0
+ki,Q1281107,House of Assembly,eng,3,1,2
+km,Q1573424,Assembly of the Union of the Comoros,eng,0,0,0
+kn,Q654504,National Assembly,eng,1,0,0
+kp,Q714698,Supreme People's Assembly,eng,8,1,1
+kr,Q494162,National Assembly,eng,20,3,3
+kw,Q1139228,National Assembly of Kuwait,eng,20,0,0
+kz,Q1247199,Mazhilis,eng,2,1,0
+kz,Q1316045,Senate of Kazakhstan,eng,0,0,0
+kz,Q2995409,Parliament of Kazakhstan,eng,4,0,0
+la,Q1188525,National Assembly,eng,0,0,0
+lb,Q1422275,Parliament of Lebanon,eng,2,0,0
+lc,Q1282775,House of Assembly of Saint Lucia,eng,0,0,0
+lc,Q1563075,Senate of Saint Lucia,eng,0,0,0
+lc,Q1563736,Parliament of Saint Lucia,eng,3,0,0
+li,Q1149644,Landtag of Liechtenstein,eng,3,1,1
+lk,Q1450753,Parliament of Sri Lanka,eng,10,10,9
+lr,Q1137584,House of Representatives,eng,0,0,0
+lr,Q1142439,Senate of Liberia,eng,0,0,0
+lr,Q4345418,Legislature of Liberia,eng,0,0,0
+ls,Q1138713,National Assembly,eng,0,0,0
+ls,Q4345419,Parliament of Lesotho,eng,3,0,0
+ls,Q927191,Senate of Lesotho,eng,0,0,0
+lt,Q374152,Seimas,eng,14,13,12
+lu,Q517449,Chamber of Deputies,eng,10,0,0
+lv,Q822919,Saeima,eng,11,4,3
+ly,Q17443556,House of Representatives,eng,0,0,0
+ma,Q1572773,House of Representatives of Morocco,eng,3,1,1
+ma,Q2718576,House of Councillors of Morocco,eng,0,0,0
+ma,Q3004884,Parliament of Morocco,eng,0,0,0
+mc,Q1127198,National Council,eng,3,0,0
+md,Q555809,Parliament of the Republic of Moldova,eng,12,1,0
+me,Q1579497,Parliament of Montenegro,eng,0,0,0
+mg,Q1141206,National Assembly,eng,0,0,0
+mg,Q3510853,Senate,eng,0,0,0
+mg,Q3919000,Parliament of Madagascar,eng,0,0,0
+mh,Q1280186,Legislature of the Marshall Islands,eng,0,0,0
+mk,Q1258164,Macedonian Parliament,eng,0,0,0
+ml,Q1138071,National Assembly,eng,0,0,0
+mm,Q2119357,Amyotha Hluttaw,eng,0,0,0
+mm,Q3363019,Assembly of the Union,eng,0,0,0
+mm,Q3379823,House of Representatives,eng,0,0,0
+mn,Q1544714,State Great Khural,eng,3,0,0
+mr,Q1138935,National Assembly,eng,0,0,0
+mt,Q1817866,Parliament of Malta,eng,3,0,0
+mu,Q1854129,National Assembly of Mauritius,eng,0,0,0
+mv,Q650066,People's Majlis,eng,0,0,0
+mw,Q1577811,National Assembly,eng,0,0,0
+mx,Q1484825,Congress of the Union,eng,18,8,6
+mx,Q264113,Senate of the Republic,eng,0,0,0
+mx,Q3014316,Chamber of Deputies,eng,0,0,0
+my,Q1207092,Dewan Rakyat,eng,0,0,0
+my,Q1207095,Dewan Negara,eng,0,0,0
+my,Q2986392,Parliament of Malaysia,eng,15,2,0
+mz,Q118406266,FRELIMO parliamentary group,eng,0,0,0
+mz,Q118406620,RENAMO parliamentary group,eng,0,0,0
+mz,Q118406817,MDM parliamentary group,eng,0,0,0
+mz,Q1848595,Assembly of the Republic,eng,6,0,0
+na,Q1769673,National Assembly,eng,0,0,0
+na,Q1969272,National Council of Namibia,eng,0,0,0
+na,Q4167580,Parliament of Namibia,eng,0,0,0
+ne,Q1969585,National Assembly,eng,0,0,0
+ng,Q2635070,National Assembly of Nigeria,eng,7,7,4
+ng,Q2993611,Senate of Nigeria,eng,0,0,0
+ng,Q665693,House of Representatives of Nigeria,eng,0,0,0
+ni,Q1969591,Asamblea Nacional de Nicaragua,eng,0,0,0
+no,Q109016,Stortinget,eng,64,64,64
+no,Q1132026,Odelstinget,eng,0,0,0
+no,Q1568528,Lagtinget,eng,0,0,0
+np,Q3896143,Parliament of Nepal,eng,0,0,0
+np,Q5915308,House of Representatives,eng,0,0,0
+np,Q8349995,National Assembly,eng,0,0,0
+nr,Q1972029,Parliament of Nauru,eng,1,0,0
+nz,Q1520966,New Zealand Parliament,eng,19,0,0
+nz,Q2034424,House of Representatives,eng,0,0,0
+om,Q2117607,state council of Oman,eng,0,0,0
+om,Q5176472,Council of Oman,eng,0,0,0
+om,Q818704,Consultative Assembly of Oman,eng,1,0,0
+pa,Q1368588,National Assembly of Panama,eng,0,0,0
+pe,Q1357543,Congress of the Republic of Peru,eng,8,0,0
+pg,Q24563,National Parliament of Papua New Guinea,eng,0,0,0
+ph,Q1418426,Senate of the Philippines,eng,0,0,0
+ph,Q1542985,Congress of the Philippines,eng,20,18,18
+ph,Q678545,House of Representatives of the Philippines,eng,0,0,0
+pk,Q1518223,National Assembly (Pakistan),eng,5,1,1
+pk,Q2571392,Senate of Pakistan,eng,0,0,0
+pk,Q2665089,Parliament of Pakistan,eng,0,0,0
+pl,Q2102558,Parliament of Poland,eng,0,0,0
+pl,Q98964,Sejm,eng,12,12,11
+pl,Q98975,Senate of the Republic of Poland,eng,16,10,10
+ps,Q1585629,Palestinian National Council,eng,0,0,0
+ps,Q339033,Palestinian Legislative Council,eng,2,2,1
+pt,Q740564,Assembly of the Republic,eng,18,0,3
+pw,Q1384462,Palau National Congress,eng,0,0,0
+pw,Q2118228,House of Delegates of Palau,eng,0,0,0
+pw,Q969494,Senate of Palau,eng,0,0,0
+py,Q2119404,Senate of Paraguay,eng,1,0,0
+py,Q2511660,Congress of Paraguay,eng,1,0,0
+py,Q320290,Chamber of Deputies,eng,2,0,0
+qa,Q818691,Consultative Assembly of Qatar,eng,0,0,0
+ro,Q1466018,Senate,eng,0,0,0
+ro,Q1813360,Parliament of Romania,eng,10,5,3
+ro,Q320306,Chamber of Deputies of Romania,eng,0,0,0
+rs,Q920222,National Assembly of Serbia,eng,15,12,10
+ru,Q186473,Federation Council,eng,0,0,0
+ru,Q457869,Federal Assembly of the Russian Federation,eng,0,0,0
+ru,Q715641,State Duma,eng,8,5,5
+rw,Q320292,Chamber of Deputies,eng,0,0,0
+rw,Q3510861,Senate of Rwanda,eng,0,0,0
+rw,Q4162795,Parliament of Rwanda,eng,0,0,0
+sa,Q818708,Consultative Assembly of Saudi Arabia,eng,0,0,0
+sb,Q727851,National Parliament of Solomon Islands,eng,5,0,0
+sc,Q676484,National Assembly of Seychelles,eng,0,0,0
+sd,Q1969569,National Assembly,eng,1,0,1
+sd,Q2993867,Council of States,eng,0,0,0
+sd,Q4902948,National Legislature,eng,3,0,0
+se,Q272930,Riksdag,eng,17,0,0
+sg,Q1517231,Parliament of Singapore,eng,15,0,0
+si,Q1288169,Slovenian Parliament,eng,0,0,0
+si,Q1568676,National Assembly,eng,10,7,7
+si,Q953810,National Council of Slovenia,eng,0,0,0
+sk,Q1139204,National Council of the Slovak Republic,eng,9,0,0
+sl,Q1138130,Parliament of Sierra Leone,eng,0,0,0
+sm,Q817979,Grand and General Council,eng,0,0,0
+sn,Q1853640,National Assembly,eng,0,0,0
+so,Q176597,Federal Parliament of Somalia,eng,0,0,0
+so,Q21078126,House of the People,eng,0,0,0
+so,Q25683566,Upper House of Somalia,eng,0,0,0
+sr,Q1760847,National Assembly,eng,0,0,0
+ss,Q1454821,Council of States,eng,2,0,1
+ss,Q1968103,National Legislative Assembly,eng,3,0,0
+ss,Q5018721,National Legislature of South Sudan,eng,0,0,0
+st,Q1267064,Asamblea Nacional de Santo Tomé y Príncipe,eng,1,1,1
+sv,Q1812873,Legislative Assembly of El Salvador,eng,17,6,2
+sy,Q1372196,People's Assembly of Syrian Arab Republic,eng,2,2,1
+sz,Q2117771,Senate of Eswatini,eng,0,0,0
+sz,Q5914707,House of Assembly of Eswatini,eng,0,0,0
+sz,Q7138942,Parliament of Eswatini,eng,0,0,0
+td,Q1599346,National Assembly,eng,1,1,0
+tg,Q1969578,National Assembly,eng,0,0,0
+th,Q1368318,National Assembly of Thailand,eng,0,0,0
+th,Q914226,House of Representatives of Thailand,eng,25,5,25
+tj,Q19921131,National Assembly of Tajikistan,eng,0,0,0
+tj,Q2011165,Supreme Assembly,eng,0,0,0
+tj,Q9390763,Assembly of Representatives,eng,0,0,0
+tl,Q680806,National Parliament,eng,0,0,0
+tm,Q106506537,National Council of Turkmenistan,eng,0,0,0
+tm,Q630145,Assembly of Turkmenistan,eng,0,0,0
+tm,Q949403,Government Council of Turkmenistan,eng,0,0,0
+tn,Q18342090,Assembly of the Representatives of the People,eng,3,1,0
+to,Q1287831,Legislative Assembly of Tonga,eng,3,1,1
+tr,Q274918,Grand National Assembly of Turkey,eng,0,0,0
+tt,Q2145199,House of Representatives,eng,0,0,0
+tt,Q3510869,Senate of Trinidad and Tobago,eng,0,0,0
+tt,Q7138943,Parliament of Trinidad and Tobago,eng,15,0,0
+tv,Q897278,Parliament of Tuvalu,eng,3,0,0
+tw,Q715869,Legislative Yuan,eng,11,11,10
+tz,Q1138299,National Assembly,eng,0,0,0
+ua,Q176296,Verkhovna Rada,eng,9,4,4
+ug,Q2052850,Parliament of Uganda,eng,12,2,2
+us,Q11268,United States Congress,eng,120,120,120
+us,Q11701,United States House of Representatives,eng,3,0,0
+us,Q66096,United States Senate,eng,3,0,0
+uy,Q1149788,Chamber of senators,eng,2,0,0
+uy,Q1501988,General Assembly of Uruguay,eng,0,0,0
+uy,Q320303,Chamber of Representatives,eng,4,0,0
+uz,Q1583318,Oliy Majlis,eng,1,0,0
+uz,Q2117711,Senate of Uzbekistan,eng,0,0,0
+uz,Q6518225,Legislative Chamber of Uzbekistan,eng,0,0,0
+va,Q7478146,Pontifical Commission for Vatican City State,eng,0,0,0
+vc,Q1138357,House of Assembly of Saint Vincent and the Grenadines,eng,0,0,0
+ve,Q1585014,National Assembly  of Venezuela,eng,6,1,1
+vn,Q1765001,National Assembly,eng,3,3,1
+vu,Q764201,Parliament of Vanuatu,eng,0,0,0
+ws,Q1269555,Legislative Assembly of Samoa,eng,4,3,2
+xk,Q1246562,Assembly of the Republic of Kosovo,eng,8,5,4
+ye,Q12239042,Shura Council,eng,0,0,0
+ye,Q1484102,House of Representatives,eng,0,0,0
+ye,Q34665845,Parliament of Yemen,eng,0,0,0
+za,Q2119484,National Council of Provinces,eng,0,0,0
+za,Q2185780,Parliament of South Africa,eng,0,0,0
+za,Q240823,National Assembly of South Africa,eng,0,0,0
+zm,Q1784088,National Assembly,eng,0,0,0
+zw,Q1631396,National Assembly of Zimbabwe,eng,0,0,0
+zw,Q2083905,Parliament of Zimbabwe,eng,8,0,0
+zw,Q659211,Senate of Zimbabwe,eng,0,0,0

@@ -127,3 +127,20 @@ and alignment decisions. Count distinct published tenure IDs for stored terms.
 Run another preview with the same inputs to check the resolved IDs. The live
 cadre reads use cadet. Source queries and items use pepkit's seven-day cache
 and shared cooldowns. Use `--refresh` for fresh source evidence.
+
+## Legislative terms
+
+List every legislative term on Wikidata (items linked to their body with
+P13188) without writing to cadre.
+
+```sh
+python -m jobs.wd_terms
+```
+
+The CSVs land in `jobs/wd_terms/data/` and are committed, so a rerun shows
+what changed on Wikidata.
+
+`terms.csv` has one row per term with the body, its country and the start
+and end dates at the precision Wikidata states. Current terms usually lack
+an end. `coverage.csv` lists the national legislatures and their chambers
+with term counts, including those with none.
