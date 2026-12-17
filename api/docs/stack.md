@@ -61,6 +61,6 @@ tags: [stack, python, fastapi, postgres, auth, config, architecture, deployment]
 - How background work beyond reprocessing runs, if any. Work queues inside the
   application are a warning sign that it is drifting from an API into a data
   processing tool.
-- yamllint for `jobs/data/`.
+- yamllint for `data/`.
 - Compose targets for a local Postgres, if a plain local instance stops being enough.
 - mkdocs-material for the job-facing guides, with the OpenAPI document linked.

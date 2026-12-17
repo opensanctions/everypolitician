@@ -1,4 +1,4 @@
-"""Load the body types, position types, regimes and rules in `data/` into cadre.
+"""Load the body types, position types, regimes and rules in the reference data into cadre.
 
 The files are the source of truth: every item in them is written through the API with
 every field the job owns, and every item the API holds that the files no longer list is
@@ -18,10 +18,10 @@ from typing import Any
 
 import yaml
 from cadet import CadreClient
+from pepkit.refdata import refdata_root
 
 log = logging.getLogger("jobs.regime_data")
 
-DATA_PATH = Path(__file__).parent.parent.parent / "data"
 TERRITORY_NAMESPACE = "rigour"
 
 # Write order; deletes run the other way.
@@ -80,7 +80,7 @@ def read_data(client: CadreClient, path: Path) -> dict[str, dict[str, dict[str, 
     return items
 
 
-def run(client: CadreClient, path: Path = DATA_PATH) -> Counter[str]:
+def run(client: CadreClient, path: Path) -> Counter[str]:
     """Write the files to the API and prune what they lack; returns counts by action."""
     items = read_data(client, path)
     counts: Counter[str] = Counter()
@@ -111,4 +111,4 @@ def main() -> None:
         raise SystemExit("CADRE_API_TOKEN is not set")
 
     with CadreClient() as client:
-        run(client)
+        run(client, refdata_root())

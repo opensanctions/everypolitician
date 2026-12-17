@@ -130,7 +130,7 @@ and shared cooldowns. Use `--refresh` for fresh source evidence.
 
 ## Legislative terms
 
-Collect terms from Wikidata into `jobs/wd_terms/data/terms.csv`, then add
+Collect terms from Wikidata into the shared `data/terms.csv`, then add
 them to cadre's body calendars.
 
 ```sh

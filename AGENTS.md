@@ -7,8 +7,9 @@ A database of political office-holders. This is a monorepo:
 - `site/`: everypolitician.org, public pages and `/admin` (Next.js). Rules in
   `site/AGENTS.md`.
 - `cadet/`: the Python client for cadre's API.
-- `jobs/`: the programs that write data into cadre; `jobs/data/` holds the reference
-  data they load.
+- `jobs/`: the programs that write data into cadre. Rules in `jobs/AGENTS.md`.
+- `pepkit/`: the library the jobs are built from. Rules in `pepkit/AGENTS.md`.
+- `data/`: reference data that outlives any one job.
 
 ## Boundaries
 
@@ -16,6 +17,18 @@ A database of political office-holders. This is a monorepo:
   HTTP API and never read or write its database.
 - Jobs reach the API through cadet. A rule that keeps the data coherent belongs in
   cadre, not in a job.
+- A job never imports from another job. Code that two jobs need lives in pepkit.
+
+## Reference data
+
+- `data/` at the repo root holds external research, manual fixes and overrides, review
+  verdicts, and files that several jobs write or combine. A job's own `data/` holds
+  only inputs that job alone reads.
+- Each file or directory in `data/` is either hand-curated or written by one named job,
+  never both; `data/README.md` says which. When people correct generated output, the
+  corrections go in a separate overrides file.
+- Code finds `data/` through pepkit, which reads `PEPKIT_REFDATA_PATH` and defaults to
+  the repo's `data/`. No code builds that path itself.
 
 ## Documents
 
@@ -26,5 +39,5 @@ A database of political office-holders. This is a monorepo:
 
 ## Checks
 
-Each project has its own gate: `make check` in `api/` (cadre, then cadet) and in
-`jobs/`; `npm run check-styles` and `npm run test:run` in `site/`.
+Each project has its own gate: `make check` in `api/` (cadre, then cadet), `pepkit/`
+and `jobs/`; `npm run check-styles` and `npm run test:run` in `site/`.

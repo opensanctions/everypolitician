@@ -10,13 +10,11 @@ import logging
 import os
 import sys
 from collections import Counter
-from pathlib import Path
 
 from cadet import CadreClient, Conflict, InvalidWrite
+from pepkit.refdata import refdata_path
 
 log = logging.getLogger("jobs.wd_terms.load")
-
-TERMS = Path(__file__).with_name("data") / "terms.csv"
 
 
 def load(client: CadreClient, write: bool) -> None:
@@ -26,7 +24,7 @@ def load(client: CadreClient, write: bool) -> None:
         for r in body.records
         if r.namespace == "wikidata"
     }
-    with TERMS.open(encoding="utf-8") as f:
+    with refdata_path("terms.csv").open(encoding="utf-8") as f:
         reader = csv.DictReader(f)
         rows = list(reader)
         columns = [*(reader.fieldnames or []), "cadre_body", "status"]

@@ -21,7 +21,9 @@ the model and keeps every fact attributed to the source it came from.
 - [`site/`](site/README.md) — everypolitician.org, a Next.js site that presents the data
   and hosts the admin pages for editing it.
 - [`cadet/`](cadet/README.md) — the Python client for the API.
-- [`jobs/`](jobs/) — the processes that write data in, with the reference data
-  (position types, regimes and their rules) in `jobs/data/`.
+- [`jobs/`](jobs/) — the processes that write data in.
+- [`pepkit/`](pepkit/README.md) — the Python library the jobs are built from.
+- [`data/`](data/README.md) — reference data shared by the jobs: position types,
+  regimes and their rules, legislative terms.
 
 EveryPolitician is a project of OpenSanctions, released under the MIT licence.

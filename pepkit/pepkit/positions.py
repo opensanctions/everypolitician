@@ -6,9 +6,9 @@ import csv
 from collections import defaultdict
 from dataclasses import dataclass, field
 from functools import cache
-from pathlib import Path
 from typing import TYPE_CHECKING
 
+from pepkit.refdata import refdata_path
 from pepkit.sparql import SparqlClient
 from pepkit.wikidata import Claim, Item, WikidataClient
 
@@ -21,7 +21,7 @@ def generic_positions() -> set[str]:
     """Recognise titles like 'mayor' that cannot identify an office on their own."""
     # Includes peploop/generic_positions.csv at 1a6cec5 and generic SOE roles.
     # Check only the target itself. A specific office may subclass a generic one.
-    with Path(__file__).with_name("generic_positions.csv").open(encoding="utf-8") as f:
+    with refdata_path("generic_positions.csv").open(encoding="utf-8") as f:
         return {row["qid"] for row in csv.DictReader(f)}
 
 

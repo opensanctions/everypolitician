@@ -2,7 +2,7 @@
 
 OpenSanctions' own import of EveryPolitician has been through entity resolution since
 2019, and links far more of its persons to Wikidata than mySociety's data does. Those
-QIDs EP lacks are in `data/mysociety-ep-qids.csv`, a one-off extract of the export;
+QIDs EP lacks are in `mysociety-ep-qids.csv`, a one-off extract of the export;
 this writes each to its `mysociety-ep` person, as a `wikidata` record and a
 `wikidataId` fact. A QID Wikidata has since redirected is there too, at rank
 `deprecated`, beside its target. Persons cadre does not hold, because `mysociety_ep`
@@ -28,7 +28,7 @@ SOURCE_URL = (
     "https://data.opensanctions.org/artifacts/everypolitician/"
     "20261123150900-buk/entities.ftm.json"
 )
-MAPPING = Path(__file__).parent.parent.parent / "data" / "mysociety-ep-qids.csv"
+MAPPING = Path(__file__).with_name("mysociety-ep-qids.csv")
 
 
 def main() -> None:
