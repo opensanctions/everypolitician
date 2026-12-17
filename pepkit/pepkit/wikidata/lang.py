@@ -26,7 +26,11 @@ def pick_label(values: Iterable[tuple[str, str]]) -> tuple[str, str]:
     built from SPARQL `rdfs:label` bindings. Returns empty strings when no
     label is in a language cadre accepts.
     """
-    names = dict(languages(values))
+    names: dict[str, str] = {}
+    for lang, value in languages(values):
+        # Several Wikidata codes can clean to one cadre language, such as zh
+        # and zh-hans; the smallest spelling wins so input order doesn't matter.
+        names[lang] = min(value, names.get(lang, value))
     for lang in ("eng", "mul"):
         if names.get(lang):
             return lang, names[lang]
