@@ -64,9 +64,90 @@ publication policy and the destination determines tenure identity.
 Jobs using the same cache share per-host request pacing and Retry-After
 cooldowns. Query batches split on timeouts. Successful batches are reusable.
 
+## Publishing to cadre
+
+`pepkit.cadre` turns Wikidata research into cadre records and writes them
+through cadet. A job opens its clients with `session(refresh)`, which reads
+`PEPKIT_DATABASE_URL` for the cache; cadet reads `CADRE_API_URL` and
+`CADRE_API_TOKEN`. The account needs `data-viewer` for previews and also
+`data-editor` to publish. The server needs the territories and types from the
+`territory_base` and `regime_data` jobs.
+
+* `pepkit.cadre.facts` builds a record's facts with their citations, and
+  `write_record` refreshes a record, retiring only this job's stale facts.
+* `pepkit.cadre.person` and `pepkit.cadre.terms` describe people, positions and
+  tenures from their Wikidata items and statements.
+* `pepkit.cadre.publish` plans a body with its positions, people and tenures
+  against what cadre holds, and `office_record` plans a standalone office.
+* `pepkit.cadre.report` researches, plans and reports a set of bodies, publishing
+  them unless it is a dry run. `pepkit.cadre.evidence` writes the research reports.
+* `pepkit.cadre.territories` matches countries and their subdivisions to cadre
+  territories.
+
+Each job owns its command line and loop. Role vocabularies for parties, SOEs and
+international organisations come from `vocabulary(kind)` in
+`pepkit.wikidata.positions`, which reads `data/roles/`.
+
+### Appointment evidence
+
+The reader combines organisation seats, P1308 officeholders, dedicated
+and scoped P39 statements, and P108, P463, P1416 or party P102 statements
+qualified with a recognised role (P39 or P2868). Bare ties and uncertain
+roles are leads. Explicit acting or interim markers require review.
+A person holding a generic office needs a clear organisation. A dedicated
+office can group evidence from several directions.
+
+`publish_bodies` writes one summary CSV row per record. With an output
+directory, `write_evidence` adds a directory of research reports per scope.
+
+| File | How to use it |
+| --- | --- |
+| organisations.csv | Inspect classification, territory and source relationships. |
+| positions.csv | Check roles, office QIDs and proposed alignments. |
+| appointments.csv | Inspect each statement, its dates, citation and resolved tenure ID. |
+| reconciliation.csv | Compare claims for the same holder and role with observed cadre IDs. |
+| leads.csv | Follow up other holders, unresolved links, conflicts and skipped evidence. |
+| coverage.csv | Compare source paths, including people and positions unique to one path. |
+
+A shared start month can corroborate service even if one end is missing.
+Different days in the same field conflict. Year-only and undated evidence
+can remain separate. Only cadre folds new keys. Replaying a known key
+updates facts and does not trigger a new fold. Compare source dates even
+when two statements already resolve to the same tenure. No job requests
+explicit tenure merges. Count distinct tenure IDs across paths because
+one stored tenure can have several sources.
+
+### Review and replay
+
+Wikidata imports keep distinct spellings of names, aliases and name parts.
+Within each property, compare spellings after FollowTheMoney cleaning. For
+an exact match keep only English (`eng`) if available, otherwise only the
+multilingual default (`mul`) if available. When neither exists, keep all
+supported language tags. A Russian name can still match a `mul` alias.
+
+For birthplaces, descriptions, constituencies and political groups,
+each distinct source value gets one translation. English comes first, then
+Wikidata's multilingual default (`mul`), then rigour's preferred languages.
+Remaining ties use Wikidata language tag order. Reimporting a record retires
+surplus translations from the same job and account on that record.
+
+Only bodies with publishable terms enter the party and international imports. Both directions
+of appointment evidence are retained, including historical terms. Cadre
+decides which sources describe the same tenure. QIDs use `wikidata`. The
+statement namespaces are `wikidata-party-seat`, `wikidata-io-seat`, `wikidata-soe-seat`,
+`wikidata-p39`, `wikidata-p1308` and `wikidata-org-role`. A generated position groups statement records by body and
+role. A dedicated office retains its QID.
+
+Inspect review rows for unmapped roles, competing links, imprecise dates
+and alignment decisions. Count distinct published tenure IDs for stored terms.
+Run another preview with the same inputs to check the resolved IDs. The live
+cadre reads use cadet. Source queries and items use pepkit's seven-day cache
+and shared cooldowns. Use `--refresh` for fresh source evidence.
+
 ## Development
 
-Run `make check` with the development dependencies installed. SQLite runs by
+Run `make check` with the development dependencies installed, and cadet
+importable (in the monorepo, `PYTHONPATH=../cadet`). SQLite runs by
 default. Set `PEPKIT_TEST_POSTGRES_URL` to a local PostgreSQL test database
 where the test user can create a schema to run the same checks on PostgreSQL.
 Each run creates a private schema and removes it afterwards.

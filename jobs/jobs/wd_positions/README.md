@@ -1,7 +1,7 @@
 # Wikidata positions of a country
 
-Run from `jobs/` with the environment described in the
-[Wikidata imports README](../wikidata/README.md).
+Run from `jobs/` with the cadre environment described under
+[publishing to cadre](../../../pepkit/README.md#publishing-to-cadre).
 
 ```sh
 python -m jobs.wd_positions de --limit 500 --output /tmp/positions-de.csv

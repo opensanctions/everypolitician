@@ -52,7 +52,7 @@ enterprises. Focused runs skip the ownership-only review queue.
 
 ## Reading the reports
 
-See [appointment evidence](../wikidata/README.md#appointment-evidence) for the
+See [appointment evidence](../../../pepkit/README.md#appointment-evidence) for the
 six research reports written alongside each country CSV.
 
 The CSV goes to stdout or one file per country in `--output`. A published row

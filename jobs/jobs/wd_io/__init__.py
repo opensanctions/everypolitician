@@ -85,7 +85,3 @@ def main() -> None:
                     not args.write,
                     require_holder=True,
                 )
-
-
-if __name__ == "__main__":
-    main()
