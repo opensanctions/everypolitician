@@ -228,7 +228,8 @@ async def test_survivor_keeps_its_columns_and_fills_its_nulls(
         stmt = select(territory_table.c.code).where(
             territory_table.c.id == territory_id
         )
-        return await conn.scalar(stmt)
+        code: str | None = await conn.scalar(stmt)
+        return code
 
     assert await code_of(loser.id) == "de-x"
     for keys, codes, kept in [
