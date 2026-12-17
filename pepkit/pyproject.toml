@@ -17,6 +17,7 @@ dependencies = [
     "rigour >= 2.6.3",
     "sqlalchemy >= 2.0, < 3.0",
     "psycopg[binary] >= 3.2, < 4.0",
+    "pyyaml >= 6.0, < 7.0",
 ]
 
 [dependency-groups]
@@ -24,6 +25,7 @@ dev = [
     "ruff",
     "mypy >= 1.13, < 3.0",
     "pytest >= 9.0, < 10.0",
+    "types-pyyaml",
 ]
 
 [tool.uv.sources]

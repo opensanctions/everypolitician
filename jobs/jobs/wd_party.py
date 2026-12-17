@@ -13,42 +13,8 @@ from pepkit.cadre.session import Session, session
 from pepkit.cadre.territories import EU27, areas_for, country_qids, country_root
 from pepkit.wikidata import Item, label
 from pepkit.wikidata.orgs import by_country
-from pepkit.wikidata.positions import Role, Roles
+from pepkit.wikidata.positions import vocabulary
 from pepkit.wikidata.tenures import Body
-
-ALIGNMENTS = {
-    "leader": "party.head",
-    "deputy-leader": "party.deputy",
-    "treasurer": "party.senior_official",
-    "board-member": "party.board_member",
-}
-
-LEADER = Role("leader", "Party Leader")
-DEPUTY = Role("deputy-leader", "Deputy Party Leader")
-# P488 can describe the leader or a separate presiding chair. Likewise a
-# secretary-general can be the party leader. Neither proves seniority alone.
-CHAIR = Role("chair", "Chair")
-SECRETARY = Role("secretary-general", "Secretary-General")
-VICE_CHAIR = Role("deputy-chair", "Deputy Chair")
-TREASURER = Role("treasurer", "Treasurer")
-BOARD = Role("board-member", "Board Member")
-ROLES = Roles(
-    {"P488": CHAIR, "P3975": SECRETARY, "P3320": BOARD},
-    {
-        "Q1553195": LEADER,
-        "Q5261098": DEPUTY,
-        "Q6501749": SECRETARY,
-        "Q1127270": VICE_CHAIR,
-        "Q388338": TREASURER,
-        "Q2824523": BOARD,
-    },
-    {
-        CHAIR: {"Q1553195": LEADER, "Q5261098": DEPUTY, "Q1127270": VICE_CHAIR},
-        SECRETARY: {"Q1553195": LEADER},
-        BOARD: {"Q388338": TREASURER, "Q1127270": VICE_CHAIR, "Q5261098": DEPUTY},
-    },
-    qualifiers=("P108", "P2389", "P102"),
-)
 
 
 def jurisdiction(
@@ -94,8 +60,9 @@ def discover(
 ) -> tuple[Publisher, dict[str, Body]]:
     root = country_root(report.code)
     areas = areas_for(root, api.territories)
+    party = vocabulary("party")
     job = Publisher(
-        "wd_party", "party", "wikidata-party-seat", areas, alignments=ALIGNMENTS
+        "wd_party", "party", "wikidata-party-seat", areas, alignments=party.alignments
     )
     candidates = by_country(
         api.service, country_qids(root, areas), "Q7278", api.wd.max_age
@@ -114,7 +81,7 @@ def discover(
             continue
         area, reason = jurisdiction(item, root, areas, candidates[q], parties, today)
         if area:
-            bodies[item.qid] = Body(item, area, ROLES)
+            bodies[item.qid] = Body(item, area, party.roles)
         else:
             report.row("review", q, reason, item.revision_url, name=label(item))
     return job, bodies

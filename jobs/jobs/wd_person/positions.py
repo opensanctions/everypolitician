@@ -31,12 +31,12 @@ from pepkit.cadre.terms import (
     vanished,
 )
 from pepkit.wikidata import Claim, Item, SparqlClient, WikidataClient
+from pepkit.wikidata.positions import vocabulary
 from pepkit.wikidata.tenures import Body, Research, from_person, person_offices
 
-from jobs import wd_io, wd_party
-from jobs.wd_soe import roles as soe
-
 log = logging.getLogger("jobs.wd_person")
+# Body types whose reviewed roles let a person's offices be published.
+KINDS = ("io", "party", "soe")
 
 
 @dataclass
@@ -95,27 +95,26 @@ def collect(
         if not old or old.status.value != "active" or item.requested != item.qid:
             return None
         kind = old.body_type_code
-        if kind == "io" and item.qid in wd_io.REGISTRY:
-            org = wd_io.REGISTRY[item.qid]
-            roles = org.roles()
-            alignment = wd_io.ALIGNMENTS
-        elif kind == "party":
-            roles = wd_party.ROLES
-            alignment = wd_party.ALIGNMENTS
-        elif kind == "soe":
-            roles = soe.ROLES
-            alignment = soe.ALIGNMENTS
-        else:
+        if kind not in KINDS:
+            return None
+        known = vocabulary(kind)
+        reviewed = known.bodies.get(item.qid)
+        if kind == "io" and reviewed is None:
             return None
         area = client.get_territory(old.territory_id)
         ns = "rigour" if kind == "io" else "wikidata"
         key = next((r.key for r in area.records if r.namespace == ns), None)
-        if not key or (kind == "io" and key != wd_io.REGISTRY[item.qid].scope):
+        if not key or (reviewed is not None and key != reviewed.scope):
             return None
         result.publishers[item.qid] = Publisher(
-            "wd_" + kind, kind, "wikidata-" + kind + "-seat", {key: area}, ns, alignment
+            "wd_" + kind,
+            kind,
+            "wikidata-" + kind + "-seat",
+            {key: area},
+            ns,
+            known.alignments,
         )
-        return Body(item, key, roles)
+        return Body(item, key, reviewed.roles if reviewed else known.roles)
 
     research = (
         from_person(wd, service, person, resolve, tuple(LINKS))

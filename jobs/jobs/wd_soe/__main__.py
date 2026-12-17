@@ -14,6 +14,7 @@ from pepkit.cadre.report import Report, csv_report, publish_bodies
 from pepkit.cadre.session import session
 from pepkit.cadre.territories import EU27, country_root
 from pepkit.wikidata import QLEVER, SparqlClient, WikidataClient, label
+from pepkit.wikidata.positions import vocabulary
 from pepkit.wikidata.tenures import Body
 
 from jobs.wd_soe.discover import (
@@ -24,7 +25,6 @@ from jobs.wd_soe.discover import (
     ownership,
     typed,
 )
-from jobs.wd_soe.roles import ALIGNMENTS, ROLES
 
 log = logging.getLogger("jobs.wd_soe")
 
@@ -93,7 +93,7 @@ def run(
         if not area:
             report.row("review", item.qid, issue, item.revision_url, name=label(item))
         elif item.qid not in bodies or item.requested != item.qid:
-            bodies[item.qid] = Body(item, area, ROLES)
+            bodies[item.qid] = Body(item, area, vocabulary("soe").roles)
             if issue:
                 report.row(
                     "jurisdiction",
@@ -111,7 +111,11 @@ def run(
         len(paths),
     )
     job = Publisher(
-        "wd_soe", "soe", "wikidata-soe-seat", country.areas, alignments=ALIGNMENTS
+        "wd_soe",
+        "soe",
+        "wikidata-soe-seat",
+        country.areas,
+        alignments=vocabulary("soe").alignments,
     )
     publish_bodies(
         client,

@@ -10,5 +10,6 @@ Each entry is either curated by hand or written by one job, never both.
 | --- | --- | --- |
 | `types.yml` | hand | Body and position types, loaded into cadre by `regime_data`. |
 | `regimes/` | hand | One file per PEP regime with its rules, loaded by `regime_data`. |
+| `roles/` | hand | Reviewed leadership roles per body type and the position types they align to; loaded by `pepkit.wikidata.positions.vocabulary`. |
 | `generic_positions.csv` | hand | Wikidata titles such as "mayor" that name no single office. |
 | `terms.csv` | `wd_terms` | Legislative terms from Wikidata, loaded by `wd_terms.load`. |

@@ -6,7 +6,9 @@ import csv
 from collections import defaultdict
 from dataclasses import dataclass, field
 from functools import cache
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
+
+import yaml
 
 from pepkit.refdata import refdata_path
 from pepkit.wikidata.client import WikidataClient
@@ -56,6 +58,78 @@ class Roles:
         if len(qids) == len(qualifiers) and len(roles) == 1:
             return roles.pop()
         return None
+
+
+SECTIONS = ("roles", "seats", "generic", "refinements", "offices", "co_targets")
+
+
+@dataclass(frozen=True)
+class BodyRoles:
+    """The vocabulary of one reviewed organisation and the scope it is filed under."""
+
+    scope: str
+    roles: Roles
+
+
+@dataclass(frozen=True)
+class Vocabulary:
+    """The reviewed roles of a body type and the position types they align to.
+
+    `roles` applies to any body of the type; `bodies` holds organisations whose
+    heads and offices were reviewed one by one.
+    """
+
+    alignments: dict[str, str]
+    roles: Roles
+    bodies: dict[str, BodyRoles]
+
+
+def _roles(spec: dict[str, Any]) -> Roles:
+    titles: dict[str, str] = spec.get("roles", {})
+
+    def role(key: str) -> Role:
+        if key not in titles:
+            raise ValueError(f"Role {key!r} has no title")
+        return Role(key, titles[key])
+
+    qualifiers = spec.get("qualifiers")
+    return Roles(
+        {p: role(k) for p, k in spec.get("seats", {}).items()},
+        {q: role(k) for q, k in spec.get("generic", {}).items()},
+        {
+            role(k): {q: role(r) for q, r in narrower.items()}
+            for k, narrower in spec.get("refinements", {}).items()
+        },
+        {q: role(k) for q, k in spec.get("offices", {}).items()},
+        {q: set(targets) for q, targets in spec.get("co_targets", {}).items()},
+        **({"qualifiers": tuple(qualifiers)} if qualifiers else {}),
+    )
+
+
+def _check(spec: dict[str, Any], allowed: set[str], where: str) -> None:
+    if unknown := spec.keys() - allowed:
+        raise ValueError(f"Unknown keys in {where}: {sorted(unknown)}")
+
+
+@cache
+def vocabulary(kind: str) -> Vocabulary:
+    """Load the reviewed roles of a body type, such as `party`, from the reference data.
+
+    A body's own sections extend the shared ones, entry by entry.
+    """
+    where = f"roles/{kind}.yml"
+    with refdata_path("roles", f"{kind}.yml").open(encoding="utf-8") as f:
+        data: dict[str, Any] = yaml.safe_load(f)
+    _check(data, {*SECTIONS, "qualifiers", "alignments", "bodies"}, where)
+    base = {k: v for k, v in data.items() if k not in ("alignments", "bodies")}
+    bodies = {}
+    for qid, spec in data.get("bodies", {}).items():
+        _check(spec, {*SECTIONS, "qualifiers", "scope"}, f"{where} {qid}")
+        merged = base | {s: base.get(s, {}) | spec[s] for s in SECTIONS if s in spec}
+        if "qualifiers" in spec:
+            merged["qualifiers"] = spec["qualifiers"]
+        bodies[qid] = BodyRoles(spec["scope"], _roles(merged))
+    return Vocabulary(data.get("alignments", {}), _roles(base), bodies)
 
 
 @dataclass

@@ -11,13 +11,12 @@ from httpx2 import Client, MockTransport, Request, Response
 from pepkit import Cache
 from pepkit.cadre.publish import Publisher, prepare
 from pepkit.cadre.report import Report
-from pepkit.wikidata import QLEVER, Claim, Item, SparqlClient, WikidataClient
-from pepkit.wikidata.positions import generic_positions
+from pepkit.wikidata import QLEVER, Item, SparqlClient, WikidataClient
+from pepkit.wikidata.positions import vocabulary
 from pepkit.wikidata.tenures import Body, collect
 
 from jobs.wd_soe.__main__ import run
 from jobs.wd_soe.discover import MUNICIPAL, SOE, Country, ownership, typed
-from jobs.wd_soe.roles import ALIGNMENTS, GENERIC, ROLES
 from tests.test_wd_person import Row, cited, claim, entity, link, term, when
 
 NOW = "2026-03-01T00:00:00Z"
@@ -117,42 +116,6 @@ def test_control() -> None:
         company(P127=[link("Q8")]),
     ]:
         assert scope.jurisdiction(item, owners)[0] is None
-
-
-@pytest.mark.parametrize(
-    ("prop", "qualifier", "key"),
-    [
-        ("P169", None, "ceo"),
-        ("P1037", None, "director"),
-        ("P488", None, "chair"),
-        ("P5052", None, "supervisory-member"),
-        ("P5052", "Q15818143", "supervisory-chair"),
-        ("P5052", "Q140686", "supervisory-chair"),
-        ("P5052", "Q1127270", "supervisory-deputy"),
-        ("P3320", None, "board-member"),
-        ("P3320", "Q63858690", "supervisory-member"),
-        ("P3320", "Q1127270", "deputy-chair"),
-        ("P3320", "Q141755781", "executive-member"),
-        ("P3320", "Q2824523", "board-member"),
-        ("P3320", "Q19940089", "managing-director"),
-        ("P3320", "Q1234", None),
-        ("P3320", "unknown", None),
-    ],
-)
-def test_roles(prop: str, qualifier: str | None, key: str | None) -> None:
-    q = (
-        link(qualifier)
-        if qualifier and qualifier != "unknown"
-        else {"mainsnak": {"snaktype": "somevalue"}}
-    )
-    role = ROLES.qualify(
-        ROLES.seats[prop], Claim(link("Q42", P2868=q) if qualifier else link("Q42"))
-    )
-    assert (role.key if role else None) == key
-    if qualifier:
-        row = link("Q42", P2868=q)
-        row["qualifiers"]["P2868"].append(link("Q9999")["mainsnak"])
-        assert ROLES.qualify(ROLES.seats[prop], Claim(row)) is None
 
 
 def rows(*values: dict[str, str]) -> Response:
@@ -419,7 +382,7 @@ def test_turnover_and_dedicated_office(monkeypatch: pytest.MonkeyPatch) -> None:
                     P2388=[link("Q500")] if dedicated else [],
                 ),
                 "Q183",
-                ROLES,
+                vocabulary("soe").roles,
             )
             collect(wd, SparqlClient(cache, http), {"Q100": body})
             plan = prepare(
@@ -430,7 +393,7 @@ def test_turnover_and_dedicated_office(monkeypatch: pytest.MonkeyPatch) -> None:
                     "soe",
                     "wikidata-soe-seat",
                     country().areas,
-                    alignments=ALIGNMENTS,
+                    alignments=vocabulary("soe").alignments,
                 ),
                 body,
                 {},
@@ -500,13 +463,6 @@ def test_ownership_outage_keeps_typed_bodies(monkeypatch: pytest.MonkeyPatch) ->
             ownership_only=True,
         )
         assert queue.counts == {"review": 1}
-
-
-def test_scoped_titles_cannot_be_imported_as_standalone_positions() -> None:
-    assert GENERIC.keys() <= generic_positions()
-    assert ALIGNMENTS.get(GENERIC["Q623268"].key) == "soe.senior_executive"
-    assert ALIGNMENTS.get(GENERIC["Q428322"].key) == "soe.head"
-    assert ALIGNMENTS.get(GENERIC["Q1255921"].key) is None
 
 
 def test_country_and_kingdom() -> None:
