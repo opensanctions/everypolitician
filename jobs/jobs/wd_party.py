@@ -1,18 +1,20 @@
 """Discover political party leadership in EU countries."""
 
+import argparse
+import logging
+import os
 from datetime import UTC, date, datetime
+from pathlib import Path
 
 from cadet import Territory
+from pepkit.cadre.publish import Publisher
+from pepkit.cadre.report import Report, csv_report, publish_bodies
+from pepkit.cadre.session import Session, session
+from pepkit.cadre.territories import EU27, areas_for, country_qids, country_root
 from pepkit.wikidata import Item, label
 from pepkit.wikidata.orgs import by_country
 from pepkit.wikidata.positions import Role, Roles
 from pepkit.wikidata.tenures import Body
-
-from jobs.wikidata import EU27
-from jobs.wikidata.publish import Publisher
-from jobs.wikidata.report import Report
-from jobs.wikidata.runner import Session, run, select
-from jobs.wikidata.territories import areas_for, country_qids, country_root
 
 ALIGNMENTS = {
     "leader": "party.head",
@@ -99,7 +101,9 @@ def discover(
         api.service, country_qids(root, areas), "Q7278", api.wd.max_age
     )
     parties = set(candidates)
-    keys = select(parties, selected)
+    if outside := selected - parties:
+        raise ValueError(f"Outside the candidate set: {sorted(outside)}")
+    keys = sorted(selected or parties)
     items = api.wd.fetch_items(keys)
     today = datetime.now(UTC).date()
     bodies = {}
@@ -116,5 +120,44 @@ def discover(
     return job, bodies
 
 
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("scopes", nargs="*", type=str.lower)
+    parser.add_argument("--eu27", action="store_true", dest="all")
+    parser.add_argument("--body", action="append", metavar="QID", default=[])
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--write", action="store_true", help="Publish to cadre")
+    mode.add_argument("--dry-run", action="store_true", help="Preview only (default)")
+    parser.add_argument("--refresh", action="store_true")
+    parser.add_argument("--output", type=Path, help="Directory for a CSV per scope")
+    args = parser.parse_args()
+    codes = sorted(EU27)
+    if bool(args.scopes) == args.all or set(args.scopes) - set(codes):
+        parser.error(f"Choose from {', '.join(codes)} or --eu27")
+    if args.body and len(args.scopes) != 1:
+        parser.error("--body requires one scope")
+    if not os.environ.get("CADRE_API_TOKEN"):
+        parser.error("CADRE_API_TOKEN is required to inspect cadre")
+    logging.basicConfig(level=logging.INFO)
+    logging.getLogger("httpx2").setLevel(logging.WARNING)
+    if args.output:
+        args.output.mkdir(parents=True, exist_ok=True)
+    with session(args.refresh) as api:
+        for i, code in enumerate(codes if args.all else dict.fromkeys(args.scopes)):
+            with csv_report(args.output, code, i) as report:
+                job, bodies = discover(api, report, set(args.body))
+                publish_bodies(
+                    api.client,
+                    api.wd,
+                    api.service,
+                    job,
+                    bodies,
+                    report,
+                    api.author,
+                    not args.write,
+                    require_holder=True,
+                )
+
+
 if __name__ == "__main__":
-    run(__doc__, EU27, discover, "--eu27")
+    main()

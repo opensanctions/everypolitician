@@ -5,16 +5,16 @@ from unittest.mock import Mock
 
 import pytest
 from cadet import Level
+from pepkit.cadre.evidence import write_evidence
+from pepkit.cadre.publish import Publisher, namespace, prepare_term, review_dates
+from pepkit.cadre.report import Report, publish_bodies
+from pepkit.cadre.session import Session
 from pepkit.wikidata import Claim, Item
 from pepkit.wikidata.positions import generic_positions
 from pepkit.wikidata.tenures import Body, Research, compare
 
 from jobs import wd_io, wd_party
 from jobs.wd_io_screen import candidates
-from jobs.wikidata.evidence import write_evidence
-from jobs.wikidata.publish import Publisher, namespace, prepare_term, review_dates
-from jobs.wikidata.report import Report, publish_bodies
-from jobs.wikidata.runner import Session
 from tests.test_wd_person import Row, entity, link, term, when
 from tests.test_wd_soe import company, country
 

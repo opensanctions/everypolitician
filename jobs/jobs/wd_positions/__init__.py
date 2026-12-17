@@ -13,14 +13,20 @@ from pathlib import Path
 from typing import Any, TextIO
 
 from cadet import CadreClient, RecordRef
+from pepkit.cadre.facts import ORIGIN, write_record
+from pepkit.cadre.publish import (
+    BODY_FACTS,
+    UnresolvedOffice,
+    aliases,
+    body_facts,
+    lookup,
+    office_record,
+    wd_ref,
+)
+from pepkit.cadre.session import session
+from pepkit.cadre.terms import POSITION_FACTS
+from pepkit.cadre.territories import country_root
 from pepkit.wikidata import QLEVER, Item, SparqlClient, WikidataClient, label
-
-from jobs.wd_person.positions import UnresolvedOffice, office_record
-from jobs.wikidata.facts import ORIGIN, write_record
-from jobs.wikidata.publish import BODY_FACTS, aliases, body_facts, lookup, wd_ref
-from jobs.wikidata.runner import session
-from jobs.wikidata.terms import POSITION_FACTS
-from jobs.wikidata.territories import country_root
 
 log = logging.getLogger("jobs.wd_positions")
 
@@ -223,4 +229,3 @@ def main() -> None:
                 stream,
             )
         log.info("%s: %s", args.country, dict(counts))
-

@@ -9,6 +9,10 @@ from pathlib import Path
 from cadet import CadreClient
 from httpx2 import HTTPError
 from pepkit.cache import RateLimited
+from pepkit.cadre.publish import Publisher
+from pepkit.cadre.report import Report, csv_report, publish_bodies
+from pepkit.cadre.session import session
+from pepkit.cadre.territories import EU27, country_root
 from pepkit.wikidata import QLEVER, SparqlClient, WikidataClient, label
 from pepkit.wikidata.tenures import Body
 
@@ -21,11 +25,6 @@ from jobs.wd_soe.discover import (
     typed,
 )
 from jobs.wd_soe.roles import ALIGNMENTS, ROLES
-from jobs.wikidata import EU27
-from jobs.wikidata.publish import Publisher
-from jobs.wikidata.report import Report, publish_bodies
-from jobs.wikidata.runner import csv_report, select, session
-from jobs.wikidata.territories import country_root
 
 log = logging.getLogger("jobs.wd_soe")
 
@@ -178,7 +177,9 @@ def main() -> None:
                 q for key in country.country_qids for q in candidates.get(key, set())
             }
             if args.body:
-                enterprises = set(select(enterprises, set(args.body)))
+                if outside := set(args.body) - enterprises:
+                    raise ValueError(f"Outside the candidate set: {sorted(outside)}")
+                enterprises = set(args.body)
             with csv_report(args.output, code, i, "enterprise") as report:
                 run(
                     client,

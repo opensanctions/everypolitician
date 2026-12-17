@@ -1,14 +1,18 @@
 """Import international organisations and their leadership by scope (eu, un, zz)."""
 
+import argparse
+import logging
+import os
 from dataclasses import dataclass, field
+from pathlib import Path
 
+from pepkit.cadre.publish import Publisher
+from pepkit.cadre.report import Report, csv_report, publish_bodies
+from pepkit.cadre.session import Session, session
 from pepkit.wikidata.positions import Role, Roles
 from pepkit.wikidata.tenures import Body
 
 from jobs.wd_io_screen import candidates
-from jobs.wikidata.publish import Publisher
-from jobs.wikidata.report import Report
-from jobs.wikidata.runner import Session, run, select
 
 ALIGNMENTS = {
     "deputy": "io.deputy",
@@ -157,7 +161,10 @@ def discover(
         "rigour",
         ALIGNMENTS,
     )
-    keys = select({q for q, org in REGISTRY.items() if org.scope == code}, selected)
+    scoped = {q for q, org in REGISTRY.items() if org.scope == code}
+    if outside := selected - scoped:
+        raise ValueError(f"Outside the candidate set: {sorted(outside)}")
+    keys = sorted(selected or scoped)
     items = api.wd.fetch_items(keys)
     bodies = {}
     for q in keys:
@@ -171,5 +178,44 @@ def discover(
     return job, bodies
 
 
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("scopes", nargs="*", type=str.lower)
+    parser.add_argument("--all", action="store_true", dest="all")
+    parser.add_argument("--body", action="append", metavar="QID", default=[])
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--write", action="store_true", help="Publish to cadre")
+    mode.add_argument("--dry-run", action="store_true", help="Preview only (default)")
+    parser.add_argument("--refresh", action="store_true")
+    parser.add_argument("--output", type=Path, help="Directory for a CSV per scope")
+    args = parser.parse_args()
+    codes = sorted({o.scope for o in REGISTRY.values()})
+    if bool(args.scopes) == args.all or set(args.scopes) - set(codes):
+        parser.error(f"Choose from {', '.join(codes)} or --all")
+    if args.body and len(args.scopes) != 1:
+        parser.error("--body requires one scope")
+    if not os.environ.get("CADRE_API_TOKEN"):
+        parser.error("CADRE_API_TOKEN is required to inspect cadre")
+    logging.basicConfig(level=logging.INFO)
+    logging.getLogger("httpx2").setLevel(logging.WARNING)
+    if args.output:
+        args.output.mkdir(parents=True, exist_ok=True)
+    with session(args.refresh) as api:
+        for i, code in enumerate(codes if args.all else dict.fromkeys(args.scopes)):
+            with csv_report(args.output, code, i) as report:
+                job, bodies = discover(api, report, set(args.body))
+                publish_bodies(
+                    api.client,
+                    api.wd,
+                    api.service,
+                    job,
+                    bodies,
+                    report,
+                    api.author,
+                    not args.write,
+                    require_holder=True,
+                )
+
+
 if __name__ == "__main__":
-    run(__doc__, {o.scope for o in REGISTRY.values()}, discover, "--all")
+    main()

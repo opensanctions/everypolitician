@@ -7,8 +7,9 @@ from cadet import CadreClient, RecordRef
 from followthemoney import Schema
 from followthemoney.types import registry
 from httpx2 import Response
-from pepkit.wikidata import Item, languages
 from rigour.langs import MULTI_LANG, PREFERRED_LANG, PREFERRED_LANGS
+
+from pepkit.wikidata import Item, languages
 
 ORIGIN = "wd_person"
 Facts = dict[str, list[dict[str, Any]]]
@@ -97,7 +98,7 @@ class FactBuilder:
                 return
 
 
-def retire_stale(
+def _retire_stale(
     client: CadreClient,
     ref: RecordRef,
     author: int,
@@ -141,7 +142,7 @@ def write_record(
     """Refresh a record. Existing terms can share endpoints with another source."""
     facts = body["facts"]
     response = client.write(resource, ref, {"facts": facts} if folded else body)
-    retired = retire_stale(
+    retired = _retire_stale(
         client, ref, author, managed, facts, response.json()["facts"], origin
     )
     return response, retired

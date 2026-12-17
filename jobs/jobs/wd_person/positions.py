@@ -5,35 +5,36 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from cadet import CadreClient, NotFound, RecordRef, Tenure
+from cadet import CadreClient, NotFound, Tenure
+from pepkit.cadre.evidence import write_evidence
+from pepkit.cadre.facts import write_record
+from pepkit.cadre.publish import (
+    Conflict,
+    Publication,
+    Publisher,
+    UnresolvedOffice,
+    lookup,
+    office_record,
+    prepare,
+    wd_ref,
+)
+from pepkit.cadre.publish import (
+    namespace as statement_namespace,
+)
+from pepkit.cadre.terms import (
+    LINKS,
+    POSITION_FACTS,
+    TENURE_FACTS,
+    TENURE_NAMESPACE,
+    same_ends,
+    tenure_facts,
+    vanished,
+)
 from pepkit.wikidata import Claim, Item, SparqlClient, WikidataClient
 from pepkit.wikidata.tenures import Body, Research, from_person, person_offices
 
 from jobs import wd_io, wd_party
 from jobs.wd_soe import roles as soe
-from jobs.wikidata.evidence import write_evidence
-from jobs.wikidata.facts import write_record
-from jobs.wikidata.publish import (
-    Conflict,
-    Publication,
-    Publisher,
-    lookup,
-    prepare,
-    wd_ref,
-)
-from jobs.wikidata.publish import (
-    namespace as statement_namespace,
-)
-from jobs.wikidata.terms import (
-    LINKS,
-    POSITION_FACTS,
-    TENURE_FACTS,
-    TENURE_NAMESPACE,
-    position_facts,
-    same_ends,
-    tenure_facts,
-    vanished,
-)
 
 log = logging.getLogger("jobs.wd_person")
 
@@ -78,69 +79,6 @@ class Offices:
             claim.qid or "without target",
             reason,
         )
-
-
-class UnresolvedOffice(Exception):
-    """A source ambiguity that affects only the terms of this office."""
-
-
-def office_territory(
-    client: CadreClient, item: Item, known: dict[str, int | None]
-) -> RecordRef:
-    """Resolve an office's jurisdiction, else its country, to one cadre territory.
-
-    `known` memoises territory ids by QID across the offices of a run.
-    """
-    # A missing local jurisdiction must not turn a municipal office into a national one.
-    prop = "P1001" if item.best("P1001") else "P17"
-    refs: dict[int, RecordRef] = {}
-    for claim in item.best(prop):
-        qid = claim.qid
-        if qid is None:
-            raise UnresolvedOffice(f"unknown {prop} value")
-        ref = client.ref("wikidata", qid)
-        if qid not in known:
-            try:
-                known[qid] = client.get_territory(ref).id
-            except NotFound:
-                known[qid] = None
-        territory_id = known[qid]
-        if territory_id is None:
-            raise UnresolvedOffice(f"unresolved {prop} territory {qid}")
-        refs.setdefault(territory_id, ref)
-    if not refs:
-        raise UnresolvedOffice("missing jurisdiction and country")
-    if len(refs) > 1:
-        raise UnresolvedOffice(f"conflicting {prop} territories")
-    return next(iter(refs.values()))
-
-
-def office_record(
-    client: CadreClient, item: Item, requested: set[str], known: dict[str, int | None]
-) -> tuple[dict[str, Any], int | None]:
-    """Build the write for a standalone office and find the position it updates.
-
-    The territory is only set on create, so a refresh never moves a position.
-    """
-    ref = client.ref("wikidata", item.qid)
-    aliases = [client.ref("wikidata", q) for q in sorted(requested - {item.qid})]
-    ids = set()
-    for key in [ref, *aliases]:
-        try:
-            ids.add(client.get_position(key).id)
-        except NotFound:
-            pass
-    if len(ids) > 1:
-        raise UnresolvedOffice(
-            f"redirect would merge different positions at {item.qid}"
-        )
-    facts = position_facts(item, aliases)
-    body: dict[str, Any] = {"facts": facts, "same_as": aliases}
-    if not ids:
-        if not facts.get("name") and not facts.get("alias"):
-            raise UnresolvedOffice("missing position name")
-        body["territory"] = office_territory(client, item, known)
-    return body, next(iter(ids), None)
 
 
 def collect(

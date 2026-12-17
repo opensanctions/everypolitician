@@ -5,9 +5,8 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 
 from cadet import Territory
+from pepkit.cadre.territories import areas_for, country_qids
 from pepkit.wikidata import Item, SparqlClient, WikidataClient, orgs
-
-from jobs.wikidata.territories import areas_for, country_qids
 
 SOE = "Q270791"
 MUNICIPAL = "Q1780371"

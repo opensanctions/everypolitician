@@ -2,29 +2,33 @@
 
 import csv
 import logging
+import sys
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 from typing import TextIO
 
 from cadet import CadreClient
+
+from pepkit.cadre.evidence import write_evidence
+from pepkit.cadre.facts import Facts
+from pepkit.cadre.person import LINKS as BIO_LINKS
+from pepkit.cadre.publish import Conflict, Publication, Publisher, prepare
+from pepkit.cadre.terms import LINKS
 from pepkit.wikidata import SparqlClient, WikidataClient, label
 from pepkit.wikidata.tenures import Body, collect
-
-from jobs.wikidata.evidence import write_evidence
-from jobs.wikidata.facts import Facts
-from jobs.wikidata.person import LINKS as BIO_LINKS
-from jobs.wikidata.publish import Conflict, Publication, Publisher, prepare
-from jobs.wikidata.terms import LINKS
 
 log = logging.getLogger(__name__)
 
 
-def values(facts: Facts, field: str) -> str:
+def _values(facts: Facts, field: str) -> str:
     return " | ".join(f["value"] for f in facts.get(field, []))
 
 
 class Report:
+    """Write one CSV row per planned record and review item of a scope."""
+
     def __init__(
         self,
         code: str,
@@ -149,9 +153,9 @@ class Report:
                 record=term.ref.key,
                 cadre_id=term.existing,
                 dates=(
-                    values(facts, "startDate"),
-                    values(facts, "endDate"),
-                    values(facts, "date"),
+                    _values(facts, "startDate"),
+                    _values(facts, "endDate"),
+                    _values(facts, "date"),
                 ),
             )
 
@@ -169,6 +173,7 @@ def publish_bodies(
     *,
     require_holder: bool = False,
 ) -> None:
+    """Research, plan and report bodies, publishing them unless `dry_run`."""
     research = collect(wd, service, bodies)
     terms = [t for b in bodies.values() for o in b.offices.values() for t in o.terms]
     keys = {q for t in terms for p in LINKS for q in t.claim.qualifier_qids(p)}
@@ -201,3 +206,25 @@ def publish_bodies(
             report.positions,
         )
     log.info("%s: %s", report.code, dict(report.counts))
+
+
+@contextmanager
+def csv_report(
+    output: Path | None, code: str, index: int, column: str = "body"
+) -> Iterator[Report]:
+    """Open the report for one scope: a CSV per scope in `output`, else stdout.
+
+    On stdout only the first scope (`index` 0) writes the header.
+    """
+    with (
+        (output / f"{code}.csv").open("w", encoding="utf-8", newline="")
+        if output
+        else nullcontext(sys.stdout)
+    ) as stream:
+        yield Report(
+            code,
+            stream,
+            header=bool(output) or index == 0,
+            body_column=column,
+            output=output / code if output else None,
+        )

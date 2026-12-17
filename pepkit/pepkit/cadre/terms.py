@@ -4,9 +4,9 @@ import logging
 
 from cadet import RecordRef, Tenure
 from followthemoney import model
-from pepkit.wikidata import Claim, Item, statement_key
 
-from jobs.wikidata.facts import ORIGIN, FactBuilder, Facts
+from pepkit.cadre.facts import ORIGIN, FactBuilder, Facts
+from pepkit.wikidata import Claim, Item, statement_key
 
 log = logging.getLogger(__name__)
 TENURE_NAMESPACE = "wikidata-p39"
@@ -69,6 +69,7 @@ def tenure_facts(
 
 
 def same_ends(tenure: Tenure, person_id: int | None, position_id: int | None) -> bool:
+    """Check that a stored tenure joins the same person and position."""
     return (
         person_id is not None
         and position_id is not None

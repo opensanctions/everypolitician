@@ -6,13 +6,10 @@ from typing import Any
 
 from cadet import CadreClient, NotFound, PositionDetail, RecordRef, Territory
 from followthemoney import model
-from pepkit.wikidata import Item, MissingLink, WikidataClient, label
-from pepkit.wikidata.positions import Position
-from pepkit.wikidata.tenures import TIES, Appointment, Body, comparisons
 
-from jobs.wikidata.facts import ORIGIN, FactBuilder, Facts, write_record
-from jobs.wikidata.person import MANAGED, person_facts
-from jobs.wikidata.terms import (
+from pepkit.cadre.facts import ORIGIN, FactBuilder, Facts, write_record
+from pepkit.cadre.person import MANAGED, person_facts
+from pepkit.cadre.terms import (
     POSITION_FACTS,
     TENURE_FACTS,
     TENURE_NAMESPACE,
@@ -21,10 +18,15 @@ from jobs.wikidata.terms import (
     tenure_facts,
     vanished,
 )
+from pepkit.wikidata import Item, MissingLink, WikidataClient, label
+from pepkit.wikidata.positions import Position
+from pepkit.wikidata.tenures import TIES, Appointment, Body, comparisons
 
 
 @dataclass(frozen=True)
 class Publisher:
+    """How one job publishes its bodies: its source, body type and namespaces."""
+
     source: str
     body_type: str
     seat_namespace: str
@@ -39,6 +41,7 @@ class Publisher:
 
 
 def namespace(prop: str, seat_namespace: str) -> str:
+    """Return the record namespace for a statement found on `prop`."""
     if prop == "P39":
         return TENURE_NAMESPACE
     if prop == "P1308":
@@ -59,14 +62,17 @@ BODY_FACTS = {
 
 
 def wd_ref(key: str) -> RecordRef:
+    """Refer to a cadre record by its Wikidata QID."""
     return RecordRef(namespace="wikidata", key=key)
 
 
 def aliases(item: Item) -> list[RecordRef]:
+    """Refer to the QID a source supplied when Wikidata has since merged it."""
     return [wd_ref(item.requested)] if item.requested != item.qid else []
 
 
 def lookup[T](get: Callable[[RecordRef], T], ref: RecordRef) -> T | None:
+    """Read a cadre record, or None when cadre does not hold it."""
     try:
         return get(ref)
     except NotFound:
@@ -78,6 +84,7 @@ class Conflict(Exception):
 
 
 def body_facts(item: Item, source: str) -> Facts:
+    """Describe an organisation from its Wikidata item."""
     facts = FactBuilder(model["Organization"], item, source)
     facts.labels("name", item.labels)
     facts.labels("alias", item.aliases)
@@ -96,6 +103,8 @@ def body_facts(item: Item, source: str) -> Facts:
 
 @dataclass
 class Write:
+    """One record to write to cadre, with the facts this job owns on it."""
+
     ref: RecordRef
     data: dict[str, Any]
     managed: set[str]
@@ -117,7 +126,7 @@ class Write:
         return self.existing
 
 
-def prepare_body(client: CadreClient, job: Publisher, body: Body) -> Write:
+def _prepare_body(client: CadreClient, job: Publisher, body: Body) -> Write:
     item = body.item
     ref = wd_ref(item.qid)
     facts = body_facts(item, job.source)
@@ -144,7 +153,7 @@ def prepare_body(client: CadreClient, job: Publisher, body: Body) -> Write:
     return Write(ref, data, BODY_FACTS, job.source, old.id if old else None)
 
 
-def role_origins(position: PositionDetail, source: str) -> dict[str, RecordRef]:
+def _role_origins(position: PositionDetail, source: str) -> dict[str, RecordRef]:
     return {
         f.origin: RecordRef(namespace=f.namespace, key=f.key)
         for f in position.facts.get("name", [])
@@ -154,7 +163,7 @@ def role_origins(position: PositionDetail, source: str) -> dict[str, RecordRef]:
     }
 
 
-def prepare_position(
+def _prepare_position(
     client: CadreClient,
     job: Publisher,
     body: Body,
@@ -171,9 +180,9 @@ def prepare_position(
         refs = [wd_ref(item.qid), *aliases(item), *refs]
     # Keep the record that carries the generated name across holder turnover.
     anchors = [
-        role_origins(p, job.source)[origin]
+        _role_origins(p, job.source)[origin]
         for p in positions
-        if origin in role_origins(p, job.source)
+        if origin in _role_origins(p, job.source)
     ]
     for anchor in anchors:
         if anchor not in refs:
@@ -195,7 +204,7 @@ def prepare_position(
             old.body_id not in (None, body_id)
             or old.territory_id != job.areas[body.area].id
             or old.status.value != "active"
-            or role_origins(old, job.source).keys() - {origin}
+            or _role_origins(old, job.source).keys() - {origin}
         ):
             raise Conflict("conflicting position body, territory, status or role")
         if item and any(
@@ -238,7 +247,7 @@ def prepare_position(
     return Write(ref, data, managed, origin, old.id if old else None)
 
 
-def prepare_person(client: CadreClient, wd: WikidataClient, holder: Item) -> Write:
+def _prepare_person(client: CadreClient, wd: WikidataClient, holder: Item) -> Write:
     ref = wd_ref(holder.qid)
     others = aliases(holder)
     ids = {p.id for r in [ref, *others] if (p := lookup(client.get_person, r))}
@@ -261,6 +270,7 @@ def prepare_term(
     linked: dict[str, Item],
     body: Body,
 ) -> Write:
+    """Plan the tenure for one appointment, flagging dates that contradict other sources."""
     ref = job.term_ref(term)
     old = lookup(client.get_tenure, ref)
     if old and not same_ends(old, person.existing, position.existing):
@@ -293,6 +303,7 @@ def prepare_term(
 
 
 def review_dates(body: Body, office: Position) -> None:
+    """Flag terms of an office that may duplicate or contradict each other."""
     for a, b, reason in comparisons(office):
         if reason in {
             "undated evidence",
@@ -306,6 +317,8 @@ def review_dates(body: Body, office: Position) -> None:
 
 @dataclass
 class Publication:
+    """Everything one body publishes, written in dependency order."""
+
     body: Write
     positions: dict[str, Write]
     people: dict[str, Write]
@@ -330,7 +343,8 @@ def prepare(
     *,
     partial: bool = False,
 ) -> Publication:
-    record = prepare_body(client, job, body)
+    """Plan a body with its positions, people and tenures without writing anything."""
+    record = _prepare_body(client, job, body)
     plan = Publication(record, {}, {}, [])
     known = (
         [client.get_position(p.id) for p in client.all_positions(body=record.existing)]
@@ -360,7 +374,7 @@ def prepare(
     for role, office in body.offices.items():
         review_dates(body, office)
         try:
-            position = prepare_position(
+            position = _prepare_position(
                 client, job, body, record.existing, office, known
             )
         except Conflict as exc:
@@ -370,7 +384,7 @@ def prepare(
         for term in office.terms:
             q = term.holder.qid
             try:
-                person = plan.people.get(q) or prepare_person(client, wd, term.holder)
+                person = plan.people.get(q) or _prepare_person(client, wd, term.holder)
                 tenure = prepare_term(client, job, term, person, position, linked, body)
             except (Conflict, MissingLink) as exc:
                 body.issue(term.key, str(exc))
@@ -382,7 +396,7 @@ def prepare(
                 continue
             subset = Position(role, office.item, [t for t, _, _ in accepted])
             try:
-                position = prepare_position(
+                position = _prepare_position(
                     client, job, body, record.existing, subset, known
                 )
             except Conflict as exc:
@@ -394,3 +408,66 @@ def prepare(
             plan.people[term.holder.qid] = person
             plan.tenures.append(tenure)
     return plan
+
+
+class UnresolvedOffice(Exception):
+    """A source ambiguity that affects only the terms of this office."""
+
+
+def _office_territory(
+    client: CadreClient, item: Item, known: dict[str, int | None]
+) -> RecordRef:
+    """Resolve an office's jurisdiction, else its country, to one cadre territory.
+
+    `known` memoises territory ids by QID across the offices of a run.
+    """
+    # A missing local jurisdiction must not turn a municipal office into a national one.
+    prop = "P1001" if item.best("P1001") else "P17"
+    refs: dict[int, RecordRef] = {}
+    for claim in item.best(prop):
+        qid = claim.qid
+        if qid is None:
+            raise UnresolvedOffice(f"unknown {prop} value")
+        ref = client.ref("wikidata", qid)
+        if qid not in known:
+            try:
+                known[qid] = client.get_territory(ref).id
+            except NotFound:
+                known[qid] = None
+        territory_id = known[qid]
+        if territory_id is None:
+            raise UnresolvedOffice(f"unresolved {prop} territory {qid}")
+        refs.setdefault(territory_id, ref)
+    if not refs:
+        raise UnresolvedOffice("missing jurisdiction and country")
+    if len(refs) > 1:
+        raise UnresolvedOffice(f"conflicting {prop} territories")
+    return next(iter(refs.values()))
+
+
+def office_record(
+    client: CadreClient, item: Item, requested: set[str], known: dict[str, int | None]
+) -> tuple[dict[str, Any], int | None]:
+    """Build the write for a standalone office and find the position it updates.
+
+    The territory is only set on create, so a refresh never moves a position.
+    """
+    ref = client.ref("wikidata", item.qid)
+    aliases = [client.ref("wikidata", q) for q in sorted(requested - {item.qid})]
+    ids = set()
+    for key in [ref, *aliases]:
+        try:
+            ids.add(client.get_position(key).id)
+        except NotFound:
+            pass
+    if len(ids) > 1:
+        raise UnresolvedOffice(
+            f"redirect would merge different positions at {item.qid}"
+        )
+    facts = position_facts(item, aliases)
+    body: dict[str, Any] = {"facts": facts, "same_as": aliases}
+    if not ids:
+        if not facts.get("name") and not facts.get("alias"):
+            raise UnresolvedOffice("missing position name")
+        body["territory"] = _office_territory(client, item, known)
+    return body, next(iter(ids), None)

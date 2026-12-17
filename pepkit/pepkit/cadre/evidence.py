@@ -6,11 +6,10 @@ from collections.abc import Mapping
 from contextlib import ExitStack
 from pathlib import Path
 
+from pepkit.cadre.publish import Publisher, namespace
 from pepkit.wikidata import label, statement_key
 from pepkit.wikidata.orgs import Organisation
 from pepkit.wikidata.tenures import Research, comparisons
-
-from jobs.wikidata.publish import Publisher, namespace
 
 HEADERS = {
     "organisations": "body label area classification revision relationships",
@@ -30,6 +29,10 @@ def write_evidence(
     ids: dict[str, int],
     positions: dict[tuple[str, str], int],
 ) -> None:
+    """Write the research reports of one scope as CSV files in `output`.
+
+    `ids` and `positions` map published keys to cadre ids, so the reports show
+    where each statement landed."""
     output.mkdir(parents=True, exist_ok=True)
     stats: dict[tuple[str, str], dict[str, set[str]]] = defaultdict(
         lambda: defaultdict(set)

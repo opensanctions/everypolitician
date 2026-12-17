@@ -9,11 +9,11 @@ from typing import Any
 from cadet import CadreClient, Territory
 from followthemoney import model
 from pepkit import Cache
+from pepkit.cadre.facts import FactBuilder
 from pepkit.wikidata import Item
 
 from jobs.wd_territories.inventory import Unit
 from jobs.wd_territories.spec import Spec
-from jobs.wikidata.facts import FactBuilder
 
 TEST_URL = "https://api.test.everypolitician.org"
 log = logging.getLogger(__name__)

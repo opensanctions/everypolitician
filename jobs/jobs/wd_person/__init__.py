@@ -9,15 +9,15 @@ import os
 from pathlib import Path
 
 from cadet import CadreClient, NotFound, RecordRef
+from pepkit.cadre.facts import ORIGIN as ORIGIN
+from pepkit.cadre.facts import Facts, write_record
+from pepkit.cadre.person import MANAGED
+from pepkit.cadre.person import person_facts as person_facts
+from pepkit.cadre.publish import lookup, wd_ref
+from pepkit.cadre.session import session
 from pepkit.wikidata import Item
 
 from jobs.wd_person.positions import Offices, check_tenures, collect, publish_offices
-from jobs.wikidata.facts import ORIGIN as ORIGIN
-from jobs.wikidata.facts import Facts, write_record
-from jobs.wikidata.person import MANAGED
-from jobs.wikidata.person import person_facts as person_facts
-from jobs.wikidata.publish import lookup, wd_ref
-from jobs.wikidata.runner import session
 
 log = logging.getLogger("jobs.wd_person")
 

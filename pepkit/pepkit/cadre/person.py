@@ -3,11 +3,11 @@
 import logging
 
 from followthemoney import model
-from pepkit.wikidata import Item, MissingLink, WikidataClient
-from pepkit.wikidata.place import birthplace
 from rigour.territories import get_territory_by_qid
 
-from jobs.wikidata.facts import FactBuilder, Facts
+from pepkit.cadre.facts import FactBuilder, Facts
+from pepkit.wikidata import Item, MissingLink, WikidataClient
+from pepkit.wikidata.place import birthplace
 
 log = logging.getLogger(__name__)
 GENDERS = {"Q6581097": "male", "Q6581072": "female"}

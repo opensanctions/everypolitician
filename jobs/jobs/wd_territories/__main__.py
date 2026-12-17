@@ -12,6 +12,7 @@ from typing import TextIO
 from cadet import CadreClient
 from httpx2 import Client
 from pepkit import Cache
+from pepkit.cadre.territories import EU27
 from pepkit.requests import PacedTransport
 from pepkit.wikidata import SparqlClient, WikidataClient
 
@@ -19,7 +20,6 @@ from jobs.wd_territories import lau
 from jobs.wd_territories.inventory import Unit, discover, outside_inventory, resolve
 from jobs.wd_territories.publish import TEST_URL, publish, verify
 from jobs.wd_territories.spec import COUNTRIES, Spec, load
-from jobs.wikidata import EU27
 
 log = logging.getLogger(__name__)
 
