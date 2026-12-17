@@ -4,16 +4,18 @@ from calendar import monthrange
 from dataclasses import dataclass
 
 from normality import latinize_text
-from pepkit.wikidata import Claim, Item, MissingLink, WikidataClient
 from rigour.territories import get_territory_by_qid
 
+from pepkit.wikidata.client import MissingLink, WikidataClient
+from pepkit.wikidata.model import Claim, Item
 
-def dated(claim: Claim) -> bool:
+
+def _dated(claim: Claim) -> bool:
     qualifiers = claim.data.get("qualifiers", {})
     return "P580" in qualifiers or "P582" in qualifiers
 
 
-def last_day(prefix: str) -> str:
+def _last_day(prefix: str) -> str:
     """Expand a validated Wikidata date, including years before 1000."""
     if len(prefix) == 4:
         return prefix + "-12-31"
@@ -25,32 +27,32 @@ def last_day(prefix: str) -> str:
 def at_birth(item: Item, prop: str, birth: str | None) -> list[Claim]:
     """Prefer a dated assertion covering the birth over today's preferred value."""
     claims = [c for c in item.claims(prop) if c.rank != "deprecated"]
-    if not any(dated(c) for c in claims):
+    if not any(_dated(c) for c in claims):
         return item.best(prop)
     if birth is None:
         return []
     start = birth + "0000-01-01"[len(birth) :]
-    end = last_day(birth)
+    end = _last_day(birth)
     valid = []
     for claim in claims:
-        if not dated(claim):
+        if not _dated(claim):
             continue
         limits = claim.data["qualifiers"]
         starts = [Claim({"mainsnak": s}).time for s in limits.get("P580", [])]
         ends = [Claim({"mainsnak": s}).time for s in limits.get("P582", [])]
         if any(s is None or s + "0000-01-01"[len(s) :] > start for s in starts):
             continue
-        if any(e is None or last_day(e) < end for e in ends):
+        if any(e is None or _last_day(e) < end for e in ends):
             continue
         valid.append(claim)
     return valid
 
 
-def names(item: Item, birth: str | None) -> dict[str, str]:
+def _names(item: Item, birth: str | None) -> dict[str, str]:
     historical = {
         claim.value["language"]: claim.value["text"]
         for claim in at_birth(item, "P1448", birth)
-        if dated(claim) and isinstance(claim.value, dict)
+        if _dated(claim) and isinstance(claim.value, dict)
     }
     if not historical:
         return dict(item.labels)
@@ -67,6 +69,8 @@ def names(item: Item, birth: str | None) -> dict[str, str]:
 
 @dataclass
 class Birthplace:
+    """Labels for a birthplace, and the country it lay in at the time of birth."""
+
     labels: dict[str, str]
     country: str | None
 
@@ -93,7 +97,7 @@ def birthplace(wd: WikidataClient, place: Item, birth: str | None) -> Birthplace
     dated_locations = [
         item
         for item in locations
-        if any(dated(c) for c in item.claims("P17") if c.rank != "deprecated")
+        if any(_dated(c) for c in item.claims("P17") if c.rank != "deprecated")
     ]
     countries = {
         c.qid
@@ -102,9 +106,9 @@ def birthplace(wd: WikidataClient, place: Item, birth: str | None) -> Birthplace
         if c.qid
     }
     country = get_territory_by_qid(countries.pop()) if len(countries) == 1 else None
-    labels = names(place, birth)
+    labels = _names(place, birth)
     if parent:
-        parent_names = names(parent, birth)
+        parent_names = _names(parent, birth)
         for lang, label in labels.items():
             city = parent_names.get(lang)
             if city and city != label:
