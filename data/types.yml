@@ -638,15 +638,15 @@ positions:
   - code: ngo.head
     body_type_code: ngo
     role: head
-    label: Head of a non-governmental organisation
-    description: Leads or presides over a foundation, association or other non-governmental organisation, as its president, chair or executive lead.
+    label: Head of a civil society organisation
+    description: Leads or presides over a foundation, association, society or club outside the state, as its president, chair or executive lead.
     topics: []
     examples: [President of the Open Society Foundations, President General of Le Souvenir Français, President of the Deutsche Mathematiker-Vereinigung, President of Amical Wikimedia, Domowina-Vorsitzender, chair of a foundation board]
   - code: ngo.board_member
     body_type_code: ngo
     role: board_member
-    label: Board member of a non-governmental organisation
-    description: A member of the board of a foundation, association or other non-governmental organisation.
+    label: Board member of a civil society organisation
+    description: A member of the board of a foundation, association, society or club outside the state.
     topics: []
     examples: [trustee of a foundation]
 
@@ -762,7 +762,7 @@ bodies:
     topics: [pol.union]
     examples: [Deutscher Journalisten-Verband, AFL-CIO, ver.di]
   - code: ngo
-    label: Non-governmental organisation
-    description: A foundation, association or other non-governmental organisation.
+    label: Civil society organisation
+    description: A foundation, association, society or club outside the state; the residual type for non-state bodies that are not companies, parties, unions, media, religious or professional bodies.
     topics: []
-    examples: [Open Society Foundations, International Historical Buildings Foundation, German Association for Preservation of Culture]
+    examples: [Open Society Foundations, International Historical Buildings Foundation, German Association for Preservation of Culture, Royal Society, Anthroposophical Society, Rotary International]
