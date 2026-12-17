@@ -1,6 +1,7 @@
 """Import international organisations and their leadership by scope (eu, un, zz)."""
 
 import argparse
+import csv
 import logging
 import os
 from pathlib import Path
@@ -8,10 +9,9 @@ from pathlib import Path
 from pepkit.cadre.publish import Publisher
 from pepkit.cadre.report import Report, csv_report, publish_bodies
 from pepkit.cadre.session import Session, session
+from pepkit.refdata import refdata_path
 from pepkit.wikidata.positions import vocabulary
 from pepkit.wikidata.tenures import Body
-
-from jobs.wd_io_screen import candidates
 
 
 def discover(
@@ -19,7 +19,8 @@ def discover(
     report: Report,
     selected: set[str],
 ) -> tuple[Publisher, dict[str, Body]]:
-    registry = candidates()
+    with refdata_path("intl_orgs.csv").open(encoding="utf-8") as f:
+        registry = {r["qid"]: r for r in csv.DictReader(f)}
     io = vocabulary("io")
     code = report.code
     job = Publisher(

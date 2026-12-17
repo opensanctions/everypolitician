@@ -9,14 +9,14 @@ from pathlib import Path
 from followthemoney.util import make_entity_id
 from httpx2 import Client
 from pepkit import Cache
+from pepkit.refdata import refdata_path
 from pepkit.wikidata import SparqlClient, WikidataClient, label
 from pepkit.wikidata.positions import SCOPE, links, office_links
 from pepkit.wikidata.tenures import related_people
 
 
-# gov.igo entries from zavod.shed.wikidata.igo.INTL_ORGS, December 2026.
 def candidates() -> dict[str, dict[str, str]]:
-    with Path(__file__).with_name("intl_orgs.csv").open(encoding="utf-8") as f:
+    with refdata_path("intl_orgs.csv").open(encoding="utf-8") as f:
         return {r["qid"]: r for r in csv.DictReader(f)}
 
 

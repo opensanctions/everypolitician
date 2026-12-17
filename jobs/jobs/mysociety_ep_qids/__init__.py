@@ -20,14 +20,14 @@ from pathlib import Path
 
 from cadet import CadreClient, NotFound, RecordRef
 
-from jobs.mysociety_ep import ref
-
 log = logging.getLogger("jobs.mysociety_ep_qids")
 
 SOURCE_URL = (
     "https://data.opensanctions.org/artifacts/everypolitician/"
     "20261123150900-buk/entities.ftm.json"
 )
+# The namespace mysociety_ep writes its people under.
+NAMESPACE = "mysociety-ep"
 MAPPING = Path(__file__).with_name("mysociety-ep-qids.csv")
 
 
@@ -43,7 +43,7 @@ def main() -> None:
     counts: Counter[str] = Counter()
     with CadreClient() as client:
         for person_id, qids in ranks.items():
-            person = ref(f"person-{person_id}")
+            person = RecordRef(namespace=NAMESPACE, key=f"person-{person_id}")
             try:
                 client.get_person(person)
             except NotFound:
