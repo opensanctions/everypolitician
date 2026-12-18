@@ -3,6 +3,7 @@
 import csv
 import json
 from io import StringIO
+from typing import Any
 
 import pytest
 from cadet import CadreClient
@@ -76,7 +77,9 @@ def test_positions_are_created_in_their_territory_with_untyped_bodies(
             writes.append((path, json.loads(request.content)))
             return Response(201, json={"id": len(writes), "facts": {}})
         if path == "territories/r/wikidata/Q183":
-            detail = territory("Q183", 1).model_dump(mode="json") | {"facts": {}}
+            detail: dict[str, Any] = territory("Q183", 1).model_dump(mode="json") | {
+                "facts": {}
+            }
             return Response(200, json=detail)
         return Response(404, json={"detail": path})
 
