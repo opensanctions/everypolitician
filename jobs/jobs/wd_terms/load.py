@@ -12,11 +12,30 @@ import sys
 from collections import Counter
 
 from cadet import CadreClient, Conflict, InvalidWrite
-from pepkit import Cache
+from pepkit.cadre.client import connect
+from pepkit.parallel import parallel_map
 from pepkit.refdata import refdata_path
-from pepkit.requests import PacedTransport
 
 log = logging.getLogger("jobs.wd_terms.load")
+
+
+def add(client: CadreClient, body: int, row: dict[str, str]) -> str:
+    try:
+        client.post(
+            f"bodies/{body}/terms",
+            {
+                "start_date": row["start_date"],
+                "end_date": row["end_date"],
+                "label": row["label"] or None,
+                "source_url": row["source_url"],
+            },
+        )
+        return "added"
+    except Conflict:
+        return "conflict"
+    except InvalidWrite as exc:
+        log.warning("%s on %s: %s", row["source_url"], body, exc)
+        return "invalid"
 
 
 def load(client: CadreClient, write: bool) -> None:
@@ -34,24 +53,11 @@ def load(client: CadreClient, write: bool) -> None:
         body = cadre.get(row["body_qid"])
         row["cadre_body"] = str(body or "")
         row["status"] = "add" if body else "no-body"
-        if not body or not write:
-            continue
-        try:
-            client.post(
-                f"bodies/{body}/terms",
-                {
-                    "start_date": row["start_date"],
-                    "end_date": row["end_date"],
-                    "label": row["label"] or None,
-                    "source_url": row["source_url"],
-                },
-            )
-            row["status"] = "added"
-        except Conflict:
-            row["status"] = "conflict"
-        except InvalidWrite as exc:
-            log.warning("%s on %s: %s", row["source_url"], body, exc)
-            row["status"] = "invalid"
+    if write:
+        todo = [r for r in rows if r["cadre_body"]]
+        statuses = parallel_map(lambda r: add(client, int(r["cadre_body"]), r), todo)
+        for row, status in zip(todo, statuses, strict=True):
+            row["status"] = status
     writer = csv.DictWriter(sys.stdout, columns)
     writer.writeheader()
     writer.writerows(rows)
@@ -67,10 +73,5 @@ if __name__ == "__main__":
         parser.error("CADRE_API_TOKEN is required")
     logging.basicConfig(level=logging.INFO)
     logging.getLogger("httpx2").setLevel(logging.WARNING)
-    with (
-        Cache(
-            os.getenv("PEPKIT_DATABASE_URL") or "postgresql+psycopg:///pepkit"
-        ) as cache,
-        CadreClient(transport=PacedTransport(cache, interval=0.2)) as client,
-    ):
+    with connect() as client:
         load(client, args.write)

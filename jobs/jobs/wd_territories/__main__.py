@@ -9,11 +9,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TextIO
 
-from cadet import CadreClient
 from httpx2 import Client
 from pepkit import Cache
+from pepkit.cadre.client import connect
 from pepkit.cadre.territories import EU27
-from pepkit.requests import PacedTransport
 from pepkit.wikidata import SparqlClient, WikidataClient
 
 from jobs.wd_territories import lau
@@ -194,9 +193,7 @@ def main() -> None:
     logging.getLogger("httpx2").setLevel(logging.WARNING)
     with (
         Cache() as cache,
-        CadreClient(
-            transport=PacedTransport(cache, interval=1 / args.rate), timeout=60
-        ) as client,
+        connect(cache=cache, interval=1 / args.rate, timeout=60) as client,
         Client(timeout=75) as http,
     ):
         known = list(client.all_territories())

@@ -7,7 +7,6 @@ houses instead, so that they meet the chambers cadre holds members of.
 
 import argparse
 import csv
-import os
 from collections import defaultdict
 from datetime import date, timedelta
 from pathlib import Path
@@ -170,9 +169,7 @@ if __name__ == "__main__":
     output = args.output or refdata_root()
     output.mkdir(parents=True, exist_ok=True)
     with (
-        Cache(
-            os.getenv("PEPKIT_DATABASE_URL") or "postgresql+psycopg:///pepkit"
-        ) as cache,
+        Cache() as cache,
         Client(timeout=80) as http,
     ):
         screen(

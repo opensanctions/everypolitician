@@ -67,11 +67,17 @@ cooldowns. Query batches split on timeouts. Successful batches are reusable.
 ## Publishing to cadre
 
 `pepkit.cadre` turns Wikidata research into cadre records and writes them
-through cadet. A job opens its clients with `session(refresh)`, which reads
-`PEPKIT_DATABASE_URL` for the cache; cadet reads `CADRE_API_URL` and
-`CADRE_API_TOKEN`. The account needs `data-viewer` for previews and also
-`data-editor` to publish. The server needs the territories and types from the
-`territory_base` and `regime_data` jobs.
+through cadet. Every job opens its cadre client with
+`pepkit.cadre.client.connect()`, which reads `CADRE_API_URL` and
+`CADRE_API_TOKEN`; a Wikidata job opens it together with the cache and Wikidata
+clients through `session(refresh)`. The account needs `data-viewer` for previews
+and also `data-editor` to publish. The server needs the territories and types
+from the `territory_base` and `regime_data` jobs.
+
+cadre serves concurrent requests, so a job with many writes that don't depend on
+each other can send them through `pepkit.parallel.parallel_map(fn, items)`, 20 at
+a time by default. `connect(cache=cache, interval=...)` paces a gentler run
+across all jobs sharing the cache.
 
 * `pepkit.cadre.facts` builds a record's facts with their citations, and
   `write_record` refreshes a record, retiring only this job's stale facts.

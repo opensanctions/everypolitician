@@ -2,7 +2,6 @@
 
 import argparse
 import csv
-import os
 from collections import defaultdict
 from pathlib import Path
 
@@ -197,9 +196,7 @@ def main() -> None:
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     with (
-        Cache(
-            os.getenv("PEPKIT_DATABASE_URL") or "postgresql+psycopg:///pepkit"
-        ) as cache,
+        Cache() as cache,
         Client(timeout=80) as http,
     ):
         screen(

@@ -18,7 +18,8 @@ import os
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from cadet import CadreClient, NotFound, RecordRef
+from cadet import NotFound, RecordRef
+from pepkit.cadre.client import connect
 
 log = logging.getLogger("jobs.mysociety_ep_qids")
 
@@ -41,7 +42,7 @@ def main() -> None:
         for row in csv.DictReader(fh):
             ranks[row["person_id"]][row["qid"]] = row["rank"]
     counts: Counter[str] = Counter()
-    with CadreClient() as client:
+    with connect() as client:
         for person_id, qids in ranks.items():
             person = RecordRef(namespace=NAMESPACE, key=f"person-{person_id}")
             try:

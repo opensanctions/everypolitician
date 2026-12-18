@@ -18,6 +18,7 @@ from typing import Any
 
 import yaml
 from cadet import CadreClient
+from pepkit.cadre.client import connect
 from pepkit.refdata import refdata_root
 
 log = logging.getLogger("jobs.regime_data")
@@ -110,5 +111,5 @@ def main() -> None:
     if not os.environ.get("CADRE_API_TOKEN"):
         raise SystemExit("CADRE_API_TOKEN is not set")
 
-    with CadreClient() as client:
+    with connect() as client:
         run(client, refdata_root())
