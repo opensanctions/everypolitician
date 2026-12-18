@@ -5,7 +5,7 @@ positions. The code is layered: `cadre/api` (routers) calls `cadre/logic` (plain
 functions, where the integrity rules live) over `cadre/model` (SQLAlchemy Core tables),
 with `cadre/shapes` for the pydantic wire models. `docs/` holds the design documents.
 Jobs live outside this directory, in `../jobs/`, and use only the API, through the
-`cadet` client in `../cadet/`; `../jobs/data/` holds the reference data (position and
+`cadet` client in `../cadet/`; `../data/` holds the reference data (position and
 body types, regimes and their rules) that `regime_data` loads.
 
 ## Planning

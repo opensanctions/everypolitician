@@ -20,6 +20,7 @@ from typing import Any, NamedTuple
 
 from cadet import CadreClient, RecordRef
 from followthemoney.types import registry
+from pepkit.cadre.client import connect
 from rigour._core import territories_jsonl
 from rigour.data import iter_jsonl_text
 from rigour.territories import get_territories
@@ -156,5 +157,5 @@ def main() -> None:
     if not os.environ.get("CADRE_API_TOKEN"):
         raise SystemExit("CADRE_API_TOKEN is not set")
 
-    with CadreClient() as client:
+    with connect() as client:
         run(client)

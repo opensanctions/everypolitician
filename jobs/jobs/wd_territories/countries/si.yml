@@ -1,0 +1,19 @@
+country: si
+lau:
+  identifier: P300
+  prefix: SI-
+
+exclude:
+  Q5266: The town of Novo Mesto is governed by the city municipality Q398116.
+
+# https://www.gov.si/en/topics/municipalities-in-numbers
+# Slovenia has 212 municipalities, including 12 urban municipalities.
+# Both classes describe the same level of local government.
+kinds:
+  municipality:
+    label: Občina
+    level: municipal
+    parents: [country]
+    classes:
+      Q328584: municipality of Slovenia
+      Q6960199: city municipality of Slovenia

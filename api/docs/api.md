@@ -111,7 +111,7 @@ Resources
 - Persons: the `territory` filter reads the territories the reconcile index records for
   a person, so a position moved to another territory reaches its holders with the
   sweep. Only admin restricts, suppresses or releases a person (`removal.md`).
-- Reference resources: `jobs/regime_data` owns their data, writing `jobs/data/` whole and
+- Reference resources: `jobs/regime_data` owns their data, writing `data/` whole and
   deleting what the files no longer list.
 
 ## Open

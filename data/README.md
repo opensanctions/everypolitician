@@ -1,0 +1,16 @@
+# Reference data
+
+Data that several jobs read, or that outlives any one job. A job's own inputs stay in
+its directory. Code finds this directory through `pepkit.refdata`, which reads
+`PEPKIT_REFDATA_PATH` and defaults to this directory.
+
+Each entry is either curated by hand or written by one job, never both.
+
+| Path | Maintained by | Content |
+| --- | --- | --- |
+| `types.yml` | hand | Body and position types, loaded into cadre by `regime_data`. |
+| `regimes/` | hand | One file per PEP regime with its rules, loaded by `regime_data`. |
+| `roles/` | hand | Reviewed leadership roles per body type and the position types they align to; loaded by `pepkit.wikidata.positions.vocabulary`. |
+| `generic_positions.csv` | hand | Wikidata titles such as "mayor" that name no single office. |
+| `intl_orgs.csv` | hand | The 197 international organisations (gov.igo) from zavod's register, with their scope. |
+| `terms.csv` | `wd_terms` | Legislative terms from Wikidata, loaded by `wd_terms.load`. |

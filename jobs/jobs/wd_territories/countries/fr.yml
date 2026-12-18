@@ -1,0 +1,138 @@
+country: fr
+lau:
+  identifier: P374
+
+# INSEE, Code officiel géographique, 2026-01-01. From Composition_communale
+# export distinct (EPCI, DEP, REG) as (code, department, region), preserving
+# leading zeros. Omit ZZZZZZZZZ (no membership) and Lyon 200046977 below.
+membership:
+  file: fr-epci-2026.csv
+  source: https://www.insee.fr/fr/statistiques/fichier/2510634/epci_au_01-01-2026.zip
+  kinds: [epci, metropolis]
+  identifier: P1616
+  parents:
+    department: P2586
+    region: P2585
+  aliases:
+    department:
+      "67": Q2982948
+      "68": Q2982948
+
+# https://www.insee.fr/fr/information/2560452
+# https://www.collectivites-locales.gouv.fr/les-collectivites-locales-en-chiffres-2026
+# https://www.banatic.interieur.gouv.fr/
+# Compare departmental governments with the COG list of collectivités having
+# departmental powers. Several administrative départements share a government.
+kinds:
+  region:
+    label: Région
+    level: regional
+    parents: [country]
+    # Match the overseas regions by QID to the existing rigour records.
+    # Other French dependencies also have rigour level regional.
+    classes:
+      Q36784: région de France
+
+  department:
+    label: Collectivité à compétences départementales
+    level: subregional
+    parents: [region]
+    classes:
+      Q6465: département français
+
+  epci:
+    label: EPCI à fiscalité propre
+    level: subregional
+    parents: [department, region]
+    classes:
+      Q18706073: EPCI à fiscalité propre
+      Q159321: communauté d'agglomération
+      Q423790: communauté urbaine
+      Q423785: communauté de communes
+
+  metropolis:
+    label: Métropole
+    level: subregional
+    parents: [department, region]
+    classes:
+      Q3333855: métropole
+
+  commune:
+    label: Commune
+    level: municipal
+    # Several former communes retain Q484170 with no dissolution date.
+    # Require a current, unique INSEE code before publishing a commune.
+    required_identifier: P374
+    # Prefer the departmental chain where intermunicipal membership overlaps.
+    # Single-tier collectivities can have communes directly beneath them.
+    parents: [department, metropolis, epci, region]
+    classes:
+      Q484170: commune française
+      Q22927616: commune française à statut particulier
+
+  sector:
+    label: Arrondissement municipal ou secteur
+    level: submunicipal
+    parents: [commune]
+    classes:
+      Q702842: arrondissement municipal
+      Q87542664: secteur de Marseille
+
+overrides:
+  Q2982948:
+    kind: department
+    note: The Collectivité européenne d'Alsace has departmental powers.
+  Q16665897:
+    kind: department
+    parent: Q18338206
+    note: Métropole de Lyon has departmental powers outside the Rhône council.
+  Q16665915:
+    kind: metropolis
+    note: Métropole du Grand Paris is typed as a generic EPCI.
+  Q1120291:
+    kind: metropolis
+    note: INSEE lists Toulouse Métropole (243100518) as METRO. Wikidata gives only organisation.
+  Q1119873:
+    kind: metropolis
+    note: INSEE lists Montpellier Méditerranée Métropole (243400017) as METRO. Wikidata gives only organisation.
+  Q12208:
+    kind: metropolis
+    note: INSEE lists Rennes Métropole (243500139) as METRO. Wikidata lacks a direct métropole class.
+  Q90:
+    kind: commune
+    note: Ville de Paris combines municipal and departmental powers.
+  Q96746729:
+    kind: sector
+    note: Paris Centre has one mairie for the first four arrondissements.
+
+exclude:
+  Q12717: Bas-Rhin is represented by the Collectivité européenne d'Alsace.
+  Q12722: Haut-Rhin is represented by the Collectivité européenne d'Alsace.
+  Q3336: Corse-du-Sud is represented by the Collectivité de Corse.
+  Q3334: Haute-Corse is represented by the Collectivité de Corse.
+  Q18914778: The Rhône administrative district spans both Q46130 and Q16665897.
+
+  # https://cdn.paris.fr/paris/2026/04/03/guide-paris-accessible-E27d.pdf#page=8
+  Q161741: Paris Centre, 1er arrondissement
+  Q209549: Paris Centre, 2e arrondissement
+  Q223140: Paris Centre, 3e arrondissement
+  Q230127: Paris Centre, 4e arrondissement
+
+  # Marseille has eight sector governments for sixteen arrondissements.
+  # https://www.marseille.fr/sites/default/files/2026-03/mag-mun_15-260210-web.pdf#page=14
+  Q161732: Marseille, 1er arrondissement
+  Q209524: Marseille, 2e arrondissement
+  Q223135: Marseille, 3e arrondissement
+  Q230094: Marseille, 4e arrondissement
+  Q238661: Marseille, 5e arrondissement
+  Q245537: Marseille, 6e arrondissement
+  Q259408: Marseille, 7e arrondissement
+  Q270211: Marseille, 8e arrondissement
+  Q275105: Marseille, 9e arrondissement
+  Q163932: Marseille, 10e arrondissement
+  Q169256: Marseille, 11e arrondissement
+  Q1269245: Marseille, 12e arrondissement
+  Q175110: Marseille, 13e arrondissement
+  Q187112: Marseille, 14e arrondissement
+  Q191054: Marseille, 15e arrondissement
+  Q194401: Marseille, 16e arrondissement

@@ -37,6 +37,7 @@ from followthemoney.proxy import EntityProxy
 from followthemoney.schema import Schema
 from followthemoney.types import registry
 from httpx2 import Client
+from pepkit.cadre.client import connect
 from rigour.territories import get_territory
 
 log = logging.getLogger("jobs.mysociety_ep")
@@ -455,7 +456,7 @@ def main() -> None:
     codes = {code.upper() for code in sys.argv[1:]} or None
     headers = {"User-Agent": USER_AGENT}
     with (
-        CadreClient() as client,
+        connect() as client,
         Client(timeout=120, headers=headers, follow_redirects=True) as http,
     ):
         job = Job(client, http, today.isoformat(), cutoff, Counter())

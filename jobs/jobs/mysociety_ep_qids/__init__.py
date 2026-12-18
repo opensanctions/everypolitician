@@ -2,7 +2,7 @@
 
 OpenSanctions' own import of EveryPolitician has been through entity resolution since
 2019, and links far more of its persons to Wikidata than mySociety's data does. Those
-QIDs EP lacks are in `data/mysociety-ep-qids.csv`, a one-off extract of the export;
+QIDs EP lacks are in `mysociety-ep-qids.csv`, a one-off extract of the export;
 this writes each to its `mysociety-ep` person, as a `wikidata` record and a
 `wikidataId` fact. A QID Wikidata has since redirected is there too, at rank
 `deprecated`, beside its target. Persons cadre does not hold, because `mysociety_ep`
@@ -18,9 +18,8 @@ import os
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from cadet import CadreClient, NotFound, RecordRef
-
-from jobs.mysociety_ep import ref
+from cadet import NotFound, RecordRef
+from pepkit.cadre.client import connect
 
 log = logging.getLogger("jobs.mysociety_ep_qids")
 
@@ -28,7 +27,9 @@ SOURCE_URL = (
     "https://data.opensanctions.org/artifacts/everypolitician/"
     "20261123150900-buk/entities.ftm.json"
 )
-MAPPING = Path(__file__).parent.parent.parent / "data" / "mysociety-ep-qids.csv"
+# The namespace mysociety_ep writes its people under.
+NAMESPACE = "mysociety-ep"
+MAPPING = Path(__file__).with_name("mysociety-ep-qids.csv")
 
 
 def main() -> None:
@@ -41,9 +42,9 @@ def main() -> None:
         for row in csv.DictReader(fh):
             ranks[row["person_id"]][row["qid"]] = row["rank"]
     counts: Counter[str] = Counter()
-    with CadreClient() as client:
+    with connect() as client:
         for person_id, qids in ranks.items():
-            person = ref(f"person-{person_id}")
+            person = RecordRef(namespace=NAMESPACE, key=f"person-{person_id}")
             try:
                 client.get_person(person)
             except NotFound:

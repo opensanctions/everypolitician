@@ -5,6 +5,10 @@ from datetime import timedelta
 from rigour.env import env_bool, env_int, env_str
 
 DATABASE_URL = env_str("CADRE_DATABASE_URL", "postgresql+asyncpg://localhost/cadre")
+# Connections each process holds; times the number of instances, the sum must fit
+# the database's max_connections.
+DB_POOL_SIZE = env_int("CADRE_DB_POOL_SIZE", 5)
+DB_MAX_OVERFLOW = env_int("CADRE_DB_MAX_OVERFLOW", 5)
 DEBUG = env_bool("CADRE_DEBUG", False)
 LOG_JSON = env_bool("CADRE_LOG_JSON", False)
 LOG_LEVEL = env_str("CADRE_LOG_LEVEL", "INFO")
