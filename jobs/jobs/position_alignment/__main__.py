@@ -61,12 +61,12 @@ def run_train(
 ) -> None:
     """Print the context, candidates and pick for unaligned positions not yet labelled."""
     lookup = Lookup(client)
-    always = stubs(client)
+    always = stubs(lookup.position_types)
     skip = {v.context.ref for v in read(gold)}
     for position in islice(queue(client, territory, skip), limit):
         ctx = lookup.context(position)
         hits = candidates(client, ctx, k, always)
-        decision = decide(agent, ctx, hits, lookup.body_types)
+        decision = decide(agent, ctx, hits, lookup.body_types, lookup.position_types)
         print(f"── {ctx.ref}  {ctx.label}", file=out)
         print(f"   territory: {' < '.join(ctx.territory)} ({ctx.level})", file=out)
         if ctx.body:
@@ -112,13 +112,13 @@ def run_eval(
 ) -> None:
     """Replay the verdicts against the current reconcile index, prompt and model."""
     lookup = Lookup(client)
-    always = stubs(client)
+    always = stubs(lookup.position_types)
     outcomes = []
     leaked = 0
     for verdict in read(gold):
         ctx = verdict.context
         hits = candidates(client, ctx, k, always)
-        decision = decide(agent, ctx, hits, lookup.body_types)
+        decision = decide(agent, ctx, hits, lookup.body_types, lookup.position_types)
         outcomes.append(
             Outcome(
                 ctx.ref, ctx.label, verdict.code, [h.code for h in hits], decision.code
@@ -181,7 +181,7 @@ def run_align(
 ) -> None:
     """Decide unaligned positions, writing the high-confidence picks with `write`."""
     lookup = Lookup(client)
-    always = stubs(client)
+    always = stubs(lookup.position_types)
     report = csv.DictWriter(out, COLUMNS)
     report.writeheader()
     # Writes take positions out of the unaligned listing and shift its pages, so the
@@ -189,7 +189,7 @@ def run_align(
     for position in list(islice(queue(client, territory, set()), limit)):
         ctx = lookup.context(position)
         hits = candidates(client, ctx, k, always)
-        decision = decide(agent, ctx, hits, lookup.body_types)
+        decision = decide(agent, ctx, hits, lookup.body_types, lookup.position_types)
         written = apply(client, ctx, decision, note) if write else "dry run"
         report.writerow(
             {

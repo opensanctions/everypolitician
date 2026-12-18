@@ -7,14 +7,14 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from cadet import CadreClient, PositionTypeHit
+from cadet import CadreClient
 from httpx2 import MockTransport, Request, Response
 from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from jobs.position_alignment.__main__ import run_align
 from jobs.position_alignment.context import Lookup, PositionContext
-from jobs.position_alignment.decide import aligner, candidates, decide, stubs
+from jobs.position_alignment.decide import aligner, candidates, decide, render, stubs
 from jobs.position_alignment.gold import Outcome, Verdict, append, measure, read
 
 NOW = "2026-03-01T00:00:00Z"
@@ -59,7 +59,7 @@ def position_type(code: str) -> Row:
     return {
         **TIMES,
         "code": code,
-        "body_type_code": code.split(".")[0],
+        "body_type_code": code.split(".")[0] if "." in code else None,
         "role": "head",
         "label": code,
         "description": None,
@@ -133,9 +133,22 @@ class Cadre:
                     "offset": 0,
                 },
             )
-        if path.startswith("position-types/"):
-            row = position_type(path.split("/")[1])
-            return Response(200, json={k: v for k, v in row.items() if k != "score"})
+        if path == "position-types":
+            codes = [
+                "government.head",
+                "legislature.head",
+                "not_a_position",
+                "honour",
+                "unclassified",
+                "other_position",
+            ]
+            rows = [position_type(code) for code in codes]
+            for row in rows:
+                del row["score"]
+            return Response(
+                200,
+                json={"results": rows, "total": len(rows), "limit": 1000, "offset": 0},
+            )
         return Response(404, json={"detail": path})
 
 
@@ -168,29 +181,33 @@ def test_context_carries_live_names_english_notes_and_territory_chain() -> None:
 def test_candidates_always_offer_the_stubs() -> None:
     cadre = Cadre(["not_a_position", "government.head"])
     with CadreClient(transport=MockTransport(cadre)) as client:
-        ctx = Lookup(client).context(next(client.all_positions(aligned=False)))
-        hits = candidates(client, ctx, 10, stubs(client))
+        lookup = Lookup(client)
+        ctx = lookup.context(next(client.all_positions(aligned=False)))
+        hits = candidates(client, ctx, 10, stubs(lookup.position_types))
+        prompt = render(ctx, hits, lookup.body_types, lookup.position_types)
     assert [h.code for h in hits] == [
         "not_a_position",
         "government.head",
         "honour",
         "unclassified",
+        "other_position",
     ]
+    assert "legislature.head" in prompt
 
 
 def test_pick_is_one_of_the_candidates() -> None:
     agent = aligner(
         model(
-            {"code": "court.judge", "confidence": "high", "reason": "x"},
+            {"code": "legislature.head", "confidence": "high", "reason": "x"},
             {"code": "government.head", "confidence": "high", "reason": "y"},
         )
     )
-    ctx = context(Cadre([]))
-    hits = [
-        PositionTypeHit.model_validate(position_type(code))
-        for code in ("government.head", "legislature.head")
-    ]
-    decision = decide(agent, ctx, hits, {})
+    cadre = Cadre(["government.head"])
+    with CadreClient(transport=MockTransport(cadre)) as client:
+        lookup = Lookup(client)
+        ctx = lookup.context(next(client.all_positions(aligned=False)))
+        hits = candidates(client, ctx, 10, stubs(lookup.position_types))
+        decision = decide(agent, ctx, hits, lookup.body_types, lookup.position_types)
     assert decision.code == "government.head"
 
 

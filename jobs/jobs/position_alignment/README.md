@@ -61,8 +61,10 @@ benefit.
   `head_of_state`, `government.deputy_head` or `diplomatic_mission.head` are often
   missing. The model then answers none, which is right for the candidates it got. A
   prior from the body's type and the territory's level is the next thing to try.
-- The bodyless types `not_a_position`, `honour` and `unclassified` are added to every
-  candidate list, because a search by a position's names rarely finds them.
+- Every shortlist includes `not_a_position`, `honour`, `unclassified` and
+  `other_position`. The last is for a known function outside the codebook.
+  The model sees the remaining codes for reference so it can abstain if a
+  specific type is missing from the shortlist.
 - A label like "Director, X" does not say whether the office is the head or a senior
   executive, so its picks stay below high confidence. The fix belongs in the job that
   makes the label.

@@ -17,7 +17,7 @@
 # - Types are added as instances need them, not as a full role ladder.
 # - Topics: body types carry the branch topic; position types add only what the body
 #   can't. Level topics come from the territory.
-# - Rules never link unclassified or not_a_position.
+# - Rules never link other_position, unclassified or not_a_position.
 # - Types are never added for laws that are not PEP laws (e.g. FCPA).
 
 positions:
@@ -57,6 +57,16 @@ positions:
     description: An honour, title of nobility, court rank or ceremonial office without a function.
     topics: []
     examples: [Hero of the Soviet Union, Count of Dreux, Senior Fourth Rank (JP), Sheriff of Norwich, UNHCR Goodwill Ambassador]
+  - code: other_position
+    body_type_code: null
+    role: member
+    label: Other position
+    description: A reviewed position whose function is understood and falls outside all specific position types.
+    topics: []
+    examples:
+      - Vice President of the Chamber of Engineers of Montenegro
+      - Dormitory administrator at a vocational school
+      - Physician at a private clinic
   - code: unclassified
     body_type_code: null
     role: member
@@ -252,14 +262,14 @@ positions:
     body_type_code: agency
     role: head
     label: Head of an agency
-    description: Heads a government department or other public agency.
+    description: Leads a government department or public agency as a whole.
     topics: []
     examples: [Director of the U.S. Geological Survey, Chief of Protocol of the French Republic, Oregon State Librarian, Director of the Public Safety Command Center 112 of Georgia]
   - code: agency.deputy
     body_type_code: agency
     role: deputy
     label: Deputy head of an agency
-    description: Deputy head of a public agency.
+    description: Deputises for the head of the whole department or agency.
     topics: []
     examples: [Deputy Director of the U.S. Geological Survey]
   - code: agency.board_member
@@ -273,23 +283,23 @@ positions:
     body_type_code: agency
     role: senior
     label: Senior official
-    description: The topmost layer of the career civil service, one or two grades below minister.
+    description: Holds a recognised office or grade in the top tier of the career civil service, such as permanent secretary.
     topics: []
     examples: [Permanent Secretary to the Department for Business and Trade, beamteter Staatssekretär, Grand Audiencier de France]
-  - code: agency.middle_official
-    body_type_code: agency
-    role: middle
-    label: Middle-ranking official
-    description: A civil servant below the senior layer.
-    topics: []
-    examples: [Head of Division, Referatsleiter]
-  - code: agency.junior_official
+  - code: agency.staff
     body_type_code: agency
     role: junior
-    label: Junior official
-    description: A civil servant without management responsibility.
+    label: Agency staff
+    description: Administrative and operational staff below the top civil service tier, including managers of internal units and their deputies.
     topics: []
-    examples: [case officer, clerk]
+    examples:
+      - Head of Division
+      - Referatsleiter
+      - Deputy Director, Technology Division
+      - Senior Manager, Manufacturing and Connectivity Division
+      - Personal Assistant to Permanent Secretary
+      - case officer
+      - clerk
 
   # armed_forces
   - code: armed_forces.head

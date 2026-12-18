@@ -5,7 +5,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Literal
 
-from cadet import BodyType, CadreClient, PositionTypeHit
+from cadet import BodyType, CadreClient, PositionType, PositionTypeHit
 from pydantic import BaseModel, Field
 from pydantic_ai import Agent, ModelRetry, RunContext
 from pydantic_ai.models import Model
@@ -17,8 +17,8 @@ PROMPT = Path(__file__).with_name("prompt.md")
 
 Confidence = Literal["low", "medium", "high"]
 
-# Bodyless types for what is not a function; no rule links them.
-STUBS = ("not_a_position", "honour", "unclassified")
+# A name search rarely finds these bodyless types.
+STUBS = ("not_a_position", "honour", "unclassified", "other_position")
 
 
 class Decision(BaseModel):
@@ -56,12 +56,10 @@ def aligner(model: Model | str = DEFAULT_MODEL) -> Aligner:
     return agent
 
 
-def stubs(client: CadreClient) -> list[PositionTypeHit]:
-    """Fetch the stub types, which a search by a position's names rarely finds."""
+def stubs(types: Mapping[str, PositionType]) -> list[PositionTypeHit]:
+    """Include the stub types regardless of their search scores."""
     return [
-        PositionTypeHit.model_validate(
-            {**client.get_position_type(code).model_dump(), "score": 0.0}
-        )
+        PositionTypeHit.model_validate({**types[code].model_dump(), "score": 0.0})
         for code in STUBS
     ]
 
@@ -82,6 +80,7 @@ def render(
     ctx: PositionContext,
     hits: list[PositionTypeHit],
     body_types: Mapping[str, BodyType],
+    position_types: Mapping[str, PositionType],
 ) -> str:
     """Write the position and its candidates as the model's prompt."""
 
@@ -108,6 +107,10 @@ def render(
     described = [body_types[c] for c in dict.fromkeys(codes) if c and c in body_types]
     lines += ["", "# Body types", ""]
     lines += [f"- {t.code} ({t.label}): {t.description or ''}" for t in described]
+    # A missing search hit alone cannot establish that a role is other_position.
+    remaining = sorted(position_types.keys() - {h.code for h in hits})
+    if remaining:
+        lines += ["", "# Other codes (reference only)", ", ".join(remaining)]
     lines += ["", "# Candidates", ""]
     for hit in hits:
         lines += [
@@ -129,6 +132,7 @@ def decide(
     ctx: PositionContext,
     hits: list[PositionTypeHit],
     body_types: Mapping[str, BodyType],
+    position_types: Mapping[str, PositionType],
 ) -> Decision:
     """Ask the model for a candidate; without candidates there is nothing to pick."""
     if not hits:
@@ -136,6 +140,7 @@ def decide(
             code=None, confidence="high", reason="Reconcile found no types."
         )
     result = agent.run_sync(
-        render(ctx, hits, body_types), deps=frozenset(h.code for h in hits)
+        render(ctx, hits, body_types, position_types),
+        deps=frozenset(h.code for h in hits),
     )
     return result.output

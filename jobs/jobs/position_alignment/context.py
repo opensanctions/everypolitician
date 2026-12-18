@@ -9,6 +9,7 @@ from cadet import (
     Level,
     Position,
     PositionDetail,
+    PositionType,
     Rank,
     RecordRef,
     TerritoryDetail,
@@ -85,6 +86,10 @@ class Lookup:
     @cached_property
     def body_types(self) -> dict[str, BodyType]:
         return {t.code: t for t in self.client.all_body_types()}
+
+    @cached_property
+    def position_types(self) -> dict[str, PositionType]:
+        return {t.code: t for t in self.client.all_position_types()}
 
     def chain(self, territory_id: int) -> list[TerritoryDetail]:
         chain = [self.territory(territory_id)]

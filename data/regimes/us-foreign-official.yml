@@ -1,5 +1,5 @@
 # FCPA is not a PEP law: no types are added to types.yml for it. "Any officer or
-# employee" links only existing types, so staff without a type (SOE employees, clerks,
+# employee" links only existing types, so staff without a specific type (SOE employees,
 # state hospital doctors) and candidates for office are not covered.
 regime:
   code: US-FCPA
@@ -59,10 +59,8 @@ rules:
       - type: agency.deputy
       - type: agency.board_member
       - type: agency.senior_official
-      - type: agency.middle_official
-        note: No seniority test; any employee counts.
-      - type: agency.junior_official
-        note: No seniority test; a clerk counts.
+      - type: agency.staff
+        note: Employees at all grades count, including division heads and clerks.
       - type: armed_forces.head
       - type: armed_forces.senior_officer
       - type: armed_forces.general_officer
