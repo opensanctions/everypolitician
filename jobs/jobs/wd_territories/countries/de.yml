@@ -1,0 +1,84 @@
+country: de
+lau:
+  identifier: P439
+  include: [Q64, Q1055]  # Berlin and Hamburg also act as municipalities.
+
+# https://www.destatis.de/DE/Themen/Laender-Regionen/Regionales/Gemeindeverzeichnis/_inhalt.html
+# Compare the governed units with GV-ISys. A statistical grouping of
+# municipalities alone does not establish a government.
+kinds:
+  land:
+    label: Bundesland
+    level: regional
+    parents: [country]
+    rigour: true
+    classes:
+      Q1221156: federated state of Germany
+
+  bezirk:
+    # Bavaria elects seven Bezirke. Follow P131 through other Regierungsbezirke
+    # without creating a government for the generic class Q22721.
+    # https://www.statistik.bayern.de/wahlen/bezirkswahlen/index.html
+    label: Bayerischer Bezirk
+    level: subregional
+    parents: [land]
+    classes:
+      Q464235: Bezirk in Bayern
+
+  district:
+    label: Landkreis oder Kreis
+    level: subregional
+    parents: [bezirk, land]
+    classes:
+      Q106658: district of Germany
+      Q20738676: Baden-Württemberg
+      Q85482556: Bayern
+      Q61793460: Brandenburg
+      Q61980413: Hessen
+      Q85483234: Mecklenburg-Vorpommern
+      Q85332736: Niedersachsen
+      Q20738811: Nordrhein-Westfalen
+      Q85493040: Rheinland-Pfalz
+      Q61818979: Saarland
+      Q61708063: Sachsen
+      Q17302772: Sachsen-Anhalt
+      Q61856889: Schleswig-Holstein
+      Q20738945: Thüringen
+      Q1780389: Kommunalverband besonderer Art
+
+  association:
+    label: Gemeindeverband
+    level: subregional
+    parents: [district]
+    classes:
+      Q23006: Verbandsgemeinde
+      Q2513995: Verbandsgemeinde in Rheinland-Pfalz
+      Q447523: Samtgemeinde
+      Q478847: Amt
+      Q15725618: Verwaltungsgemeinschaft in Bayern
+
+  municipality:
+    label: Gemeinde
+    level: municipal
+    # Kreisfreie Städte can report straight to the Land or a Bavarian Bezirk.
+    parents: [association, district, bezirk, land]
+    classes:
+      Q42744322: Stadt in Deutschland
+      Q116457956: Gemeinde in Deutschland ohne Stadtrecht
+
+  borough:
+    label: Stadtbezirk
+    level: submunicipal
+    parents: [municipality, land]
+    classes:
+      Q821435: Berliner Bezirk
+      Q278976: Bezirk in Hamburg
+
+# Bremen has separate items for the city (Q24879) and the Land (Q1209).
+overrides:
+  Q64:
+    kind: land
+    note: Berlin is both a city and a Land. Keep rigour's de-be.
+  Q1055:
+    kind: land
+    note: Hamburg is both a city and a Land. Keep rigour's de-hh.

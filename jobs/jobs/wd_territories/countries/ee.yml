@@ -1,0 +1,22 @@
+country: ee
+lau:
+  identifier: P1140
+
+# https://agri.ee/regionaalareng-uhistransport/kohalikud-omavalitsused
+# 15 cities and 63 rural municipalities after the Jõhvi and Toila merger.
+# Follow P131 through counties. A settlement alone has no governing role.
+former_classes:
+  Q26742250: former municipality of Estonia
+kinds:
+  city:
+    label: Linn
+    level: municipal
+    parents: [country]
+    classes:
+      Q21583365: urban municipality of Estonia
+  rural:
+    label: Vald
+    level: municipal
+    parents: [country]
+    classes:
+      Q28122896: rural municipality of Estonia

@@ -1,0 +1,16 @@
+country: lu
+lau:
+  identifier: P782
+  prefix: LU
+former_classes:
+  Q134577111: former municipality of Luxembourg
+
+# https://luxembourg.public.lu/en/society-and-culture/territoire-et-climat/territoire.html
+# The 100 communes govern locally. Traverse cantons without creating them.
+kinds:
+  commune:
+    label: Commune
+    level: municipal
+    parents: [country]
+    classes:
+      Q2919801: municipality of Luxembourg

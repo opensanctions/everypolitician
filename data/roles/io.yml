@@ -1,0 +1,259 @@
+# Leadership roles of the reviewed international organisations, for wd_io and
+# wd_person. Each body adds its own head and offices to the shared sections.
+#
+# Scope is institutional: P17 often names the host country. The UN and NATO heads
+# also direct the Secretariat and the North Atlantic Council (co_targets).
+
+alignments:
+  deputy: io.deputy
+  chief-economist: io.senior_official
+  envoy-syria: io.representative
+  board-member: io.board_member
+  secretary-general: io.senior_official
+  head: io.head
+roles:
+  board-member: Board Member
+  secretary-general: Secretary-General
+seats:
+  P3320: board-member
+generic:
+  Q2824523: board-member  # board member
+bodies:
+  Q571118:  # European Agency for Safety and Health at Work
+    scope: eu
+    roles:
+      director: Director
+    seats:
+      P1037: director
+    generic:
+      Q1162163: director  # director
+  Q124795462:  # Anti-Money Laundering Authority
+    scope: eu
+    roles:
+      chair: Chair
+    seats:
+      P488: chair
+    generic:
+      Q140686: chair  # chairperson
+  Q1058594:  # World Organisation for Animal Health
+    scope: zz
+    roles:
+      head: Director-General
+    seats:
+      P1037: head
+    generic:
+      Q1501800: head  # director general
+  Q192177:  # Union for the Mediterranean
+    scope: zz
+    roles:
+      head: Secretary-General
+    seats:
+      P3975: head
+    generic:
+      Q6501749: head  # general secretary
+      Q10855085: head  # secretary general
+  Q1192641:  # UNIDROIT
+    scope: zz
+    roles:
+      head: President
+    seats:
+      P488: head
+      P3975: secretary-general
+    generic:
+      Q1255921: head  # president
+      Q6501749: secretary-general  # general secretary
+  Q54129:  # International Labour Organization
+    scope: un
+    roles:
+      head: Director-General
+    seats:
+      P1037: head
+    generic:
+      Q1501800: head  # director general
+    offices:
+      Q111363853: head
+  Q161718:  # United Nations Development Programme
+    scope: un
+    roles:
+      head: Administrator
+    seats:
+      P1037: head
+    offices:
+      Q24558593: head
+  Q8886:  # European Council
+    scope: eu
+    roles:
+      head: President
+    seats:
+      P488: head
+    generic:
+      Q1255921: head  # president
+    offices:
+      Q735587: head
+  Q5413070:  # European Public Prosecutor's Office
+    scope: eu
+    roles:
+      head: European Chief Prosecutor
+    seats:
+      P1037: head
+    offices:
+      Q67916516: head
+  Q149964:  # Eurogroup
+    scope: eu
+    roles:
+      head: President
+    seats:
+      P488: head
+    offices:
+      Q20007743: head
+  Q135418656:  # UN Office for Digital and Emerging Technologies
+    scope: un
+    roles:
+      head: Special Envoy
+    seats:
+      P488: head
+    offices:
+      Q135418678: head
+  Q641576:  # UN Women
+    scope: un
+    roles:
+      head: Executive Director
+    seats:
+      P169: head
+    generic:
+      Q267936: head  # executive director
+    offices:
+      Q27929550: head
+  Q82151:  # Food and Agriculture Organization
+    scope: un
+    roles:
+      head: Director-General
+    seats:
+      P1037: head
+    generic:
+      Q1501800: head  # director general
+    offices:
+      Q66566041: head
+  Q201054:  # International Maritime Organization
+    scope: un
+    roles:
+      head: Secretary-General
+    seats:
+      P3975: head
+    generic:
+      Q6501749: head  # general secretary
+    offices:
+      Q42591216: head
+  Q41550:  # OECD
+    scope: zz
+    roles:
+      head: Secretary-General
+    seats:
+      P3975: head
+    generic:
+      Q6501749: head  # general secretary
+    offices:
+      Q27929540: head
+  Q41984:  # International Atomic Energy Agency
+    scope: zz
+    roles:
+      head: Director-General
+    seats:
+      P1037: head
+    generic:
+      Q1501800: head  # director general
+    offices:
+      Q65782205: head
+  Q488981:  # European Bank for Reconstruction and Development
+    scope: zz
+    roles:
+      head: President
+    seats:
+      P488: head
+    generic:
+      Q1255921: head  # president
+    offices:
+      Q131994204: head
+  Q42262:  # European Space Agency
+    scope: zz
+    roles:
+      head: Director-General
+    seats:
+      P1037: head
+    generic:
+      Q1501800: head  # director general
+    offices:
+      Q5280526: head
+  Q8880:  # European Commission
+    scope: eu
+    roles:
+      head: President
+    seats:
+      P488: head
+      P3975: secretary-general
+    generic:
+      Q1255921: head  # president
+      Q6501749: secretary-general  # general secretary
+    offices:
+      Q8882: head
+  Q1065:  # United Nations
+    scope: un
+    roles:
+      head: Secretary-General
+      envoy-syria: United Nations Envoy to Syria
+    seats:
+      P3975: head
+    generic:
+      Q6501749: head  # general secretary
+    offices:
+      Q81066: head
+      Q117403541: envoy-syria
+    co_targets:
+      Q81066: [Q220563]
+  Q7817:  # World Health Organization
+    scope: un
+    roles:
+      head: Director-General
+    seats:
+      P1037: head
+    generic:
+      Q1501800: head  # director general
+    offices:
+      Q62070236: head
+  Q7809:  # UNESCO
+    scope: un
+    roles:
+      head: Director-General
+    seats:
+      P488: head
+    offices:
+      Q28784183: head
+  Q7184:  # NATO
+    scope: zz
+    roles:
+      head: Secretary-General
+      deputy: Deputy Secretary-General
+    seats:
+      P3975: head
+    generic:
+      Q6501749: head  # general secretary
+      Q66712770: deputy  # deputy secretary general
+    offices:
+      Q167662: head
+    co_targets:
+      Q167662: [Q944947]
+  Q7804:  # International Monetary Fund
+    scope: zz
+    roles:
+      head: Managing Director
+      deputy: Deputy Managing Director
+      chief-economist: Chief Economist
+    seats:
+      P169: head
+    generic:
+      Q484876: head  # chief executive officer
+      Q19940089: head  # managing director
+      Q25378518: deputy  # deputy managing director
+      Q712212: chief-economist  # chief economist
+    offices:
+      Q20054152: head

@@ -1,0 +1,25 @@
+country: mt
+
+# Council boundaries and region membership
+# https://address.gov.mt/local-council/
+# https://address.gov.mt/registers/
+#
+# The regional councils are the first governed tier below the state. Statistical
+# districts and islands are not intermediate governments. Use the current units
+# listed by the country and its regions, including councils with no P1082.
+kinds:
+  region:
+    label: Reġjun
+    level: regional
+    parents: [country]
+    classes:
+      Q7309296: region of Malta
+
+  local_council:
+    label: Kunsill Lokali
+    level: municipal
+    parents: [region]
+    # Only 15 of 68 localities had P31 Q719592 on 2026-12-14. The other
+    # localities often have only a settlement type. Follow the regions' P150
+    # lists and require a current P131 back to that region.
+    children_of: region

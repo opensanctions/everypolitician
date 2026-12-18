@@ -1,0 +1,9 @@
+@import './variables';
+
+.group td {
+  border-top: $border-width solid $border-strong;
+}
+
+.record {
+  max-width: px-to-rem($record-max-width);
+}
