@@ -12,7 +12,9 @@ import sys
 from collections import Counter
 
 from cadet import CadreClient, Conflict, InvalidWrite
+from pepkit import Cache
 from pepkit.refdata import refdata_path
+from pepkit.requests import PacedTransport
 
 log = logging.getLogger("jobs.wd_terms.load")
 
@@ -65,5 +67,10 @@ if __name__ == "__main__":
         parser.error("CADRE_API_TOKEN is required")
     logging.basicConfig(level=logging.INFO)
     logging.getLogger("httpx2").setLevel(logging.WARNING)
-    with CadreClient() as client:
+    with (
+        Cache(
+            os.getenv("PEPKIT_DATABASE_URL") or "postgresql+psycopg:///pepkit"
+        ) as cache,
+        CadreClient(transport=PacedTransport(cache, interval=0.2)) as client,
+    ):
         load(client, args.write)
