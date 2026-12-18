@@ -633,7 +633,13 @@ export interface paths {
     /** List a position's pages */
     get: operations['list_position_pages_api_1_positions__position_id__pages_get'];
     put?: never;
-    post?: never;
+    /**
+     * Add a page to a position
+     * @description A URL the position already has returns 409. There is no delete: a page that
+     *     does not describe the position is set `rejected`, which keeps it out of the
+     *     queue.
+     */
+    post: operations['create_page_api_1_positions__position_id__pages_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -650,16 +656,33 @@ export interface paths {
     /** List a position's pages by record key */
     get: operations['list_position_pages_by_key_api_1_positions_r__namespace___key__pages_get'];
     put?: never;
+    /** Add a page to a position by record key */
+    post: operations['create_page_by_key_api_1_positions_r__namespace___key__pages_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/1/positions/{position_id}/pages/{page_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
     post?: never;
     delete?: never;
     options?: never;
     head?: never;
     /**
-     * Create or update a position's page by URL
-     * @description Upsert the page on (position, URL): 201 when it is new, 200 otherwise, changing
-     *     only the fields given. There is no delete; pages go with their position.
+     * Change a position's page
+     * @description Change only the fields given; a URL another page of the position has returns
+     *     409.
      */
-    patch: operations['write_page_api_1_positions_r__namespace___key__pages_patch'];
+    patch: operations['update_page_api_1_positions__position_id__pages__page_id__patch'];
     trace?: never;
   };
   '/api/1/persons': {
@@ -2677,19 +2700,41 @@ export interface components {
       updated_at: string;
     };
     /**
+     * PositionPageCreate
+     * @description A new page of a position, which needs its URL.
+     */
+    PositionPageCreate: {
+      audit?: components['schemas']['AuditWrite'] | null;
+      /**
+       * Url
+       * @example https://de.wikipedia.org/wiki/Bundeskanzler
+       */
+      url: string;
+      /** @default candidate */
+      status: components['schemas']['PageStatus'] | null;
+      /**
+       * Method
+       * @description How the URL was found.
+       * @example wikipedia reference
+       */
+      method?: string | null;
+      /** Read At */
+      read_at?: string | null;
+    };
+    /**
      * PositionPageWrite
-     * @description A URL that may describe the position the write addresses, holders included.
+     * @description A URL that may describe a position, holders included.
      *
-     *     Pages are the queue of an agentic workflow that reads them for holders.
+     *     Pages are the queue of an agentic workflow that reads them for holders. A change
+     *     by page ID may replace the URL but not clear it.
      */
     PositionPageWrite: {
       audit?: components['schemas']['AuditWrite'] | null;
       /**
        * Url
-       * @description The position and the URL address the page, so every write names the URL.
        * @example https://de.wikipedia.org/wiki/Bundeskanzler
        */
-      url: string;
+      url?: string | null;
       /** @default candidate */
       status: components['schemas']['PageStatus'] | null;
       /**
@@ -7615,6 +7660,86 @@ export interface operations {
       };
     };
   };
+  create_page_api_1_positions__position_id__pages_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        position_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PositionPageCreate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PositionPage'];
+        };
+      };
+      /** @description Malformed or integrity-violating request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Missing or invalid bearer token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The account lacks the permission */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No such resource or record */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Record attached to another resource */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   list_position_pages_by_key_api_1_positions_r__namespace___key__pages_get: {
     parameters: {
       query?: never;
@@ -7692,7 +7817,7 @@ export interface operations {
       };
     };
   };
-  write_page_api_1_positions_r__namespace___key__pages_patch: {
+  create_page_by_key_api_1_positions_r__namespace___key__pages_post: {
     parameters: {
       query?: never;
       header?: never;
@@ -7704,12 +7829,12 @@ export interface operations {
     };
     requestBody: {
       content: {
-        'application/json': components['schemas']['PositionPageWrite'];
+        'application/json': components['schemas']['PositionPageCreate'];
       };
     };
     responses: {
       /** @description Successful Response */
-      200: {
+      201: {
         headers: {
           [name: string]: unknown;
         };
@@ -7717,8 +7842,80 @@ export interface operations {
           'application/json': components['schemas']['PositionPage'];
         };
       };
-      /** @description Created */
-      201: {
+      /** @description Malformed or integrity-violating request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Missing or invalid bearer token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The account lacks the permission */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No such resource or record */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Record attached to another resource */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  update_page_api_1_positions__position_id__pages__page_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        position_id: number;
+        page_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PositionPageWrite'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
         headers: {
           [name: string]: unknown;
         };

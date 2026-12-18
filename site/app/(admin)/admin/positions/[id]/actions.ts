@@ -8,7 +8,12 @@ import {
 } from '@/lib/admin/actions';
 import { POSITIONS_PATH, positionHref } from '@/lib/admin/paths';
 import { deleteResource, mergeResources } from '@/lib/cadre/client';
+import {
+  createPositionPage,
+  writePositionPage,
+} from '@/lib/cadre/positionPages';
 import { writePosition } from '@/lib/cadre/positions';
+import type { PageStatus } from '@/lib/cadre/types';
 
 /** Align a position to the picked type, or send it back to the queue on an empty one. */
 export async function setPositionTypeAction(
@@ -76,4 +81,52 @@ export async function deletePositionAction(
     },
     { refreshPage: false },
   );
+}
+
+/** Queue a URL that may describe this position, with how it was found. */
+export async function createPositionPageAction(
+  form: FormData,
+): Promise<ActionResult> {
+  return attempt(async () => {
+    await createPositionPage(
+      formId(form),
+      {
+        url: formText(form, 'url'),
+        method: formText(form, 'method') || null,
+      },
+      formText(form, 'note'),
+    );
+  });
+}
+
+/** Correct a page's URL, method or status. */
+export async function writePositionPageAction(
+  form: FormData,
+): Promise<ActionResult> {
+  return attempt(async () => {
+    await writePositionPage(
+      formId(form),
+      formId(form, 'page_id'),
+      {
+        url: formText(form, 'url'),
+        method: formText(form, 'method') || null,
+        status: formText(form, 'status') as PageStatus,
+      },
+      formText(form, 'note'),
+    );
+  });
+}
+
+/** Mark a page as not describing this position, which keeps it out of the queue. */
+export async function rejectPositionPageAction(
+  form: FormData,
+): Promise<ActionResult> {
+  return attempt(async () => {
+    await writePositionPage(
+      formId(form),
+      formId(form, 'page_id'),
+      { status: 'rejected' },
+      formText(form, 'note'),
+    );
+  });
 }

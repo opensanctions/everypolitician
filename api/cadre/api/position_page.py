@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Query, Response, status
+from fastapi import APIRouter, Query, status
 
 from cadre.api.params import LimitQuery, OffsetQuery, OperationDep
 from cadre.auth import requires
@@ -11,7 +11,7 @@ from cadre.logic.operation import commit
 from cadre.logic.position import get_position_by_key
 from cadre.model import PageStatus, PositionPage
 from cadre.shapes.common import Page
-from cadre.shapes.position_page import PositionPageWrite
+from cadre.shapes.position_page import PositionPageCreate, PositionPageWrite
 
 POSITION_READ = requires(Resource.position, Action.read)
 POSITION_WRITE = requires(Resource.position, Action.write)
@@ -57,24 +57,56 @@ async def list_position_pages_by_key(
     return await logic.list_position_pages(conn, position.id)
 
 
-@router.patch(
-    "/positions/r/{namespace}/{key}/pages",
-    summary="Create or update a position's page by URL",
-    responses={status.HTTP_201_CREATED: {"model": PositionPage}},
+@router.post(
+    "/positions/{position_id}/pages",
+    summary="Add a page to a position",
+    status_code=status.HTTP_201_CREATED,
     dependencies=[POSITION_WRITE],
 )
-async def write_page(
+async def create_page(
+    conn: ConnDep, op: OperationDep, position_id: int, data: PositionPageCreate
+) -> PositionPage:
+    """A URL the position already has returns 409. There is no delete: a page that
+    does not describe the position is set `rejected`, which keeps it out of the
+    queue."""
+    page = await logic.create_page(conn, position_id, data, op)
+    await commit(conn, op)
+    return page
+
+
+@router.post(
+    "/positions/r/{namespace}/{key}/pages",
+    summary="Add a page to a position by record key",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[POSITION_WRITE],
+)
+async def create_page_by_key(
     conn: ConnDep,
+    op: OperationDep,
     namespace: str,
     key: str,
-    data: PositionPageWrite,
-    response: Response,
-    op: OperationDep,
+    data: PositionPageCreate,
 ) -> PositionPage:
-    """Upsert the page on (position, URL): 201 when it is new, 200 otherwise, changing
-    only the fields given. There is no delete; pages go with their position."""
-    page, created = await logic.write_page(conn, namespace, key, data, op)
+    position = await get_position_by_key(conn, namespace, key)
+    page = await logic.create_page(conn, position.id, data, op)
     await commit(conn, op)
-    if created:
-        response.status_code = status.HTTP_201_CREATED
+    return page
+
+
+@router.patch(
+    "/positions/{position_id}/pages/{page_id}",
+    summary="Change a position's page",
+    dependencies=[POSITION_WRITE],
+)
+async def update_page(
+    conn: ConnDep,
+    op: OperationDep,
+    position_id: int,
+    page_id: int,
+    data: PositionPageWrite,
+) -> PositionPage:
+    """Change only the fields given; a URL another page of the position has returns
+    409."""
+    page = await logic.update_page(conn, position_id, page_id, data, op)
+    await commit(conn, op)
     return page

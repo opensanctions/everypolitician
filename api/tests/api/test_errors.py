@@ -71,7 +71,7 @@ def assert_error_shape(response: Response, status: int, loc: list[Any] | None) -
         ),
         ("DELETE", "/api/1/positions/1/successors/2", None, 404, None),
         (
-            "PATCH",
+            "POST",
             "/api/1/positions/r/wikidata/Q1/pages",
             {"status": "attached"},
             400,

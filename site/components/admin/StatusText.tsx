@@ -1,6 +1,11 @@
 import { Badge } from 'react-bootstrap';
 
-import type { PersonStatus, Status, TenureStatus } from '@/lib/cadre/types';
+import type {
+  PageStatus,
+  PersonStatus,
+  Status,
+  TenureStatus,
+} from '@/lib/cadre/types';
 
 // The healthy state of each kind of status: a territory, body or position that is
 // active, a person cadre processes, a tenure still held, an account that may sign in.
@@ -21,7 +26,8 @@ const PERSON_PILLS: Partial<Record<string, { bg: string; text?: string }>> = {
 export default function StatusText({
   status,
 }: {
-  status: Status | PersonStatus | TenureStatus | 'enabled' | 'disabled';
+  status:
+    Status | PersonStatus | TenureStatus | PageStatus | 'enabled' | 'disabled';
 }) {
   const pill = PERSON_PILLS[status];
   if (pill) {

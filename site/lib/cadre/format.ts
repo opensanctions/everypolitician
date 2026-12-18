@@ -1,4 +1,10 @@
-import type { Discard, Level, RecordRef, Status } from '@/lib/cadre/types';
+import type {
+  Discard,
+  Level,
+  PageStatus,
+  RecordRef,
+  Status,
+} from '@/lib/cadre/types';
 
 /** rigour's levels of government plus `submunicipal`, from the widest down. */
 export const LEVELS: readonly Level[] = [
@@ -16,6 +22,14 @@ export const TERRITORY_STATUSES: readonly Status[] = [
   'active',
   'dissolved',
   'historical',
+];
+
+/** The statuses of a position page, from queued to read to set aside. */
+export const PAGE_STATUSES: readonly PageStatus[] = [
+  'candidate',
+  'attached',
+  'broken',
+  'rejected',
 ];
 
 /** Show a rule's period in days as a reader says it: none, no end, years or months. */

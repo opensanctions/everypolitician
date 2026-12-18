@@ -22,7 +22,7 @@ from cadre.logic.position import (
     write_position,
     write_successor,
 )
-from cadre.logic.position_page import write_page
+from cadre.logic.position_page import create_page
 from cadre.logic.tenure import (
     get_tenure_by_key,
     list_tenures,
@@ -48,7 +48,7 @@ from cadre.shapes.common import RecordRef
 from cadre.shapes.fact import FactWrite
 from cadre.shapes.person import PersonWrite
 from cadre.shapes.position import PositionWrite, SuccessorWrite
-from cadre.shapes.position_page import PositionPageWrite
+from cadre.shapes.position_page import PositionPageCreate
 from cadre.shapes.tenure import TenureWrite
 from cadre.shapes.territory import TerritoryWrite
 
@@ -228,7 +228,8 @@ async def test_survivor_keeps_its_columns_and_fills_its_nulls(
         stmt = select(territory_table.c.code).where(
             territory_table.c.id == territory_id
         )
-        return await conn.scalar(stmt)
+        code: str | None = await conn.scalar(stmt)
+        return code
 
     assert await code_of(loser.id) == "de-x"
     for keys, codes, kept in [
@@ -283,7 +284,8 @@ async def test_rows_naming_the_loser_name_the_survivor(
         conn, "wikidata", "Q2", SuccessorWrite(successor=ref("wikidata", "Q4")), op
     )
     for key, url in (("Q1", "https://a"), ("Q2", "https://a"), ("Q2", "https://b")):
-        await write_page(conn, "wikidata", key, PositionPageWrite(url=url), op)
+        holder = await get_position_by_key(conn, "wikidata", key)
+        await create_page(conn, holder.id, PositionPageCreate(url=url), op)
     survivor = await merge_positions(
         conn, [ref("wikidata", "Q1"), ref("wikidata", "Q2")], op
     )
