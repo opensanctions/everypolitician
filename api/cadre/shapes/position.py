@@ -48,7 +48,9 @@ class PositionWrite(ResourceWrite):
         default=Status.active,
         description=(
             "A position whose territory, or any territory above it, is historical "
-            "is historical whatever is written; otherwise the status is as written."
+            "is historical whatever is written. Otherwise a position whose "
+            "`dissolutionDate` fact has passed is dissolved, and the status is as "
+            "written when it has none."
         ),
     )
     expected_size: int | None = Field(default=None, ge=0)

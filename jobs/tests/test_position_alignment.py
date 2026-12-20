@@ -84,6 +84,7 @@ class Cadre:
             "body_id": None,
             "label": "Oberbürgermeister",
             "status": "active",
+            "dissolution_date": None,
             "expected_size": None,
             "records": [
                 {"namespace": "src", "key": "p7", "created_at": NOW, "updated_at": NOW}

@@ -50,6 +50,7 @@ from cadre.model import (
     PersonStatus,
     Tenure,
     TenureStatus,
+    body_table,
     person_table,
     position_table,
     record_table,
@@ -278,11 +279,12 @@ async def write_tenure(
     resolved = await store_ends(conn, columns)
     person_id = resolved.get("person", person_id)
     position_id = resolved.get("position", position_id)
-    died = None
+    died = dissolved = None
     if person_id is not None:
         died = (await death_dates_of(conn, [person_id]))[person_id]
     calendar: dict[str, str] = {}
     if position_id is not None:
+        dissolved = (await dissolution_dates_of(conn, [position_id]))[position_id]
         calendar = (await position_calendars(conn, [position_id])).get(position_id, {})
     row, created = await save_with_facts(
         conn,
@@ -294,7 +296,9 @@ async def write_tenure(
         data.same_as,
         data.facts,
         op,
-        pick=partial(pick_tenure_columns, died=died, calendar=calendar),
+        pick=partial(
+            pick_tenure_columns, died=died, dissolved=dissolved, calendar=calendar
+        ),
     )
     tenure = Tenure(**row)
     if created:
@@ -454,21 +458,23 @@ def pick_tenure_columns(
     facts: Mapping[str, Sequence[LangStr]],
     columns: Mapping[str, Any],
     died: str | None,
+    dissolved: str | None,
     calendar: Mapping[str, str],
 ) -> dict[str, Any]:
     """Pick a tenure's date columns from its date facts, then `ended_on` and status.
 
     Dates are always picked, so a date with no fact is null. `died` is the holder's
-    death date. The calendar contributes only to retention, never to folding.
+    death date, `dissolved` the date the position or its own body was dissolved.
+    The calendar contributes only to retention, never to folding.
     """
     picked: dict[str, Any] = {
         column: choose(facts.get(prop, []))
         for column, (prop, choose) in DATE_FACTS.items()
     }
     now = datetime.now(UTC)
-    picked["ended_on"] = tenure_ended_on(picked, now, died, calendar)
+    picked["ended_on"] = tenure_ended_on(picked, now, died, calendar, dissolved)
     stored = TenureStatus(columns.get("status") or TenureStatus.unknown)
-    status = tenure_status_from_dates(picked, stored, now, died)
+    status = tenure_status_from_dates(picked, stored, now, died, dissolved)
     picked["status"] = status.value
     return picked
 
@@ -478,11 +484,13 @@ def tenure_ended_on(
     now: datetime,
     died: str | None,
     calendar: Mapping[str, str] | None = None,
+    dissolved: str | None = None,
 ) -> str | None:
     """Derive the retention date without changing the tenure's dates or status.
 
     Only an undated end can use the legislative calendar. A later declaration
-    shows the holder was still in office. Death can shorten any of these ends.
+    shows the holder was still in office. The holder's death and the dissolution
+    of the position or its body can shorten any of these ends.
     """
     candidate = picked["end_date"] or picked["term_end"]
     if candidate is None:
@@ -495,8 +503,8 @@ def tenure_ended_on(
             or prefix_interval(candidate).start < prefix_interval(inferred).end
         ):
             candidate = inferred
-    if died is not None:
-        candidate = dates.earliest([d for d in (candidate, died) if d is not None])
+    cuts = [d for d in (candidate, died, dissolved) if d is not None]
+    candidate = dates.earliest(cuts)
     if candidate is None or not ended_before(candidate, now):
         return None
     return str(candidate)
@@ -507,17 +515,19 @@ def tenure_status_from_dates(
     stored: TenureStatus,
     now: datetime,
     died: str | None,
+    dissolved: str | None = None,
 ) -> TenureStatus:
     """Derive whether a tenure is current or ended from its dates, else keep `stored`.
 
     The dates only ever say current or ended, so a status a job set is never
     overwritten with unknown. A term that runs on says nothing about the member, who
-    may have left early. A holder's past death ends the tenure whatever its dates say;
-    a death date still to come is ignored.
+    may have left early. A holder's past death, or a past dissolution of the position
+    or its body, ends the tenure whatever its dates say; either date still to come is
+    ignored.
     """
     start, end, term_end = picked["start_date"], picked["end_date"], picked["term_end"]
     derived = TenureStatus.unknown
-    if died is not None and ended_before(died, now):
+    if any(d is not None and ended_before(d, now) for d in (died, dissolved)):
         derived = TenureStatus.ended
     elif start is not None and starts_after(start, now):
         derived = TenureStatus.unknown
@@ -569,9 +579,45 @@ async def repick_tenures(conn: AsyncConnection, ids: Sequence[int]) -> None:
     tenures = [Tenure(**row._mapping) for row in await conn.execute(stmt)]
     inputs = await tenure_date_inputs(conn, tenures)
     for tenure in tenures:
-        died, calendar = inputs[tenure.id]
-        pick = partial(pick_tenure_columns, died=died, calendar=calendar)
+        died, dissolved, calendar = inputs[tenure.id]
+        pick = partial(
+            pick_tenure_columns, died=died, dissolved=dissolved, calendar=calendar
+        )
         await repick(conn, tenure_table, [tenure.id], pick)
+
+
+async def repick_tenures_of_positions(
+    conn: AsyncConnection, position_ids: Sequence[int]
+) -> None:
+    """Recompute the picked columns of the live tenures in the positions.
+
+    For a position whose dissolution date moved, since the `ended_on` and status
+    of its tenures follow it.
+    """
+    resource, namespace, key = ENDS["position"]
+    records = record_columns(resource).where(
+        record_table.c.resource_id.in_(position_ids)
+    )
+    stmt = (
+        select(tenure_table.c.id)
+        .where(
+            tenure_table.c.merged_into_id.is_(None),
+            tuple_(tenure_table.c[namespace], tenure_table.c[key]).in_(records),
+        )
+        .order_by(tenure_table.c.id)
+    )
+    await repick_tenures(conn, list((await conn.scalars(stmt)).all()))
+
+
+async def repick_tenures_of_body(conn: AsyncConnection, body_id: int) -> None:
+    """Recompute the picked columns of the live tenures in the body's own positions.
+
+    For a body whose dissolution date moved. The positions of the bodies below it
+    are left alone, since they do not read its dissolution.
+    """
+    stmt = select(position_table.c.id).where(position_table.c.body_id == body_id)
+    positions = list((await conn.scalars(stmt)).all())
+    await repick_tenures_of_positions(conn, positions)
 
 
 async def refresh_tenures(conn: AsyncConnection, now: datetime) -> int:
@@ -600,10 +646,12 @@ async def refresh_tenures(conn: AsyncConnection, now: datetime) -> int:
         inputs = await tenure_date_inputs(conn, tenures)
         for tenure in tenures:
             picked = tenure.model_dump()
-            died, calendar = inputs[tenure.id]
-            status = tenure_status_from_dates(picked, tenure.status, now, died)
+            died, dissolved, calendar = inputs[tenure.id]
+            status = tenure_status_from_dates(
+                picked, tenure.status, now, died, dissolved
+            )
             values: dict[str, Any] = {
-                "ended_on": tenure_ended_on(picked, now, died, calendar),
+                "ended_on": tenure_ended_on(picked, now, died, calendar, dissolved),
                 "status": status.value,
             }
             if differs(picked, values):
@@ -616,16 +664,21 @@ async def refresh_tenures(conn: AsyncConnection, now: datetime) -> int:
 
 async def tenure_date_inputs(
     conn: AsyncConnection, tenures: Sequence[Tenure]
-) -> dict[int, tuple[str | None, dict[str, str]]]:
-    """Resolve both ends once per batch, including any moves from merges."""
+) -> dict[int, tuple[str | None, str | None, dict[str, str]]]:
+    """Map each tenure to its holder's death, its position's dissolution and calendar.
+
+    Both ends are resolved once per batch, including any moves from merges.
+    """
     ends = await resolve_ends(conn, tenures)
     persons = {person for person, _ in ends.values() if person is not None}
     positions = {position for _, position in ends.values() if position is not None}
     deaths = await death_dates_of(conn, sorted(persons))
+    dissolutions = await dissolution_dates_of(conn, sorted(positions))
     calendars = await position_calendars(conn, sorted(positions))
     return {
         tid: (
             deaths.get(person) if person is not None else None,
+            dissolutions.get(position) if position is not None else None,
             calendars.get(position, {}) if position is not None else {},
         )
         for tid, (person, position) in ends.items()
@@ -641,6 +694,33 @@ async def death_dates_of(
     )
     deaths = {row.id: row.death_date for row in await conn.execute(stmt)}
     return {person_id: deaths.get(person_id) for person_id in person_ids}
+
+
+async def dissolution_dates_of(
+    conn: AsyncConnection, position_ids: Sequence[int]
+) -> dict[int, str | None]:
+    """Map each position's id to the date it or its own body was dissolved.
+
+    The earlier of the two picked dates; every id asked for is there. A body above
+    the position's own contributes nothing.
+    """
+    stmt = (
+        select(
+            position_table.c.id,
+            position_table.c.dissolution_date,
+            body_table.c.dissolution_date.label("body_dissolution_date"),
+        )
+        .select_from(position_table)
+        .outerjoin(body_table, position_table.c.body_id == body_table.c.id)
+        .where(position_table.c.id.in_(position_ids))
+    )
+    found = {
+        row.id: dates.earliest(
+            d for d in (row.dissolution_date, row.body_dissolution_date) if d
+        )
+        for row in await conn.execute(stmt)
+    }
+    return {position_id: found.get(position_id) for position_id in position_ids}
 
 
 async def read_tenures(

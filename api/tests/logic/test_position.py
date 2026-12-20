@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
@@ -19,6 +19,7 @@ from cadre.logic.position import (
     list_successors,
     read_position,
     refresh_position_facts,
+    refresh_position_statuses,
     write_position,
     write_successor,
 )
@@ -427,23 +428,48 @@ async def test_label_is_picked_from_names_only_when_missing(
 
 
 @pytest.mark.parametrize(
-    ("territory", "written", "status"),
+    ("territory", "written", "dissolved", "status", "swept"),
     [
-        (("rigour", "de"), Status.active, Status.active),
-        (("rigour", "de"), Status.dissolved, Status.dissolved),
-        (("rigour", "suhh"), Status.active, Status.historical),
-        (("rigour", "su-ru"), Status.active, Status.historical),
+        (("rigour", "de"), Status.active, None, Status.active, Status.active),
+        (("rigour", "de"), Status.dissolved, None, Status.dissolved, Status.dissolved),
+        (("rigour", "suhh"), Status.active, None, Status.historical, Status.historical),
+        (
+            ("rigour", "su-ru"),
+            Status.active,
+            None,
+            Status.historical,
+            Status.historical,
+        ),
+        (("rigour", "de"), Status.active, "2020", Status.dissolved, Status.dissolved),
+        (("rigour", "de"), Status.active, "2099", Status.active, Status.dissolved),
+        (
+            ("rigour", "suhh"),
+            Status.active,
+            "2020",
+            Status.historical,
+            Status.historical,
+        ),
     ],
-    ids=["as written", "dissolved stays", "historical territory", "historical above"],
+    ids=[
+        "as written",
+        "dissolved stays",
+        "historical territory",
+        "historical above",
+        "dissolution date passed",
+        "dissolution date to come waits for reprocess",
+        "historical outranks dissolved",
+    ],
 )
 @pytest.mark.asyncio
-async def test_status_is_historical_in_a_historical_territory(
+async def test_status_follows_the_territory_then_the_dissolution_date(
     conn: AsyncConnection,
     places: None,
     account: Account,
     territory: tuple[str, str],
     written: Status,
+    dissolved: str | None,
     status: Status,
+    swept: Status,
     op: Operation,
 ) -> None:
     soviet = TerritoryWrite(
@@ -454,11 +480,17 @@ async def test_status_is_historical_in_a_historical_territory(
         code="su-ru", label="RSFSR", level=Level.regional, parent=ref("rigour", "suhh")
     )
     await write_territory(conn, "rigour", "su-ru", rsfsr, op)
-    data = PositionWrite(label="Chairman", territory=ref(*territory), status=written)
+    facts = {"dissolutionDate": [FactWrite(value=dissolved)]} if dissolved else {}
+    data = PositionWrite(
+        label="Chairman", territory=ref(*territory), status=written, facts=facts
+    )
     created, _ = await write_position(conn, "wikidata", "Q9", data, op)
-    assert created.status == status
+    assert created.status == status and created.dissolution_date == dissolved
     kept, _ = await write_position(conn, "wikidata", "Q9", PositionWrite(), op)
     assert kept.status == status
+    await conn.commit()
+    await refresh_position_statuses(conn, datetime(2100, 1, 1, tzinfo=UTC))
+    assert (await get_position(conn, created.id)).status == swept
 
 
 @pytest.mark.parametrize(

@@ -25,6 +25,8 @@ position_table = Table(
     Column("body_id", Integer, ForeignKey("body.id"), index=True),
     Column("label", Text, nullable=False),
     Column("status", Text, nullable=False),
+    # A partial ISO date. Picked, see `pick_dissolution`.
+    Column("dissolution_date", Text),
     Column("expected_size", Integer),
     merged_into_column("position"),
     merged_into_index("position"),
@@ -42,6 +44,7 @@ class Position(BaseModel):
     body_id: int | None
     label: str
     status: Status
+    dissolution_date: str | None
     expected_size: int | None
     created_at: datetime
     updated_at: datetime

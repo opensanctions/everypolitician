@@ -1,6 +1,6 @@
 ---
 description: Exposure — which rules of which regimes apply to a position, a tenure or a person, what each regime says about them over time, and how long their data is kept. The decisions and the why; the mechanics are in cadre/logic/exposure.py.
-date: 2026-12-13
+date: 2026-12-20
 tags: [exposure, regime, rule, retention, tenure, person, territory, topics, logic]
 ---
 
@@ -80,7 +80,8 @@ Tenures
   for every window and for retention, is its picked `ended_on` (`tenures.md`). A
   `current` status never keeps a window open past it: a tenure known only from a
   declaration date lapses after the minimum period while its status may still read
-  `current`.
+  `current`. A past dissolution date of the position or its body ends a tenure with
+  or without an end date of its own.
 - A tenure whose start date is after the day asked about has no windows and retains
   nobody.
 - A tenure in a historical position has no windows and retains nobody.
@@ -127,10 +128,8 @@ Territories
 
 Dates
 
-- Two of zavod's date signals have no column to read from and stay open: a past
-  dissolution date on the position ending a tenure without an end date, and a start
-  date more than 40 years old with no declaration not being exposed. A dissolved body
-  or position carries no date, so it cannot end a tenure.
+- One of zavod's date signals has no rule yet: a start date more than 40 years old
+  with no declaration not being exposed.
 
 API
 

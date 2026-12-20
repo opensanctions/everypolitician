@@ -1662,6 +1662,8 @@ export interface components {
       /** Label */
       label: string;
       status: components['schemas']['Status'];
+      /** Dissolution Date */
+      dissolution_date: string | null;
       /** Expected Size */
       expected_size: number | null;
       /**
@@ -1704,6 +1706,8 @@ export interface components {
       /** Label */
       label: string;
       status: components['schemas']['Status'];
+      /** Dissolution Date */
+      dissolution_date: string | null;
       /** Expected Size */
       expected_size: number | null;
       /**
@@ -1741,6 +1745,8 @@ export interface components {
       /** Label */
       label: string;
       status: components['schemas']['Status'];
+      /** Dissolution Date */
+      dissolution_date: string | null;
       /** Expected Size */
       expected_size: number | null;
       /**
@@ -1893,7 +1899,10 @@ export interface components {
       seat?: components['schemas']['RecordRef'] | null;
       /** @description The body this one is part of: a committee's legislature, a party's national organisation. */
       parent?: components['schemas']['RecordRef'] | null;
-      /** @default active */
+      /**
+       * @description A body whose `dissolutionDate` fact has passed is dissolved, unless it is historical; the status is as written when it has no such fact.
+       * @default active
+       */
       status: components['schemas']['Status'] | null;
       /** Expected Size */
       expected_size?: number | null;
@@ -2581,6 +2590,8 @@ export interface components {
       /** Label */
       label: string;
       status: components['schemas']['Status'];
+      /** Dissolution Date */
+      dissolution_date: string | null;
       /** Expected Size */
       expected_size: number | null;
       /**
@@ -2648,6 +2659,8 @@ export interface components {
       /** Label */
       label: string;
       status: components['schemas']['Status'];
+      /** Dissolution Date */
+      dissolution_date: string | null;
       /** Expected Size */
       expected_size: number | null;
       /**
@@ -2759,6 +2772,8 @@ export interface components {
       /** Label */
       label: string;
       status: components['schemas']['Status'];
+      /** Dissolution Date */
+      dissolution_date: string | null;
       /** Expected Size */
       expected_size: number | null;
       /**
@@ -2941,7 +2956,7 @@ export interface components {
       /** @description The body the position sits in, if any. */
       body?: components['schemas']['RecordRef'] | null;
       /**
-       * @description A position whose territory, or any territory above it, is historical is historical whatever is written; otherwise the status is as written.
+       * @description A position whose territory, or any territory above it, is historical is historical whatever is written. Otherwise a position whose `dissolutionDate` fact has passed is dissolved, and the status is as written when it has none.
        * @default active
        */
       status: components['schemas']['Status'] | null;

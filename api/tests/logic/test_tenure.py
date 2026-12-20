@@ -6,6 +6,7 @@ from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.exc import InvalidWrite, Merged, NotFound
+from cadre.logic.body import write_body
 from cadre.logic.fact import facts_of
 from cadre.logic.operation import Operation
 from cadre.logic.person import (
@@ -41,6 +42,7 @@ from cadre.model import (
     record_table,
     tenure_table,
 )
+from cadre.shapes.body import BodyWrite
 from cadre.shapes.common import RecordRef, SortOrder
 from cadre.shapes.fact import FactWrite
 from cadre.shapes.person import PersonWrite
@@ -209,6 +211,16 @@ NOW = datetime(2026, 6, 1, tzinfo=UTC)
             TenureStatus.unknown,
             TenureStatus.current,
         ),
+        (
+            {"end_date": "2027", "dissolved": "2026-03"},
+            TenureStatus.current,
+            TenureStatus.ended,
+        ),
+        (
+            {"end_date": "2027", "dissolved": "2030"},
+            TenureStatus.unknown,
+            TenureStatus.current,
+        ),
     ],
     ids=[
         "no dates",
@@ -223,14 +235,16 @@ NOW = datetime(2026, 6, 1, tzinfo=UTC)
         "never back to unknown",
         "holder died",
         "death to come ignored",
+        "position or body dissolved",
+        "dissolution to come ignored",
     ],
 )
 def test_status_follows_dates_without_falling_back_to_unknown(
     picked: dict[str, str], stored: TenureStatus, status: TenureStatus
 ) -> None:
     columns = {"start_date": None, "end_date": None, "term_end": None, **picked}
-    died = picked.get("died")
-    assert tenure_status_from_dates(columns, stored, NOW, died) == status
+    died, dissolved = picked.get("died"), picked.get("dissolved")
+    assert tenure_status_from_dates(columns, stored, NOW, died, dissolved) == status
 
 
 @pytest.mark.parametrize(
@@ -246,6 +260,11 @@ def test_status_follows_dates_without_falling_back_to_unknown(
         ({"end_date": "2025-05-06"}, "2025-12", "2025-05-06"),
         ({}, "2024", "2024"),
         ({"end_date": "2025"}, "2099", "2025"),
+        ({"end_date": "2025-05-06", "dissolved": "2024-01-01"}, None, "2024-01-01"),
+        ({"end_date": "2025-05-06", "dissolved": "2025-12"}, None, "2025-05-06"),
+        ({"dissolved": "2024"}, None, "2024"),
+        ({"end_date": "2025", "dissolved": "2099"}, None, "2025"),
+        ({"dissolved": "2023"}, "2024", "2023"),
     ],
     ids=[
         "end date first",
@@ -258,13 +277,66 @@ def test_status_follows_dates_without_falling_back_to_unknown(
         "later death loses",
         "death alone",
         "death to come ignored",
+        "earlier dissolution wins",
+        "later dissolution loses",
+        "dissolution alone",
+        "dissolution to come ignored",
+        "dissolution before death",
     ],
 )
 def test_ended_on_is_the_first_set_end_unless_still_to_come(
     picked: dict[str, str], died: str | None, ended_on: str | None
 ) -> None:
     columns = {"end_date": None, "term_end": None, "declaration_date": None, **picked}
-    assert tenure_ended_on(columns, NOW, died) == ended_on
+    dissolved = picked.get("dissolved")
+    assert tenure_ended_on(columns, NOW, died, dissolved=dissolved) == ended_on
+
+
+@pytest.mark.parametrize(
+    ("resource", "key", "ends_it"),
+    [("position", "Q1", True), ("body", "B1", True), ("body", "B0", False)],
+    ids=["position", "own body", "parent body"],
+)
+@pytest.mark.asyncio
+async def test_the_dissolution_of_the_position_or_its_own_body_ends_the_tenure(
+    conn: AsyncConnection,
+    ends: None,
+    account: Account,
+    resource: str,
+    key: str,
+    ends_it: bool,
+    op: Operation,
+) -> None:
+    territory = ref("rigour", "de")
+    await write_body(
+        conn, "test", "B0", BodyWrite(label="Above", territory=territory), op
+    )
+    below = BodyWrite(label="Own", territory=territory, parent=ref("test", "B0"))
+    await write_body(conn, "test", "B1", below, op)
+    seated = PositionWrite(body=ref("test", "B1"))
+    position, _ = await write_position(conn, "wikidata", "Q1", seated, op)
+    data = tenure("Q10", "Q1", facts=dates(endDate="2099"))
+    held, _ = await write_tenure(conn, "test", "T1", data, op)
+    assert held.status == TenureStatus.current and held.ended_on is None
+    facts = dates(dissolutionDate="2025-02")
+    if resource == "position":
+        await write_position(conn, "wikidata", key, PositionWrite(facts=facts), op)
+        resource_id = position.id
+    else:
+        body, _ = await write_body(conn, "test", key, BodyWrite(facts=facts), op)
+        resource_id = body.id
+    status = TenureStatus.ended if ends_it else TenureStatus.current
+    ended_on = "2025-02" if ends_it else None
+    data = tenure("Q11", "Q1", facts=dates(endDate="2099"))
+    await write_tenure(conn, "test", "T2", data, op)
+    for tenure_key in ("T1", "T2"):
+        found = await get_tenure_by_key(conn, "test", tenure_key)
+        assert found.status == status and found.ended_on == ended_on
+    fact = (await facts_of(conn, resource, resource_id))["dissolutionDate"][0]
+    await retire_facts(conn, op, [fact.id])
+    for tenure_key in ("T1", "T2"):
+        found = await get_tenure_by_key(conn, "test", tenure_key)
+        assert found.status == TenureStatus.current and found.ended_on is None
 
 
 @pytest.mark.parametrize(
@@ -335,6 +407,12 @@ async def test_sweep_moves_ended_on_and_status_as_the_clock_passes(
         swept = await get_tenure_by_key(conn, "test", key)
         assert swept.status == TenureStatus.ended and swept.ended_on == ended_on
     assert await refresh_tenures(conn, now) == 0
+    dissolved = PositionWrite(facts=dates(dissolutionDate="2098"))
+    await write_position(conn, "wikidata", "Q2", dissolved, op)
+    assert (await get_tenure_by_key(conn, "test", "T3")).ended_on is None
+    assert await refresh_tenures(conn, now) == 2
+    for key in ("T3", "T4"):
+        assert (await get_tenure_by_key(conn, "test", key)).ended_on == "2098"
 
 
 @pytest.mark.asyncio

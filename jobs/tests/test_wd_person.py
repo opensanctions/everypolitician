@@ -215,6 +215,7 @@ def test_offices(caplog: pytest.LogCaptureFixture) -> None:
             row.update(
                 territory_id=401,
                 position_type_code="legislature.member",
+                dissolution_date=None,
                 expected_size=10,
                 body_id=1,
             )
@@ -355,6 +356,7 @@ def test_refresh_tenures(caplog: pytest.LogCaptureFixture) -> None:
                         "territory_id": 123,
                         "position_type_code": None,
                         "body_id": None,
+                        "dissolution_date": None,
                         "expected_size": None,
                         "facts": {},
                     },

@@ -310,6 +310,7 @@ class Body(Shape):
     parent_id: int | None
     label: str
     status: Status
+    dissolution_date: str | None
     expected_size: int | None
     created_at: datetime
     updated_at: datetime
@@ -335,6 +336,7 @@ class Position(Shape):
     body_id: int | None
     label: str
     status: Status
+    dissolution_date: str | None
     expected_size: int | None
     created_at: datetime
     updated_at: datetime

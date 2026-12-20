@@ -15,6 +15,7 @@ from datetime import datetime
 
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from cadre.logic.body import refresh_body_statuses
 from cadre.logic.person import repick_persons
 from cadre.logic.position import refresh_position_facts, refresh_position_statuses
 from cadre.logic.reconcile import reindex_stale
@@ -28,18 +29,21 @@ log = get_logger(__name__)
 async def reprocess(conn: AsyncConnection, now: datetime) -> None:
     """Run every reprocessing task, as of `now`.
 
-    Persons come first, so the tenure sweep reads their death dates; folding before
-    the tenure sweep, so it sees the merged tenures; person statuses after tenures
-    and positions, since exposure reads both; the index last, so it sees all.
+    Persons, bodies and positions come first, so the tenure sweep reads their death
+    and dissolution dates; folding before the tenure sweep, so it sees the merged
+    tenures; person statuses after tenures and positions, since exposure reads
+    both; the index last, so it sees all.
     """
     await repick_persons(conn)
     log.info("Repicked persons")
+    bodies = await refresh_body_statuses(conn, now)
+    log.info("Refreshed body statuses", changed=bodies)
+    positions = await refresh_position_statuses(conn, now)
+    log.info("Refreshed position statuses", changed=positions)
     folded = await fold_duplicate_tenures(conn)
     log.info("Folded duplicate tenures", folded=folded)
     changed = await refresh_tenures(conn, now)
     log.info("Refreshed tenures", changed=changed)
-    historical = await refresh_position_statuses(conn)
-    log.info("Refreshed position statuses", historical=historical)
     derived = await refresh_position_facts(conn)
     log.info("Refreshed derived position facts", changed=derived)
     statuses, slimmed = await refresh_person_statuses(conn, now.date())

@@ -1,3 +1,5 @@
+from datetime import UTC, datetime
+
 import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncConnection
@@ -9,9 +11,12 @@ from cadre.logic.body import (
     get_body_by_key,
     list_bodies,
     read_body,
+    refresh_body_statuses,
     write_body,
 )
+from cadre.logic.fact import facts_of
 from cadre.logic.operation import Operation
+from cadre.logic.retire import retire_facts
 from cadre.logic.territory import (
     delete_territory,
     get_territory_by_key,
@@ -231,3 +236,62 @@ async def test_label_is_picked_from_names_only_when_missing(
     assert written.label == picked
     kept, _ = await write_body(conn, "wikidata", "Q9", BodyWrite(), op)
     assert kept.label == picked
+
+
+@pytest.mark.parametrize(
+    ("written", "dissolved", "status", "retired", "swept"),
+    [
+        (Status.active, "2020", Status.dissolved, Status.active, Status.dissolved),
+        (Status.active, "2099", Status.active, Status.active, Status.dissolved),
+        (
+            Status.dissolved,
+            "2099",
+            Status.dissolved,
+            Status.dissolved,
+            Status.dissolved,
+        ),
+        (Status.dissolved, None, Status.dissolved, Status.dissolved, Status.dissolved),
+        (
+            Status.historical,
+            "2020",
+            Status.historical,
+            Status.historical,
+            Status.historical,
+        ),
+    ],
+    ids=[
+        "date passed",
+        "date to come waits for reprocess",
+        "written dissolved ahead of its date",
+        "written dissolved without a date",
+        "historical outranks dissolved",
+    ],
+)
+@pytest.mark.asyncio
+async def test_status_is_dissolved_while_a_picked_dissolution_date_has_passed(
+    conn: AsyncConnection,
+    places: None,
+    account: Account,
+    written: Status,
+    dissolved: str | None,
+    status: Status,
+    retired: Status,
+    swept: Status,
+    op: Operation,
+) -> None:
+    facts = {"name": [FactWrite(value="Reichstag", lang="deu")]}
+    if dissolved is not None:
+        facts["dissolutionDate"] = [FactWrite(value=dissolved), FactWrite(value="1990")]
+    data = body("Reichstag", status=written, facts=facts)
+    created, _ = await write_body(conn, "wikidata", "Q9", data, op)
+    assert created.status == status and created.dissolution_date == dissolved
+    held = await facts_of(conn, "body", created.id)
+    gone = held["dissolutionDate" if dissolved is not None else "name"]
+    await retire_facts(conn, op, [fact.id for fact in gone])
+    repicked = await get_body(conn, created.id)
+    assert repicked.status == retired and repicked.dissolution_date is None
+    again, _ = await write_body(conn, "wikidata", "Q9", BodyWrite(facts=facts), op)
+    assert again.status == status and again.dissolution_date == dissolved
+    await conn.commit()
+    await refresh_body_statuses(conn, datetime(2100, 1, 1, tzinfo=UTC))
+    assert (await get_body(conn, created.id)).status == swept

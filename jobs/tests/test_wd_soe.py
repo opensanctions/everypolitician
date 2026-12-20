@@ -27,6 +27,7 @@ BASE: Row = {
     "label": "X",
     "status": "active",
     "records": [],
+    "dissolution_date": None,
     "expected_size": None,
 }
 
@@ -34,7 +35,11 @@ BASE: Row = {
 def territory(qid: str, pk: int, parent: int | None = None) -> Territory:
     return Territory.model_validate(
         {
-            **{k: v for k, v in BASE.items() if k != "expected_size"},
+            **{
+                k: v
+                for k, v in BASE.items()
+                if k not in ("dissolution_date", "expected_size")
+            },
             "id": pk,
             "level": "national" if not parent else "municipal",
             "code": None,

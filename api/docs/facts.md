@@ -1,6 +1,6 @@
 ---
 description: Facts — per-attribute statements about resources with lineage and quality metadata, the decisions behind them, and how columns are picked from them.
-date: 2026-12-13
+date: 2026-12-20
 tags: [facts, statements, lineage, followthemoney, api, export]
 ---
 
@@ -65,6 +65,8 @@ columns from its live, non-deprecated facts, in every write and every retire
 (`logic.md`), so the columns stay simple for logic to query on. A label is picked from
 name and alias facts when none is given, so it is optional on create when such a fact
 is. A start date takes the earliest of the most precise values, an end the latest.
+A person's death takes the earliest, so the value that ends a tenure sooner wins.
+The dissolution of a body or position takes the latest.
 
 ## Open
 
@@ -95,8 +97,8 @@ Fact state (deferred)
 
 Picking (deferred)
 
-- Which further columns are picked and which are job-set only. Candidates: position
-  inception and dissolution from `inceptionDate` and `dissolutionDate` facts.
+- Which further columns are picked and which are job-set only. Candidate: position
+  and body inception from `inceptionDate` facts.
 
 Derivation
 

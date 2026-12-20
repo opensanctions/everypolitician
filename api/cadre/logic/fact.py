@@ -329,17 +329,21 @@ async def fact_values(
 
 async def repick(
     conn: AsyncConnection, table: Table, ids: Sequence[int], pick: Pick
-) -> None:
+) -> int:
     """Recompute the picked columns of resources whose facts changed outside a write.
 
-    A column that differs is updated and moves `changed_at`.
+    A column that differs is updated and moves `changed_at`. Returns how many
+    resources changed.
     """
+    changed = 0
     for resource_id in ids:
         stored = dict(await get_resource(conn, table, resource_id))
         picked = pick(await fact_values(conn, table.name, resource_id), stored)
         if differs(stored, picked):
-            changed = {**picked, "changed_at": func.now()}
-            await update_resource(conn, table, resource_id, changed)
+            values = {**picked, "changed_at": func.now()}
+            await update_resource(conn, table, resource_id, values)
+            changed += 1
+    return changed
 
 
 async def facts_of(conn: AsyncConnection, resource: str, resource_id: int) -> FactsRead:

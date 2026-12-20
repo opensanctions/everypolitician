@@ -44,7 +44,13 @@ class BodyWrite(ResourceWrite):
             "national organisation."
         ),
     )
-    status: Status | None = Status.active
+    status: Status | None = Field(
+        default=Status.active,
+        description=(
+            "A body whose `dissolutionDate` fact has passed is dissolved, unless it "
+            "is historical; the status is as written when it has no such fact."
+        ),
+    )
     expected_size: int | None = Field(default=None, ge=0)
 
 

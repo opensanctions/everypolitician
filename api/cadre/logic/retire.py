@@ -11,11 +11,11 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.exc import InvalidWrite
 from cadre.logic import fact
-from cadre.logic.body import pick_body_columns
+from cadre.logic.body import refresh_body
 from cadre.logic.operation import Operation
 from cadre.logic.person import decided_person, refresh_person
 from cadre.logic.position import refresh_position
-from cadre.logic.reconcile import index_body, index_territory
+from cadre.logic.reconcile import index_territory
 from cadre.logic.tenure import repick_tenures
 from cadre.logic.territory import pick_territory_columns
 from cadre.model import (
@@ -72,15 +72,14 @@ async def repick_changed(
 
     Every resource is reindexed, not only those whose picked column moved: a retired
     alias changes what the index holds without changing the label. A person's
-    tenures are repicked too, since a retired death date changes their `ended_on`.
+    tenures are repicked too, since a retired death date changes their `ended_on`,
+    and so are those of a position or body whose dissolution date was retired.
     """
     for resource, resource_ids in sorted(changed.items()):
         for resource_id in sorted(resource_ids):
             op.touch(resource, resource_id)
-    bodies = sorted(changed.get(body_table.name, set()))
-    await fact.repick(conn, body_table, bodies, pick_body_columns)
-    for body_id in bodies:
-        await index_body(conn, body_id)
+    for body_id in sorted(changed.get(body_table.name, set())):
+        await refresh_body(conn, body_id)
     for position_id in sorted(changed.get(position_table.name, set())):
         await refresh_position(conn, position_id)
     for person_id in sorted(changed.get(person_table.name, set())):

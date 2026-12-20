@@ -1,17 +1,20 @@
 """Positions: reading, writing, merging and deleting them by record key."""
 
 from collections.abc import Mapping, Sequence
+from datetime import UTC, datetime
 from functools import partial
 from typing import Any
 
 from rigour.langs import LangStr
-from sqlalchemy import ColumnElement, delete, func, select
+from sqlalchemy import ColumnElement, delete, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.exc import Conflict, InvalidWrite, NotFound
 from cadre.keys import NAMESPACE_EP
 from cadre.logic import coded
+from cadre.logic.body import pick_dissolution
 from cadre.logic.fact import (
+    Pick,
     facts_of,
     repick,
     retire_derived_facts,
@@ -30,8 +33,8 @@ from cadre.logic.record import (
     resolve_ref,
     resolve_refs,
     sort_order,
-    update_resource,
 )
+from cadre.logic.tenure import repick_tenures_of_positions
 from cadre.logic.territory import (
     derive_position_facts,
     expand_territories,
@@ -129,9 +132,10 @@ async def write_position(
     leaves the type an alignment set alone. A write that leaves the territory empty
     takes the body's. A position in a historical territory is historical whatever
     the write says. The operation's account authors the facts derived from the
-    territory.
+    territory. A dissolution date the write changes, or a `same_as` merge brings,
+    is carried into the position's tenures.
     """
-    existing_id, _ = await resolve_target(
+    existing_id, merged = await resolve_target(
         conn,
         position_table,
         namespace,
@@ -172,9 +176,17 @@ async def write_position(
         data.same_as,
         data.facts,
         op,
-        pick=partial(pick_position_columns, historical=chain_is_historical(chain)),
+        pick=partial(
+            pick_position_columns,
+            historical=chain_is_historical(chain),
+            now=datetime.now(UTC),
+        ),
     )
     position = Position(**row)
+    if merged or (
+        stored is not None and stored.dissolution_date != position.dissolution_date
+    ):
+        await repick_tenures_of_positions(conn, [position.id])
     if stored is None or stored.territory_id != position.territory_id:
         await derive_position_facts(conn, [position.id], op.account.id)
     else:
@@ -189,12 +201,28 @@ def chain_is_historical(chain: Sequence[Territory]) -> bool:
 
 
 async def refresh_position(conn: AsyncConnection, position_id: int) -> None:
-    """Repick and reindex a position whose facts changed outside a write."""
-    position = await get_position(conn, position_id)
-    chain = await territory_chain(conn, position.territory_id)
-    pick = partial(pick_position_columns, historical=chain_is_historical(chain))
-    await repick(conn, position_table, [position_id], pick)
+    """Repick and reindex a position whose facts changed outside a write.
+
+    Its tenures are repicked too when its dissolution date moved.
+    """
+    stored = await get_position(conn, position_id)
+    await repick(conn, position_table, [position_id], await position_pick(conn, stored))
     await index_position(conn, position_id)
+    position = await get_position(conn, position_id)
+    if position.dissolution_date != stored.dissolution_date:
+        await repick_tenures_of_positions(conn, [position_id])
+
+
+async def position_pick(
+    conn: AsyncConnection, position: Position, now: datetime | None = None
+) -> Pick:
+    """Bind `pick_position_columns` to a position's territory chain, as of `now`."""
+    chain = await territory_chain(conn, position.territory_id)
+    return partial(
+        pick_position_columns,
+        historical=chain_is_historical(chain),
+        now=now or datetime.now(UTC),
+    )
 
 
 async def body_territory(conn: AsyncConnection, body_id: int) -> int:
@@ -213,15 +241,20 @@ async def drop_merged_derived_facts(conn: AsyncConnection, position_id: int) -> 
 
 
 def pick_position_columns(
-    facts: Mapping[str, Sequence[LangStr]], columns: Mapping[str, Any], historical: bool
+    facts: Mapping[str, Sequence[LangStr]],
+    columns: Mapping[str, Any],
+    historical: bool,
+    now: datetime,
 ) -> dict[str, Any]:
-    """Pick a position's label when it has none, and its status from its territory.
+    """Pick a position's dissolution, its status, and its label when it has none.
 
     `historical` says whether the territory chain holds a historical territory; bind
-    it with `functools.partial` to pass this as a `Pick`. It makes the position
-    historical whatever was written; otherwise the status stands as written.
+    it and `now` with `functools.partial` to pass this as a `Pick`. It makes the
+    position historical whatever was written or picked; otherwise the status
+    follows the dissolution date as `pick_dissolution` has it, else stands as
+    written.
     """
-    picked: dict[str, Any] = {}
+    picked = pick_dissolution(facts, columns, now)
     if historical:
         picked["status"] = Status.historical.value
     if columns.get("label") is None:
@@ -229,13 +262,17 @@ def pick_position_columns(
     return picked
 
 
-async def refresh_position_statuses(conn: AsyncConnection) -> int:
-    """Make every live position in a historical territory historical.
+async def refresh_position_statuses(conn: AsyncConnection, now: datetime) -> int:
+    """Repick every live position, so that its status is as of `now`.
 
     For `cadre reprocess`: a territory write does not touch the positions below it,
-    so a territory that becomes historical is only carried into them here. The
-    sweep never moves a position out of `historical`, since the status written
-    before it is not kept. Commits after each batch. Returns how many positions
+    so a territory that becomes historical is only carried into them here; a write
+    picks the status against the day it is made, so a position whose dissolution
+    date goes by is only dissolved here; and a column added after the facts were
+    written is only filled here. The sweep never moves a position out of
+    `historical`, since the status written before it is not kept. The tenures of a
+    position whose columns move are not repicked here; the tenure sweep that
+    follows reads the columns. Commits after each batch. Returns how many positions
     changed.
     """
     changed = 0
@@ -246,7 +283,6 @@ async def refresh_position_statuses(conn: AsyncConnection) -> int:
             .where(
                 position_table.c.id > after,
                 position_table.c.merged_into_id.is_(None),
-                position_table.c.status != Status.historical.value,
             )
             .order_by(position_table.c.id)
             .limit(SWEEP_BATCH)
@@ -255,14 +291,8 @@ async def refresh_position_statuses(conn: AsyncConnection) -> int:
         if not positions:
             return changed
         for position in positions:
-            chain = await territory_chain(conn, position.territory_id)
-            if chain_is_historical(chain):
-                values = {
-                    "status": Status.historical.value,
-                    "changed_at": func.now(),
-                }
-                await update_resource(conn, position_table, position.id, values)
-                changed += 1
+            pick = await position_pick(conn, position, now)
+            changed += await repick(conn, position_table, [position.id], pick)
         await conn.commit()
         after = positions[-1].id
 
@@ -305,12 +335,17 @@ async def delete_position(
 async def merge_positions(
     conn: AsyncConnection, refs: Sequence[RecordRef], op: Operation
 ) -> Position:
-    """Merge the positions holding the records into one; returns the survivor."""
+    """Merge the positions holding the records into one; returns the survivor.
+
+    The survivor's columns are repicked from the facts the losers brought, and its
+    tenures follow its dissolution date.
+    """
     survivor = await merge_by_refs(
         conn, position_table, refs, op, check_before=check_merge
     )
     await drop_merged_derived_facts(conn, survivor)
-    await index_position(conn, survivor)
+    await refresh_position(conn, survivor)
+    await repick_tenures_of_positions(conn, [survivor])
     return await get_position(conn, survivor)
 
 

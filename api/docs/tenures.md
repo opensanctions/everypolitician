@@ -1,6 +1,6 @@
 ---
 description: Tenures — one per term, identified by their ends and dates rather than by text, folded at write time and in reprocess under a strict month rule, with date columns and the end they count from picked from facts.
-date: 2026-12-13
+date: 2026-12-20
 tags: [tenures, identity, merging, facts, succession, occupancy]
 ---
 
@@ -65,6 +65,10 @@ Dates
 - `ended_on` is the date a tenure counts as over from, for retention. A future date
   never reaches it. A declaration date or the body's legislative calendar
   (`terms.md`) may set it without ending the status.
+- The dissolution of the tenure's position, or of the body that position sits in,
+  works as the holder's death does: once the date has passed it cuts any later end
+  in `ended_on` and ends the status. A body above the position's own reaches
+  nothing below it; the data quality does not carry it.
 - Time alone never revives an ended tenure.
 
 Succession
@@ -87,6 +91,13 @@ Folding
 - A source with one tenure spanning several terms, Wikidata's 2005 to 2021 against four
   per-term rows, stays a tenure of its own under the rule. Whether it becomes a parent
   of the terms, split by their boundaries, or is flagged as overlapping.
+
+Dissolution
+
+- A tenure ended by a dissolution whose fact is later retired is picked again, as
+  after a retired death date: `ended_on` falls back to the tenure's own dates, and
+  the status stays `ended` unless an end date still to come says `current`. Whether
+  it should go back to the status it had before.
 
 Merge
 
