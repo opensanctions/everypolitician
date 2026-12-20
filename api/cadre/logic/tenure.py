@@ -465,7 +465,7 @@ def pick_tenure_columns(
 
     Dates are always picked, so a date with no fact is null. `died` is the holder's
     death date, `dissolved` the date the position or its own body was dissolved.
-    The calendar contributes only to retention, never to folding.
+    The calendar contributes only to `ended_on`, never to folding.
     """
     picked: dict[str, Any] = {
         column: choose(facts.get(prop, []))
@@ -486,7 +486,7 @@ def tenure_ended_on(
     calendar: Mapping[str, str] | None = None,
     dissolved: str | None = None,
 ) -> str | None:
-    """Derive the retention date without changing the tenure's dates or status.
+    """Derive the date a tenure counts as over from without changing the tenure's dates or status.
 
     Only an undated end can use the legislative calendar. A later declaration
     shows the holder was still in office. The holder's death and the dissolution

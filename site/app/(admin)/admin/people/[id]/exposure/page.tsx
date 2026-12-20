@@ -1,4 +1,3 @@
-import Code from '@/components/admin/Code';
 import EmptyState from '@/components/admin/EmptyState';
 import ExposureLegend from '@/components/admin/ExposureLegend';
 import Frame from '@/components/admin/Frame';
@@ -8,7 +7,7 @@ import { personHref } from '@/lib/admin/paths';
 import { viewHref } from '@/lib/admin/view';
 import { listAll } from '@/lib/cadre/client';
 import {
-  formatKept,
+  formatHeld,
   getPersonExposure,
   personExposureRows,
 } from '@/lib/cadre/exposure';
@@ -36,13 +35,22 @@ export default async function PersonExposurePage({ params }: Props) {
   const regimes = [
     ...new Set(exposure.tenures.flatMap((t) => t.windows.map((w) => w.regime))),
   ];
+  const held = (
+    <p className="m-0 small">
+      <span className="text-body-secondary">Data held</span>{' '}
+      {formatHeld(exposure)}
+    </p>
+  );
   if (regimes.length === 0) {
     return (
-      <Frame>
-        <EmptyState title="No regime applies.">
-          No rule covers a position this person holds.
-        </EmptyState>
-      </Frame>
+      <div className="d-flex flex-column gap-3">
+        <Frame>
+          <EmptyState title="No regime applies.">
+            No rule covers a position this person holds.
+          </EmptyState>
+        </Frame>
+        {held}
+      </div>
     );
   }
   const [tenures, rules, { positions }] = await Promise.all([
@@ -56,7 +64,6 @@ export default async function PersonExposurePage({ params }: Props) {
     new Map(rules.map((rule) => [rule.code, rule])),
     (id) => positions.get(id)?.label ?? '',
   );
-  const { kept, rule } = formatKept(exposure);
   const path = `${personHref(person.id)}tenures/`;
 
   return (
@@ -75,15 +82,7 @@ export default async function PersonExposurePage({ params }: Props) {
           tenureHref={(tenure) => viewHref(path, { tenure })}
         />
       </Frame>
-      <p className="m-0 small">
-        <span className="text-body-secondary">Data kept</span> {kept}
-        {rule && (
-          <span className="text-body-secondary">
-            {' '}
-            by <Code>{rule}</Code>, the longest period any rule names
-          </span>
-        )}
-      </p>
+      {held}
     </div>
   );
 }

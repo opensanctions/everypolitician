@@ -41,7 +41,7 @@ async def answer(conn: AsyncConnection, authz: Authz, person: Person) -> PersonD
     restricted person for a caller who may not decide about them."""
     if not removal.withheld(authz, person):
         return await logic.read_person(conn, person)
-    read = (await logic.read_persons(conn, [removal.redact(person)]))[0]
+    read = removal.redact((await logic.read_persons(conn, [person]))[0])
     return PersonDetail(**read.model_dump(), facts={})
 
 
@@ -104,14 +104,21 @@ async def merge_persons(
     summary="Find persons matching names and context",
     dependencies=[PERSON_READ],
 )
-async def reconcile_persons(conn: ConnDep, query: ReconcileQuery) -> Page[PersonHit]:
+async def reconcile_persons(
+    conn: ConnDep, authz: AuthzDep, query: ReconcileQuery
+) -> Page[PersonHit]:
+    """A restricted person is a hit for every caller, so that new data lands on
+    them, but shows only id, status and records to one who may not decide."""
     results, total = await logic.reconcile_persons(conn, query)
+    results = [
+        removal.redact(hit) if removal.withheld(authz, hit) else hit for hit in results
+    ]
     return Page(results=results, total=total, limit=query.limit, offset=query.offset)
 
 
 @router.get(
     "/{person_id}/exposure",
-    summary="The regimes that apply to a person on a day, and their retention",
+    summary="The regimes that apply to a person on a day, and whether their data is held",
     dependencies=[PERSON_READ],
 )
 async def person_exposure(
@@ -137,8 +144,9 @@ async def person_exposure(
     "/{person_id}/_restrict",
     summary="Restrict a person while a dispute is open",
     description=(
-        "The person's data is kept but not used, and the status sweep leaves them "
-        "alone until the restriction is lifted. Admin only."
+        "The person's data is kept and shown only to callers who may decide about "
+        "them; the status sweep leaves them alone until the restriction is "
+        "lifted. Admin only."
     ),
     dependencies=[PERSON_REMOVE, NOTE],
 )
@@ -172,8 +180,8 @@ async def suppress_person(
     "/{person_id}/_release",
     summary="Lift a person's restriction or suppression",
     description=(
-        "The person takes the status their exposure gives today, active, grace or lapsed. "
-        "Admin only."
+        "The person takes the status their tenures and life dates give today: "
+        "active, pending or removed. Admin only."
     ),
     dependencies=[PERSON_REMOVE, NOTE],
 )

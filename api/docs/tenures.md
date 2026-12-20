@@ -62,7 +62,7 @@ Dates
 - `status` is picked too, and dates never move it back to `unknown`: only an explicit
   write sets that. A past death of the holder ends the tenure whatever its dates say.
   Exposure uses tenures with or without dates (`exposure.md`).
-- `ended_on` is the date a tenure counts as over from, for retention. A future date
+- `ended_on` is the date a tenure counts as over from, for its windows. A future date
   never reaches it. A declaration date or the body's legislative calendar
   (`terms.md`) may set it without ending the status.
 - The dissolution of the tenure's position, or of the body that position sits in,

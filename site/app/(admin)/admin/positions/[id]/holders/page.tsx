@@ -42,14 +42,14 @@ export default async function PositionHoldersPage({
   const query = await searchParams;
   const offset = readOffset(query.offset);
   const opened = text(query.tenure);
-  const lapsed = text(query.lapsed) === '1' ? '1' : undefined;
+  const removed = text(query.removed) === '1' ? '1' : undefined;
   const sorted = sorting(query, HOLDER_SORTS, DEFAULT_TENURE_SORT);
   const [page, me] = await Promise.all([
     listTenures({
       position: position.id,
-      personStatus: lapsed
+      personStatus: removed
         ? undefined
-        : PERSON_STATUSES.filter((s) => s !== 'lapsed'),
+        : PERSON_STATUSES.filter((s) => s !== 'removed'),
       ...sortQuery(sorted, DEFAULT_TENURE_SORT),
       offset,
     }),
@@ -60,17 +60,17 @@ export default async function PositionHoldersPage({
   });
   const path = `${positionHref(position.id)}holders/`;
   const at = offset || undefined;
-  const lapsedToggle = lapsed ? undefined : '1';
+  const removedToggle = removed ? undefined : '1';
 
   return (
     <div className="d-flex flex-column gap-2">
       <div className="d-flex justify-content-end align-items-center gap-2 small">
         <Link
-          href={viewHref(path, { lapsed: lapsedToggle, ...sorted })}
-          className={`btn btn-sm btn-outline-secondary${lapsed ? ' active' : ''}`}
-          aria-current={lapsed ? 'page' : undefined}
+          href={viewHref(path, { removed: removedToggle, ...sorted })}
+          className={`btn btn-sm btn-outline-secondary${removed ? ' active' : ''}`}
+          aria-current={removed ? 'page' : undefined}
         >
-          Show lapsed
+          Show removed
         </Link>
         {canEditData(me) && <HolderAdd positionId={position.id} />}
       </div>
@@ -81,10 +81,10 @@ export default async function PositionHoldersPage({
           sorting={{
             current: sorted,
             fallback: DEFAULT_TENURE_SORT,
-            hrefFor: (next) => viewHref(path, { lapsed, ...next }),
+            hrefFor: (next) => viewHref(path, { removed, ...next }),
           }}
           tenureHref={(tenure) =>
-            viewHref(path, { lapsed, ...sorted, offset: at, tenure })
+            viewHref(path, { removed, ...sorted, offset: at, tenure })
           }
         />
         {page.results.length === 0 && <EmptyState title="No holders." />}
@@ -93,14 +93,14 @@ export default async function PositionHoldersPage({
           limit={PAGE_SIZE}
           total={page.total}
           hrefFor={(next) =>
-            viewHref(path, { lapsed, ...sorted, offset: next || undefined })
+            viewHref(path, { removed, ...sorted, offset: next || undefined })
           }
         />
       </Frame>
       {opened && (
         <TenureDialogFor
           id={opened}
-          closeHref={viewHref(path, { lapsed, ...sorted, offset: at })}
+          closeHref={viewHref(path, { removed, ...sorted, offset: at })}
         />
       )}
     </div>

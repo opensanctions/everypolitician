@@ -36,7 +36,7 @@ tenure_table = Table(
     Column("term_start", Text),
     Column("term_end", Text),
     Column("declaration_date", Text),
-    # The date the tenure counts as over from, for retention; null while it may
+    # The date the tenure counts as over from, for its windows; null while it may
     # still be held. Picked, see `pick_tenure_columns`.
     Column("ended_on", Text),
     Column("status", Text, nullable=False),

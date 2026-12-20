@@ -52,14 +52,14 @@ export function formatAfterOffice(days: number | null): string {
   return `leaving office + ${formatSpan(days)}`;
 }
 
-/** Say which system rule discards a person, as the reason they have no exposure. */
+/** Say which system rule removes a person, as the reason they have no exposure. */
 export function formatDiscard(discard: Discard): string {
   const reasons: Record<Discard, string> = {
-    dead: 'died over 10 years ago',
+    dead: 'died over 5 years ago',
     aged: 'born over 120 years ago, with no known death',
     minor: 'under 18',
   };
-  return `Discarded: ${reasons[discard]}.`;
+  return `Removed: ${reasons[discard]}.`;
 }
 
 /** Show the years a tenure spans, `2017–21` or `2025–`, from partial dates. */

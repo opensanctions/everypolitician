@@ -92,7 +92,7 @@ async def merge_tenures(
 
 @router.get(
     "/{tenure_id}/exposure",
-    summary="What each rule says about a tenure on a day, and its retention",
+    summary="What each rule says about a tenure on a day",
     dependencies=[TENURE_READ],
 )
 async def tenure_exposure(

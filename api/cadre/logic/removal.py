@@ -1,28 +1,23 @@
-"""Removal: the states in which cadre stops processing a person's data.
+"""Removal: what cadre may hold about a person, and deleting what it may not.
 
-`active`, `grace` and `lapsed` follow exposure and the clock. The sweep in
-`cadre reprocess` keeps them current. Human decisions to restrict or suppress
-a person take precedence. Slimming deletes the facts and label but keeps life
-dates, records and tenures so a new office can bring the same person back.
+`active`, `pending` and `removed` follow a person's tenures, their life dates and
+the clock, and the sweep in `cadre reprocess` keeps them current. Human decisions
+to restrict or suppress a person take precedence. Slimming deletes the facts and
+label but keeps life dates, records and tenures, which are all the status reads,
+so a new office brings the same person back.
 """
 
 from collections.abc import Sequence
 from datetime import date
+from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from cadre import settings
 from cadre.authz import Action, Authz, Resource
 from cadre.exc import InvalidWrite
 from cadre.logic.coded import drop_index_row
-from cadre.logic.exposure import (
-    ONE_DAY,
-    person_exposure,
-    person_exposures,
-    person_retention,
-    system_cutoff,
-)
+from cadre.logic.exposure import person_exposure, person_exposures
 from cadre.logic.fact import purge_facts, record_join
 from cadre.logic.operation import Operation
 from cadre.logic.person import get_person, undecided_persons
@@ -36,56 +31,49 @@ from cadre.model import (
     person_table,
     record_table,
 )
-from cadre.shapes.exposure import Discard, PersonExposure
+from cadre.shapes.exposure import PersonExposure
 
 # How many persons the status sweep reads and commits at once.
 SWEEP_BATCH = 100
 
-# Lapse is off while the retention model is settled: a person nothing retains stays
-# in grace and is never slimmed. System discards still lapse and are slimmed.
-LAPSE = False
 
+def status_of(exposure: PersonExposure) -> PersonStatus:
+    """Return the status a person's exposure gives on its day.
 
-def lapse_start(person: Person, exposure: PersonExposure) -> date | None:
-    """Return the first day nothing retains the person; None while something does.
-
-    For a person never retained or discarded as a minor, count from creation.
+    Removed once a system rule discards them or a clock has run out, pending
+    while a clock runs, active otherwise.
     """
-    if exposure.retained:
+    due = exposure.remove_on is not None and exposure.remove_on <= exposure.as_of
+    if exposure.discarded is not None or due:
+        return PersonStatus.removed
+    if exposure.pending is not None:
+        return PersonStatus.pending
+    return PersonStatus.active
+
+
+def scope_date(person: Person, exposure: PersonExposure) -> date | None:
+    """Return the day to store as the first the person was found out of scope.
+
+    The stored day stands while they stay out, so importing them again does not
+    restart the clock; it is cleared once a tenure puts them in scope.
+    """
+    if exposure.in_scope:
         return None
-    if exposure.discarded == Discard.minor:
-        return person.created_at.date()
-    retentions = [t.retention for t in exposure.tenures if t.retention is not None]
-    cutoff = system_cutoff(person.birth_date, person.death_date)
-    _, last = person_retention(retentions, cutoff, exposure.as_of)
-    if last is None:
-        return person.created_at.date()
-    return last + ONE_DAY
+    return person.out_of_scope_since or exposure.as_of
 
 
-def status_of(
-    person: Person, exposure: PersonExposure
-) -> tuple[PersonStatus, date | None]:
-    """Return the computed status and the first day the sweep may slim the person.
-
-    System discards skip visible grace but keep the same deletion deadline.
-    """
-    start = lapse_start(person, exposure)
-    if start is None:
-        return PersonStatus.active, None
-    if exposure.discarded is None and not LAPSE:
-        return PersonStatus.grace, None
-    slim_on = start + settings.LAPSE_GRACE
-    if exposure.discarded is None and exposure.as_of < slim_on:
-        return PersonStatus.grace, slim_on
-    return PersonStatus.lapsed, slim_on
-
-
-async def computed_status(
-    conn: AsyncConnection, person: Person, as_of: date
-) -> tuple[PersonStatus, date | None]:
-    """Return the status a person's exposure gives on a day, and the slimming deadline."""
-    return status_of(person, await person_exposure(conn, person, as_of))
+async def settle(
+    conn: AsyncConnection, person: Person, exposure: PersonExposure
+) -> Person:
+    """Store the status and out-of-scope day a person's exposure gives."""
+    values: dict[str, Any] = {
+        "status": status_of(exposure).value,
+        "out_of_scope_since": scope_date(person, exposure),
+    }
+    if all(getattr(person, column) == value for column, value in values.items()):
+        return person
+    values["changed_at"] = func.now()
+    return Person(**await update_resource(conn, person_table, person.id, values))
 
 
 async def persons_with_facts(
@@ -110,8 +98,8 @@ async def slim_person(conn: AsyncConnection, person: Person) -> None:
     """Delete a person's facts and label, and keep their life dates as they are.
 
     The dates keep the system rules and the tenures' ends working. They stay at full
-    precision: a year reads as its last day, so coarsening would move the cutoff up
-    to a year later and bring a lapsed person back as active with none of their data.
+    precision: a year reads as its last day, so coarsening would move the day a dead
+    person is removed up to a year later and bring them back with none of their data.
     """
     await purge_facts(conn, person_table.name, person.id)
     values = {"label": None, "changed_at": func.now()}
@@ -131,11 +119,11 @@ async def set_status(
 async def refresh_person_statuses(
     conn: AsyncConnection, as_of: date
 ) -> tuple[int, int]:
-    """Set every undecided person's computed status, and slim the long lapsed.
+    """Set every undecided person's computed status, and slim the removed.
 
-    For `cadre reprocess`: lapse moves with the clock and with policy, without a
-    write to the person. Slim at the deadline and again on every run that
-    finds facts a job sent since.
+    For `cadre reprocess`: a status moves with the clock, with a tenure and with
+    policy, without a write to the person. A removed person is slimmed, and again
+    on every run that finds facts a job sent since.
     Commits after each batch. Returns how many statuses changed and how many persons were slimmed.
     """
     changed = slimmed = 0
@@ -144,16 +132,13 @@ async def refresh_person_statuses(
         batch = await person_exposures(conn, persons, as_of)
         with_facts = await persons_with_facts(conn, [p.id for p in persons])
         for person, exposure, _ in batch:
-            status, slim_on = status_of(person, exposure)
-            if status != person.status:
-                person = await set_status(conn, person, status)
+            settled = await settle(conn, person, exposure)
+            if settled.status != person.status:
                 changed += 1
-            if slim_on is None or slim_on > as_of:
-                if status == PersonStatus.lapsed and person.label is not None:
-                    await drop_index_row(conn, person_table.name, str(person.id))
+            if settled.status != PersonStatus.removed:
                 continue
-            if person.label is not None or person.id in with_facts:
-                await slim_person(conn, person)
+            if settled.label is not None or settled.id in with_facts:
+                await slim_person(conn, settled)
                 slimmed += 1
         await conn.commit()
         after = persons[-1].id
@@ -163,8 +148,8 @@ async def refresh_person_statuses(
 def withheld(authz: Authz, person: Person) -> bool:
     """Tell whether a caller sees only a person's id, status and records.
 
-    A restricted person's data is kept but not used, so it is shown only to callers
-    who may decide about it.
+    A restricted person's data is kept while a dispute is open, and shown only to
+    callers who may decide about it.
     """
     return person.status == PersonStatus.restricted and not authz.can(
         Resource.person, Action.remove
@@ -178,26 +163,25 @@ def require_visible(authz: Authz, person: Person) -> None:
         authz.require(Resource.person, Action.remove)
 
 
-def redact(person: Person) -> Person:
-    """Return the person with their label and life dates left out."""
-    return person.model_copy(
-        update={"label": None, "birth_date": None, "death_date": None}
-    )
+def redact[P: Person](person: P) -> P:
+    """Return the person, or a read of them, with only id, status and records."""
+    update: dict[str, object] = {"label": None, "birth_date": None, "death_date": None}
+    if "country_ids" in type(person).model_fields:
+        update["country_ids"] = []
+    return person.model_copy(update=update)
 
 
 async def restrict_person(
     conn: AsyncConnection, person_id: int, op: Operation
 ) -> Person:
-    """Keep a person's data but stop using it while a dispute is open.
+    """Keep a person's data while a dispute is open, out of the sweep's reach.
 
-    The person leaves the reconcile index until the restriction is lifted.
+    The person stays in the reconcile index, so that new data still lands on them.
     """
     person = await get_person(conn, person_id)
     if person.status != PersonStatus.restricted:
         op.touch(person_table.name, person_id)
-    restricted = await set_status(conn, person, PersonStatus.restricted)
-    await drop_index_row(conn, person_table.name, str(person_id))
-    return restricted
+    return await set_status(conn, person, PersonStatus.restricted)
 
 
 async def suppress_person(
@@ -219,13 +203,13 @@ async def suppress_person(
 async def release_person(
     conn: AsyncConnection, person_id: int, as_of: date, op: Operation
 ) -> Person:
-    """Lift a restriction or suppression; the person takes the status exposure gives."""
+    """Lift a restriction or suppression; the person takes the status their tenures
+    and life dates give on the day."""
     person = await get_person(conn, person_id)
     if person.status not in DECIDED:
         msg = f"Person {person.id} is {person.status}, not restricted or suppressed"
         raise InvalidWrite(msg, loc=("path",))
     op.touch(person_table.name, person_id)
-    status, _ = await computed_status(conn, person, as_of)
-    released = await set_status(conn, person, status)
+    released = await settle(conn, person, await person_exposure(conn, person, as_of))
     await index_person(conn, person_id)
     return released

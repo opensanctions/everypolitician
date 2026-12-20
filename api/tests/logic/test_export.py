@@ -202,7 +202,8 @@ def entities(stmts: list[Statement]) -> set[str]:
         (FORMER_ON, False, None, None, True),
         (LAPSED_ON, False, None, None, False),
         (LAPSED_ON, True, None, None, True),
-        (EXPOSED_ON, False, "2000", None, False),
+        (EXPOSED_ON, True, "2019", None, True),
+        (EXPOSED_ON, True, "2000", None, False),
         (EXPOSED_ON, False, None, restrict_person, False),
         (EXPOSED_ON, False, None, suppress_person, False),
     ],
@@ -211,13 +212,14 @@ def entities(stmts: list[Statement]) -> set[str]:
         "former",
         "lapsed",
         "a window with no end keeps them",
-        "discarded",
+        "dead inside five years stays while a window holds",
+        "dead for longer",
         "restricted",
         "suppressed",
     ],
 )
 @pytest.mark.asyncio
-async def test_a_person_is_exported_while_a_regime_holds_them_retained_and_not_withheld(
+async def test_a_person_is_exported_while_a_window_holds_unless_removed_or_decided_about(
     conn: AsyncConnection,
     minister: Person,
     op: Operation,

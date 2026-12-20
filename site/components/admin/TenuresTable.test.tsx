@@ -87,7 +87,7 @@ describe('TenuresTable', () => {
     const merkel = {
       id: 88,
       label: 'Angela Merkel',
-      status: 'grace',
+      status: 'pending',
     } as PersonDetail;
     const record = (namespace: string, key: string) => ({
       namespace,
@@ -119,7 +119,7 @@ describe('TenuresTable', () => {
       expect.stringMatching(/^\/admin\/people\/88\/?$/),
     );
     expect(row).toHaveTextContent('mysociety-ep, wd-tenures');
-    expect(within(row).getByText('grace')).toHaveClass('badge');
+    expect(within(row).getByText('pending')).toHaveClass('badge');
     expect(within(row).getByText('current')).toBeInTheDocument();
     expect(
       within(row).getByRole('link', { name: 'Open tenure 7' }),

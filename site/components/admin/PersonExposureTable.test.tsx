@@ -51,12 +51,11 @@ function held(
         rules: [],
         regimes: [],
         topics: [],
-        retention: null,
+        in_scope: true,
       },
       status: ended_on ? 'ended' : 'current',
       ended_on,
       windows,
-      retention: null,
     },
     {
       id: tenure,
@@ -73,8 +72,9 @@ function show(tenures: [TenureExposure, TenureRead][]) {
     as_of: '2026-12-13',
     discarded: null,
     regimes: [],
-    retained: true,
-    retained_until: null,
+    in_scope: true,
+    pending: null,
+    remove_on: null,
     tenures: tenures.map(([e]) => e),
   } as PersonExposure;
   const rows = personExposureRows(

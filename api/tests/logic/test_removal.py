@@ -6,8 +6,9 @@ import pytest_asyncio
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from cadre import settings
 from cadre.exc import Conflict, InvalidWrite
-from cadre.logic import removal
+from cadre.logic.exposure import shift_years
 from cadre.logic.operation import Operation
 from cadre.logic.person import (
     delete_person,
@@ -28,12 +29,15 @@ from cadre.logic.removal import (
 from cadre.logic.retire import retire_facts, retire_record_facts
 from cadre.logic.tenure import live_tenure_ids_of_person, write_tenure
 from cadre.logic.territory import write_territory
+from cadre.logic.types import write_position_type
 from cadre.model import (
     Account,
     Level,
     Person,
     PersonStatus,
+    Role,
     Scope,
+    Status,
     fact_table,
     person_table,
     reconcile_table,
@@ -45,17 +49,10 @@ from cadre.shapes.position import PositionWrite
 from cadre.shapes.regime import RuleLink, RuleWrite
 from cadre.shapes.tenure import TenureWrite
 from cadre.shapes.territory import TerritoryWrite
+from cadre.shapes.types import PositionTypeWrite
 
-ACTIVE, GRACE, LAPSED, RESTRICTED, SUPPRESSED = PersonStatus
-# The chancellor's tenure ends on 2020-05-03 and is retained for ten days.
-HELD = date(2020, 5, 10)
-GRACE_STARTS = date(2020, 5, 14)
-GRACE_ENDS = date(2020, 11, 13)
-
-
-@pytest.fixture(autouse=True)
-def lapse(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(removal, "LAPSE", True)
+ACTIVE, PENDING, REMOVED, RESTRICTED, SUPPRESSED = PersonStatus
+GRACE = settings.OUT_OF_SCOPE_GRACE.days
 
 
 def ref(namespace: str, key: str) -> RecordRef:
@@ -68,9 +65,12 @@ def facts(**props: str) -> dict[str, list[FactWrite]]:
 
 @pytest_asyncio.fixture
 async def olaf(conn: AsyncConnection, seeded: None, op: Operation) -> Person:
-    """A person whose one tenure as chancellor ended on 2020-05-03."""
+    """A person whose one tenure in a covered office ended on 2020-05-03."""
     de = TerritoryWrite(code="de", label="Germany", level=Level.national)
     await write_territory(conn, "rigour", "de", de, op)
+    for code in ("unclassified", "other_position", "honour"):
+        position_type = PositionTypeWrite(role=Role.head, label=code)
+        await write_position_type(conn, code, position_type, op)
     kept = RuleWrite(
         regime_code="A",
         label="A-3",
@@ -123,55 +123,107 @@ async def indexed(conn: AsyncConnection, person: Person) -> bool:
     return (await conn.execute(stmt)).first() is not None
 
 
+async def align(
+    conn: AsyncConnection, op: Operation, key: str, **columns: object
+) -> None:
+    data = PositionWrite.model_validate(columns)
+    await write_position(conn, "wikidata", key, data, op)
+
+
+def start_of(person: Person) -> date:
+    assert person.out_of_scope_since is not None
+    return person.out_of_scope_since
+
+
 @pytest.mark.parametrize(
-    ("as_of", "status"),
-    [(HELD, ACTIVE), (GRACE_STARTS, GRACE), (GRACE_ENDS, LAPSED)],
-    ids=["retained", "past retention", "past the grace period"],
+    ("office", "born", "died", "days", "status"),
+    [
+        ({}, 60, None, 3650, ACTIVE),
+        ({"position_type_code": None}, 60, None, 3650, ACTIVE),
+        ({"position_type_code": "unclassified"}, 60, None, 3650, ACTIVE),
+        ({"position_type_code": "other_position"}, 60, None, GRACE - 1, PENDING),
+        ({"position_type_code": "other_position"}, 60, None, GRACE, REMOVED),
+        ({"position_type_code": "honour"}, 60, None, GRACE, REMOVED),
+        ({"status": Status.historical}, 60, None, GRACE, REMOVED),
+        (None, 60, None, GRACE - 1, PENDING),
+        (None, 60, None, GRACE, REMOVED),
+        ({}, 60, 5, 0, PENDING),
+        ({}, 60, 5, 1, REMOVED),
+        (None, 60, 1, GRACE, REMOVED),
+        ({}, 121, None, 0, REMOVED),
+        ({}, 121, 4, 0, PENDING),
+        ({}, 17, None, 0, REMOVED),
+    ],
+    ids=[
+        "a former holder of a covered office",
+        "an office with no type",
+        "an unclassified office",
+        "an office out of scope, inside the grace",
+        "an office out of scope, past the grace",
+        "a type no rule covers there",
+        "a historical office",
+        "no tenures, inside the grace",
+        "no tenures, past the grace",
+        "dead for five years to the day",
+        "dead for longer",
+        "dead and out of scope: the earlier clock",
+        "presumed dead",
+        "old with a recent death date",
+        "a minor",
+    ],
 )
 @pytest.mark.asyncio
-async def test_the_sweep_sets_the_status_exposure_gives(
+async def test_status_follows_scope_life_dates_and_the_clock(
     conn: AsyncConnection,
     olaf: Person,
     op: Operation,
-    as_of: date,
+    office: dict[str, object] | None,
+    born: int,
+    died: int | None,
+    days: int,
     status: PersonStatus,
 ) -> None:
-    data = PersonWrite(facts=facts(name="Angela Merkel"))
-    angela, _ = await write_person(conn, "wikidata", "Q11", data, op)
-    held = TenureWrite(
-        person=ref("wikidata", "Q11"),
-        position=ref("wikidata", "Q2"),
-        facts=facts(startDate="2005-11-22"),
-    )
-    await write_tenure(conn, "test", "T3", held, op)
+    start = start_of(olaf)
+    life = {"birthDate": shift_years(start, -born).isoformat()}
+    if died is not None:
+        life["deathDate"] = shift_years(start, -died).isoformat()
+    data = PersonWrite(facts=facts(name="Bruna", **life))
+    person, _ = await write_person(conn, "wikidata", "Q11", data, op)
+    if office is not None:
+        await align(conn, op, "Q2", **office)
+        held = TenureWrite(
+            person=ref("wikidata", "Q11"),
+            position=ref("wikidata", "Q2"),
+            facts=facts(startDate="2005-11-22", endDate="2009-10-28"),
+        )
+        await write_tenure(conn, "test", "T3", held, op)
+    await refresh_person_statuses(conn, start + timedelta(days=days))
+    assert (await get_person(conn, person.id)).status == status
 
-    await refresh_person_statuses(conn, as_of)
-    assert (await get_person(conn, olaf.id)).status == status
-    assert (await get_person(conn, angela.id)).status == ACTIVE
 
-
-@pytest.mark.parametrize("death", [None, "1900"], ids=["unretained", "discarded"])
 @pytest.mark.asyncio
-async def test_with_lapse_off_only_a_discarded_person_leaves_grace(
-    conn: AsyncConnection,
-    olaf: Person,
-    op: Operation,
-    monkeypatch: pytest.MonkeyPatch,
-    death: str | None,
+async def test_the_out_of_scope_day_is_kept_while_out_and_cleared_in_scope(
+    conn: AsyncConnection, olaf: Person, op: Operation
 ) -> None:
-    monkeypatch.setattr(removal, "LAPSE", False)
-    if death:
-        update = PersonWrite(facts=facts(deathDate=death))
-        await write_person(conn, "wikidata", "Q10", update, op)
-    await refresh_person_statuses(conn, GRACE_ENDS + timedelta(days=3650))
-    kept = await get_person(conn, olaf.id)
-    assert kept.status == (LAPSED if death else GRACE)
-    assert (kept.label is None) == bool(death)
-    assert (await person_fact_rows(conn) == 0) == bool(death)
+    start = start_of(olaf)
+    await refresh_person_statuses(conn, start + timedelta(days=10))
+    scoped = await get_person(conn, olaf.id)
+    assert (scoped.status, scoped.out_of_scope_since) == (ACTIVE, None)
+
+    await align(conn, op, "Q1", position_type_code="other_position")
+    left = start + timedelta(days=50)
+    await refresh_person_statuses(conn, left)
+    await write_person(conn, "wikidata", "Q10", PersonWrite(label="Olaf"), op)
+    await refresh_person_statuses(conn, left + timedelta(days=GRACE - 1))
+    out = await get_person(conn, olaf.id)
+    assert (out.status, out.out_of_scope_since) == (PENDING, left)
+
+    await refresh_person_statuses(conn, left + timedelta(days=GRACE))
+    assert (await get_person(conn, olaf.id)).status == REMOVED
 
 
 @pytest.mark.asyncio
-async def test_grace_expiry_slims_a_person_to_records_and_tenures(
+async def test_removal_slims_a_person_to_records_tenures_and_life_dates(
     conn: AsyncConnection,
     olaf: Person,
     account: Account,
@@ -183,13 +235,15 @@ async def test_grace_expiry_slims_a_person_to_records_and_tenures(
     name = (await read_person(conn, olaf)).facts["name"]
     await retire_facts(conn, op, [f.id for f in name])
     assert alias.id > olaf.id
+    await align(conn, op, "Q1", position_type_code="other_position")
+    due = start_of(olaf) + timedelta(days=GRACE)
 
-    assert await refresh_person_statuses(conn, GRACE_ENDS.replace(day=12)) == (0, 0)
+    assert await refresh_person_statuses(conn, due - timedelta(days=1)) == (0, 0)
     kept = await get_person(conn, olaf.id)
-    assert kept.status == GRACE and await indexed(conn, kept)
+    assert kept.status == PENDING and await indexed(conn, kept)
     assert kept.label == "Olaf Scholz" and await person_fact_rows(conn) > 0
 
-    assert await refresh_person_statuses(conn, GRACE_ENDS) == (1, 1)
+    assert await refresh_person_statuses(conn, due) == (1, 1)
     slim = await read_person(conn, await get_person(conn, olaf.id))
     assert (slim.label, slim.birth_date, slim.facts) == (None, "1958-06-14", {})
     assert {(r.namespace, r.key) for r in slim.records} >= {
@@ -203,23 +257,27 @@ async def test_grace_expiry_slims_a_person_to_records_and_tenures(
     assert not await indexed(conn, olaf)
     await repick_persons(conn)
     assert (await get_person(conn, olaf.id)).birth_date == "1958-06-14"
-    assert await refresh_person_statuses(conn, GRACE_ENDS) == (0, 1)
+    assert await refresh_person_statuses(conn, due) == (0, 1)
     assert await person_fact_rows(conn) == 0
 
 
 @pytest.mark.asyncio
-async def test_a_new_office_makes_a_slimmed_person_active_again(
+async def test_a_new_office_makes_a_removed_person_active_again(
     conn: AsyncConnection,
     olaf: Person,
     account: Account,
     op: Operation,
 ) -> None:
-    await refresh_person_statuses(conn, GRACE_ENDS)
+    await align(conn, op, "Q1", position_type_code="other_position")
+    due = start_of(olaf) + timedelta(days=GRACE)
+    await refresh_person_statuses(conn, due)
+    assert (await get_person(conn, olaf.id)).status == REMOVED
     await hold(conn, op, "T2", "Q2", startDate="2020-12-01")
-    await refresh_person_statuses(conn, date(2021, 1, 1))
+    await refresh_person_statuses(conn, due)
     await repick_persons(conn)
     back = await get_person(conn, olaf.id)
     assert (back.status, back.label, back.birth_date) == (ACTIVE, None, "1958-06-14")
+    assert back.out_of_scope_since is None
 
     data = PersonWrite(facts=facts(name="Olaf Scholz"))
     named, _ = await write_person(conn, "wikidata", "Q10", data, op)
@@ -233,14 +291,16 @@ async def test_the_sweep_leaves_a_decided_person_alone(
     op: Operation,
 ) -> None:
     await restrict_person(conn, olaf.id, op)
-    assert await refresh_person_statuses(conn, GRACE_ENDS) == (0, 0)
+    await align(conn, op, "Q1", position_type_code="other_position")
+    due = start_of(olaf) + timedelta(days=GRACE)
+    assert await refresh_person_statuses(conn, due) == (0, 0)
     kept = await get_person(conn, olaf.id)
     assert (kept.status, kept.label) == (RESTRICTED, "Olaf Scholz")
 
-    released = await release_person(conn, olaf.id, GRACE_ENDS, op)
-    assert released.status == LAPSED
+    released = await release_person(conn, olaf.id, due, op)
+    assert released.status == REMOVED
     with pytest.raises(InvalidWrite):
-        await release_person(conn, olaf.id, GRACE_ENDS, op)
+        await release_person(conn, olaf.id, due, op)
 
 
 @pytest.mark.asyncio
@@ -257,6 +317,7 @@ async def test_a_suppressed_person_is_slimmed_at_once_and_takes_no_person_writes
         "1958-06-14",
     )
     assert await person_fact_rows(conn) == 0
+    assert not await indexed(conn, olaf)
     with pytest.raises(InvalidWrite) as exc:
         await write_person(conn, "wikidata", "Q10", PersonWrite(label="O"), op)
     assert exc.value.loc == ("path",)
@@ -288,7 +349,7 @@ async def test_a_decided_person_is_not_deleted(
 
 
 @pytest.mark.asyncio
-async def test_a_restricted_person_keeps_their_facts(
+async def test_a_restricted_person_keeps_their_facts_and_their_place_in_reconcile(
     conn: AsyncConnection,
     olaf: Person,
     account: Account,
@@ -296,64 +357,8 @@ async def test_a_restricted_person_keeps_their_facts(
 ) -> None:
     name = (await read_person(conn, olaf)).facts["name"]
     await restrict_person(conn, olaf.id, op)
+    assert await indexed(conn, olaf)
     with pytest.raises(InvalidWrite):
         await retire_facts(conn, op, [f.id for f in name])
     with pytest.raises(InvalidWrite):
         await retire_record_facts(conn, person_table, "wikidata", "Q10", op)
-
-
-@pytest.mark.asyncio
-async def test_an_unaligned_office_keeps_its_holder_in_grace_until_alignment(
-    conn: AsyncConnection, olaf: Person, op: Operation
-) -> None:
-    office = PositionWrite(label="Chair", territory=ref("rigour", "de"))
-    await write_position(conn, "wikidata", "Q3", office, op)
-    person, _ = await write_person(
-        conn, "wikidata", "Q11", PersonWrite(label="Bruna"), op
-    )
-    assert person.status == GRACE
-    tenure = TenureWrite(
-        person=ref("wikidata", "Q11"),
-        position=ref("wikidata", "Q3"),
-        facts=facts(startDate="2025-02-17"),
-    )
-    await write_tenure(conn, "test", "T2", tenure, op)
-    today = person.created_at.date()
-    await refresh_person_statuses(conn, today)
-    assert (await get_person(conn, person.id)).status == GRACE
-    assert await indexed(conn, person)
-
-    alignment = PositionWrite(position_type_code="government.head")
-    await write_position(conn, "wikidata", "Q3", alignment, op)
-    await refresh_person_statuses(conn, today)
-    assert (await get_person(conn, person.id)).status == ACTIVE
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("discard", [None, "minor", "aged", "dead"])
-async def test_creation_starts_the_clock_even_when_a_discard_skips_grace(
-    conn: AsyncConnection, op: Operation, discard: str | None
-) -> None:
-    data = PersonWrite(facts=facts(name="Example"))
-    person, _ = await write_person(conn, "wikidata", "Q10", data, op)
-    start = person.created_at.date()
-    if discard:
-        dates = {
-            "minor": {"birthDate": str(start.year - 5)},
-            "aged": {"birthDate": "1800"},
-            "dead": {"deathDate": "1900"},
-        }
-        update = PersonWrite(facts=facts(**dates[discard]))
-        await write_person(conn, "wikidata", "Q10", update, op)
-    await refresh_person_statuses(conn, start + timedelta(days=182))
-    kept = await get_person(conn, person.id)
-    assert kept.status == (LAPSED if discard else GRACE)
-    assert kept.label == "Example" and await person_fact_rows(conn)
-    assert await indexed(conn, person) == (discard is None)
-
-    await write_person(conn, "wikidata", "Q10", data, op)
-    await refresh_person_statuses(conn, start + timedelta(days=183))
-    slim = await get_person(conn, person.id)
-    assert slim.status == LAPSED and slim.label is None
-    assert not await indexed(conn, person)
-    assert await person_fact_rows(conn) == 0

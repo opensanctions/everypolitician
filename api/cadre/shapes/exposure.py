@@ -23,18 +23,21 @@ class WindowState(StrEnum):
 
 
 class Discard(StrEnum):
-    """The system rule that removes a person from exposure altogether."""
+    """The system rule that removes a person, whatever their tenures."""
 
+    # Dead for longer than the data of the dead is held.
     dead = "dead"
+    # Born so long ago, with no death date, that they are presumed dead.
     aged = "aged"
     minor = "minor"
 
 
-class RetentionPeriod(BaseModel):
-    """How long after a tenure ends the data on it is kept, by the longest period."""
+class Pending(StrEnum):
+    """Why a person's data is held only until a known day."""
 
-    rule: str = Field(description="The rule holding a tenure longest.")
-    days: int | None = Field(description="Null: kept with no end.")
+    dead = "dead"
+    # No tenure of theirs is in a position that a rule covers or that awaits review.
+    out_of_scope = "out_of_scope"
 
 
 class PositionExposure(BaseModel):
@@ -52,10 +55,10 @@ class PositionExposure(BaseModel):
             "territory's level."
         )
     )
-    retention: RetentionPeriod | None = Field(
+    in_scope: bool = Field(
         description=(
-            "Null when no rule covers the position: its tenures keep nobody in "
-            "the export."
+            "Whether holding the position keeps a person's data: a rule covers "
+            "it, or it has no type yet. Never for a historical position."
         )
     )
 
@@ -74,17 +77,8 @@ class RuleWindow(BaseModel):
     )
 
 
-class Retention(BaseModel):
-    """How long the data on a tenure is kept, by the longest period."""
-
-    rule: str = Field(description="The rule holding the tenure longest.")
-    until: date | None = Field(
-        description="Last retained day; null while the tenure may still be held."
-    )
-
-
 class TenureExposure(BaseModel):
-    """A tenure's windows under every rule of its position, and its retention."""
+    """A tenure's windows under every rule of its position."""
 
     tenure: int
     as_of: date
@@ -95,12 +89,6 @@ class TenureExposure(BaseModel):
         description=(
             "One per rule of the position; none when the position is historical or "
             "the tenure starts after `as_of`."
-        )
-    )
-    retention: Retention | None = Field(
-        description=(
-            "Null when no rule of the position names a period: the tenure keeps "
-            "nobody in the export."
         )
     )
 
@@ -116,23 +104,26 @@ class RegimeExposure(BaseModel):
 
 
 class PersonExposure(BaseModel):
-    """The regimes that apply to a person and how long their data is kept."""
+    """The regimes that apply to a person, and whether and how long their data is held."""
 
     person: int
     as_of: date
     discarded: Discard | None = Field(
-        description="The system rule that discards the person, if one does."
+        description="The system rule that removes the person, if one does."
     )
     regimes: list[RegimeExposure] = Field(
-        description="Narrowed by the `regime` filter; empty when discarded."
-    )
-    retained: bool = Field(
-        description="Whether the data is kept on `as_of`: the exporter's test."
-    )
-    retained_until: date | None = Field(
         description=(
-            "Last retained day over every tenure, cut by the system rules; null "
-            "while a tenure may still be held, or when nothing retains the person."
+            "Narrowed by the `regime` filter; empty when discarded. The exporter "
+            "keeps a person while there is one."
         )
+    )
+    in_scope: bool = Field(
+        description="Whether any tenure is in a position that keeps their data."
+    )
+    pending: Pending | None = Field(
+        description="Why the data is due to be deleted; null when it is not."
+    )
+    remove_on: date | None = Field(
+        description="First day the data may be deleted, even once it has passed."
     )
     tenures: list[TenureExposure]

@@ -4,7 +4,6 @@ import ExposureLegend from '@/components/admin/ExposureLegend';
 import Frame from '@/components/admin/Frame';
 import RuleExposureTable from '@/components/admin/RuleExposureTable';
 import { getPositionExposure } from '@/lib/cadre/exposure';
-import { formatSpan } from '@/lib/cadre/format';
 import { getTerritory } from '@/lib/cadre/labels';
 import { loadPosition } from '@/lib/cadre/positions';
 import { listRules } from '@/lib/cadre/regimes';
@@ -39,7 +38,6 @@ export default async function PositionExposurePage({ params }: Props) {
   ]);
   const byCode = new Map(read.map((rule) => [rule.code, rule]));
   const rules = exposure.rules.flatMap((code) => byCode.get(code) ?? []);
-  const retention = exposure.retention;
 
   return (
     <div className="d-flex flex-column gap-3">
@@ -55,20 +53,8 @@ export default async function PositionExposurePage({ params }: Props) {
         <RuleExposureTable rules={rules} />
       </Frame>
       <p className="m-0 small">
-        <span className="text-body-secondary">Data kept</span>{' '}
-        {retention ? (
-          <>
-            {retention.days === null
-              ? 'with no end'
-              : `${formatSpan(retention.days)} after a tenure ends`}{' '}
-            <span className="text-body-secondary">
-              by <Code>{retention.rule}</Code>, the rule that holds a tenure
-              longest
-            </span>
-          </>
-        ) : (
-          'not kept: no rule covers it'
-        )}
+        <span className="text-body-secondary">Holders</span>{' '}
+        {exposure.in_scope ? 'in scope: data held' : 'out of scope'}
       </p>
     </div>
   );

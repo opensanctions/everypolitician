@@ -1,6 +1,6 @@
 """The export: one person-centric stream of FollowTheMoney statements for zavod.
 
-It walks the persons a regime exposes or retains, emits each one's occupancies and
+It walks the persons some regime's window still holds, emits each one's occupancies and
 the positions they name, and carries the PEP decisions as the topics and properties
 customers filter on. Persons are read in batches, each batch's tenures, exposures
 and facts in a few queries. zavod reads the whole dataset on every run, so the
@@ -248,9 +248,10 @@ async def exported_persons(
 ) -> list[tuple[Person, PersonExposure, list[Tenure]]]:
     """Pick the persons of a batch the export keeps, with their exposure and tenures.
 
-    A person is kept while exposed or retained under some regime and while their
-    data is retained on the day. It is computed here, not read from the status the
-    sweep sets, so the export is right for its day whenever the sweep last ran.
+    A person is kept while a window of theirs holds under some regime, which no
+    window does once a system rule removes them. It is computed here, not read
+    from the status the sweep sets, so the export is right for its day whenever
+    the sweep last ran.
     Their live tenures go along whatever their own exposure, unless the position
     end resolves to nothing.
     """
@@ -258,7 +259,7 @@ async def exported_persons(
     return [
         (person, exposure, tenures)
         for person, exposure, tenures in batch
-        if exposure.regimes and exposure.retained
+        if exposure.regimes
     ]
 
 

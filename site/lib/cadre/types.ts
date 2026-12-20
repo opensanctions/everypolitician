@@ -45,7 +45,6 @@ export type Rank = Schemas['Rank'];
 export type RecordRead = Schemas['RecordRead'];
 export type RecordRef = Schemas['RecordRef'];
 export type Regime = Schemas['Regime'];
-export type RetentionPeriod = Schemas['RetentionPeriod'];
 export type RuleLink = Schemas['RuleLink'];
 export type RuleRead = Schemas['RuleRead'];
 export type RuleWindow = Schemas['RuleWindow'];

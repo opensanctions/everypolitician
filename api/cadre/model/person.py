@@ -1,6 +1,7 @@
-from datetime import datetime
+from datetime import date, datetime
 from enum import StrEnum
 
+import sqlalchemy as sa
 from pydantic import BaseModel
 from sqlalchemy import Column, Integer, Table, Text
 
@@ -14,15 +15,18 @@ from cadre.model.base import (
 
 
 class PersonStatus(StrEnum):
-    """Whether cadre processes a person's data.
+    """What cadre may hold about a person.
 
-    Active people are retained. Grace allows time for review before lapse.
-    System discards skip visible grace. Restriction and suppression are decisions.
+    Active, pending and removed follow the person's tenures, life dates and the
+    clock. Restriction and suppression are decisions and outrank them.
     """
 
+    # Alive and in scope: everything is held.
     active = "active"
-    grace = "grace"
-    lapsed = "lapsed"
+    # Everything is held until a known day: dead, or out of scope.
+    pending = "pending"
+    # Only the row, its records, tenures and life dates are held.
+    removed = "removed"
     # Kept but not used while a dispute is open; decided by a human.
     restricted = "restricted"
     # Not processed after a successful objection or erasure; decided by a human.
@@ -32,7 +36,7 @@ class PersonStatus(StrEnum):
 # The states a human decides, which the sweep never overwrites.
 DECIDED = frozenset({PersonStatus.restricted, PersonStatus.suppressed})
 # The states whose picking keeps a slimmed person's life-date years.
-REMOVED = frozenset({PersonStatus.lapsed, PersonStatus.suppressed})
+REMOVED = frozenset({PersonStatus.removed, PersonStatus.suppressed})
 
 person_table = Table(
     "person",
@@ -45,7 +49,10 @@ person_table = Table(
     # sooner wins.
     Column("birth_date", Text),
     Column("death_date", Text),
-    Column("status", Text, nullable=False, server_default=PersonStatus.grace.value),
+    Column("status", Text, nullable=False, server_default=PersonStatus.pending.value),
+    # The day the person was first found with no tenure that puts them in scope;
+    # null while one does. A person starts out of scope, since tenures come later.
+    Column("out_of_scope_since", sa.Date, server_default=sa.func.current_date()),
     merged_into_column("person"),
     merged_into_index("person"),
     *timestamp_columns(),
@@ -61,6 +68,7 @@ class Person(BaseModel):
     birth_date: str | None
     death_date: str | None
     status: PersonStatus
+    out_of_scope_since: date | None
     created_at: datetime
     updated_at: datetime
     changed_at: datetime

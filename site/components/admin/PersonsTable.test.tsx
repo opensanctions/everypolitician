@@ -13,6 +13,7 @@ function person(id: number, country_ids: number[]): PersonRead {
     birth_date: null,
     death_date: null,
     status: 'active',
+    out_of_scope_since: null,
     created_at: STAMP,
     updated_at: STAMP,
     changed_at: STAMP,

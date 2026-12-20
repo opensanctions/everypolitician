@@ -145,8 +145,11 @@ async def test_delete_frees_the_keys(conn: AsyncConnection, op: Operation) -> No
         ({"query": "q2"}, ["Q2"]),
         ({"query": "angela q2"}, []),
         ({"query": "chancellor"}, ["Q1"]),
-        ({"statuses": [PersonStatus.lapsed]}, ["Q3"]),
-        ({"statuses": [PersonStatus.grace, PersonStatus.lapsed]}, ["Q1", "Q2", "Q3"]),
+        ({"statuses": [PersonStatus.removed]}, ["Q3"]),
+        (
+            {"statuses": [PersonStatus.pending, PersonStatus.removed]},
+            ["Q1", "Q2", "Q3"],
+        ),
         ({"territories": ["de-by"]}, ["Q1"]),
         ({"territories": ["de"]}, ["Q1", "Q2"]),
         ({"territories": ["de", "fr"]}, ["Q1", "Q2"]),
@@ -206,11 +209,11 @@ async def test_list_filters_by_search_status_and_territory(
     await write_person(conn, "wikidata", "Q2", scholz, op)
     national = {"nationality": [FactWrite(value="it")]}
     weidel = PersonWrite(label="Alice Weidel", facts=national)
-    lapsed, _ = await write_person(conn, "wikidata", "Q3", weidel, op)
+    removed, _ = await write_person(conn, "wikidata", "Q3", weidel, op)
     await conn.execute(
         update(person_table)
-        .where(person_table.c.id == lapsed.id)
-        .values(status=PersonStatus.lapsed.value)
+        .where(person_table.c.id == removed.id)
+        .values(status=PersonStatus.removed.value)
     )
     for key, holder, office in [("T1", "Q1", "Q101"), ("T2", "Q2", "Q102")]:
         held = TenureWrite(

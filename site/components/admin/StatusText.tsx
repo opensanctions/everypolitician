@@ -11,17 +11,18 @@ import type {
 // active, a person cadre processes, a tenure still held, an account that may sign in.
 const HEALTHY = new Set(['active', 'current', 'enabled']);
 
-// Grace and lapse follow exposure. Restriction and suppression are decisions.
+// Pending and removed follow tenures and life dates. Restriction and suppression
+// are decisions.
 const PERSON_PILLS: Partial<Record<string, { bg: string; text?: string }>> = {
-  grace: { bg: 'info-subtle', text: 'info' },
-  lapsed: { bg: 'light' },
+  pending: { bg: 'info-subtle', text: 'info' },
+  removed: { bg: 'light' },
   restricted: { bg: 'warning-subtle', text: 'warning' },
   suppressed: { bg: 'danger-subtle', text: 'danger' },
 };
 
 /**
  * Show a status as a word, muted in its healthy state, so only the exception stands
- * out: a lapsed person, an ended tenure, a dissolved position.
+ * out: a removed person, an ended tenure, a dissolved position.
  */
 export default function StatusText({
   status,

@@ -15,7 +15,7 @@ const DECISIONS: Record<
 > = {
   restrict: {
     label: 'Restrict',
-    text: 'While a dispute is open. Data is kept but hidden from non-admins, lists, reconcile and the export. Writes still land.',
+    text: 'While a dispute is open. Data is kept but hidden from non-admins, lists and the export. Reconcile still finds the person, and writes still land.',
     submit: 'Restrict person',
   },
   suppress: {
@@ -25,7 +25,7 @@ const DECISIONS: Record<
   },
   release: {
     label: 'Release',
-    text: 'Lift the decision. The person takes the status their exposure gives today.',
+    text: 'Lift the decision. The person takes the status their tenures and life dates give today.',
     submit: 'Release person',
   },
 };
@@ -34,8 +34,8 @@ const DECISIONS: Record<
 // person's data is already gone, so restricting them would hold nothing back.
 const OFFERED: Record<PersonStatus, PersonDecision[]> = {
   active: ['restrict', 'suppress'],
-  grace: ['restrict', 'suppress'],
-  lapsed: ['restrict', 'suppress'],
+  pending: ['restrict', 'suppress'],
+  removed: ['restrict', 'suppress'],
   restricted: ['release', 'suppress'],
   suppressed: ['release'],
 };
@@ -44,7 +44,7 @@ const OFFERED: Record<PersonStatus, PersonDecision[]> = {
  * Restrict or suppress a person, or release them, from their page's toolbar.
  *
  * Admin alone decides about a person's data; the decision outranks the status
- * cadre computes from exposure until it is released.
+ * cadre computes until it is released.
  */
 export default function PersonRemove({
   id,
@@ -79,7 +79,7 @@ export default function PersonRemove({
             <span className="small text-body-secondary">
               {status === 'restricted' || status === 'suppressed'
                 ? 'decided by an admin'
-                : 'computed from exposure'}
+                : 'computed from tenures and life dates'}
             </span>
           </div>
           <div role="radiogroup" aria-label="Decision">

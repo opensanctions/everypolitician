@@ -488,7 +488,7 @@ class CadreClient:
         as_of: date | None = None,
         regime: str | list[str] | None = None,
     ) -> PersonExposure:
-        """Read the regimes that apply to a person on a day and their retention.
+        """Read the regimes that apply to a person on a day and how long their data is held.
 
         `regime` narrows the regimes answered and nothing else.
         """

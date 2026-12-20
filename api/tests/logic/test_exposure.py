@@ -10,14 +10,11 @@ from cadre.logic.exposure import (
     fold_regimes,
     person_exposure,
     person_exposures,
-    person_retention,
     position_exposure,
     position_topics,
     rule_covers,
     rules_for_position,
-    system_cutoff,
     tenure_exposure,
-    tenure_retention,
     tenure_windows,
 )
 from cadre.logic.operation import Operation
@@ -40,7 +37,7 @@ from cadre.model import (
 )
 from cadre.shapes.body import BodyWrite
 from cadre.shapes.common import RecordRef
-from cadre.shapes.exposure import Discard, Retention, RuleWindow, WindowState
+from cadre.shapes.exposure import Discard, RuleWindow, WindowState
 from cadre.shapes.fact import FactWrite
 from cadre.shapes.person import PersonWrite
 from cadre.shapes.position import PositionWrite
@@ -51,7 +48,7 @@ from cadre.shapes.types import BodyTypeWrite, PositionTypeWrite
 
 STAMP = datetime(2026, 1, 1, tzinfo=UTC)
 EU, DE, BERLIN, FR, US, UN = 1, 2, 3, 4, 5, 6
-EXPOSED, RETAINED, LAPSED = WindowState
+EXPOSED, FORMER, LAPSED = WindowState
 
 
 def territory(
@@ -79,7 +76,7 @@ def rule(
     code: str = "R",
     regime: str = "X",
     minimum: int | None = None,
-    retention: int | None = None,
+    maximum: int | None = None,
 ) -> Rule:
     return Rule(
         code=code,
@@ -90,7 +87,7 @@ def rule(
         levels=levels or [Level.national],
         min_population=min_population,
         after_office_minimum=minimum,
-        after_office_maximum=retention,
+        after_office_maximum=maximum,
         scope=scope,
         created_at=STAMP,
         updated_at=STAMP,
@@ -197,7 +194,7 @@ def test_a_rule_covers_a_territory_by_level_population_and_scope(
 
 
 @pytest.mark.parametrize(
-    ("minimum", "retention", "start", "ended_on", "as_of", "expected"),
+    ("minimum", "maximum", "start", "ended_on", "as_of", "expected"),
     [
         (
             0,
@@ -245,7 +242,7 @@ def test_a_rule_covers_a_territory_by_level_population_and_scope(
             None,
             "2020-05-03",
             date(2099, 1, 1),
-            (RETAINED, "2021-05-03", None),
+            (FORMER, "2021-05-03", None),
         ),
         (None, None, None, "2020-05-03", date(2099, 1, 1), (EXPOSED, None, None)),
         (
@@ -254,7 +251,7 @@ def test_a_rule_covers_a_territory_by_level_population_and_scope(
             None,
             "2020-05-03",
             date(2020, 5, 10),
-            (RETAINED, "2020-05-03", "2020-05-13"),
+            (FORMER, "2020-05-03", "2020-05-13"),
         ),
         (
             0,
@@ -278,7 +275,7 @@ def test_a_rule_covers_a_territory_by_level_population_and_scope(
         "a minimum without maximum is exposed",
         "then former with no end",
         "no minimum is exposed without end",
-        "a maximum alone retains after office",
+        "a maximum alone holds after office",
         "then lapses",
         "a year holds through its last day",
         "and lapses after it",
@@ -287,15 +284,15 @@ def test_a_rule_covers_a_territory_by_level_population_and_scope(
         "a start on the day counts",
     ],
 )
-def test_a_window_is_exposed_then_retained_then_lapsed_by_the_rules_periods(
+def test_a_window_is_exposed_then_former_then_lapsed_by_the_rules_periods(
     minimum: int | None,
-    retention: int | None,
+    maximum: int | None,
     start: str | None,
     ended_on: str | None,
     as_of: date,
     expected: tuple[WindowState, str | None, str | None] | None,
 ) -> None:
-    rules = [rule(minimum=minimum, retention=retention)]
+    rules = [rule(minimum=minimum, maximum=maximum)]
     windows = tenure_windows(rules, tenure(start, ended_on), as_of)
     if expected is None:
         assert windows == []
@@ -307,68 +304,20 @@ def test_a_window_is_exposed_then_retained_then_lapsed_by_the_rules_periods(
     assert windows[0].former_until == day(former_until)
 
 
-NO_CEILING = rule(code="A", minimum=0, retention=None)
-TEN = rule(code="B", minimum=0, retention=10)
-TWENTY = rule(code="C", minimum=0, retention=20)
-TWENTY_TOO = rule(code="B2", minimum=0, retention=20)
-FLOOR = rule(code="D", minimum=30, retention=0)
-FLOOR_OVER_CEILING = rule(code="E", minimum=20, retention=10)
-ZERO = rule(code="F", minimum=0, retention=0)
-NO_FLOOR = rule(code="G", minimum=None, retention=10)
-
-
 @pytest.mark.parametrize(
-    ("rules", "tenure_", "expected"),
+    ("birth", "death", "discarded"),
     [
-        ([], tenure(ended_on="2020-05-03"), None),
-        ([TEN, TWENTY], tenure(ended_on="2020-05-03"), ("C", "2020-05-23")),
-        ([TWENTY, TWENTY_TOO], tenure(ended_on="2020-05-03"), ("B2", "2020-05-23")),
-        ([FLOOR], tenure(ended_on="2020-05-03"), ("D", "2020-06-02")),
-        ([FLOOR_OVER_CEILING], tenure(ended_on="2020-05-03"), ("E", "2020-05-23")),
-        ([ZERO], tenure(ended_on="2020-05-03"), ("F", "2020-05-03")),
-        ([TEN, NO_CEILING], tenure(ended_on="2020-05-03"), ("A", None)),
-        ([TWENTY, NO_FLOOR], tenure(ended_on="2020-05-03"), ("G", None)),
-        ([TEN, TWENTY], tenure(), ("C", None)),
-        ([TWENTY], tenure(start="2030"), None),
-    ],
-    ids=[
-        "no rule retains nothing",
-        "the longest period",
-        "ties go to the lower code",
-        "a floor alone retains",
-        "the floor when it is longer",
-        "a zero period retains through the end",
-        "a null ceiling keeps with no end",
-        "a null floor keeps with no end",
-        "open while held",
-        "nothing before the start",
-    ],
-)
-def test_a_tenure_is_retained_by_its_longest_period_and_a_null_has_no_end(
-    rules: list[Rule], tenure_: Tenure, expected: tuple[str, str | None] | None
-) -> None:
-    retention = tenure_retention(rules, tenure_, date(2026, 1, 1))
-    if expected is None:
-        assert retention is None
-    else:
-        code, until = expected
-        assert retention == Retention(rule=code, until=day(until))
-
-
-@pytest.mark.parametrize(
-    ("birth", "death", "discarded", "cutoff"),
-    [
-        ("1990", None, None, "2110-12-31"),
-        (None, None, None, None),
-        ("1900", None, Discard.aged, "2020-12-31"),
-        ("1906-12-08", None, Discard.aged, "2026-12-08"),
-        ("1906-12-09", None, None, "2026-12-09"),
-        ("1900", "2020", None, "2030-12-31"),
-        (None, "2016-12-08", Discard.dead, "2026-12-08"),
-        (None, "2016-12-09", None, "2026-12-09"),
-        ("2010", None, Discard.minor, "2130-12-31"),
-        ("2008-12-10", None, Discard.minor, "2128-12-10"),
-        ("2008-12-09", None, None, "2128-12-09"),
+        ("1990", None, None),
+        (None, None, None),
+        ("1900", None, Discard.aged),
+        ("1906-12-08", None, Discard.aged),
+        ("1906-12-09", None, None),
+        ("1900", "2025", None),
+        (None, "2021-12-08", Discard.dead),
+        (None, "2021-12-09", None),
+        ("2010", None, Discard.minor),
+        ("2008-12-10", None, Discard.minor),
+        ("2008-12-09", None, None),
     ],
     ids=[
         "alive and grown",
@@ -377,49 +326,34 @@ def test_a_tenure_is_retained_by_its_longest_period_and_a_null_has_no_end(
         "the day before the limit",
         "the day of the limit",
         "a known death stops the age rule",
-        "died over ten years ago",
-        "died ten years ago today",
+        "died over five years ago",
+        "died five years ago today",
         "a child",
         "the day after 18",
         "18 today",
     ],
 )
 def test_the_system_rules_discard_by_life_dates(
-    birth: str | None, death: str | None, discarded: Discard | None, cutoff: str | None
+    birth: str | None, death: str | None, discarded: Discard | None
 ) -> None:
-    as_of = date(2026, 12, 9)
-    assert discard_reason(birth, death, as_of) == discarded
-    assert system_cutoff(birth, death) == day(cutoff)
+    assert discard_reason(birth, death, date(2026, 12, 9)) == discarded
 
 
-def test_a_persons_regimes_fold_its_windows_and_its_retention_spans_its_tenures() -> (
-    None
-):
+def test_a_persons_regimes_fold_its_windows_and_drop_the_lapsed() -> None:
     may = date(2020, 5, 13)
     june = date(2020, 6, 13)
     windows = [
         window("A", EXPOSED, None, None),
         window("A", LAPSED, may, may),
-        window("B", RETAINED, may, june),
-        window("B", RETAINED, may, may),
+        window("B", FORMER, may, june),
+        window("B", FORMER, may, may),
         window("C", LAPSED, may, may),
     ]
     folded = fold_regimes(windows)
     assert [(f.regime, f.state, f.until) for f in folded] == [
         ("A", EXPOSED, None),
-        ("B", RETAINED, june),
+        ("B", FORMER, june),
     ]
-
-    as_of = date(2020, 6, 1)
-    assert person_retention([], None, as_of) == (False, None)
-    open_ = Retention(rule="R", until=None)
-    ended = Retention(rule="R", until=june)
-    past = Retention(rule="R", until=may)
-    assert person_retention([open_, ended], None, as_of) == (True, None)
-    assert person_retention([ended, past], None, as_of) == (True, june)
-    assert person_retention([past], None, as_of) == (False, may)
-    assert person_retention([open_], may, as_of) == (False, may)
-    assert person_retention([ended], date(2030, 1, 1), as_of) == (True, june)
 
 
 @pytest.mark.parametrize(
@@ -561,7 +495,7 @@ async def test_person_exposure_reads_live_tenures_and_their_positions(
     assert [(r.regime, r.state, r.until) for r in answer.regimes] == [
         ("A", EXPOSED, None)
     ]
-    assert (answer.retained, answer.retained_until) == (True, date(2090, 12, 31))
+    assert (answer.in_scope, answer.pending, answer.remove_on) == (True, None, None)
     by_position = {t.position.position: t for t in answer.tenures}
     chancellor = by_position[(await get_position_by_key(conn, "wikidata", "Q1")).id]
     assert chancellor.position.rules == ["A-1", "A-2", "A-3"]
@@ -569,23 +503,23 @@ async def test_person_exposure_reads_live_tenures_and_their_positions(
     assert [(w.rule, w.state) for w in chancellor.windows] == [
         ("A-1", EXPOSED),
         ("A-2", EXPOSED),
-        ("A-3", RETAINED),
+        ("A-3", FORMER),
     ]
-    assert chancellor.retention == Retention(rule="A-1", until=None)
+    assert chancellor.position.in_scope
     historical = by_position[(await get_position_by_key(conn, "wikidata", "Q2")).id]
     assert historical.position.rules == [] and historical.windows == []
-    assert historical.retention is None
+    assert not historical.position.in_scope
     assert by_position[cabinet.id].windows == []
+    assert by_position[cabinet.id].position.in_scope
 
     later = await person_exposure(conn, olaf, date(2020, 6, 1))
     assert [(r.regime, r.state) for r in later.regimes] == [("A", EXPOSED)]
-    assert (later.retained, later.retained_until) == (True, date(2090, 12, 31))
     narrowed = await person_exposure(conn, olaf, date(2020, 5, 10), ["B"])
-    assert narrowed.regimes == [] and narrowed.retained is True
+    assert narrowed.regimes == [] and narrowed.in_scope
 
     t1 = await get_tenure_by_key(conn, "test", "T1")
     one = await tenure_exposure(conn, t1, date(2020, 5, 10))
-    assert one is not None and one.retention == chancellor.retention
+    assert one is not None and one.windows == chancellor.windows
 
 
 @pytest.mark.asyncio

@@ -265,7 +265,7 @@ async def test_calendar_does_not_supply_a_fact_or_fold_on_an_inferred_end(
 
 
 @pytest.mark.asyncio
-async def test_calendar_edits_reach_exposure_and_retention_on_the_next_sweep(
+async def test_calendar_edits_reach_exposure_on_the_next_sweep(
     client: AsyncClient,
     legislature: None,
     chamber: int,
@@ -303,7 +303,7 @@ async def test_calendar_edits_reach_exposure_and_retention_on_the_next_sweep(
     closed = await exposure()
     assert closed["status"] == "current" and closed["ended_on"] == TERM["end_date"]
     assert closed["windows"][0]["state"] == "lapsed"
-    assert closed["retention"]["until"] == "2021-10-28"
+    assert closed["windows"][0]["former_until"] == "2021-10-28"
     assert (await client.delete(f"{terms}/{term['id']}")).status_code == 204
     assert await refresh_tenures(conn, now) == 1
     assert await exposure() == initial

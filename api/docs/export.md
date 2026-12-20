@@ -29,12 +29,12 @@ Shape
 
 Selection
 
-- A person is exported while they are exposed or retained under some regime, while
-  their data is retained, and while they are neither restricted nor suppressed
-  (`removal.md`). Both exposure tests are needed: a rule with no `after_office_maximum`
-  retains its window forever, while retention counts named periods only, so a
-  lapsed person can still hold a retained window. Retention is computed for the day
-  of the export, not read from the status the sweep last set.
+- A person is exported while any window of theirs is exposed or former under some
+  regime, and while they are neither restricted nor suppressed (`removal.md`).
+  A system rule that removes a person closes their windows, so a dead holder
+  stays in the export for as long as a window holds, and no longer than five
+  years. This is computed for the day of the export, not read from the status
+  the sweep last set.
 - Every live tenure of an exported person is exported, whatever its own exposure.
 - A position is exported when an exported occupancy names it, and only then.
 

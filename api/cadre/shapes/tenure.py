@@ -57,7 +57,7 @@ class TenureRead(BaseModel):
     columns are picked from the tenure's Occupancy facts and no write can set them.
     `ended_on` uses the end date, then the term end. If both are missing,
     the later of a matching legislative calendar end and the declaration
-    date counts for exposure and retention. An earlier death takes precedence.
+    date counts for exposure. An earlier death takes precedence.
     The value is null if the end is unknown or still to come.
     """
 

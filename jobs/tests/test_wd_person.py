@@ -341,6 +341,7 @@ def test_refresh_tenures(caplog: pytest.LogCaptureFixture) -> None:
                         "status": "active",
                         "birth_date": None,
                         "death_date": None,
+                        "out_of_scope_since": None,
                         "country_ids": [],
                         "facts": {},
                     },

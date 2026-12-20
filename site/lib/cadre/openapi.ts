@@ -738,7 +738,11 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Find persons matching names and context */
+    /**
+     * Find persons matching names and context
+     * @description A restricted person is a hit for every caller, so that new data lands on
+     *     them, but shows only id, status and records to one who may not decide.
+     */
     post: operations['reconcile_persons_api_1_persons__reconcile_post'];
     delete?: never;
     options?: never;
@@ -754,7 +758,7 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * The regimes that apply to a person on a day, and their retention
+     * The regimes that apply to a person on a day, and whether their data is held
      * @description A restricted person's exposure is read only by callers who may decide about
      *     them.
      */
@@ -778,7 +782,7 @@ export interface paths {
     put?: never;
     /**
      * Restrict a person while a dispute is open
-     * @description The person's data is kept but not used, and the status sweep leaves them alone until the restriction is lifted. Admin only.
+     * @description The person's data is kept and shown only to callers who may decide about them; the status sweep leaves them alone until the restriction is lifted. Admin only.
      */
     post: operations['restrict_person_api_1_persons__person_id___restrict_post'];
     delete?: never;
@@ -818,7 +822,7 @@ export interface paths {
     put?: never;
     /**
      * Lift a person's restriction or suppression
-     * @description The person takes the status their exposure gives today, active, grace or lapsed. Admin only.
+     * @description The person takes the status their tenures and life dates give today: active, pending or removed. Admin only.
      */
     post: operations['release_person_api_1_persons__person_id___release_post'];
     delete?: never;
@@ -958,7 +962,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** What each rule says about a tenure on a day, and its retention */
+    /** What each rule says about a tenure on a day */
     get: operations['tenure_exposure_api_1_tenures__tenure_id__exposure_get'];
     put?: never;
     post?: never;
@@ -1940,7 +1944,7 @@ export interface components {
     };
     /**
      * Discard
-     * @description The system rule that removes a person from exposure altogether.
+     * @description The system rule that removes a person, whatever their tenures.
      * @enum {string}
      */
     Discard: 'dead' | 'aged' | 'minor';
@@ -2395,6 +2399,12 @@ export interface components {
       offset: number;
     };
     /**
+     * Pending
+     * @description Why a person's data is held only until a known day.
+     * @enum {string}
+     */
+    Pending: 'dead' | 'out_of_scope';
+    /**
      * PersonDetail
      * @description A person with its live facts, as single reads and writes answer.
      */
@@ -2408,6 +2418,8 @@ export interface components {
       /** Death Date */
       death_date: string | null;
       status: components['schemas']['PersonStatus'];
+      /** Out Of Scope Since */
+      out_of_scope_since: string | null;
       /**
        * Created At
        * Format: date-time
@@ -2427,7 +2439,7 @@ export interface components {
       records: components['schemas']['RecordRead'][];
       /**
        * Country Ids
-       * @description The territories the person is of: those their nationality and citizenship facts name, and the countries their offices lie in. Empty for a restricted or slimmed person.
+       * @description The territories the person is of: those their nationality and citizenship facts name, and the countries their offices lie in. Empty for a slimmed person, and for a restricted one shown to a caller who may not decide about them.
        */
       country_ids: number[];
       /** Facts */
@@ -2437,7 +2449,7 @@ export interface components {
     };
     /**
      * PersonExposure
-     * @description The regimes that apply to a person and how long their data is kept.
+     * @description The regimes that apply to a person, and whether and how long their data is held.
      */
     PersonExposure: {
       /** Person */
@@ -2447,23 +2459,25 @@ export interface components {
        * Format: date
        */
       as_of: string;
-      /** @description The system rule that discards the person, if one does. */
+      /** @description The system rule that removes the person, if one does. */
       discarded: components['schemas']['Discard'] | null;
       /**
        * Regimes
-       * @description Narrowed by the `regime` filter; empty when discarded.
+       * @description Narrowed by the `regime` filter; empty when discarded. The exporter keeps a person while there is one.
        */
       regimes: components['schemas']['RegimeExposure'][];
       /**
-       * Retained
-       * @description Whether the data is kept on `as_of`: the exporter's test.
+       * In Scope
+       * @description Whether any tenure is in a position that keeps their data.
        */
-      retained: boolean;
+      in_scope: boolean;
+      /** @description Why the data is due to be deleted; null when it is not. */
+      pending: components['schemas']['Pending'] | null;
       /**
-       * Retained Until
-       * @description Last retained day over every tenure, cut by the system rules; null while a tenure may still be held, or when nothing retains the person.
+       * Remove On
+       * @description First day the data may be deleted, even once it has passed.
        */
-      retained_until: string | null;
+      remove_on: string | null;
       /** Tenures */
       tenures: components['schemas']['TenureExposure'][];
     };
@@ -2481,6 +2495,8 @@ export interface components {
       /** Death Date */
       death_date: string | null;
       status: components['schemas']['PersonStatus'];
+      /** Out Of Scope Since */
+      out_of_scope_since: string | null;
       /**
        * Created At
        * Format: date-time
@@ -2500,7 +2516,7 @@ export interface components {
       records: components['schemas']['RecordRead'][];
       /**
        * Country Ids
-       * @description The territories the person is of: those their nationality and citizenship facts name, and the countries their offices lie in. Empty for a restricted or slimmed person.
+       * @description The territories the person is of: those their nationality and citizenship facts name, and the countries their offices lie in. Empty for a slimmed person, and for a restricted one shown to a caller who may not decide about them.
        */
       country_ids: number[];
       /** Score */
@@ -2517,6 +2533,8 @@ export interface components {
       /** Death Date */
       death_date: string | null;
       status: components['schemas']['PersonStatus'];
+      /** Out Of Scope Since */
+      out_of_scope_since: string | null;
       /**
        * Created At
        * Format: date-time
@@ -2536,19 +2554,20 @@ export interface components {
       records: components['schemas']['RecordRead'][];
       /**
        * Country Ids
-       * @description The territories the person is of: those their nationality and citizenship facts name, and the countries their offices lie in. Empty for a restricted or slimmed person.
+       * @description The territories the person is of: those their nationality and citizenship facts name, and the countries their offices lie in. Empty for a slimmed person, and for a restricted one shown to a caller who may not decide about them.
        */
       country_ids: number[];
     };
     /**
      * PersonStatus
-     * @description Whether cadre processes a person's data.
+     * @description What cadre may hold about a person.
      *
-     *     Active people are retained. Grace allows time for review before lapse.
-     *     System discards skip visible grace. Restriction and suppression are decisions.
+     *     Active, pending and removed follow the person's tenures, life dates and the
+     *     clock. Restriction and suppression are decisions and outrank them.
      * @enum {string}
      */
-    PersonStatus: 'active' | 'grace' | 'lapsed' | 'restricted' | 'suppressed';
+    PersonStatus:
+      'active' | 'pending' | 'removed' | 'restricted' | 'suppressed';
     /**
      * PersonWrite
      * @description A person: a holder of positions; everything beyond the label is facts.
@@ -2640,8 +2659,11 @@ export interface components {
        * @description FollowTheMoney topics of the position type, the body type and the territory's level.
        */
       topics: string[];
-      /** @description Null when no rule covers the position: its tenures keep nobody in the export. */
-      retention: components['schemas']['RetentionPeriod'] | null;
+      /**
+       * In Scope
+       * @description Whether holding the position keeps a person's data: a rule covers it, or it has no type yet. Never for a historical position.
+       */
+      in_scope: boolean;
     };
     /**
      * PositionHit
@@ -3181,38 +3203,6 @@ export interface components {
       source_url?: string | null;
     };
     /**
-     * Retention
-     * @description How long the data on a tenure is kept, by the longest period.
-     */
-    Retention: {
-      /**
-       * Rule
-       * @description The rule holding the tenure longest.
-       */
-      rule: string;
-      /**
-       * Until
-       * @description Last retained day; null while the tenure may still be held.
-       */
-      until: string | null;
-    };
-    /**
-     * RetentionPeriod
-     * @description How long after a tenure ends the data on it is kept, by the longest period.
-     */
-    RetentionPeriod: {
-      /**
-       * Rule
-       * @description The rule holding a tenure longest.
-       */
-      rule: string;
-      /**
-       * Days
-       * @description Null: kept with no end.
-       */
-      days: number | null;
-    };
-    /**
      * Role
      * @description The function a position type has within its body.
      * @enum {string}
@@ -3428,7 +3418,7 @@ export interface components {
     };
     /**
      * TenureExposure
-     * @description A tenure's windows under every rule of its position, and its retention.
+     * @description A tenure's windows under every rule of its position.
      */
     TenureExposure: {
       /** Tenure */
@@ -3447,8 +3437,6 @@ export interface components {
        * @description One per rule of the position; none when the position is historical or the tenure starts after `as_of`.
        */
       windows: components['schemas']['RuleWindow'][];
-      /** @description Null when no rule of the position names a period: the tenure keeps nobody in the export. */
-      retention: components['schemas']['Retention'] | null;
     };
     /**
      * TenureRead
@@ -3458,7 +3446,7 @@ export interface components {
      *     columns are picked from the tenure's Occupancy facts and no write can set them.
      *     `ended_on` uses the end date, then the term end. If both are missing,
      *     the later of a matching legislative calendar end and the declaration
-     *     date counts for exposure and retention. An earlier death takes precedence.
+     *     date counts for exposure. An earlier death takes precedence.
      *     The value is null if the end is unknown or still to come.
      */
     TenureRead: {

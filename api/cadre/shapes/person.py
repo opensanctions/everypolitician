@@ -28,7 +28,8 @@ class PersonRead(Person):
         description=(
             "The territories the person is of: those their nationality and "
             "citizenship facts name, and the countries their offices lie in. Empty "
-            "for a restricted or slimmed person."
+            "for a slimmed person, and for a restricted one shown to a caller "
+            "who may not decide about them."
         )
     )
 

@@ -3,7 +3,7 @@ import 'server-only';
 import { cache } from 'react';
 
 import { cadreFetch } from '@/lib/cadre/client';
-import { formatAfterOffice, formatSpan } from '@/lib/cadre/format';
+import { formatAfterOffice } from '@/lib/cadre/format';
 import type {
   PersonExposure,
   PositionExposure,
@@ -194,33 +194,15 @@ export function personExposureRows(
 }
 
 /**
- * Say how long a person's data is kept, and by which rule, as the tab's last line.
+ * Say how long a person's data is held and why, as the tab's last line.
  *
- * Returns the period and the rule that names it; the rule is absent when nothing
- * keeps the person, or the system rules cut the period short.
+ * Data is held with no end while the person is alive and in scope; death and
+ * being out of scope each set a day it is deleted on.
  */
-export function formatKept(exposure: PersonExposure): {
-  kept: string;
-  rule?: string;
-} {
-  const kept = exposure.tenures.flatMap((t) =>
-    t.retention ? [{ ...t.retention, period: t.position.retention }] : [],
-  );
-  if (kept.length === 0) return { kept: 'not kept: no rule names a period' };
-  const longest = kept.reduce((a, b) =>
-    later(a.until, b.until) === a.until ? a : b,
-  );
-  const until = exposure.retained_until;
-  if (until === null) {
-    const days = longest.period?.days ?? null;
-    return {
-      kept: `while a tenure is held, then ${formatSpan(days)}`,
-      rule: longest.rule,
-    };
-  }
-  const text = `until ${until}${exposure.retained ? '' : ', passed'}`;
-  const cut = longest.until === null || longest.until > until;
-  return cut
-    ? { kept: `${text}, by the system rules` }
-    : { kept: text, rule: longest.rule };
+export function formatHeld(exposure: PersonExposure): string {
+  const { pending, remove_on: day } = exposure;
+  if (pending === null || day === null) return 'with no end: in scope';
+  const reason = pending === 'dead' ? 'died' : 'out of scope';
+  const passed = day <= exposure.as_of ? ', passed' : '';
+  return `until ${day}${passed}: ${reason}`;
 }

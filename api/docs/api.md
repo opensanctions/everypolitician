@@ -81,8 +81,8 @@ Reads
   `label`, a missing label last either way. Ties fall back to label, A to Z, then ID,
   since a job's bulk writes share one timestamp.
 - The person list takes `status` and the tenure list takes `person_status` to filter
-  by the holder's stored status. Both accept `grace` alongside `active`, `lapsed`,
-  `restricted` and `suppressed`. A holder in grace can have a current tenure.
+  by the holder's stored status: `active`, `pending`, `removed`, `restricted` or
+  `suppressed`. A pending holder can have a current tenure.
 - A tenure list takes `sort`: `start` or `end`, the term's dates standing in for the
   tenure's own; an undated start is last either way and an open end counts as the
   latest. `person` and `position` sort by that end's label, so a list of one end's

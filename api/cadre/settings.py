@@ -20,8 +20,8 @@ PORT = env_int("CADRE_PORT", 8000)
 IAP_AUDIENCES = [
     a.strip() for a in env_str("CADRE_IAP_AUDIENCES", "").split(",") if a.strip()
 ]
-# How long facts survive after retention ends, including for system discards.
-LAPSE_GRACE = timedelta(days=183)
+# How long a person out of scope is held before their facts are deleted.
+OUT_OF_SCOPE_GRACE = timedelta(days=90)
 
 TITLE = "cadre"
 DESCRIPTION = """An API for politically exposed person data: the positions that make a

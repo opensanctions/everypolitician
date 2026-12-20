@@ -36,8 +36,8 @@ async def test_only_admin_decides_removal_and_a_suppressed_person_takes_no_write
     body = {"facts": {"name": [{"value": "Olaf Scholz"}]}}
     created = await client.patch("/api/1/persons/r/wikidata/Q61053", json=body)
     person_id = created.json()["id"]
-    assert created.json()["status"] == "grace"
-    assert (await client.get("/api/1/persons?status=grace")).json()["total"] == 1
+    assert created.json()["status"] == "pending"
+    assert (await client.get("/api/1/persons?status=pending")).json()["total"] == 1
     assert (await client.get("/api/1/persons?status=active")).json()["total"] == 0
     editor = await client_as("data-editor")
     for action in ("_restrict", "_suppress", "_release"):
@@ -56,13 +56,13 @@ async def test_only_admin_decides_removal_and_a_suppressed_person_takes_no_write
     assert refused.status_code == 400
 
     released = await client.post(f"/api/1/persons/{person_id}/_release")
-    assert released.json()["status"] == "grace"
+    assert released.json()["status"] == "pending"
     restricted = await client.post(f"/api/1/persons/{person_id}/_restrict")
     assert restricted.json()["status"] == "restricted"
 
 
 @pytest.mark.asyncio
-async def test_a_restricted_person_is_withheld_from_callers_who_cannot_decide(
+async def test_a_restricted_person_shows_only_id_status_and_records_to_callers_who_cannot_decide(
     client: AsyncClient, client_as: ClientFactory
 ) -> None:
     body = {"facts": {"name": [{"value": "Olaf Scholz"}]}}
@@ -83,13 +83,10 @@ async def test_a_restricted_person_is_withheld_from_callers_who_cannot_decide(
         exposure = await caller.get(f"/api/1/persons/{person_id}/exposure")
         assert (facts.status_code, exposure.status_code) == (denied, denied)
     query = {"names": ["Olaf Scholz"]}
-    hits = await client.post("/api/1/persons/_reconcile", json=query)
-    assert hits.json()["total"] == 0
+    for caller, label in ((editor, None), (client, "Olaf Scholz")):
+        hits = (await caller.post("/api/1/persons/_reconcile", json=query)).json()
+        assert [(h["id"], h["label"]) for h in hits["results"]] == [(person_id, label)]
 
     full = (await client.get(f"/api/1/persons/{person_id}")).json()
     assert full["label"] == "Olaf Scholz" and full["facts"]["name"]
     assert (await client.get("/api/1/persons")).json()["total"] == 1
-    await client.post(f"/api/1/persons/{person_id}/_release")
-    assert (await client.post("/api/1/persons/_reconcile", json=query)).json()[
-        "total"
-    ] == 1

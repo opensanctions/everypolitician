@@ -27,8 +27,8 @@ import type {
 
 export const PERSON_STATUSES: readonly PersonStatus[] = [
   'active',
-  'grace',
-  'lapsed',
+  'pending',
+  'removed',
   'restricted',
   'suppressed',
 ];

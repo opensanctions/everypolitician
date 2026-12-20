@@ -46,7 +46,7 @@ The candidate types are in `data/types.yml`, the regimes and rules in `data/regi
   `active`. The date also ends the tenures of the body's own positions
   (`tenures.md`).
 - **term**: one legislative period on a body's calendar. Its dates can bound
-  open tenures for exposure and retention (`terms.md`).
+  open tenures for exposure (`terms.md`).
 - **position**: its territory is the one that entrusts the function, always set and
   independent of the body's, since most positions have no body and some (diplomats)
   sit in a body elsewhere; a write that gives none takes the body's. Its FtM

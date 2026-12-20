@@ -40,10 +40,10 @@ send.
 - *Merging* reflects resolution decisions a job has made; cadre does not run an entity
   resolution pipeline of its own.
 
-**On top:** *exposure* derives which rules apply to a position, tenure or person, and
-how long the data is kept, from position types, territories and regime rules; it is
-never stored as a flag. *Removal* slims a person no longer retained, after a grace
-period, and lets an admin restrict or suppress one. *Reconcile* answers "do you know X?" with
+**On top:** *exposure* derives which rules apply to a position, tenure or person
+from position types, territories and regime rules; it is never stored as a flag.
+*Removal* slims a person who has died or is out of scope, after a set period, and
+lets an admin restrict or suppress one. *Reconcile* answers "do you know X?" with
 ranked candidates and leaves the decision to the job. The *export* is a statement CSV
 that zavod reads as the OpenSanctions `everypolitician` dataset.
 

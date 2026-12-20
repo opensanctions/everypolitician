@@ -1,5 +1,5 @@
 ---
-description: Terms — how a body's legislative calendar dates open tenures for exposure and retention.
+description: Terms — how a body's legislative calendar dates open tenures for exposure.
 date: 2026-12-15
 tags: [terms, body, tenures, exposure]
 ---
@@ -30,7 +30,7 @@ Tenures
   calendar. Cadre matches `periodStart`, or `startDate` when absent, to the
   term's start. Both must give the same year and month. There is no stored link.
 - When neither `endDate` nor `periodEnd` is known, the calendar end can supply
-  `ended_on` for exposure and retention. A later declaration takes precedence.
+  `ended_on` for exposure. A later declaration takes precedence.
   The usual death, dissolution and future date rules apply (`tenures.md`).
 - The inference leaves tenure status, facts and folding unchanged. Only a
   `periodEnd` fact supplies `term_end`. Tenure writes and repicks use the

@@ -170,7 +170,7 @@ def pick_person_columns(
     one that ends a tenure sooner wins. A label a write or a job set stays; a create
     with neither a label nor a name or alias to pick one from is refused. A slimmed
     person keeps their life dates where no fact gives one, while they
-    are removed or still without a label, since exposure reads them.
+    are removed or still without a label, since their status reads them.
     """
     existing = "id" in columns
     slimmed = existing and (

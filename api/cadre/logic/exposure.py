@@ -1,10 +1,10 @@
 """Exposure: what the regimes say about a position, a tenure and a person.
 
-Five questions: which rules apply to a position; which apply to a tenure, and in what
-state; which regimes apply to a person; and how long the data on a tenure and on a
-person is kept. Under each regime a tenure's window follows that regime's text alone,
-so a regime only tags a position and never decides what the data holds; retention
-runs to the end of the longest window, and a null period has no end. The policy side, which rules
+Four questions: which rules apply to a position; which apply to a tenure, and in what
+state; which regimes apply to a person; and whether the person is in scope, which
+decides what cadre holds about them. Under each regime a tenure's window follows that
+regime's text alone, so a regime only tags a position: windows decide what is
+exported and nothing about what is stored. The policy side, which rules
 cover a type in a territory and which topics a type carries, is cached by world
 version; the instance side reads a few picked columns per tenure and person. The pure
 parts take rows and a day and no connection.
@@ -17,6 +17,7 @@ from rigour.dates import prefix_interval, starts_after
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from cadre import settings
 from cadre.logic.tenure import (
     live_tenures_of_person,
     live_tenures_of_persons,
@@ -43,11 +44,10 @@ from cadre.model import (
 )
 from cadre.shapes.exposure import (
     Discard,
+    Pending,
     PersonExposure,
     PositionExposure,
     RegimeExposure,
-    Retention,
-    RetentionPeriod,
     RuleWindow,
     TenureExposure,
     WindowState,
@@ -66,9 +66,12 @@ MEMBERS: dict[str, frozenset[str]] = {"eu": frozenset(EU_MEMBERS.split())}
 ONE_DAY = timedelta(days=1)
 
 # The system rules, above every regime.
-AFTER_DEATH_YEARS = 10
+AFTER_DEATH_YEARS = 5
 MAX_AGE_YEARS = 120
 MIN_AGE_YEARS = 18
+
+# Position types that say a position has not been assessed yet, as a missing type does.
+UNDETERMINED_TYPES = frozenset({"unclassified"})
 
 LEVEL_TOPICS: dict[Level, str] = {
     Level.international: "gov.igo",
@@ -259,54 +262,14 @@ def tenure_windows(
     return [rule_window(rule, tenure.ended_on, as_of) for rule in rules]
 
 
-def rule_period(rule: Rule) -> int | None:
-    """Return how long after office a rule holds a tenure in any state; None is no end."""
-    if rule.after_office_minimum is None or rule.after_office_maximum is None:
-        return None
-    return max(rule.after_office_minimum, rule.after_office_maximum)
-
-
-def longest_period(rules: Sequence[Rule]) -> RetentionPeriod | None:
-    """Return the longest period any rule holds a tenure for; None when no rule covers it.
-
-    A rule with a null `after_office_minimum` or `after_office_maximum` holds with no end,
-    which outlasts every dated period. Ties go to the first rule code, so the answer
-    is stable.
-    """
-    if not rules:
-        return None
-    longest = min(
-        rules,
-        key=lambda r: (rule_period(r) is not None, -(rule_period(r) or 0), r.code),
-    )
-    return RetentionPeriod(rule=longest.code, days=rule_period(longest))
-
-
-def tenure_retention(
-    rules: Sequence[Rule], tenure: Tenure, as_of: date
-) -> Retention | None:
-    """Return how long the tenure's data is kept: to the end of its longest window.
-
-    Retention never ends before any rule's window has, and a null period keeps the
-    data with no end. None when no rule covers the tenure, or it has not started:
-    such a tenure keeps nobody in the export.
-    """
-    longest = longest_period(rules)
-    if longest is None or not started_by(tenure, as_of):
-        return None
-    return Retention(rule=longest.rule, until=until(tenure.ended_on, longest.days))
-
-
 def discard_reason(birth: str | None, death: str | None, as_of: date) -> Discard | None:
-    """Return the system rule that discards a person on a day, if one does.
+    """Return the system rule that removes a person on a day, if one does.
 
-    Dead more than `AFTER_DEATH_YEARS` ago, born more than `MAX_AGE_YEARS` ago with
-    no death date, or born less than `MIN_AGE_YEARS` ago.
+    Dead for `AFTER_DEATH_YEARS`, born more than `MAX_AGE_YEARS` ago with no death
+    date, or born less than `MIN_AGE_YEARS` ago.
     """
     if death is not None:
-        if prefix_interval(death).end.date() <= shift_years(as_of, -AFTER_DEATH_YEARS):
-            return Discard.dead
-        return None
+        return Discard.dead if death_removal(death) <= as_of else None
     if birth is None:
         return None
     if prefix_interval(birth).end.date() <= shift_years(as_of, -MAX_AGE_YEARS):
@@ -316,15 +279,42 @@ def discard_reason(birth: str | None, death: str | None, as_of: date) -> Discard
     return None
 
 
-def system_cutoff(birth: str | None, death: str | None) -> date | None:
-    """Return the last day the system rules keep a person, from their life dates."""
-    if death is not None:
-        return (
-            shift_years(prefix_interval(death).end.date(), AFTER_DEATH_YEARS) - ONE_DAY
-        )
-    if birth is not None:
-        return shift_years(prefix_interval(birth).end.date(), MAX_AGE_YEARS) - ONE_DAY
-    return None
+def death_removal(death: str) -> date:
+    """Return the first day a dead person's data is no longer held."""
+    return shift_years(prefix_interval(death).end.date(), AFTER_DEATH_YEARS)
+
+
+def in_scope(position: Position, rules: Sequence[Rule]) -> bool:
+    """Tell whether holding a position puts a person in scope, whenever they held it.
+
+    A position a rule covers does, and so does one not yet assessed, whose type is
+    missing or undetermined: its holders are kept until someone has looked. A
+    historical position never does.
+    """
+    if position.status == Status.historical:
+        return False
+    code = position.position_type_code
+    return code is None or code in UNDETERMINED_TYPES or bool(rules)
+
+
+def removal_clock(
+    person: Person, scoped: bool, as_of: date
+) -> tuple[Pending | None, date | None]:
+    """Return why a person's data is due to be deleted, and the first day it may be.
+
+    Death and being out of scope each run a clock; the one that ends first is
+    given. A person out of scope with no date stored yet counts from `as_of`.
+    """
+    clocks: list[tuple[date, Pending]] = []
+    if person.death_date is not None:
+        clocks.append((death_removal(person.death_date), Pending.dead))
+    if not scoped:
+        since = person.out_of_scope_since or as_of
+        clocks.append((since + settings.OUT_OF_SCOPE_GRACE, Pending.out_of_scope))
+    if not clocks:
+        return None, None
+    remove_on, reason = min(clocks)
+    return reason, remove_on
 
 
 def latest_end(ends: Sequence[date | None]) -> date | None:
@@ -359,24 +349,6 @@ def fold_regimes(windows: Sequence[RuleWindow]) -> list[RegimeExposure]:
             )
         )
     return folded
-
-
-def person_retention(
-    retentions: Sequence[Retention], cutoff: date | None, as_of: date
-) -> tuple[bool, date | None]:
-    """Tell whether a person's data is kept on a day, and until when.
-
-    The latest retention of their tenures, open while any tenure may still be held,
-    cut by the system rules. The date is given even once it has passed.
-    """
-    if not retentions:
-        return False, None
-    latest = latest_end([r.until for r in retentions])
-    held = latest is None or latest >= as_of
-    if cutoff is not None:
-        latest = cutoff if latest is None else min(latest, cutoff)
-        held = held and cutoff >= as_of
-    return held, latest
 
 
 async def position_rules(conn: AsyncConnection, position: Position) -> tuple[Rule, ...]:
@@ -429,7 +401,7 @@ async def position_exposures(
             rules=[r.code for r in rules],
             regimes=sorted({r.regime_code for r in rules}),
             topics=position_topics(topics, body_topics, level),
-            retention=longest_period(rules),
+            in_scope=in_scope(position, rules),
         )
     return answers
 
@@ -453,7 +425,7 @@ async def positions_by_id(
 async def tenure_exposures(
     conn: AsyncConnection, tenures: Sequence[Tenure], as_of: date
 ) -> list[TenureExposure]:
-    """Answer the windows and retention of several tenures for a day.
+    """Answer the windows of several tenures for a day.
 
     Their ends resolve in two queries and their positions in one; a tenure whose
     position end resolves to nothing is left out.
@@ -476,7 +448,6 @@ async def tenure_exposures(
                 status=tenure.status,
                 ended_on=tenure.ended_on,
                 windows=tenure_windows(rules, tenure, as_of),
-                retention=tenure_retention(rules, tenure, as_of),
             )
         )
     return answers
@@ -485,7 +456,7 @@ async def tenure_exposures(
 async def tenure_exposure(
     conn: AsyncConnection, tenure: Tenure, as_of: date
 ) -> TenureExposure | None:
-    """Answer one tenure's windows and retention; None when its position is unresolved."""
+    """Answer one tenure's windows; None when its position is unresolved."""
     answers = await tenure_exposures(conn, [tenure], as_of)
     return answers[0] if answers else None
 
@@ -511,10 +482,10 @@ async def person_exposure(
     as_of: date,
     regimes: Sequence[str] | None = None,
 ) -> PersonExposure:
-    """Answer which regimes apply to a person on a day and how long they are kept.
+    """Answer which regimes apply to a person on a day and whether they are in scope.
 
-    `regimes` narrows the folded regimes and nothing else; retention runs over every
-    rule. A discarded person has no regimes and is not retained.
+    `regimes` narrows the folded regimes and nothing else. A discarded person has
+    no regimes.
     """
     tenures = await live_tenures_of_person(conn, person.id)
     exposures = await tenure_exposures(conn, tenures, as_of)
@@ -532,10 +503,9 @@ def fold_person(
     For readers that answer the tenures of many persons at once, as the export does.
     """
     discarded = discard_reason(person.birth_date, person.death_date, as_of)
-    if discarded is not None:
-        folded: list[RegimeExposure] = []
-        retained, retained_until = False, None
-    else:
+    scoped = any(e.position.in_scope for e in exposures)
+    folded: list[RegimeExposure] = []
+    if discarded is None:
         windows = [
             w
             for e in exposures
@@ -543,15 +513,16 @@ def fold_person(
             if not regimes or w.regime in regimes
         ]
         folded = fold_regimes(windows)
-        retentions = [e.retention for e in exposures if e.retention is not None]
-        cutoff = system_cutoff(person.birth_date, person.death_date)
-        retained, retained_until = person_retention(retentions, cutoff, as_of)
+    pending, remove_on = None, None
+    if discarded in (None, Discard.dead):
+        pending, remove_on = removal_clock(person, scoped, as_of)
     return PersonExposure(
         person=person.id,
         as_of=as_of,
         discarded=discarded,
         regimes=folded,
-        retained=retained,
-        retained_until=retained_until,
+        in_scope=scoped,
+        pending=pending,
+        remove_on=remove_on,
         tenures=list(exposures),
     )

@@ -300,14 +300,20 @@ async def positions_held(conn: AsyncConnection, person_id: int) -> list[Held]:
     return [Held(*row) for row in await conn.execute(stmt)]
 
 
-# Jobs can still supply names for lapsed people between sweeps.
-INDEXABLE_PERSON_STATUSES = (PersonStatus.active, PersonStatus.grace)
+# A removed or suppressed person stays out even when a job has sent a name since
+# the sweep deleted theirs. A restricted one stays in: with a dispute open, new
+# data must still land on the right person.
+INDEXABLE_PERSON_STATUSES = (
+    PersonStatus.active,
+    PersonStatus.pending,
+    PersonStatus.restricted,
+)
 
 
 async def index_person(conn: AsyncConnection, person_id: int) -> None:
     """Refresh a person's index row, or drop it if the person is gone or merged away.
 
-    Only a named active or grace person can be reconciled. Jobs can still
+    Only a named person whose data cadre holds can be reconciled. Jobs can still
     reach everyone by their records.
     """
     resource = person_table.name
@@ -346,7 +352,7 @@ async def countries_of_persons(
     conn: AsyncConnection, person_ids: Collection[int]
 ) -> dict[int, list[int]]:
     """Return the countries each person's index row holds; a person without one has
-    none, as a restricted or slimmed person."""
+    none, as a slimmed person."""
     if not person_ids:
         return {}
     index = reconcile_table

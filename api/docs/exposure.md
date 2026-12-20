@@ -1,14 +1,14 @@
 ---
-description: Exposure — which rules of which regimes apply to a position, a tenure or a person, what each regime says about them over time, and how long their data is kept. The decisions and the why; the mechanics are in cadre/logic/exposure.py.
+description: Exposure — which rules of which regimes apply to a position, a tenure or a person, what each regime says about them over time, and whether they are in scope. The decisions and the why; the mechanics are in cadre/logic/exposure.py.
 date: 2026-12-20
-tags: [exposure, regime, rule, retention, tenure, person, territory, topics, logic]
+tags: [exposure, regime, rule, scope, tenure, person, territory, topics, logic]
 ---
 
 # Exposure
 
-Exposure is the answer to five questions: which rules apply to a position, which
-apply to a tenure and what state each is in, which regimes apply to a person, and how
-long the data on a tenure and on a person is kept. It is computed from what the model
+Exposure is the answer to four questions: which rules apply to a position, which
+apply to a tenure and what state each is in, which regimes apply to a person, and
+whether a position puts its holders in scope. It is computed from what the model
 already holds: the regimes and their rules, position types, territories, and the
 picked columns of positions, tenures and persons. Topics are derived beside it, from
 the same policy data.
@@ -37,22 +37,16 @@ Regimes are tags
   relevant is a tag on the position; it never decides what the data holds.
 - The customer's regime filter narrows a person's regimes and nothing else.
 
-Retention
+Export and storage
 
-- A tenure is retained until the end of its longest window: `ended_on` plus the
-  longer of a rule's `after_office_minimum` and `after_office_maximum`, over every rule of
-  its position, whichever regime it belongs to. A national rule longer than FATF's
-  holds, and retention never ends before a regime's minimum has run.
-- A null in either column has no end, so a rule with one retains the tenure
+- Windows decide what is exported and nothing about what is stored. A person is
+  exported while any window of theirs is exposed or former (`export.md`).
+- A null in either column has no end, so a rule with one keeps its window open
   indefinitely, cut only by the system rules. A regime that sets no end to PEP
   status, such as Canada's foreign limb, is honoured over FATF's house windows.
-- A tenure whose position no rule covers is never retained, held or not. Its tags
-  are shown, but it keeps nobody in the export.
-- A person is retained while any tenure of theirs is, cut by the system rules. The
-  exporter keeps a person while they are exposed or retained under some regime and
-  neither restricted nor suppressed (`export.md`). What happens to
-  a person no longer retained or discarded is in `removal.md`.
-- Retention is computed over every rule and is not filterable.
+- What cadre stores follows scope instead: a position puts its holders in scope
+  when a rule covers it or it has not been assessed yet, whenever they held it.
+  Scope and what follows from it are in `removal.md`.
 
 Rules and territories
 
@@ -77,21 +71,20 @@ Tenures
 
 - Undated tenures are exposed and used.
 - Exposure reads the picked columns and never the dates behind them. A tenure's end,
-  for every window and for retention, is its picked `ended_on` (`tenures.md`). A
+  for every window, is its picked `ended_on` (`tenures.md`). A
   `current` status never keeps a window open past it: a tenure known only from a
   declaration date lapses after the minimum period while its status may still read
   `current`. A past dissolution date of the position or its body ends a tenure with
   or without an end date of its own.
-- A tenure whose start date is after the day asked about has no windows and retains
-  nobody.
-- A tenure in a historical position has no windows and retains nobody.
+- A tenure whose start date is after the day asked about has no windows.
+- A tenure in a historical position has no windows.
 
 System rules
 
-- System rules sit above every regime and discard a person who died more than 10
+- System rules sit above every regime and discard a person who died more than 5
   years ago, was born more than 120 years ago with no known death date, or was born
-  less than 18 years ago. A discarded person has no regimes and is not retained. The
-  three periods are constants in code.
+  less than 18 years ago. A discarded person has no regimes and is removed
+  (`removal.md`). The three periods are constants in code.
 
 Topics
 
@@ -109,11 +102,12 @@ Computation
 
 ## Open
 
-Retention
+Export
 
-- Whether indefinite retention for rules with a null period needs a bound once a
-  data protection impact assessment covers it: EU and GB rules leave
-  `after_office_maximum` null, so every former PEP in their scope is kept.
+- Whether export under a rule with a null period needs a bound once a data
+  protection impact assessment covers it: EU and GB rules leave
+  `after_office_maximum` null, so every former PEP in their scope is exported
+  for life.
 
 Territories
 

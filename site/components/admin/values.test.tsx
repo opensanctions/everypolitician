@@ -29,8 +29,8 @@ describe('value parts', () => {
   });
 
   it.each([
-    ['grace', 'bg-info-subtle'],
-    ['lapsed', 'bg-light'],
+    ['pending', 'bg-info-subtle'],
+    ['removed', 'bg-light'],
     ['restricted', 'bg-warning-subtle'],
     ['suppressed', 'bg-danger-subtle'],
   ] as const)('pills a %s person in its colour', (status, fill) => {

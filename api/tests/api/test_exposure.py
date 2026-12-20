@@ -40,7 +40,7 @@ async def test_exposure_is_read_per_position_tenure_and_person(
     assert response.json()["rules"] == ["A-1", "A-2"]
     assert response.json()["regimes"] == ["A"]
     assert response.json()["topics"] == ["gov.national"]
-    assert response.json()["retention"] == {"rule": "A-1", "days": None}
+    assert response.json()["in_scope"] is True
 
     params = {"as_of": "2026-01-01"}
     response = await client.get(
@@ -50,7 +50,6 @@ async def test_exposure_is_read_per_position_tenure_and_person(
     body = response.json()
     assert body["as_of"] == "2026-01-01" and body["ended_on"] == "2025-05-06"
     assert [w["state"] for w in body["windows"]] == ["exposed", "exposed"]
-    assert body["retention"] == {"rule": "A-1", "until": None}
 
     response = await client.get(
         f"/api/1/persons/{person['id']}/exposure", params={**params, "regime": "A"}
@@ -58,7 +57,8 @@ async def test_exposure_is_read_per_position_tenure_and_person(
     assert response.status_code == 200, response.text
     body = response.json()
     assert body["regimes"] == [{"regime": "A", "state": "exposed", "until": None}]
-    assert body["retained"] is True and body["discarded"] is None
+    assert body["in_scope"] is True and body["discarded"] is None
+    assert (body["pending"], body["remove_on"]) == (None, None)
     assert [t["tenure"] for t in body["tenures"]] == [tenure["id"]]
     narrowed = await client.get(
         f"/api/1/persons/{person['id']}/exposure", params={"regime": "B"}

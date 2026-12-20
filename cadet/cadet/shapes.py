@@ -257,11 +257,15 @@ class TenureStatus(StrEnum):
 
 
 class PersonStatus(StrEnum):
-    """Whether cadre processes a person's data."""
+    """What cadre may hold about a person.
+
+    `pending` holds everything until a known day; `removed` holds only the row,
+    its records, tenures and life dates.
+    """
 
     active = "active"
-    grace = "grace"
-    lapsed = "lapsed"
+    pending = "pending"
+    removed = "removed"
     restricted = "restricted"
     suppressed = "suppressed"
 
@@ -271,8 +275,9 @@ class Person(Shape):
 
     `label` is picked from name, then alias facts; `birth_date` and `death_date`
     are the earliest of the most precise `birthDate` and `deathDate` facts. A
-    removed person whose facts were deleted has no label and only the years of
-    their life dates. Everything else about a person is facts on their records.
+    removed person whose facts were deleted has no label. `out_of_scope_since` is
+    the day they were first found with no tenure that keeps their data; null while
+    one does. Everything else about a person is facts on their records.
     """
 
     id: int
@@ -280,6 +285,7 @@ class Person(Shape):
     birth_date: str | None
     death_date: str | None
     status: PersonStatus
+    out_of_scope_since: date | None
     created_at: datetime
     updated_at: datetime
     changed_at: datetime
@@ -357,7 +363,7 @@ class Tenure(Shape):
     the tenure's Occupancy date facts, the earliest of the most precise values for a
     start and the latest for an end. `status` follows the dates where they tell and
     the holder's death, and stays `unknown` otherwise. `ended_on` is the date the
-    tenure counts as over from, for retention: the end date, else the term end, else
+    tenure counts as over from, for its windows: the end date, else the term end, else
     the declaration date, a death of the holder replacing any of them when earlier;
     null while nothing says it is over, or the date is still to come.
     """
@@ -419,24 +425,25 @@ class WindowState(StrEnum):
 
 
 class Discard(StrEnum):
-    """The system rule that removes a person from exposure altogether."""
+    """The system rule that removes a person, whatever their tenures."""
 
     dead = "dead"
     aged = "aged"
     minor = "minor"
 
 
-class RetentionPeriod(Shape):
-    """How long after a tenure ends its data is kept, and the rule naming that period."""
+class Pending(StrEnum):
+    """Why a person's data is held only until a known day."""
 
-    rule: str
-    days: int
+    dead = "dead"
+    out_of_scope = "out_of_scope"
 
 
 class PositionExposure(Shape):
     """The rules, regimes and topics of a position; a historical one has no rules.
 
-    No retention when no rule names a period, so its tenures keep nobody.
+    `in_scope` says whether holding it keeps a person's data: a rule covers it, or
+    it has no type yet.
     """
 
     position: int
@@ -444,7 +451,7 @@ class PositionExposure(Shape):
     rules: list[str]
     regimes: list[str]
     topics: list[str]
-    retention: RetentionPeriod | None
+    in_scope: bool
 
 
 class RuleWindow(Shape):
@@ -461,18 +468,10 @@ class RuleWindow(Shape):
     former_until: date | None
 
 
-class Retention(Shape):
-    """How long the data on a tenure is kept; `until` is null while it may be held."""
-
-    rule: str
-    until: date | None
-
-
 class TenureExposure(Shape):
-    """A tenure's windows under every rule of its position, and its retention.
+    """A tenure's windows under every rule of its position.
 
-    No windows when the position is historical or the tenure starts after `as_of`;
-    no retention when no rule names a period, so the tenure keeps nobody.
+    No windows when the position is historical or the tenure starts after `as_of`.
     """
 
     tenure: int
@@ -481,7 +480,6 @@ class TenureExposure(Shape):
     status: TenureStatus
     ended_on: str | None
     windows: list[RuleWindow]
-    retention: Retention | None
 
 
 class RegimeExposure(Shape):
@@ -493,16 +491,18 @@ class RegimeExposure(Shape):
 
 
 class PersonExposure(Shape):
-    """The regimes that apply to a person on `as_of` and how long they are kept.
+    """The regimes that apply to a person on `as_of`, and how long their data is held.
 
-    `retained` is the exporter's keep test; `regimes` is narrowed by the regime
-    filter and empty when a system rule discards the person.
+    `regimes` is narrowed by the regime filter and empty when a system rule
+    discards the person; the exporter keeps a person while there is one.
+    `pending` and `remove_on` say why and from when the data may be deleted.
     """
 
     person: int
     as_of: date
     discarded: Discard | None
     regimes: list[RegimeExposure]
-    retained: bool
-    retained_until: date | None
+    in_scope: bool
+    pending: Pending | None
+    remove_on: date | None
     tenures: list[TenureExposure]
