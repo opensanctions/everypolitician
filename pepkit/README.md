@@ -13,7 +13,7 @@ PostgreSQL. pepkit creates its tables on first use.
 
 Wikidata items are reusable across different batches of requested QIDs. Each
 entry holds the latest fetched entity, including its revision. Reads accept items
-up to seven days old by default. Pass a shorter or longer `max_age` as a
+up to 20 days old by default. Pass a shorter or longer `max_age` as a
 `timedelta`, or zero duration to bypass all cached items.
 
 ## Reference data

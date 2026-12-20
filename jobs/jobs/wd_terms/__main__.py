@@ -13,6 +13,7 @@ from pathlib import Path
 
 from httpx2 import Client
 from pepkit import Cache
+from pepkit.cache import MAX_AGE
 from pepkit.refdata import refdata_root
 from pepkit.wikidata import SparqlClient, Value, pick_label
 
@@ -175,5 +176,5 @@ if __name__ == "__main__":
         screen(
             SparqlClient(cache, http),
             output,
-            timedelta(0) if args.refresh else timedelta(days=7),
+            timedelta(0) if args.refresh else MAX_AGE,
         )

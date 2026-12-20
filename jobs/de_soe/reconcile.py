@@ -5,13 +5,12 @@ import csv
 import json
 import re
 from collections import Counter
-from datetime import timedelta
 from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
 from httpx2 import Client
-from pepkit.cache import Cache
+from pepkit.cache import MAX_AGE, Cache
 from pepkit.requests import request
 from pepkit.wikidata import API, Item, WikidataClient
 
@@ -79,7 +78,7 @@ def search(client: WikidataClient, query: str, language: str) -> list[str]:
         "maxlag": "5",
     }
     key = json.dumps(params, sort_keys=True)
-    data = client.cache.get_query(API, key, timedelta(days=7))
+    data = client.cache.get_query(API, key, MAX_AGE)
     if data is None:
 
         def parse(result: dict[str, Any]) -> dict[str, Any]:

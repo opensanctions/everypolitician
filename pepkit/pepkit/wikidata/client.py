@@ -8,7 +8,7 @@ from typing import Any
 from httpx2 import Client
 from rigour.ids.wikidata import is_qid
 
-from pepkit.cache import Cache
+from pepkit.cache import MAX_AGE, Cache
 from pepkit.requests import request
 from pepkit.wikidata.model import Item
 
@@ -27,7 +27,7 @@ class WikidataClient:
         self.cache = cache
         self.http = http
         self._refreshed: set[str] = set()
-        self.max_age = timedelta(0) if refresh else timedelta(days=7)
+        self.max_age = timedelta(0) if refresh else MAX_AGE
 
     def fetch_item(self, qid: str) -> Item | None:
         return self.fetch_items([qid]).get(qid)

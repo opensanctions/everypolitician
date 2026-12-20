@@ -9,7 +9,7 @@ from httpx2 import Client
 from pydantic import BaseModel, Field
 from rigour.ids.wikidata import is_qid
 
-from pepkit.cache import Cache
+from pepkit.cache import MAX_AGE, Cache
 from pepkit.requests import QueryTimeout, request
 
 WDQS = "https://query.wikidata.org/sparql"
@@ -60,7 +60,7 @@ class SparqlClient:
         self.endpoint = endpoint
 
     def select(
-        self, query: str, max_age: timedelta = timedelta(days=7)
+        self, query: str, max_age: timedelta = MAX_AGE
     ) -> list[dict[str, Value]]:
         cached = self.cache.get_query(self.endpoint, query, max_age)
         if cached is not None:
@@ -102,7 +102,7 @@ class SparqlClient:
         return [row for group in batched(sorted(set(qids)), 40) for row in run(group)]
 
     def instances(
-        self, kind: str, country: str, max_age: timedelta = timedelta(days=7)
+        self, kind: str, country: str, max_age: timedelta = MAX_AGE
     ) -> set[str]:
         """Discover direct instances, including normal-rank classes hidden by preferred ones."""
         if not is_qid(kind) or not is_qid(country):

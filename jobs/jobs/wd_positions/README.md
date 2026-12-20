@@ -8,8 +8,9 @@ python -m jobs.wd_positions de --limit 500 --output /tmp/positions-de.csv
 python -m jobs.wd_positions de --write --output /tmp/positions-de.csv
 ```
 
-The job imports every position of one country: items under Q4164871 whose
-P17 is the country, or, without P17, whose P1001 lies in it. It adds no type,
+The job imports every held position of one country: items under Q4164871
+that someone holds (P39) and whose P17 is the country, or, without P17, whose
+P1001 lies in it. It adds no type,
 so the positions wait for `position_alignment`. Each run skips the positions
 that cadre already holds, so repeated runs with `--limit` continue the import.
 `--refresh` refetches Wikidata and refreshes the positions already in cadre.

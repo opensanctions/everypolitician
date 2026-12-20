@@ -27,6 +27,8 @@ from sqlalchemy import (
 from sqlalchemy.dialects import postgresql, sqlite
 
 MAX_WAIT = 120
+# How old a cached source read may be before it is fetched again.
+MAX_AGE = timedelta(days=20)
 
 
 class RateLimited(RuntimeError):
@@ -137,7 +139,7 @@ class Cache:
                 return
 
     def get_items(
-        self, qids: Iterable[str], max_age: timedelta = timedelta(days=7)
+        self, qids: Iterable[str], max_age: timedelta = MAX_AGE
     ) -> dict[str, dict[str, Any]]:
         """Return fresh Wikidata items keyed by requested QID. Zero forces a refresh."""
         if max_age <= timedelta(0):

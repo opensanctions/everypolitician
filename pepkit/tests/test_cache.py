@@ -9,7 +9,7 @@ from sqlalchemy import create_engine, make_url, update
 from sqlalchemy.schema import CreateSchema, DropSchema
 
 from pepkit import Cache
-from pepkit.cache import wikidata_item
+from pepkit.cache import MAX_AGE, wikidata_item
 
 
 @pytest.fixture(params=["sqlite", "postgresql"])
@@ -52,12 +52,12 @@ def test_reuse_items_across_jobs(database: None) -> None:
             conn.execute(
                 update(wikidata_item)
                 .where(wikidata_item.c.qid == "Q1")
-                .values(fetched_at=datetime.now(UTC) - timedelta(days=8))
+                .values(fetched_at=datetime.now(UTC) - MAX_AGE - timedelta(days=1))
             )
 
     with Cache() as cache:
         assert cache.get_items(["Q1", "Q2", "Q3"]) == {"Q2": other}
-        assert cache.get_items(["Q1"], timedelta(days=10)) == {"Q1": first}
+        assert cache.get_items(["Q1"], MAX_AGE + timedelta(days=2)) == {"Q1": first}
         assert cache.get_items(["Q2"], timedelta(0)) == {}
 
         updated = {**first, "lastrevid": 2_500_000_001, "claims": {"P31": []}}

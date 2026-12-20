@@ -37,9 +37,13 @@ COLUMNS = ["qid", "label", "territory", "body", "body_action", "decision", "cadr
 
 
 def discover(service: SparqlClient, country: str, max_age: timedelta) -> list[str]:
-    """List the positions of a country, or with a jurisdiction in it when they name no country."""
+    """List the held positions of a country, or with a jurisdiction in it when they name no country.
+
+    A position nobody holds on Wikidata names no one to screen, so it is left out.
+    """
     query = f"""SELECT DISTINCT ?item WHERE {{
   ?item wdt:P31/wdt:P279* wd:{POSITION} .
+  FILTER EXISTS {{ ?holder wdt:P39 ?item }}
   {{ ?item wdt:P17 wd:{country} }}
   UNION
   {{ ?item wdt:P1001 ?place . ?place wdt:P17 wd:{country} .
