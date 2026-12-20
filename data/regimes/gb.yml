@@ -25,7 +25,7 @@ rules:
     levels: [international, supranational, national, regional, subregional, municipal, submunicipal]
     min_population: null
     after_office_minimum: 365
-    after_office_maximum: null
+    after_office_maximum: 365
     scope: any
     position_types:
       - type: head_of_state
@@ -89,7 +89,7 @@ rules:
     levels: [international, supranational, national, regional, subregional, municipal, submunicipal]
     min_population: null
     after_office_minimum: 365
-    after_office_maximum: null
+    after_office_maximum: 365
     scope: any
     position_types:
       - type: head_of_state
@@ -107,7 +107,7 @@ rules:
     levels: [international, supranational, national, regional, subregional, municipal, submunicipal]
     min_population: null
     after_office_minimum: 365
-    after_office_maximum: null
+    after_office_maximum: 365
     scope: any
     position_types:
       - type: legislature.member
@@ -122,7 +122,7 @@ rules:
     levels: [international, supranational, national, regional, subregional, municipal, submunicipal]
     min_population: null
     after_office_minimum: 365
-    after_office_maximum: null
+    after_office_maximum: 365
     scope: any
     position_types:
       - type: party.board_member
@@ -143,7 +143,7 @@ rules:
     levels: [international, supranational, national, regional, subregional, municipal, submunicipal]
     min_population: null
     after_office_minimum: 365
-    after_office_maximum: null
+    after_office_maximum: 365
     scope: any
     position_types:
       - type: court.judge_apex
@@ -158,7 +158,7 @@ rules:
     levels: [international, supranational, national, regional, subregional, municipal, submunicipal]
     min_population: null
     after_office_minimum: 365
-    after_office_maximum: null
+    after_office_maximum: 365
     scope: any
     position_types:
       - type: audit_office.member
@@ -178,7 +178,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 365
-    after_office_maximum: null
+    after_office_maximum: 365
     scope: any
     position_types:
       - type: diplomatic_mission.head
@@ -196,7 +196,7 @@ rules:
     levels: [international, supranational, national, regional, subregional, municipal, submunicipal]
     min_population: null
     after_office_minimum: 365
-    after_office_maximum: null
+    after_office_maximum: 365
     scope: any
     position_types:
       - type: soe.board_member
@@ -213,7 +213,7 @@ rules:
     levels: [international, supranational]
     min_population: null
     after_office_minimum: 365
-    after_office_maximum: null
+    after_office_maximum: 365
     scope: io
     position_types:
       - type: io.head
@@ -230,6 +230,6 @@ issues:
   - "(14)(c) does not say which parties or which governing bodies. FG25/3 limits it to parties represented in a national or supranational legislature, and to national bodies with significant executive power."
   - "Domestic PEPs (35(3A), 35(12)(d)-(f)) start from a presumption of lower risk. This is risk treatment, not inclusion, so scope stays 'any'. 'Domestic' means 'entrusted with prominent public functions by the United Kingdom', a test of who entrusts the function. Crown Dependencies, Overseas Territories and UK nominees to foreign or IO boards are unclear."
   - "Per FG25/3, someone who is both a domestic and a foreign PEP is treated as foreign; the model cannot express precedence between rules."
-  - "Retention: 35(9) says 'at least 12 months', or longer at the firm's discretion; 365 is the minimum, not an end date. Strictly it continues the 35(5) and 35(8) EDD duties rather than PEP status. 35(10) exempts people who were not PEPs under MLR 2007 and left office before 26 June 2017 (mostly moot). Under 35(11), EDD on family and close associates ends at once when the PEP leaves office."
+  - "Retention: 35(9) says 'at least 12 months', or longer at the firm's discretion; both after_office_minimum and after_office_maximum are 365. The tail beyond 12 months is not modelled: FCA FG25/3 allows it only where the firm has assessed the person as higher risk and documented why, and its feedback statement (para. 2.21) refuses to let firms 'continue to treat someone as a PEP where the regulations require them to be declassified'. A data provider cannot make that assessment for the firm. Strictly 35(9) continues the 35(5) and 35(8) EDD duties rather than PEP status. 35(10) exempts people who were not PEPs under MLR 2007 and left office before 26 June 2017 (mostly moot). Under 35(11), EDD on family and close associates ends at once when the PEP leaves office."
   - "SI 2023/1371 reg. 2(c) substituted a word in 35(14), probably widening 'paragraph (12)(a)' to '(12)' to cover the domestic PEP definitions. legislation.gov.uk does not show the old wording, so this is unverified."
   - "royal_household.member and royal_household.officer are not linked: a monarch's relatives hold no public function, and household offices are rarely prominent. Some foreign courts may warrant it case by case."
