@@ -38,6 +38,7 @@ from followthemoney.schema import Schema
 from followthemoney.types import registry
 from httpx2 import Client
 from pepkit.cadre.client import connect
+from pepkit.parallel import parallel_map
 from rigour.territories import get_territory
 
 log = logging.getLogger("jobs.mysociety_ep")
@@ -387,7 +388,9 @@ def write_legislature(
     )
     proxy = model.make_entity("Person")
     proxy.add("country", territory)
-    written: set[str] = set()
+    # Payloads are built here, on one thread, because cleaning counts into the job;
+    # the writes then run concurrently and return the outcome to count.
+    persons: dict[str, dict[str, Any]] = {}
     for person in candidates:
         if (person.get("name") or "").strip().lower() in ("", "unknown"):
             counts["persons_unnamed"] += 1
@@ -399,22 +402,28 @@ def write_legislature(
         if not facts.get("name"):
             counts["persons_unnamed"] += 1
             continue
-        payload = {"same_as": same_as(person, redirects), "facts": facts}
-        written.add(person["id"])
+        persons[person["id"]] = {"same_as": same_as(person, redirects), "facts": facts}
+
+    def write_person(item: tuple[str, dict[str, Any]]) -> str:
+        person_id, payload = item
         try:
-            response = job.client.write(
-                "persons", ref(f"person-{person['id']}"), payload
-            )
+            response = job.client.write("persons", ref(f"person-{person_id}"), payload)
         except (InvalidWrite, Conflict) as exc:
             # A suppressed person takes no writes and a restricted or suppressed one
             # no merges; their tenures still go in, so a new office is seen.
-            log.warning("Person %s refused: %s", person["id"], exc.detail)
-            counts["persons_refused"] += 1
-            continue
-        counts["persons_created" if response.status_code == 201 else "persons"] += 1
-    for key, payload in tenures(job, data, org_id, written, file_url).items():
+            log.warning("Person %s refused: %s", person_id, exc.detail)
+            return "persons_refused"
+        return "persons_created" if response.status_code == 201 else "persons"
+
+    def write_tenure(item: tuple[str, dict[str, Any]]) -> str:
+        key, payload = item
         response = job.client.write("tenures", ref(key), payload)
-        counts["tenures_created" if response.status_code == 201 else "tenures"] += 1
+        return "tenures_created" if response.status_code == 201 else "tenures"
+
+    counts.update(parallel_map(write_person, persons.items()))
+    # Tenures name their person, so they go in once every person write is done.
+    payloads = tenures(job, data, org_id, set(persons), file_url)
+    counts.update(parallel_map(write_tenure, payloads.items()))
     log.info(
         "%s %s: %s",
         territory,
