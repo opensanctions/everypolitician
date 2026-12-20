@@ -41,6 +41,10 @@ from cadre.shapes.exposure import Discard, PersonExposure
 # How many persons the status sweep reads and commits at once.
 SWEEP_BATCH = 100
 
+# Lapse is off while the retention model is settled: a person nothing retains stays
+# in grace and is never slimmed. System discards still lapse and are slimmed.
+LAPSE = False
+
 
 def lapse_start(person: Person, exposure: PersonExposure) -> date | None:
     """Return the first day nothing retains the person; None while something does.
@@ -69,6 +73,8 @@ def status_of(
     start = lapse_start(person, exposure)
     if start is None:
         return PersonStatus.active, None
+    if exposure.discarded is None and not LAPSE:
+        return PersonStatus.grace, None
     slim_on = start + settings.LAPSE_GRACE
     if exposure.discarded is None and exposure.as_of < slim_on:
         return PersonStatus.grace, slim_on

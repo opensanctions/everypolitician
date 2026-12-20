@@ -7,6 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.exc import Conflict, InvalidWrite
+from cadre.logic import removal
 from cadre.logic.operation import Operation
 from cadre.logic.person import (
     delete_person,
@@ -52,6 +53,11 @@ GRACE_STARTS = date(2020, 5, 14)
 GRACE_ENDS = date(2020, 11, 13)
 
 
+@pytest.fixture(autouse=True)
+def lapse(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(removal, "LAPSE", True)
+
+
 def ref(namespace: str, key: str) -> RecordRef:
     return RecordRef(namespace=namespace, key=key)
 
@@ -72,14 +78,14 @@ async def olaf(conn: AsyncConnection, seeded: None, op: Operation) -> Person:
         scope=Scope.domestic,
         after_office_minimum=0,
         max_retention=10,
-        position_types=[RuleLink(type="government.head")],
+        position_types=[RuleLink(type="government.junior")],
     )
     await write_rule(conn, "A-3", kept, op)
     for key in ("Q1", "Q2"):
         position = PositionWrite(
             label=key,
             territory=ref("rigour", "de"),
-            position_type_code="government.head",
+            position_type_code="government.junior",
         )
         await write_position(conn, "wikidata", key, position, op)
     data = PersonWrite(facts=facts(name="Olaf Scholz", birthDate="1958-06-14"))
@@ -142,6 +148,26 @@ async def test_the_sweep_sets_the_status_exposure_gives(
     await refresh_person_statuses(conn, as_of)
     assert (await get_person(conn, olaf.id)).status == status
     assert (await get_person(conn, angela.id)).status == ACTIVE
+
+
+@pytest.mark.parametrize("death", [None, "1900"], ids=["unretained", "discarded"])
+@pytest.mark.asyncio
+async def test_with_lapse_off_only_a_discarded_person_leaves_grace(
+    conn: AsyncConnection,
+    olaf: Person,
+    op: Operation,
+    monkeypatch: pytest.MonkeyPatch,
+    death: str | None,
+) -> None:
+    monkeypatch.setattr(removal, "LAPSE", False)
+    if death:
+        update = PersonWrite(facts=facts(deathDate=death))
+        await write_person(conn, "wikidata", "Q10", update, op)
+    await refresh_person_statuses(conn, GRACE_ENDS + timedelta(days=3650))
+    kept = await get_person(conn, olaf.id)
+    assert kept.status == (LAPSED if death else GRACE)
+    assert (kept.label is None) == bool(death)
+    assert (await person_fact_rows(conn) == 0) == bool(death)
 
 
 @pytest.mark.asyncio

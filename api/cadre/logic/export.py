@@ -249,12 +249,10 @@ async def exported_persons(
     """Pick the persons of a batch the export keeps, with their exposure and tenures.
 
     A person is kept while exposed or retained under some regime and while their
-    data is retained on the day. The second test matters because a rule with no
-    `max_retention` retains its window forever while retention counts named periods
-    only, so a lapsed person can still hold a retained window. It is computed here,
-    not read from the status the sweep sets, so the export is right for its day
-    whenever the sweep last ran. Their live tenures go along whatever their own
-    exposure, unless the position end resolves to nothing.
+    data is retained on the day. It is computed here, not read from the status the
+    sweep sets, so the export is right for its day whenever the sweep last ran.
+    Their live tenures go along whatever their own exposure, unless the position
+    end resolves to nothing.
     """
     batch = await person_exposures(conn, persons, now.date())
     return [

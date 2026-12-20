@@ -307,45 +307,44 @@ def test_a_window_is_exposed_then_retained_then_lapsed_by_the_rules_periods(
     assert windows[0].retained_until == day(retained_until)
 
 
-NONE = rule(code="A", retention=None)
-TEN = rule(code="B", retention=10)
-TWENTY = rule(code="C", retention=20)
-TWENTY_TOO = rule(code="B2", retention=20)
-FLOOR = rule(code="D", minimum=30, retention=None)
+NO_CEILING = rule(code="A", minimum=0, retention=None)
+TEN = rule(code="B", minimum=0, retention=10)
+TWENTY = rule(code="C", minimum=0, retention=20)
+TWENTY_TOO = rule(code="B2", minimum=0, retention=20)
+FLOOR = rule(code="D", minimum=30, retention=0)
 FLOOR_OVER_CEILING = rule(code="E", minimum=20, retention=10)
-ZERO_FLOOR = rule(code="F", minimum=0, retention=None)
+ZERO = rule(code="F", minimum=0, retention=0)
+NO_FLOOR = rule(code="G", minimum=None, retention=10)
 
 
 @pytest.mark.parametrize(
     ("rules", "tenure_", "expected"),
     [
-        ([NONE], tenure(ended_on="2020-05-03"), None),
-        ([NONE, TEN, TWENTY], tenure(ended_on="2020-05-03"), ("C", "2020-05-23")),
+        ([], tenure(ended_on="2020-05-03"), None),
+        ([TEN, TWENTY], tenure(ended_on="2020-05-03"), ("C", "2020-05-23")),
         ([TWENTY, TWENTY_TOO], tenure(ended_on="2020-05-03"), ("B2", "2020-05-23")),
         ([FLOOR], tenure(ended_on="2020-05-03"), ("D", "2020-06-02")),
         ([FLOOR_OVER_CEILING], tenure(ended_on="2020-05-03"), ("E", "2020-05-23")),
-        (
-            [TWENTY, FLOOR_OVER_CEILING],
-            tenure(ended_on="2020-05-03"),
-            ("C", "2020-05-23"),
-        ),
-        ([ZERO_FLOOR], tenure(ended_on="2020-05-03"), ("F", "2020-05-03")),
+        ([ZERO], tenure(ended_on="2020-05-03"), ("F", "2020-05-03")),
+        ([TEN, NO_CEILING], tenure(ended_on="2020-05-03"), ("A", None)),
+        ([TWENTY, NO_FLOOR], tenure(ended_on="2020-05-03"), ("G", None)),
         ([TEN, TWENTY], tenure(), ("C", None)),
         ([TWENTY], tenure(start="2030"), None),
     ],
     ids=[
-        "no named period retains nothing",
-        "the longest named period",
+        "no rule retains nothing",
+        "the longest period",
         "ties go to the lower code",
         "a floor alone retains",
         "the floor when it is longer",
-        "the ceiling when it is longer",
-        "a zero floor retains through the end",
+        "a zero period retains through the end",
+        "a null ceiling keeps with no end",
+        "a null floor keeps with no end",
         "open while held",
         "nothing before the start",
     ],
 )
-def test_a_tenure_is_retained_by_the_longest_named_period_floor_or_ceiling(
+def test_a_tenure_is_retained_by_its_longest_period_and_a_null_has_no_end(
     rules: list[Rule], tenure_: Tenure, expected: tuple[str, str | None] | None
 ) -> None:
     retention = tenure_retention(rules, tenure_, date(2026, 1, 1))
@@ -562,7 +561,7 @@ async def test_person_exposure_reads_live_tenures_and_their_positions(
     assert [(r.regime, r.state, r.until) for r in answer.regimes] == [
         ("A", EXPOSED, None)
     ]
-    assert (answer.retained, answer.retained_until) == (True, date(2020, 5, 13))
+    assert (answer.retained, answer.retained_until) == (True, date(2090, 12, 31))
     by_position = {t.position.position: t for t in answer.tenures}
     chancellor = by_position[(await get_position_by_key(conn, "wikidata", "Q1")).id]
     assert chancellor.position.rules == ["A-1", "A-2", "A-3"]
@@ -572,7 +571,7 @@ async def test_person_exposure_reads_live_tenures_and_their_positions(
         ("A-2", EXPOSED),
         ("A-3", RETAINED),
     ]
-    assert chancellor.retention == Retention(rule="A-3", until=date(2020, 5, 13))
+    assert chancellor.retention == Retention(rule="A-1", until=None)
     historical = by_position[(await get_position_by_key(conn, "wikidata", "Q2")).id]
     assert historical.position.rules == [] and historical.windows == []
     assert historical.retention is None
@@ -580,7 +579,7 @@ async def test_person_exposure_reads_live_tenures_and_their_positions(
 
     later = await person_exposure(conn, olaf, date(2020, 6, 1))
     assert [(r.regime, r.state) for r in later.regimes] == [("A", EXPOSED)]
-    assert (later.retained, later.retained_until) == (False, date(2020, 5, 13))
+    assert (later.retained, later.retained_until) == (True, date(2090, 12, 31))
     narrowed = await person_exposure(conn, olaf, date(2020, 5, 10), ["B"])
     assert narrowed.regimes == [] and narrowed.retained is True
 

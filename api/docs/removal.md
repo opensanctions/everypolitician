@@ -20,7 +20,9 @@ Status
   - `active` means a rule retains the person.
   - `grace` keeps the person visible for review during the first 183 days without
     retention. A labelled person in grace can be reconciled, just like an active one.
-  - `lapsed` follows expiry of grace. A system discard for age or death goes
+  - `lapsed` follows expiry of grace. Lapse is switched off for now: a person
+    nothing retains stays in `grace` and is never slimmed. Only a system discard
+    lapses. A system discard for age or death goes
     directly to `lapsed` and keeps the same deletion deadline. Lapsed people
     stay out of reconciliation even when a job supplies a new name.
 - Export checks exposure and retention on the day of export. Grace confers neither.
@@ -99,6 +101,11 @@ Restriction
   they stay suppressed until a human lifts the decision.
 
 ## Open
+
+Lapse
+
+- When to switch lapse back on (`LAPSE` in `cadre/logic/removal.py`), once the
+  retention model is settled.
 
 Audit log
 

@@ -4,7 +4,7 @@ Five questions: which rules apply to a position; which apply to a tenure, and in
 state; which regimes apply to a person; and how long the data on a tenure and on a
 person is kept. Under each regime a tenure's window follows that regime's text alone,
 so a regime only tags a position and never decides what the data holds; retention
-comes from the periods rules name, never from a null. The policy side, which rules
+runs to the end of the longest window, and a null period has no end. The policy side, which rules
 cover a type in a territory and which topics a type carries, is cached by world
 version; the instance side reads a few picked columns per tenure and person. The pure
 parts take rows and a day and no connection.
@@ -259,32 +259,37 @@ def tenure_windows(
     return [rule_window(rule, tenure.ended_on, as_of) for rule in rules]
 
 
-def longest_period(rules: Sequence[Rule]) -> RetentionPeriod | None:
-    """Return the longest period any rule names, as its `after_office_minimum` or
-    its `max_retention`; None when no rule names either.
-
-    Ties go to the first rule code, so the answer is stable.
-    """
-    named = [
-        (days, rule)
-        for rule in rules
-        for days in (rule.after_office_minimum, rule.max_retention)
-        if days is not None
-    ]
-    if not named:
+def rule_period(rule: Rule) -> int | None:
+    """Return how long after office a rule holds a tenure in any state; None is no end."""
+    if rule.after_office_minimum is None or rule.max_retention is None:
         return None
-    days, longest = min(named, key=lambda n: (-n[0], n[1].code))
-    return RetentionPeriod(rule=longest.code, days=days)
+    return max(rule.after_office_minimum, rule.max_retention)
+
+
+def longest_period(rules: Sequence[Rule]) -> RetentionPeriod | None:
+    """Return the longest period any rule holds a tenure for; None when no rule covers it.
+
+    A rule with a null `after_office_minimum` or `max_retention` holds with no end,
+    which outlasts every dated period. Ties go to the first rule code, so the answer
+    is stable.
+    """
+    if not rules:
+        return None
+    longest = min(
+        rules,
+        key=lambda r: (rule_period(r) is not None, -(rule_period(r) or 0), r.code),
+    )
+    return RetentionPeriod(rule=longest.code, days=rule_period(longest))
 
 
 def tenure_retention(
     rules: Sequence[Rule], tenure: Tenure, as_of: date
 ) -> Retention | None:
-    """Return how long the tenure's data is kept, by the longest named period.
+    """Return how long the tenure's data is kept: to the end of its longest window.
 
-    A rule names a period as its `after_office_minimum` or its `max_retention`, so
-    retention never ends before any rule's minimum has run. None when no rule names
-    either, or the tenure has not started: such a tenure keeps nobody in the export.
+    Retention never ends before any rule's window has, and a null period keeps the
+    data with no end. None when no rule covers the tenure, or it has not started:
+    such a tenure keeps nobody in the export.
     """
     longest = longest_period(rules)
     if longest is None or not started_by(tenure, as_of):

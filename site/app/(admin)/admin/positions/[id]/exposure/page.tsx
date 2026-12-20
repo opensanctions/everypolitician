@@ -58,14 +58,16 @@ export default async function PositionExposurePage({ params }: Props) {
         <span className="text-body-secondary">Data kept</span>{' '}
         {retention ? (
           <>
-            {formatSpan(retention.days)} after a tenure ends{' '}
+            {retention.days === null
+              ? 'with no end'
+              : `${formatSpan(retention.days)} after a tenure ends`}{' '}
             <span className="text-body-secondary">
-              by <Code>{retention.rule}</Code>, the longest period any rule
-              names
+              by <Code>{retention.rule}</Code>, the rule that holds a tenure
+              longest
             </span>
           </>
         ) : (
-          'not kept: no rule names a period'
+          'not kept: no rule covers it'
         )}
       </p>
     </div>

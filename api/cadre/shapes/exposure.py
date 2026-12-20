@@ -31,10 +31,10 @@ class Discard(StrEnum):
 
 
 class RetentionPeriod(BaseModel):
-    """How long after a tenure ends the data on it is kept, by the longest named period."""
+    """How long after a tenure ends the data on it is kept, by the longest period."""
 
-    rule: str = Field(description="The rule naming the longest period.")
-    days: int
+    rule: str = Field(description="The rule holding a tenure longest.")
+    days: int | None = Field(description="Null: kept with no end.")
 
 
 class PositionExposure(BaseModel):
@@ -54,8 +54,8 @@ class PositionExposure(BaseModel):
     )
     retention: RetentionPeriod | None = Field(
         description=(
-            "Null when no rule of the position names a period: its tenures keep "
-            "nobody in the export."
+            "Null when no rule covers the position: its tenures keep nobody in "
+            "the export."
         )
     )
 
@@ -75,9 +75,9 @@ class RuleWindow(BaseModel):
 
 
 class Retention(BaseModel):
-    """How long the data on a tenure is kept, by the longest named period."""
+    """How long the data on a tenure is kept, by the longest period."""
 
-    rule: str = Field(description="The rule naming the longest `max_retention`.")
+    rule: str = Field(description="The rule holding the tenure longest.")
     until: date | None = Field(
         description="Last retained day; null while the tenure may still be held."
     )

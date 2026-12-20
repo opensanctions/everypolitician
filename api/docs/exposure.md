@@ -39,14 +39,15 @@ Regimes are tags
 
 Retention
 
-- Data retention comes from named periods only. A tenure is retained until
-  `ended_on` plus the longest period any rule of its position names, whether as its
-  `after_office_minimum` or its `max_retention`, whichever regime names it: a
-  national rule longer than FATF's holds, and retention never ends before a
-  regime's minimum has run. A null names nothing: infinite retention is off the
-  table until a data protection impact assessment covers it.
-- A tenure whose position no rule names a period for is never retained, held or
-  not. Its tags are shown, but it keeps nobody in the export.
+- A tenure is retained until the end of its longest window: `ended_on` plus the
+  longer of a rule's `after_office_minimum` and `max_retention`, over every rule of
+  its position, whichever regime it belongs to. A national rule longer than FATF's
+  holds, and retention never ends before a regime's minimum has run.
+- A null in either column has no end, so a rule with one retains the tenure
+  indefinitely, cut only by the system rules. A regime that sets no end to PEP
+  status, such as Canada's foreign limb, is honoured over FATF's house windows.
+- A tenure whose position no rule covers is never retained, held or not. Its tags
+  are shown, but it keeps nobody in the export.
 - A person is retained while any tenure of theirs is, cut by the system rules. The
   exporter keeps a person while they are exposed or retained under some regime and
   neither restricted nor suppressed (`export.md`). What happens to
@@ -109,9 +110,9 @@ Computation
 
 Retention
 
-- Infinite retention for rules with a null `max_retention`, once a DPIA covers it.
-- A regime covering a type and level no named-retention rule covers keeps nobody;
-  whether the regime data job should report such gaps.
+- Whether indefinite retention for rules with a null period needs a bound once a
+  data protection impact assessment covers it: EU and GB rules leave
+  `max_retention` null, so every former PEP in their scope is kept.
 
 Territories
 
