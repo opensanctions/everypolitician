@@ -280,7 +280,7 @@ async def test_calendar_edits_reach_exposure_and_retention_on_the_next_sweep(
         "levels": ["national"],
         "position_types": [{"type": "legislature.member"}],
         "after_office_minimum": 1,
-        "max_retention": 2,
+        "after_office_maximum": 2,
     }
     response = await client.patch("/api/1/rules/A-1", json=rule)
     assert response.is_success, response.text

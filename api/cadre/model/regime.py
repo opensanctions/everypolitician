@@ -48,7 +48,7 @@ rule_table = Table(
     # Days; the regime requires at least this, null means it never lapses.
     Column("after_office_minimum", Integer),
     # Days; the rule stops applying after this, null means no end.
-    Column("max_retention", Integer),
+    Column("after_office_maximum", Integer),
     Column("scope", Text, nullable=False),
     *timestamp_columns(),
     changed_at_column(),
@@ -100,7 +100,7 @@ class Rule(BaseModel):
     levels: list[Level]
     min_population: int | None
     after_office_minimum: int | None
-    max_retention: int | None
+    after_office_maximum: int | None
     scope: Scope
     created_at: datetime
     updated_at: datetime

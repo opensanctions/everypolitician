@@ -26,7 +26,7 @@ rules:
     levels: [national, regional]
     min_population: null
     after_office_minimum: null
-    max_retention: null
+    after_office_maximum: null
     scope: foreign
     position_types:
       - type: head_of_state
@@ -83,7 +83,7 @@ rules:
     levels: [national, regional]
     min_population: null
     after_office_minimum: null
-    max_retention: null
+    after_office_maximum: null
     scope: foreign
     position_types:
       - type: party.head
@@ -105,7 +105,7 @@ rules:
     levels: [national, regional]
     min_population: null
     after_office_minimum: null
-    max_retention: null
+    after_office_maximum: null
     scope: foreign
     position_types:
       - type: soe.head
@@ -144,7 +144,7 @@ issues:
     managed by a liaison officer) at covered financial institutions. The model has no field
     for that account-level trigger, so the regime looks broader here than in law.
   - >-
-    Former office has no time limit ("current or former"), hence after_office_minimum and max_retention null.
+    Former office has no time limit ("current or former"), hence after_office_minimum and after_office_maximum null.
   - >-
     Entities formed by or for an SFPF, immediate family (spouses, parents, siblings, children,
     spouse's parents and siblings) and close associates ((p)(1)(ii)-(iv), (p)(2)(ii)) are part

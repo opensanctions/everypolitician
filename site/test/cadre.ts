@@ -58,7 +58,7 @@ export function rule(
     levels: ['national'],
     min_population: null,
     after_office_minimum: 365,
-    max_retention: null,
+    after_office_maximum: null,
     scope: 'domestic',
     created_at: T,
     updated_at: T,

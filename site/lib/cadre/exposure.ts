@@ -27,14 +27,14 @@ export const getPersonExposure = cache((id: number): Promise<PersonExposure> =>
 
 const RANK: Record<WindowState, number> = {
   lapsed: 0,
-  retained: 1,
+  former: 1,
   exposed: 2,
 };
 
 const NONE = '—';
 
 /** Until when a regime requires treatment, then until when it still permits it. */
-export type Phases = { exposed: string; retained: string };
+export type Phases = { exposed: string; former: string };
 
 // The later of two last days, or of two periods; null is no end and outlasts any.
 function later<T extends string | number>(a: T | null, b: T | null): T | null {
@@ -45,17 +45,17 @@ function latest<T extends string | number>(values: (T | null)[]): T | null {
   return values.reduce<T | null>((a, b) => later(a, b), values[0] ?? null);
 }
 
-// Retained reads as a dash when the regime permits nothing past what it requires.
+// Former reads as a dash when the regime permits nothing past what it requires.
 function phases<T extends string | number>(
   exposed: T | null,
-  retained: T | null,
+  former: T | null,
   show: (value: T | null) => string,
 ): Phases {
-  if (exposed === null) return { exposed: show(null), retained: NONE };
-  if (retained !== null && retained <= exposed) {
-    return { exposed: show(exposed), retained: NONE };
+  if (exposed === null) return { exposed: show(null), former: NONE };
+  if (former !== null && former <= exposed) {
+    return { exposed: show(exposed), former: NONE };
   }
-  return { exposed: show(exposed), retained: show(retained) };
+  return { exposed: show(exposed), former: show(former) };
 }
 
 const showDay = (day: string | null) => day ?? 'no time limit';
@@ -64,7 +64,7 @@ const showDay = (day: string | null) => day ?? 'no time limit';
 export function rulePhases(rule: RuleRead): Phases {
   return phases(
     rule.after_office_minimum,
-    rule.max_retention,
+    rule.after_office_maximum,
     formatAfterOffice,
   );
 }
@@ -83,14 +83,14 @@ export function tenurePhases(
   if (!open) {
     return phases(
       latest(windows.map((w) => w.exposed_until)),
-      latest(windows.map((w) => w.retained_until)),
+      latest(windows.map((w) => w.former_until)),
       showDay,
     );
   }
   const covering = windows.flatMap((w) => rules.get(w.rule) ?? []);
   return phases(
     latest(covering.map((r) => r.after_office_minimum)),
-    latest(covering.map((r) => r.max_retention)),
+    latest(covering.map((r) => r.after_office_maximum)),
     formatAfterOffice,
   );
 }
@@ -168,7 +168,7 @@ export function personExposureRows(
         continue;
       }
       const shown = tenurePhases(best.windows, best.t.ended_on === null, rules);
-      const key = `${shown.exposed}|${shown.retained}`;
+      const key = `${shown.exposed}|${shown.former}`;
       rows.push({
         regime,
         first: rows.length === start,

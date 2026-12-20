@@ -49,7 +49,7 @@ FIELDS = {
         "levels",
         "min_population",
         "after_office_minimum",
-        "max_retention",
+        "after_office_maximum",
         "scope",
         "position_types",
     ],

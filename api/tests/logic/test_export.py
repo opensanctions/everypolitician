@@ -33,7 +33,7 @@ CREATED = datetime(2020, 1, 1, tzinfo=UTC)
 NOW = datetime(2020, 5, 10, 12, tzinfo=UTC)
 # The minister's tenure ends on 2020-05-03; rule A-3 holds it for ten days more.
 EXPOSED_ON = datetime(2020, 5, 1, tzinfo=UTC)
-RETAINED_ON = NOW
+FORMER_ON = NOW
 LAPSED_ON = datetime(2020, 6, 1, tzinfo=UTC)
 Decide = Callable[[AsyncConnection, int, Operation], Awaitable[Any]]
 
@@ -170,7 +170,7 @@ async def minister(conn: AsyncConnection, seeded: None, op: Operation) -> Person
         levels=[Level.national],
         scope=Scope.domestic,
         after_office_minimum=0,
-        max_retention=10,
+        after_office_maximum=10,
         position_types=[RuleLink(type="government.junior")],
     )
     await write_rule(conn, "A-3", kept, op)
@@ -199,7 +199,7 @@ def entities(stmts: list[Statement]) -> set[str]:
     ("now", "unbounded", "death", "decide", "exported"),
     [
         (EXPOSED_ON, False, None, None, True),
-        (RETAINED_ON, False, None, None, True),
+        (FORMER_ON, False, None, None, True),
         (LAPSED_ON, False, None, None, False),
         (LAPSED_ON, True, None, None, True),
         (EXPOSED_ON, False, "2000", None, False),
@@ -208,9 +208,9 @@ def entities(stmts: list[Statement]) -> set[str]:
     ],
     ids=[
         "exposed",
-        "retained",
+        "former",
         "lapsed",
-        "a window retained forever keeps them",
+        "a window with no end keeps them",
         "discarded",
         "restricted",
         "suppressed",
@@ -253,7 +253,7 @@ async def test_an_exported_person_takes_every_live_tenure_and_its_position(
     unaligned = PositionWrite(label="Party chair", territory=ref("rigour", "de"))
     party, _ = await write_position(conn, "wikidata", "Q2", unaligned, op)
     await hold(conn, op, "T2", "Q10", "Q2")
-    stmts = await export(conn, RETAINED_ON)
+    stmts = await export(conn, FORMER_ON)
     occupancies = {s.entity_id for s in stmts if s.schema == "Occupancy"}
     assert len(occupancies) == 2
     posts = {s.value for s in stmts if s.prop == "post"}
@@ -265,7 +265,7 @@ async def test_an_exported_person_takes_every_live_tenure_and_its_position(
 async def test_the_export_generates_the_pep_statements(
     conn: AsyncConnection, minister: Person
 ) -> None:
-    stmts = await export(conn, RETAINED_ON)
+    stmts = await export(conn, FORMER_ON)
     by_schema: dict[str, set[tuple[str, str]]] = {}
     for stmt in stmts:
         by_schema.setdefault(stmt.schema, set()).add((stmt.prop, stmt.value))
@@ -299,7 +299,7 @@ async def test_a_position_held_by_several_persons_goes_out_once(
 ) -> None:
     await add_person(conn, op, "Q11", name="Christian Lindner")
     await hold(conn, op, "T2", "Q11", "Q1")
-    stmts = await export(conn, RETAINED_ON)
+    stmts = await export(conn, FORMER_ON)
     names = [s for s in stmts if s.schema == "Position" and s.prop == "name"]
     assert len(names) == 1
     assert len({s.entity_id for s in stmts if s.schema == "Occupancy"}) == 2

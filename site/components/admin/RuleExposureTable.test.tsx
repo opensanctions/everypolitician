@@ -9,8 +9,11 @@ describe('RuleExposureTable', () => {
     render(
       <RuleExposureTable
         rules={[
-          rule('EU-1', null, [], { max_retention: 1826 }),
-          rule('EU-2', null, [], { after_office_minimum: 0, max_retention: 0 }),
+          rule('EU-1', null, [], { after_office_maximum: 1826 }),
+          rule('EU-2', null, [], {
+            after_office_minimum: 0,
+            after_office_maximum: 0,
+          }),
           rule('GB-1', null, [], {
             regime_code: 'GB-MLR',
             after_office_minimum: null,

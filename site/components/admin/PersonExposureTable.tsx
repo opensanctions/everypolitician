@@ -51,8 +51,8 @@ export default function PersonExposureTable({
             Exposed until
           </th>
           <th>
-            <ExposureMark state="retained" />
-            Retained until
+            <ExposureMark state="former" />
+            Former until
           </th>
         </tr>
       </thead>
@@ -95,7 +95,7 @@ export default function PersonExposureTable({
                   {row.phases.exposed}
                 </td>
                 <td className={row.repeated ? 'text-body-tertiary' : undefined}>
-                  {row.phases.retained}
+                  {row.phases.former}
                 </td>
               </>
             ) : (

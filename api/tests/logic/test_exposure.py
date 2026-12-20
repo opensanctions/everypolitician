@@ -90,7 +90,7 @@ def rule(
         levels=levels or [Level.national],
         min_population=min_population,
         after_office_minimum=minimum,
-        max_retention=retention,
+        after_office_maximum=retention,
         scope=scope,
         created_at=STAMP,
         updated_at=STAMP,
@@ -126,14 +126,14 @@ def window(
     regime: str,
     state: WindowState,
     exposed_until: date | None = None,
-    retained_until: date | None = None,
+    former_until: date | None = None,
 ) -> RuleWindow:
     return RuleWindow(
         rule=f"{regime}-1",
         regime=regime,
         state=state,
         exposed_until=exposed_until,
-        retained_until=retained_until,
+        former_until=former_until,
     )
 
 
@@ -276,7 +276,7 @@ def test_a_rule_covers_a_territory_by_level_population_and_scope(
         "equal periods hold for the period",
         "equal periods lapse after it",
         "a minimum without maximum is exposed",
-        "then retained without end",
+        "then former with no end",
         "no minimum is exposed without end",
         "a maximum alone retains after office",
         "then lapses",
@@ -300,11 +300,11 @@ def test_a_window_is_exposed_then_retained_then_lapsed_by_the_rules_periods(
     if expected is None:
         assert windows == []
         return
-    state, exposed_until, retained_until = expected
+    state, exposed_until, former_until = expected
     assert len(windows) == 1
     assert windows[0].state == state
     assert windows[0].exposed_until == day(exposed_until)
-    assert windows[0].retained_until == day(retained_until)
+    assert windows[0].former_until == day(former_until)
 
 
 NO_CEILING = rule(code="A", minimum=0, retention=None)
@@ -501,7 +501,7 @@ async def test_person_exposure_reads_live_tenures_and_their_positions(
         levels=[Level.national],
         scope=Scope.domestic,
         after_office_minimum=0,
-        max_retention=10,
+        after_office_maximum=10,
         position_types=[RuleLink(type="government.head")],
     )
     await write_rule(conn, "A-3", kept, op)

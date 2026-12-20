@@ -66,7 +66,7 @@ export default async function PersonExposurePage({ params }: Props) {
           One row per regime and position. Each regime is judged on its own
           text.
         </span>
-        <ExposureLegend states={['exposed', 'retained', 'lapsed']} />
+        <ExposureLegend states={['exposed', 'former', 'lapsed']} />
       </div>
       <Frame>
         <PersonExposureTable

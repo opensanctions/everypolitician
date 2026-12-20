@@ -3152,7 +3152,7 @@ export interface components {
     RegimeExposure: {
       /** Regime */
       regime: string;
-      /** @description Exposed or retained, never lapsed. */
+      /** @description Exposed or former, never lapsed. */
       state: components['schemas']['WindowState'];
       /**
        * Until
@@ -3257,8 +3257,8 @@ export interface components {
       min_population: number | null;
       /** After Office Minimum */
       after_office_minimum: number | null;
-      /** Max Retention */
-      max_retention: number | null;
+      /** After Office Maximum */
+      after_office_maximum: number | null;
       scope: components['schemas']['Scope'];
       /**
        * Created At
@@ -3294,10 +3294,10 @@ export interface components {
        */
       exposed_until: string | null;
       /**
-       * Retained Until
+       * Former Until
        * @description Last day the regime permits treatment; null means no end.
        */
-      retained_until: string | null;
+      former_until: string | null;
     };
     /**
      * RuleWrite
@@ -3332,10 +3332,10 @@ export interface components {
        */
       after_office_minimum?: number | null;
       /**
-       * Max Retention
+       * After Office Maximum
        * @description Days; the rule stops applying after this, null means no end.
        */
-      max_retention?: number | null;
+      after_office_maximum?: number | null;
       /** @description Whose officials the rule covers, relative to the issuer. */
       scope?: components['schemas']['Scope'] | null;
       /**
@@ -3782,7 +3782,7 @@ export interface components {
      * @description What one rule says about a tenure on a given day.
      * @enum {string}
      */
-    WindowState: 'exposed' | 'retained' | 'lapsed';
+    WindowState: 'exposed' | 'former' | 'lapsed';
   };
   responses: never;
   parameters: never;

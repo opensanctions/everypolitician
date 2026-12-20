@@ -77,7 +77,7 @@ async def olaf(conn: AsyncConnection, seeded: None, op: Operation) -> Person:
         levels=[Level.national],
         scope=Scope.domestic,
         after_office_minimum=0,
-        max_retention=10,
+        after_office_maximum=10,
         position_types=[RuleLink(type="government.junior")],
     )
     await write_rule(conn, "A-3", kept, op)

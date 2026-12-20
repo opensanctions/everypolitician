@@ -24,15 +24,15 @@ PEP status
 - There is no `is_pep` flag, stored or reviewed. PEP status is computed from the
   regimes alone, and which regimes matter is chosen by the customer at query time.
 - A person is a PEP under a regime when any window of theirs under that regime is
-  exposed; a person whose windows are only retained is the former PEP a customer may
+  exposed; a person whose windows are only former is the former PEP a customer may
   still treat as one.
 
 Regimes are tags
 
 - Under each regime a tenure's window follows that regime's text alone. The regime
   requires PEP treatment until `ended_on` plus `after_office_minimum` and permits it
-  until `ended_on` plus `max_retention`; a null in either column means no end. The
-  window is `exposed` while required, `retained` while only permitted, else `lapsed`.
+  until `ended_on` plus `after_office_maximum`; a null in either column means no end. The
+  window is `exposed` while required, `former` while only permitted, else `lapsed`.
 - No regime's window depends on another regime. Which regime makes a position
   relevant is a tag on the position; it never decides what the data holds.
 - The customer's regime filter narrows a person's regimes and nothing else.
@@ -40,7 +40,7 @@ Regimes are tags
 Retention
 
 - A tenure is retained until the end of its longest window: `ended_on` plus the
-  longer of a rule's `after_office_minimum` and `max_retention`, over every rule of
+  longer of a rule's `after_office_minimum` and `after_office_maximum`, over every rule of
   its position, whichever regime it belongs to. A national rule longer than FATF's
   holds, and retention never ends before a regime's minimum has run.
 - A null in either column has no end, so a rule with one retains the tenure
@@ -113,7 +113,7 @@ Retention
 
 - Whether indefinite retention for rules with a null period needs a bound once a
   data protection impact assessment covers it: EU and GB rules leave
-  `max_retention` null, so every former PEP in their scope is kept.
+  `after_office_maximum` null, so every former PEP in their scope is kept.
 
 Territories
 

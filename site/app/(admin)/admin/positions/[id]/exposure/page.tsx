@@ -49,7 +49,7 @@ export default async function PositionExposurePage({ params }: Props) {
           <Code>{territory.code}</Code>, {territory.level}. Each regime is
           judged on its own text.
         </span>
-        <ExposureLegend states={['exposed', 'retained']} />
+        <ExposureLegend states={['exposed', 'former']} />
       </div>
       <Frame>
         <RuleExposureTable rules={rules} />

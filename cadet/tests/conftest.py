@@ -42,7 +42,7 @@ def rule(code: str, regime: str, types: list[str]) -> dict[str, Any]:
         "levels": ["national"],
         "min_population": None,
         "after_office_minimum": 365,
-        "max_retention": None,
+        "after_office_maximum": None,
         "scope": "domestic",
         **STAMPS,
         "position_types": [{"type": t, "note": None} for t in types],

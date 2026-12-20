@@ -5,19 +5,19 @@ import styles from '@/styles/admin/Exposure.module.scss';
 /** What each state means, as the legend and the hints say it. */
 export const STATE_MEANING: Record<WindowState, string> = {
   exposed: 'the regime requires PEP treatment',
-  retained: 'no longer required, still permitted',
+  former: 'no longer required, still permitted',
   lapsed: 'no longer covered',
 };
 
 const WORD: Record<WindowState, string> = {
   exposed: 'text-info fw-semibold',
-  retained: 'text-info',
+  former: 'text-info',
   lapsed: 'text-body-tertiary',
 };
 
 const MARK: Record<WindowState, string> = {
   exposed: styles.mark,
-  retained: `${styles.mark} ${styles.retained}`,
+  former: `${styles.mark} ${styles.former}`,
   lapsed: `${styles.mark} ${styles.lapsed}`,
 };
 
@@ -27,7 +27,7 @@ export function ExposureMark({ state }: { state: WindowState }) {
 }
 
 /**
- * Show what one regime says about a tenure or a position: exposed, retained or
+ * Show what one regime says about a tenure or a position: exposed, former or
  * lapsed, as its word beside its square, with the meaning on hover.
  */
 export default function ExposureState({ state }: { state: WindowState }) {

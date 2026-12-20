@@ -26,7 +26,7 @@ rules:
     levels: [international, supranational, national, regional, subregional, municipal, submunicipal]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: foreign
     position_types:
       - type: head_of_state
@@ -106,7 +106,7 @@ rules:
     levels: [international, supranational]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: io
     position_types:
       - type: io.head
@@ -129,7 +129,7 @@ rules:
     levels: [international, supranational, national, regional, subregional, municipal, submunicipal]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: any
     position_types:
       - type: notary
@@ -150,7 +150,7 @@ rules:
     levels: [international, supranational, national, regional, subregional, municipal, submunicipal]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: foreign
     position_types:
       - type: party.head
@@ -169,7 +169,7 @@ rules:
     levels: [national, regional]
     min_population: null
     after_office_minimum: null
-    max_retention: null
+    after_office_maximum: null
     scope: foreign
     position_types:
       - type: head_of_state
@@ -244,7 +244,7 @@ issues:
     defined term "foreign official"; FEPA covers party officials only through the SFPF
     incorporation. The party itself as a recipient is not a position.
   - >-
-    after_office_minimum and max_retention 0 for FCPA limbs (the official must hold office when bribed; FEPA's
+    after_office_minimum and after_office_maximum 0 for FCPA limbs (the official must hold office when bribed; FEPA's
     "person selected to be a foreign official" covers incoming holders). US-FCPA-SFPF is
     null because the incorporated SFPF definition says "current or former", so former
     senior officials are foreign officials for FEPA; it links the same types as US-SFPF.

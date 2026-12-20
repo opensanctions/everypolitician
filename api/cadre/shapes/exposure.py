@@ -17,8 +17,8 @@ class WindowState(StrEnum):
 
     # The regime requires PEP treatment: in office, or within `after_office_minimum`.
     exposed = "exposed"
-    # The regime only permits continued treatment, within `max_retention`.
-    retained = "retained"
+    # The regime only permits continued treatment, within `after_office_maximum`.
+    former = "former"
     lapsed = "lapsed"
 
 
@@ -69,7 +69,7 @@ class RuleWindow(BaseModel):
     exposed_until: date | None = Field(
         description="Last day the regime requires treatment; null means no end."
     )
-    retained_until: date | None = Field(
+    former_until: date | None = Field(
         description="Last day the regime permits treatment; null means no end."
     )
 
@@ -109,7 +109,7 @@ class RegimeExposure(BaseModel):
     """What one regime says about a person, folded over their tenures."""
 
     regime: str
-    state: WindowState = Field(description="Exposed or retained, never lapsed.")
+    state: WindowState = Field(description="Exposed or former, never lapsed.")
     until: date | None = Field(
         description="Last day any window under the regime holds; null means no end."
     )

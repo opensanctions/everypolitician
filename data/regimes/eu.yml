@@ -25,7 +25,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 365
-    max_retention: null
+    after_office_maximum: null
     scope: domestic
     position_types:
       - type: head_of_state
@@ -41,7 +41,7 @@ rules:
     levels: [national, regional]
     min_population: null
     after_office_minimum: 365
-    max_retention: null
+    after_office_maximum: null
     scope: domestic
     position_types:
       - type: legislature.member
@@ -58,7 +58,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 365
-    max_retention: null
+    after_office_maximum: null
     scope: domestic
     position_types:
       - type: party.head
@@ -78,7 +78,7 @@ rules:
     levels: [regional, subregional, municipal, submunicipal]
     min_population: 50000
     after_office_minimum: 365
-    max_retention: null
+    after_office_maximum: null
     scope: domestic
     position_types:
       - type: party.head
@@ -98,7 +98,7 @@ rules:
     levels: [national, regional]
     min_population: null
     after_office_minimum: 365
-    max_retention: null
+    after_office_maximum: null
     scope: domestic
     position_types:
       - type: court.judge_apex
@@ -113,7 +113,7 @@ rules:
     levels: [national, regional]
     min_population: null
     after_office_minimum: 365
-    max_retention: null
+    after_office_maximum: null
     scope: domestic
     position_types:
       - type: audit_office.member
@@ -130,7 +130,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 365
-    max_retention: null
+    after_office_maximum: null
     scope: domestic
     position_types:
       - type: central_bank.board_member
@@ -147,7 +147,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 365
-    max_retention: null
+    after_office_maximum: null
     scope: domestic
     position_types:
       - type: diplomatic_mission.head
@@ -168,7 +168,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 365
-    max_retention: null
+    after_office_maximum: null
     scope: domestic
     position_types:
       - type: soe.head
@@ -188,7 +188,7 @@ rules:
     levels: [regional, subregional, municipal, submunicipal]
     min_population: null
     after_office_minimum: 365
-    max_retention: null
+    after_office_maximum: null
     scope: domestic
     position_types:
       - type: soe.head
@@ -205,7 +205,7 @@ rules:
     levels: [regional, subregional, municipal, submunicipal]
     min_population: 50000
     after_office_minimum: 365
-    max_retention: null
+    after_office_maximum: null
     scope: domestic
     position_types:
       - type: government.head
@@ -219,7 +219,7 @@ rules:
     levels: [national, regional, subregional, municipal, submunicipal]
     min_population: null
     after_office_minimum: 365
-    max_retention: null
+    after_office_maximum: null
     scope: domestic
     position_types: []
 
@@ -233,7 +233,7 @@ rules:
     levels: [international]
     min_population: null
     after_office_minimum: 365
-    max_retention: null
+    after_office_maximum: null
     scope: io
     position_types:
       - type: io.head
@@ -248,7 +248,7 @@ rules:
     levels: [international]
     min_population: null
     after_office_minimum: 365
-    max_retention: null
+    after_office_maximum: null
     scope: io
     position_types:
       - type: io.representative
@@ -264,7 +264,7 @@ rules:
     levels: [supranational]
     min_population: null
     after_office_minimum: 365
-    max_retention: null
+    after_office_maximum: null
     scope: domestic
     position_types:
       - type: head_of_state
@@ -304,7 +304,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 365
-    max_retention: null
+    after_office_maximum: null
     scope: foreign
     position_types:
       - type: head_of_state
@@ -320,7 +320,7 @@ rules:
     levels: [national, regional]
     min_population: null
     after_office_minimum: 365
-    max_retention: null
+    after_office_maximum: null
     scope: foreign
     position_types:
       - type: legislature.member
@@ -335,7 +335,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 365
-    max_retention: null
+    after_office_maximum: null
     scope: foreign
     position_types:
       - type: party.head
@@ -353,7 +353,7 @@ rules:
     levels: [national, regional]
     min_population: null
     after_office_minimum: 365
-    max_retention: null
+    after_office_maximum: null
     scope: foreign
     position_types:
       - type: court.judge_apex
@@ -368,7 +368,7 @@ rules:
     levels: [national, regional]
     min_population: null
     after_office_minimum: 365
-    max_retention: null
+    after_office_maximum: null
     scope: foreign
     position_types:
       - type: audit_office.member
@@ -383,7 +383,7 @@ rules:
     levels: [national, supranational]
     min_population: null
     after_office_minimum: 365
-    max_retention: null
+    after_office_maximum: null
     scope: foreign
     position_types:
       - type: central_bank.board_member
@@ -398,7 +398,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 365
-    max_retention: null
+    after_office_maximum: null
     scope: foreign
     position_types:
       - type: diplomatic_mission.head
@@ -413,7 +413,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 365
-    max_retention: null
+    after_office_maximum: null
     scope: foreign
     position_types:
       - type: soe.head
@@ -423,7 +423,7 @@ rules:
 
 issues:
   - "Art. 2(2) excludes 'middle-ranking or more junior officials' from all of point (34); the rules carry no exclusion field, so it is enforced only by not linking middle or junior types."
-  - "Art. 45(2) sets a floor ('not less than 12 months'), not an end: after_office_minimum is 365 and max_retention null, since beyond the floor the duration is risk-based. PEP status itself ('is or has been entrusted') never lapses."
+  - "Art. 45(2) sets a floor ('not less than 12 months'), not an end: after_office_minimum is 365 and after_office_maximum null, since beyond the floor the duration is risk-based. PEP status itself ('is or has been entrusted') never lapses."
   - "Art. 2(3)-(4) let Member States lower the 50,000 threshold of (a)(iii)/(viii) and the enterprise size test of (a)(vii), and notify the Commission; min_population 50000 is the EU ceiling, national values vary."
   - "Art. 43 makes the Member State, IO and Commission lists of exact functions operative; these rules model the categories, not the binding inventory. (a)(ix) has no position types until those lists are loaded."
   - "(a)(i) set to national only: regional ministers (German Länder, Spanish autonomous communities, Belgian regions) are not excluded by the text. Open whether they fall under (a)(i)."

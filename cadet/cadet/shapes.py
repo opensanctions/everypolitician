@@ -197,7 +197,7 @@ class RuleLink(Shape):
 class Rule(Shape):
     """One clause of a regime, mapped onto levels of government and position types.
 
-    `after_office_minimum` and `max_retention` are days; null means the exposure
+    `after_office_minimum` and `after_office_maximum` are days; null means the exposure
     never lapses, or the rule has no end.
     """
 
@@ -209,7 +209,7 @@ class Rule(Shape):
     levels: list[Level]
     min_population: int | None
     after_office_minimum: int | None
-    max_retention: int | None
+    after_office_maximum: int | None
     scope: Scope
     created_at: datetime
     updated_at: datetime
@@ -414,7 +414,7 @@ class WindowState(StrEnum):
     """What one rule says about a tenure on a given day."""
 
     exposed = "exposed"
-    retained = "retained"
+    former = "former"
     lapsed = "lapsed"
 
 
@@ -451,14 +451,14 @@ class RuleWindow(Shape):
     """What one rule says about a tenure on the day asked about.
 
     The regime requires treatment through `exposed_until` and permits it through
-    `retained_until`; null is no end.
+    `former_until`; null is no end.
     """
 
     rule: str
     regime: str
     state: WindowState
     exposed_until: date | None
-    retained_until: date | None
+    former_until: date | None
 
 
 class Retention(Shape):
@@ -485,7 +485,7 @@ class TenureExposure(Shape):
 
 
 class RegimeExposure(Shape):
-    """What one regime says about a person: exposed or retained, through `until`."""
+    """What one regime says about a person: exposed or former, through `until`."""
 
     regime: str
     state: WindowState

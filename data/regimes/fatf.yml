@@ -33,7 +33,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 0
-    max_retention: 18262
+    after_office_maximum: 18262
     scope: any
     position_types:
       - type: head_of_state
@@ -54,7 +54,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 0
-    max_retention: 7305
+    after_office_maximum: 7305
     scope: any
     position_types:
       - type: deputy_head_of_state
@@ -119,7 +119,7 @@ rules:
     levels: [regional, subregional]
     min_population: null
     after_office_minimum: 0
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: any
     position_types:
       - type: head_of_state
@@ -186,7 +186,7 @@ rules:
     levels: [municipal, submunicipal]
     min_population: null
     after_office_minimum: 0
-    max_retention: 730
+    after_office_maximum: 730
     scope: any
     position_types:
       - type: head_of_state
@@ -250,7 +250,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 0
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: any
     position_types:
       - type: agency.board_member
@@ -291,7 +291,7 @@ rules:
     levels: [regional, subregional]
     min_population: null
     after_office_minimum: 0
-    max_retention: 730
+    after_office_maximum: 730
     scope: any
     position_types:
       - type: agency.board_member
@@ -318,7 +318,7 @@ rules:
     levels: [municipal, submunicipal]
     min_population: null
     after_office_minimum: 0
-    max_retention: 365
+    after_office_maximum: 365
     scope: any
     position_types:
       - type: agency.board_member
@@ -346,7 +346,7 @@ rules:
     levels: [international, supranational]
     min_population: null
     after_office_minimum: 0
-    max_retention: 7305
+    after_office_maximum: 7305
     scope: io
     position_types:
       - type: io.head
@@ -361,7 +361,7 @@ issues:
   - "Exclusion with no field: 'The definition of PEPs is not intended to cover middle ranking or more junior individuals in the foregoing categories.' Enforced only by not linking middle or junior types."
   - "Treatment differs by scope (R.12: foreign PEPs always get enhanced measures, domestic and IO PEPs only in higher-risk relationships); the rules carry no treatment field."
   - "Scope relative to the zz issuer means relative to the implementing country: Guidance para. 12, the entrusting country decides foreign vs domestic."
-  - "House windows: FATF sets no period (Guidance para. 44 rejects 'prescribed time limits' and allows 'once a PEP – could always remain a PEP'). As the house baseline, these rules carry our publication windows as max_retention: national heads 50 years, other national and IO 20 years, regional 5 years, local 2 years; the OTHER rules keep 5, 2 and 1 year, below the example-backed tiers, since they rest on our reading of the seniority test and no regime asks for more than a year. The longest named period of any rule wins, so a five-year BR or CA period stands where it applies. The split into tiers and the windows are house readings, not FATF text."
+  - "House windows: FATF sets no period (Guidance para. 44 rejects 'prescribed time limits' and allows 'once a PEP – could always remain a PEP'). As the house baseline, these rules carry our publication windows as after_office_maximum: national heads 50 years, other national and IO 20 years, regional 5 years, local 2 years; the OTHER rules keep 5, 2 and 1 year, below the example-backed tiers, since they rest on our reading of the seniority test and no regime asks for more than a year. The longest named period of any rule wins, so a five-year BR or CA period stands where it applies. The split into tiers and the windows are house readings, not FATF text."
   - "Levels: the Glossary sets none; Guidance para. 38 says functions 'may exist at the federal, state or provincial, and/or municipal levels'. FATF-LOCAL includes submunicipal units as a house reading. No population threshold, though para. 38 names inhabitants and budget size as factors."
   - "Scope any: the foreign and domestic Glossary definitions name the same functions and differ only in treatment, so each tier is one rule; FATF-IO keeps scope io."
   - "'Senior government officials' read as heads and deputies of state bodies plus the top civil-service grade; whether heads of regulators, auditors, security services and ambassadors count is our reading, not in the text."

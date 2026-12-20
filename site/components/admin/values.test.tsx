@@ -40,7 +40,7 @@ describe('value parts', () => {
 
   it.each([
     ['exposed', 'text-info'],
-    ['retained', 'text-info'],
+    ['former', 'text-info'],
     ['lapsed', 'text-body-tertiary'],
   ] as const)(
     'shows the exposure state %s as its word, with its meaning on hover',

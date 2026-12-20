@@ -27,7 +27,7 @@ rules:
     levels: [national, regional]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: domestic
     position_types:
       - type: legislature.member
@@ -42,7 +42,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: domestic
     position_types:
       - type: state_representative
@@ -55,7 +55,7 @@ rules:
     levels: [regional]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: domestic
     position_types:
       - type: state_representative
@@ -68,7 +68,7 @@ rules:
     levels: [regional]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: domestic
     position_types:
       - type: state_representative
@@ -81,7 +81,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: domestic
     position_types:
       - type: court.judge_apex
@@ -96,7 +96,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: domestic
     position_types:
       - type: court.judge_appeal
@@ -114,7 +114,7 @@ rules:
     levels: [regional]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: domestic
     position_types:
       - type: court.judge_appeal
@@ -134,7 +134,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: domestic
     position_types:
       - type: agency.head
@@ -169,7 +169,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: domestic
     position_types:
       - type: soe.board_member
@@ -184,7 +184,7 @@ rules:
     levels: [regional]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: domestic
     position_types:
       - type: agency.head
@@ -198,7 +198,7 @@ rules:
     levels: [regional]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: domestic
     position_types:
       - type: agency.head
@@ -220,7 +220,7 @@ rules:
     levels: [subregional, municipal]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: domestic
     position_types:
       - type: government.head
@@ -236,7 +236,7 @@ rules:
     levels: [regional]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: domestic
     position_types:
       - type: soe.head
@@ -253,7 +253,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: domestic
     position_types:
       - type: armed_forces.head
@@ -268,7 +268,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: domestic
     position_types:
       - type: armed_forces.senior_officer
@@ -283,7 +283,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: domestic
     position_types:
       - type: armed_forces.senior_officer
@@ -298,7 +298,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: domestic
     position_types:
       - type: armed_forces.senior_officer
@@ -317,7 +317,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: domestic
     position_types:
       - type: diplomatic_mission.head
@@ -334,7 +334,7 @@ rules:
     levels: [national, regional]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: domestic
     position_types:
       - type: party.board_member
@@ -356,7 +356,7 @@ rules:
     levels: [national, regional, subregional, municipal, submunicipal]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: foreign
     position_types:
       - type: head_of_state
@@ -404,7 +404,7 @@ rules:
     levels: [national, regional, subregional, municipal, submunicipal]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: foreign
     position_types:
       - type: head_of_state
@@ -419,7 +419,7 @@ rules:
     levels: [national, regional, subregional, municipal, submunicipal]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: foreign
     position_types:
       - type: government.minister
@@ -435,7 +435,7 @@ rules:
     levels: [national, regional, subregional, municipal, submunicipal]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: foreign
     position_types:
       - type: legislature.member
@@ -450,7 +450,7 @@ rules:
     levels: [national, regional, subregional, municipal, submunicipal]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: foreign
     position_types:
       - type: government.minister
@@ -467,7 +467,7 @@ rules:
     levels: [national, regional, subregional, municipal, submunicipal]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: foreign
     position_types:
       - type: court.judge_apex
@@ -486,7 +486,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: foreign
     position_types:
       - type: diplomatic_mission.head
@@ -499,7 +499,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: foreign
     position_types:
       - type: armed_forces.head
@@ -514,7 +514,7 @@ rules:
     levels: [national, regional, subregional, municipal, submunicipal]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: foreign
     position_types:
       - type: government.head
@@ -539,7 +539,7 @@ rules:
     levels: [national, regional, subregional, municipal, submunicipal]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: foreign
     position_types:
       - type: soe.head
@@ -553,7 +553,7 @@ rules:
     levels: [national, regional, subregional, municipal, submunicipal]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: foreign
     position_types:
       - type: party.board_member
@@ -575,7 +575,7 @@ rules:
     levels: [international, supranational]
     min_population: null
     after_office_minimum: 0
-    max_retention: 0
+    after_office_maximum: 0
     scope: io
     position_types:
       - type: io.head
@@ -587,7 +587,7 @@ rules:
         note: judgment; not named, covered only where the function is prominent
 
 issues:
-  - "Retention: PEP status ends with office, so after_office_minimum and max_retention are 0. Every definition is in the present tense ('holds', 'is a member', 'is entrusted') and neither Act nor Rules set a period after leaving office. Rules 5-5(5) requires the entity's policies to deal with senior-manager approval for customers who were 'previously a politically exposed person'; AUSTRAC guidance: 'When a person leaves their position, they're no longer a PEP, however their former position can still affect their ML/TF risk.' Unchanged in substance by the 2024/25 reforms."
+  - "Retention: PEP status ends with office, so after_office_minimum and after_office_maximum are 0. Every definition is in the present tense ('holds', 'is a member', 'is entrusted') and neither Act nor Rules set a period after leaving office. Rules 5-5(5) requires the entity's policies to deal with senior-manager approval for customers who were 'previously a politically exposed person'; AUSTRAC guidance: 'When a person leaves their position, they're no longer a PEP, however their former position can still affect their ML/TF risk.' Unchanged in substance by the 2024/25 reforms."
   - "Foreign PEP para (a)(xi) ('an office or position prescribed in the AML/CTF Rules') is an empty hook: the 2025 Rules prescribe no foreign positions. No rule; more positions may be added by instrument."
   - "Act DPEP para (a) only delegates to the Rules and is not a rule itself; Rules s 1-5 carries the positions."
   - "'Foreign country' includes a region that is part of a foreign country, and 'government body' includes the government of part of a country and its agencies. Foreign rules therefore reach regional and local levels (a foreign provincial legislator, a city mayor as head of a government body), much wider than the domestic list, which stops at council heads."

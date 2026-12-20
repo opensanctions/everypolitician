@@ -29,8 +29,8 @@ export default function RuleExposureTable({ rules }: { rules: RuleRead[] }) {
             Exposed until
           </th>
           <th>
-            <ExposureMark state="retained" />
-            Retained until
+            <ExposureMark state="former" />
+            Former until
           </th>
         </tr>
       </thead>
@@ -57,7 +57,7 @@ export default function RuleExposureTable({ rules }: { rules: RuleRead[] }) {
                 <Code>{rule.scope}</Code>
               </td>
               <td>{phases.exposed}</td>
-              <td>{phases.retained}</td>
+              <td>{phases.former}</td>
             </tr>
           );
         })}

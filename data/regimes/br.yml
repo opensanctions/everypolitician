@@ -21,7 +21,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: domestic
     position_types:
       - type: head_of_state
@@ -46,7 +46,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: domestic
     position_types:
       - type: government.minister
@@ -89,7 +89,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: domestic
     position_types:
       - type: court.judge_apex
@@ -109,7 +109,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: domestic
     position_types:
       - type: prosecution.head
@@ -127,7 +127,7 @@ rules:
     levels: [regional]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: domestic
     position_types:
       - type: prosecution.head
@@ -141,7 +141,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: domestic
     position_types:
       - type: audit_office.member
@@ -161,7 +161,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: domestic
     position_types:
       - type: party.head
@@ -182,7 +182,7 @@ rules:
     levels: [regional]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: domestic
     position_types:
       - type: government.head
@@ -213,7 +213,7 @@ rules:
     levels: [municipal]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: domestic
     position_types:
       - type: government.head
@@ -237,7 +237,7 @@ rules:
     levels: [regional, municipal]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: domestic
     position_types:
       - type: audit_office.head
@@ -255,7 +255,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: foreign
     position_types:
       - type: head_of_state
@@ -269,7 +269,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: foreign
     position_types:
       - type: deputy_head_of_state
@@ -287,7 +287,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: foreign
     position_types:
       - type: government.senior_staff
@@ -316,7 +316,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: foreign
     position_types:
       - type: armed_forces.head
@@ -337,7 +337,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: foreign
     position_types:
       - type: soe.head
@@ -351,7 +351,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: foreign
     position_types:
       - type: party.head
@@ -369,7 +369,7 @@ rules:
     levels: [international, supranational]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: io
     position_types:
       - type: io.head

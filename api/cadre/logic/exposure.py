@@ -223,15 +223,15 @@ def rule_window(rule: Rule, ended_on: str | None, as_of: date) -> RuleWindow:
     """Say what one rule says about a tenure on a day, from its end alone.
 
     The regime requires treatment until `ended_on` plus `after_office_minimum` and
-    permits it until `ended_on` plus `max_retention`; a null is no end, and a tenure
+    permits it until `ended_on` plus `after_office_maximum`; a null is no end, and a tenure
     without `ended_on` is required everywhere.
     """
     exposed_until = until(ended_on, rule.after_office_minimum)
-    retained_until = until(ended_on, rule.max_retention)
+    former_until = until(ended_on, rule.after_office_maximum)
     if exposed_until is None or exposed_until >= as_of:
         state = WindowState.exposed
-    elif retained_until is None or retained_until >= as_of:
-        state = WindowState.retained
+    elif former_until is None or former_until >= as_of:
+        state = WindowState.former
     else:
         state = WindowState.lapsed
     return RuleWindow(
@@ -239,7 +239,7 @@ def rule_window(rule: Rule, ended_on: str | None, as_of: date) -> RuleWindow:
         regime=rule.regime_code,
         state=state,
         exposed_until=exposed_until,
-        retained_until=retained_until,
+        former_until=former_until,
     )
 
 
@@ -261,15 +261,15 @@ def tenure_windows(
 
 def rule_period(rule: Rule) -> int | None:
     """Return how long after office a rule holds a tenure in any state; None is no end."""
-    if rule.after_office_minimum is None or rule.max_retention is None:
+    if rule.after_office_minimum is None or rule.after_office_maximum is None:
         return None
-    return max(rule.after_office_minimum, rule.max_retention)
+    return max(rule.after_office_minimum, rule.after_office_maximum)
 
 
 def longest_period(rules: Sequence[Rule]) -> RetentionPeriod | None:
     """Return the longest period any rule holds a tenure for; None when no rule covers it.
 
-    A rule with a null `after_office_minimum` or `max_retention` holds with no end,
+    A rule with a null `after_office_minimum` or `after_office_maximum` holds with no end,
     which outlasts every dated period. Ties go to the first rule code, so the answer
     is stable.
     """
@@ -339,7 +339,7 @@ def latest_end(ends: Sequence[date | None]) -> date | None:
 
 def window_end(window: RuleWindow) -> date | None:
     """Return the last day a window holds in any state; None when it has no end."""
-    return latest_end([window.exposed_until, window.retained_until])
+    return latest_end([window.exposed_until, window.former_until])
 
 
 def fold_regimes(windows: Sequence[RuleWindow]) -> list[RegimeExposure]:
@@ -354,7 +354,7 @@ def fold_regimes(windows: Sequence[RuleWindow]) -> list[RegimeExposure]:
         folded.append(
             RegimeExposure(
                 regime=regime,
-                state=WindowState.exposed if exposed else WindowState.retained,
+                state=WindowState.exposed if exposed else WindowState.former,
                 until=latest_end([window_end(w) for w in held]),
             )
         )

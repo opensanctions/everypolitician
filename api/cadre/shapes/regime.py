@@ -57,7 +57,7 @@ class RuleWrite(WriteModel):
         description="Days; the regime requires at least this, null means it never "
         "lapses.",
     )
-    max_retention: int | None = Field(
+    after_office_maximum: int | None = Field(
         default=None,
         ge=0,
         description="Days; the rule stops applying after this, null means no end.",

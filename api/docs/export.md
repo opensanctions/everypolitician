@@ -31,7 +31,7 @@ Selection
 
 - A person is exported while they are exposed or retained under some regime, while
   their data is retained, and while they are neither restricted nor suppressed
-  (`removal.md`). Both exposure tests are needed: a rule with no `max_retention`
+  (`removal.md`). Both exposure tests are needed: a rule with no `after_office_maximum`
   retains its window forever, while retention counts named periods only, so a
   lapsed person can still hold a retained window. Retention is computed for the day
   of the export, not read from the status the sweep last set.
@@ -64,7 +64,7 @@ Generated statements
 - Position topics from its type, its body type and its territory's level, as
   `exposure.md` defines them.
 - `pepRegimeId` on the Person: the code of every regime under which they have an
-  exposed or retained window. `pepRuleId` on the Occupancy: every rule with a window
+  exposed or former window. `pepRuleId` on the Occupancy: every rule with a window
   that has not lapsed; on the Position: every rule that applies to it.
 - Position `country` and `subnationalArea` from its territory, `subnationalArea` only
   where it is finer than the country. These are the derived facts already held

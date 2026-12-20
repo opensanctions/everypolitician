@@ -22,7 +22,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: null
-    max_retention: null
+    after_office_maximum: null
     scope: foreign
     position_types:
       - type: head_of_state
@@ -36,7 +36,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: null
-    max_retention: null
+    after_office_maximum: null
     scope: foreign
     position_types:
       - type: government.minister
@@ -54,7 +54,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: null
-    max_retention: null
+    after_office_maximum: null
     scope: foreign
     position_types:
       - type: government.deputy_minister
@@ -71,7 +71,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: null
-    max_retention: null
+    after_office_maximum: null
     scope: foreign
     position_types:
       - type: diplomatic_mission.head
@@ -87,7 +87,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: null
-    max_retention: null
+    after_office_maximum: null
     scope: foreign
     position_types:
       - type: armed_forces.head
@@ -103,7 +103,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: null
-    max_retention: null
+    after_office_maximum: null
     scope: foreign
     position_types:
       - type: soe.head
@@ -118,7 +118,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: null
-    max_retention: null
+    after_office_maximum: null
     scope: foreign
     position_types:
       - type: agency.head
@@ -133,7 +133,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: null
-    max_retention: null
+    after_office_maximum: null
     scope: foreign
     position_types:
       - type: court.judge_apex
@@ -148,7 +148,7 @@ rules:
     levels: [national]
     min_population: null
     after_office_minimum: null
-    max_retention: null
+    after_office_maximum: null
     scope: foreign
     position_types:
       - type: party.head
@@ -167,7 +167,7 @@ rules:
     levels: [national, regional]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: domestic
     position_types:
       - type: state_representative
@@ -184,7 +184,7 @@ rules:
     levels: [national, regional]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: domestic
     position_types:
       - type: legislature.member
@@ -199,7 +199,7 @@ rules:
     levels: [national, regional]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: domestic
     position_types:
       - type: agency.head
@@ -215,7 +215,7 @@ rules:
     levels: [national, regional]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: domestic
     position_types:
       - type: diplomatic_mission.head
@@ -231,7 +231,7 @@ rules:
     levels: [national, regional]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: domestic
     position_types:
       - type: armed_forces.head
@@ -248,7 +248,7 @@ rules:
     levels: [national, regional]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: domestic
     position_types:
       - type: soe.head
@@ -264,7 +264,7 @@ rules:
     levels: [national, regional]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: domestic
     position_types:
       - type: agency.head
@@ -281,7 +281,7 @@ rules:
     levels: [national, regional]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: domestic
     position_types:
       - type: court.judge_apex
@@ -299,7 +299,7 @@ rules:
     levels: [national, regional]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: domestic
     position_types:
       - type: party.head
@@ -315,7 +315,7 @@ rules:
     levels: [subregional, municipal]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: domestic
     position_types:
       - type: government.head
@@ -333,7 +333,7 @@ rules:
     levels: [international, supranational]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: io
     position_types:
       - type: io.head
@@ -347,7 +347,7 @@ rules:
     levels: [international, supranational]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: io
     position_types:
       - type: io.head
@@ -361,7 +361,7 @@ rules:
     levels: [international]
     min_population: null
     after_office_minimum: 1826
-    max_retention: 1826
+    after_office_maximum: 1826
     scope: io
     position_types:
       - type: sports.head
@@ -382,5 +382,5 @@ issues:
   - "HIO covers only the head; deputies and board members of IOs are not covered. 'Institution of an organization' is undefined and per FINTRAC may operate only domestically."
   - "Which bodies are 'international sports organizations' (IOC, FIFA, continental federations?) is not defined."
   - "Five years is set in years (PCMLTFR s. 2(2)), counted from leaving office; 1826 days approximates it. FINTRAC adds that status also lapses five years after death, which the statute does not say."
-  - "Foreign PEP status is permanent by law (s. 155(4)), hence after_office_minimum and max_retention null. Our house publication window caps this in practice."
+  - "Foreign PEP status is permanent by law (s. 155(4)), hence after_office_minimum and after_office_maximum null. Our house publication window caps this in practice."
   - "Domestic (f) wording is 'Her Majesty' (unamended; now His Majesty); quoted verbatim."

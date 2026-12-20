@@ -69,7 +69,9 @@ export default function RulePanel({
           <Field label="Required after office">
             {formatSpan(rule.after_office_minimum)}
           </Field>
-          <Field label="Retention">{formatSpan(rule.max_retention)}</Field>
+          <Field label="Permitted after office">
+            {formatSpan(rule.after_office_maximum)}
+          </Field>
         </Fields>
       </CardBody>
       {rule.position_types.length > 0 ? (

@@ -20,7 +20,7 @@ const POSITIONS = new Map<number, PositionDetail>([
 
 const RULES = new Map(
   [
-    rule('EU-1', null, [], { max_retention: 1826 }),
+    rule('EU-1', null, [], { after_office_maximum: 1826 }),
     rule('GB-1', null, [], { regime_code: 'GB-MLR' }),
   ].map((r) => [r.code, r]),
 );
@@ -29,10 +29,10 @@ function window(
   rule: string,
   state: RuleWindow['state'],
   exposed_until: string | null = null,
-  retained_until: string | null = null,
+  former_until: string | null = null,
 ): RuleWindow {
   const regime = rule.startsWith('EU') ? 'EU-AMLR' : 'GB-MLR';
-  return { rule, regime, state, exposed_until, retained_until };
+  return { rule, regime, state, exposed_until, former_until };
 }
 
 function held(
@@ -101,13 +101,13 @@ describe('PersonExposureTable', () => {
         window('GB-1', 'exposed'),
       ]),
       held(2, 1, '2025-05-06', [
-        window('EU-1', 'retained', '2026-05-06', '2030-05-06'),
+        window('EU-1', 'former', '2026-05-06', '2030-05-06'),
         window('GB-1', 'exposed'),
       ]),
     ]);
     expect(within(eu).getByRole('link', { name: 'EU-AMLR' })).toBeVisible();
     expect(eu).toHaveTextContent('Federal Chancellor');
-    expect(eu).toHaveTextContent('retained');
+    expect(eu).toHaveTextContent('former');
     expect(eu).toHaveTextContent('2026-05-06');
     expect(eu).toHaveTextContent('2030-05-06');
     expect(within(eu).getByRole('link', { name: '2017–25' })).toHaveAttribute(
