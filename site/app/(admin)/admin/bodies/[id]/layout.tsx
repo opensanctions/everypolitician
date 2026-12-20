@@ -13,6 +13,8 @@ import DetailTabs from '@/components/admin/DetailTabs';
 import { Field, Fields } from '@/components/admin/Fields';
 import Missing from '@/components/admin/Missing';
 import Num from '@/components/admin/Num';
+import PartialDate from '@/components/admin/PartialDate';
+import Picked from '@/components/admin/Picked';
 import Refused from '@/components/admin/Refused';
 import Stamp from '@/components/admin/Stamp';
 import StatusText from '@/components/admin/StatusText';
@@ -128,6 +130,10 @@ export default async function BodyLayout({ params, children }: Props) {
           </Field>
           <Field label="Status">
             <StatusText status={body.status} />
+          </Field>
+          <Field label="Dissolved">
+            <PartialDate value={body.dissolution_date} missing="no date" />
+            <Picked from="Picked from the dissolutionDate facts: the latest of the most precise values" />
           </Field>
           <Field label="Expected size">
             <Num value={body.expected_size} />

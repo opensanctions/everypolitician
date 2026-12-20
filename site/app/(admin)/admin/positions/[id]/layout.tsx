@@ -9,6 +9,8 @@ import DetailTabs from '@/components/admin/DetailTabs';
 import { Field, Fields } from '@/components/admin/Fields';
 import Missing from '@/components/admin/Missing';
 import Num from '@/components/admin/Num';
+import PartialDate from '@/components/admin/PartialDate';
+import Picked from '@/components/admin/Picked';
 import PositionBodyEdit from '@/components/admin/PositionBodyEdit';
 import PositionTerritoryEdit from '@/components/admin/PositionTerritoryEdit';
 import PositionTypeEdit from '@/components/admin/PositionTypeEdit';
@@ -134,6 +136,10 @@ export default async function PositionLayout({ params, children }: Props) {
           </Field>
           <Field label="Status">
             <StatusText status={position.status} />
+          </Field>
+          <Field label="Dissolved">
+            <PartialDate value={position.dissolution_date} missing="no date" />
+            <Picked from="Picked from the dissolutionDate facts: the latest of the most precise values" />
           </Field>
           <Field label="Expected size">
             <Num value={position.expected_size} />
