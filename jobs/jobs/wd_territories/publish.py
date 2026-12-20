@@ -5,6 +5,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from itertools import batched, groupby
 from typing import Any
+from urllib.parse import urlsplit
 
 from cadet import CadreClient, Territory
 from followthemoney import model
@@ -17,6 +18,15 @@ from jobs.wd_territories.spec import Spec
 
 TEST_URL = "https://api.test.everypolitician.org"
 log = logging.getLogger(__name__)
+
+
+def writable(url: str) -> bool:
+    """Allow writes to the test server or a development cadre, never to production.
+
+    Production is served over HTTPS only, so a plain-http URL is a local cadre.
+    """
+    url = url.rstrip("/")
+    return url == TEST_URL or urlsplit(url).scheme == "http"
 
 
 def payload(

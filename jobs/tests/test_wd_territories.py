@@ -21,7 +21,7 @@ from jobs.wd_territories.inventory import (
     outside_inventory,
     resolve,
 )
-from jobs.wd_territories.publish import TEST_URL, publish, verify
+from jobs.wd_territories.publish import TEST_URL, publish, verify, writable
 from jobs.wd_territories.spec import COUNTRIES, Loader, Spec, load
 from tests.test_wd_person import claim, entity, label, link, when
 
@@ -313,3 +313,18 @@ def test_current_hierarchy() -> None:
             graph["Q10"].revision += 1
             with pytest.raises(ValueError, match="Reinspect"):
                 publish(client, cache, spec, rows)
+
+
+@pytest.mark.parametrize(
+    ("url", "allowed"),
+    [
+        (TEST_URL, True),
+        (TEST_URL + "/", True),
+        ("http://boko:8000", True),
+        ("http://localhost:8000/", True),
+        ("https://api.everypolitician.org", False),
+        ("", False),
+    ],
+)
+def test_write_only_outside_production(url: str, allowed: bool) -> None:
+    assert writable(url) is allowed

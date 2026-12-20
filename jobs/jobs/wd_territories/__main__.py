@@ -17,7 +17,7 @@ from pepkit.wikidata import SparqlClient, WikidataClient
 
 from jobs.wd_territories import lau
 from jobs.wd_territories.inventory import Unit, discover, outside_inventory, resolve
-from jobs.wd_territories.publish import TEST_URL, publish, verify
+from jobs.wd_territories.publish import TEST_URL, publish, verify, writable
 from jobs.wd_territories.spec import COUNTRIES, Spec, load
 
 log = logging.getLogger(__name__)
@@ -169,8 +169,8 @@ def main() -> None:
         parser.error(
             "Use 1–50 workers and a positive rate of at most 100 requests per second"
         )
-    if args.write and os.environ.get("CADRE_API_URL", "").rstrip("/") != TEST_URL:
-        parser.error(f"--write requires CADRE_API_URL={TEST_URL}")
+    if args.write and not writable(os.environ.get("CADRE_API_URL", "")):
+        parser.error(f"--write requires CADRE_API_URL={TEST_URL} or a local http URL")
     codes = (
         EU27
         if args.eu27

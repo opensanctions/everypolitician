@@ -59,7 +59,7 @@ to the LAU codes. Inspect these two countries without `--lau`.
 
 ## Publish and resume
 
-`--write` accepts only the test URL above. It rebuilds the inventory on every
+`--write` accepts only the test URL above or a local cadre on plain http. It rebuilds the inventory on every
 run. Editing the CSV has no effect. New territories get a Wikidata record,
 parent, level, status, names and aliases. The job fills missing populations.
 It preserves rigour names, existing populations and parent links. A normal
