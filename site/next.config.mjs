@@ -33,8 +33,9 @@ const contentSecurityPolicyHeaderValue = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // The local admin is opened through both localhost and the IPv4 loopback.
-  allowedDevOrigins: ['127.0.0.1'],
+  // The local admin is opened through both localhost and the IPv4 loopback, and
+  // from other machines by the hosts listed in DEV_ORIGINS.
+  allowedDevOrigins: ['127.0.0.1', ...(process.env.DEV_ORIGINS?.split(',') ?? [])],
   output: 'standalone',
   pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
   reactStrictMode: true,
