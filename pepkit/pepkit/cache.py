@@ -5,6 +5,7 @@ import time
 from collections.abc import Iterable, Mapping
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
+from itertools import batched
 from pathlib import Path
 from types import TracebackType
 from typing import Any, Self
@@ -29,6 +30,7 @@ from sqlalchemy.dialects import postgresql, sqlite
 MAX_WAIT = 120
 # How old a cached source read may be before it is fetched again.
 MAX_AGE = timedelta(days=20)
+ITEM_CHUNK = 10_000
 
 
 class RateLimited(RuntimeError):
@@ -145,11 +147,16 @@ class Cache:
         if max_age <= timedelta(0):
             return {}
         cols = wikidata_item.c
-        query = select(cols.qid, cols.entity).where(
-            cols.qid.in_(set(qids)), cols.fetched_at >= datetime.now(UTC) - max_age
-        )
+        since = datetime.now(UTC) - max_age
+        items: dict[str, dict[str, Any]] = {}
+        # Chunked, as databases cap the parameters of one statement.
         with self.engine.connect() as conn:
-            return {row.qid: row.entity for row in conn.execute(query)}
+            for chunk in batched(sorted(set(qids)), ITEM_CHUNK):
+                query = select(cols.qid, cols.entity).where(
+                    cols.qid.in_(chunk), cols.fetched_at >= since
+                )
+                items.update({row.qid: row.entity for row in conn.execute(query)})
+        return items
 
     def put_items(self, items: Mapping[str, dict[str, Any]]) -> None:
         """Store complete items so later requests can reuse any subset of a batch."""

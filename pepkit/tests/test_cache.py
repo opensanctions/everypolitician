@@ -69,6 +69,13 @@ def test_reuse_items_across_jobs(database: None) -> None:
         }
 
 
+def test_read_any_number_of_items(database: None) -> None:
+    items = {f"Q{n}": {"id": f"Q{n}", "lastrevid": 1} for n in range(1, 70_001)}
+    with Cache() as cache:
+        cache.put_items(items)
+        assert cache.get_items(items) == items
+
+
 def test_sparql_reuse(database: None, monkeypatch: pytest.MonkeyPatch) -> None:
     from httpx2 import Client, MockTransport, Request, Response
 
