@@ -105,9 +105,9 @@ Computation
 Export
 
 - Whether export under a rule with a null period needs a bound once a data
-  protection impact assessment covers it: EU and GB rules leave
-  `after_office_maximum` null, so every former PEP in their scope is exported
-  for life.
+  protection impact assessment covers it: the CA foreign and US SFPF rules leave
+  `after_office_maximum` null because their law sets no end, so every former PEP in
+  their scope is exported for life.
 
 Territories
 
