@@ -25,3 +25,10 @@ def test_name_parts_keep_the_best_spelling_in_any_order() -> None:
         }
         winner = next(f for f in parts if f["lang"] == "eng")
         assert winner["source_url"] == profile and winner["original_value"] == " Lee "
+
+
+def test_values_are_sent_as_cadre_stores_them() -> None:
+    """A value cleans to what cleaning it again on write would store."""
+    builder = FactBuilder(model["Territory"], Item("Q1", entity("Q1", "X")))
+    builder.add("alias", "'''Lugagnano Val d'Arda'''", lang="ita")
+    assert [f["value"] for f in builder.facts["alias"]] == ["Lugagnano Val d'Arda"]

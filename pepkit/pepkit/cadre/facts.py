@@ -56,6 +56,12 @@ class FactBuilder:
         field = self.schema.get(prop)
         assert field is not None, prop
         value = field.type.clean(raw, format=field.format)
+        # Some cleaning peels one layer per pass, such as nested quotes. cadre cleans
+        # again on write, so send the value it will store.
+        while (
+            value and (again := field.type.clean(value, format=field.format)) != value
+        ):
+            value = again
         if not value:
             return
         key = (prop, value, lang)
