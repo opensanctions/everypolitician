@@ -1,0 +1,39 @@
+country: at
+lau:
+  identifier: P964
+former_classes:
+  Q19347965: former municipality of Austria
+
+# https://www.statistik.at/services/tools/regionale-internationale-daten/regionale-daten-und-gliederungen/regionale-gliederungen
+# Nine Länder and 2,092 Gemeinden, including Vienna and 15 Statutarstädte.
+# Bezirke are state administrative districts with an appointed
+# Bezirkshauptmann and no elected body. Traverse them without creating them.
+# Vienna's 23 and Graz's 17 Bezirke elect their own district councils.
+kinds:
+  land:
+    label: Bundesland
+    level: regional
+    parents: [country]
+    classes:
+      Q261543: federal state of Austria
+
+  municipality:
+    label: Gemeinde
+    level: municipal
+    parents: [land]
+    classes:
+      Q667509: municipality of Austria
+      Q262882: statutory city of Austria
+
+  borough:
+    label: Gemeindebezirk
+    level: submunicipal
+    parents: [municipality, land]
+    classes:
+      Q261023: district of Vienna
+      Q1852119: district of Graz
+
+overrides:
+  Q1741:
+    kind: land
+    note: Vienna is both a Land and a municipality.

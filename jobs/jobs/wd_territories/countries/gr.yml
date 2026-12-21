@@ -1,0 +1,77 @@
+country: gr
+
+# https://www.ypes.gr/en/local-government/
+# 13 regions and 332 municipalities since the 2019 Kleisthenis I reform.
+# Decentralised administrations are state offices, and regional units have
+# no council of their own. Traverse both. Local and municipal communities
+# elect councils inside a municipality but are not a separate government.
+kinds:
+  region:
+    label: Periféreia
+    level: regional
+    parents: [country]
+    classes:
+      Q207299: administrative region of Greece
+
+  municipality:
+    label: Dímos
+    level: municipal
+    parents: [region]
+    classes:
+      Q1349648: municipality of Greece
+
+# Regional units in Karditsa and Magnesia give the geographic Thessaly
+# Q166919 as P131. Name the administrative region instead.
+overrides:
+  Q12875687:
+    kind: municipality
+    parent: Q22807284
+    note: Karditsa is in the Thessaly Region.
+  Q1808735:
+    kind: municipality
+    parent: Q22807284
+    note: Lake Plastiras is in the Thessaly Region.
+  Q1887039:
+    kind: municipality
+    parent: Q22807284
+    note: Palamas is in the Thessaly Region.
+  Q2035813:
+    kind: municipality
+    parent: Q22807284
+    note: Rigas Feraios is in the Thessaly Region.
+  Q2061140:
+    kind: municipality
+    parent: Q22807284
+    note: Sofades is in the Thessaly Region.
+  Q21144478:
+    kind: municipality
+    parent: Q22807284
+    note: Volos is in the Thessaly Region.
+  Q2182103:
+    kind: municipality
+    parent: Q22807284
+    note: Mouzaki is in the Thessaly Region.
+  Q2510273:
+    kind: municipality
+    parent: Q22807284
+    note: Zagora-Mouresi is in the Thessaly Region.
+  Q25164438:
+    kind: municipality
+    parent: Q22807284
+    note: Almyros is in the Thessaly Region.
+  Q2634096:
+    kind: municipality
+    parent: Q22807284
+    note: Argithea is in the Thessaly Region.
+  Q980686:
+    kind: municipality
+    parent: Q22807284
+    note: Southern Pelion is in the Thessaly Region.
+  Q64865001:
+    kind: municipality
+    parent: Q1147674
+    note: Central Corfu and Diapontia Islands is in the Ionian Islands Region.
+
+exclude:
+  Q12875752: Paramythia was merged into Souli Q585638 in 2011.
+  Q3559255: Skyritida is a pre-2011 municipality of Corfu.

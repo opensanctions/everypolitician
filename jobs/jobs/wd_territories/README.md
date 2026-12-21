@@ -15,8 +15,7 @@ python -m jobs.wd_territories mt --write --output .cache/territories
 
 Inspection is the default. Without `--output` the job writes CSV to stdout.
 Progress and counts go to stderr. Use `--help` for configured countries.
-The current specifications cover Denmark, Estonia, France, Germany, Latvia,
-Lithuania, Luxembourg, Malta and Slovenia.
+The current specifications cover the 27 EU member states.
 `--eu27` checks that all 27 specifications exist before it makes any requests.
 Use `--refresh` to fetch fresh Wikidata items and SPARQL results. Cadre reads
 are always live. Keep the pepkit cache separate from cadre. A file URL like

@@ -1,0 +1,40 @@
+country: hu
+
+# https://www.ksh.hu/apps/hntr.main?p_lang=EN
+# https://ec.europa.eu/eurostat/web/nuts/local-administrative-units
+# 19 counties and Budapest, and 3,155 settlements including Budapest.
+# Budapest's 23 districts elect their own mayors and councils. Járások are
+# state administrative districts. Traverse them.
+kinds:
+  county:
+    label: Vármegye
+    level: regional
+    parents: [country]
+    classes:
+      Q188604: county of Hungary
+
+  settlement:
+    label: Település
+    level: municipal
+    parents: [county]
+    classes:
+      Q13218690: town in Hungary
+      Q2590631: municipality of Hungary
+      Q1214953: large village of Hungary
+
+  district:
+    label: Budapesti kerület
+    level: submunicipal
+    parents: [county]
+    classes:
+      Q851110: district of Budapest
+
+overrides:
+  Q1781:
+    kind: county
+    parent: Q28
+    note: Budapest is both the capital municipality and a county-level unit.
+  Q686161:
+    kind: settlement
+    parent: Q188612
+    note: Zebegény has no current P131 to Pest County.

@@ -1,0 +1,29 @@
+country: ie
+
+# https://www.gov.ie/en/department-of-housing-local-government-and-heritage/organisation-information/local-government/
+# 31 local authorities: 26 county councils, three city councils and two city
+# and county councils. Traditional county items stand for their councils;
+# County Dublin is split between four authorities. Each is the single tier of local government, so it is
+# municipal. Municipal districts are electoral areas of a council. The three
+# regional assemblies are joint bodies of nominated councillors.
+kinds:
+  authority:
+    label: Local authority
+    level: municipal
+    parents: [country]
+    classes:
+      Q179872: county of Ireland
+      Q85637361: local government county in Ireland
+      Q13455645: administrative city in the Republic of Ireland
+
+overrides:
+  Q36647:
+    kind: authority
+    parent: Q27
+    note: Cork City Council. The city item gives County Cork as P131.
+
+exclude:
+  Q1076415: South Tipperary merged into Tipperary County Council in 2014.
+  Q1076424: North Tipperary merged into Tipperary County Council in 2014.
+  Q133315: Limerick City and County Council is represented by County Limerick.
+  Q183551: Waterford City and County Council is represented by County Waterford.
