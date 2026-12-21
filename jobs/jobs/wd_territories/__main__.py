@@ -45,6 +45,7 @@ def report(
                 "evidence",
                 "cadre_id",
                 "cadre_parent_id",
+                "refine",
                 "cadre_population",
                 "population_review",
             ]
@@ -78,6 +79,7 @@ def report(
                 row.evidence,
                 old.id if old else None,
                 old.parent_id if old else None,
+                "refine" if row.refine else "",
                 old.population if old else None,
                 ", ".join(review),
             ]
