@@ -37,6 +37,8 @@ class Unit:
     evidence: str = ""
     revision: int = 0
     existing: Territory | None = None
+    # Published under a wider parent: the run moves it into the tier inserted between.
+    refine: bool = False
 
     @classmethod
     def read(cls, item: Item, today: date, properties: Iterable[str] = ()) -> "Unit":
@@ -276,6 +278,30 @@ class MembershipIndex:
             unit.issue = "no common parent"
 
 
+def refines(
+    unit: Unit, graph: dict[str, Unit], existing: dict[str, Territory], root: str
+) -> bool:
+    """Tell whether a published unit's new parent lies inside its current one.
+
+    That is a tier inserted between them, the one parent change a run makes. A
+    rigour territory keeps rigour's parent.
+    """
+    old = unit.existing
+    if old is None or old.code or any(r.namespace == "rigour" for r in old.records):
+        return False
+    qid, seen = unit.parent, {unit.qid}
+    while qid and qid not in seen:
+        seen.add(qid)
+        current = existing.get(qid)
+        if current is not None and current.id == old.parent_id:
+            return True
+        node = graph.get(qid)
+        if qid == root or node is None or node.issue:
+            return False
+        qid = node.parent
+    return False
+
+
 def resolve(
     spec: Spec, graph: dict[str, Unit], known: Iterable[Territory]
 ) -> list[Unit]:
@@ -321,6 +347,7 @@ def resolve(
             u.issue = "shared cadre record"
     index = MembershipIndex(spec.membership, candidates) if spec.membership else None
     identified: dict[tuple[str, str], list[Unit]] = defaultdict(list)
+    moved: list[Unit] = []
     for u in candidates:
         if u.issue:
             continue
@@ -361,8 +388,13 @@ def resolve(
             if old.level.value != kind.level:
                 u.issue = "cadre level conflict"
             elif not prior or old.parent_id != prior.id:
-                u.issue = "cadre parent conflict"
+                moved.append(u)
 
+    for u in moved:
+        if refines(u, graph, existing, root):
+            u.refine = True
+        else:
+            u.issue = "cadre parent conflict"
     for (prop, code), units in identified.items():
         if len(units) > 1:
             for unit in units:

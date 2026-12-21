@@ -61,8 +61,11 @@ to the LAU codes. Inspect these two countries without `--lau`.
 `--write` accepts only the test URL above or a local cadre on plain http. It rebuilds the inventory on every
 run. Editing the CSV has no effect. New territories get a Wikidata record,
 parent, level, status, names and aliases. The job fills missing populations.
-It preserves rigour names, existing populations and parent links. A normal
-rerun sends sourced names and aliases again for finer units. No run merges
+It preserves rigour names and existing populations. It keeps existing parent
+links, except to move a unit into a tier inserted below its current parent; the
+CSV marks such a unit `refine`, and a rigour territory is never moved. Any other
+parent change is held as a `cadre parent conflict`. A normal rerun sends
+sourced names and aliases again for finer units. No run merges
 territories, retires facts or changes a territory's status.
 
 After an interruption, repeat the country selection with `--write --resume`.
@@ -86,6 +89,13 @@ country. Verification checks identity, level, status, population and parent.
 Run inspection again to get a CSV with the newly assigned cadre IDs.
 
 ## Country specifications
+
+A territory is an area with its own government, or a state administration with
+a named head, elected or appointed. Every such tier is included, however small;
+cadre's rules apply population thresholds. Units governed by function or by
+community, such as water boards, language communities or intermunicipal
+bodies, are bodies, not territories. Statistical units with no government of
+their own are neither.
 
 Each `countries/<code>.yml` names a rigour country and describes its
 government kinds, levels and preferred parent kinds. Use direct P31 classes,

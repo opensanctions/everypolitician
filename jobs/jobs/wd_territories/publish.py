@@ -32,7 +32,7 @@ def writable(url: str) -> bool:
 def payload(
     client: CadreClient, spec: Spec, unit: Unit, item: Item, old: Territory | None
 ) -> dict[str, Any]:
-    """Preserve rigour names and leave changes to existing parents for review."""
+    """Preserve rigour names, and move an existing unit only into an inserted tier."""
     data: dict[str, Any] = {}
     note = f"wd_territories {spec.country} {unit.kind} {item.revision_url}"
     if unit.population is not None and (not old or old.population is None):
@@ -46,6 +46,9 @@ def payload(
             raise ValueError(f"No usable name for {unit.qid}")
         names.add("wikidataId", unit.qid)
         data["facts"] = names.facts
+    if old and unit.refine:
+        data["parent"] = client.ref("wikidata", unit.parent)
+        note += f" moved into inserted tier {unit.parent}"
     if not old:
         data.update(
             parent=client.ref("wikidata", unit.parent),
@@ -92,7 +95,9 @@ def publish(
         }
         if sent - stored:
             raise RuntimeError(f"Missing facts in response for {unit.qid}")
-        return "created" if response.status_code == 201 else "updated"
+        if response.status_code == 201:
+            return "created"
+        return "refined" if unit.refine else "updated"
 
     # Kinds are already in dependency order. A batch never includes its own parent.
     with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -104,6 +109,7 @@ def publish(
                         raise ValueError(f"Unverified parent {u.parent} for {u.qid}")
                     if (
                         resume
+                        and not u.refine
                         and u.existing
                         and (u.existing.population is not None or u.population is None)
                     ):

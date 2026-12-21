@@ -19,6 +19,7 @@ from jobs.wd_territories.inventory import (
     Unit,
     discover,
     outside_inventory,
+    refines,
     resolve,
 )
 from jobs.wd_territories.publish import TEST_URL, publish, verify, writable
@@ -328,3 +329,65 @@ def test_current_hierarchy() -> None:
 )
 def test_write_only_outside_production(url: str, allowed: bool) -> None:
     assert writable(url) is allowed
+
+
+def stored(id: int, qid: str, parent: int | None, code: str | None = None) -> Territory:
+    return Territory.model_validate(
+        {
+            "id": id,
+            "level": "municipal",
+            "is_country": False,
+            "code": code,
+            "label": qid,
+            "parent_id": parent,
+            "population": None,
+            "status": "active",
+            "changed_at": "2026-01-01",
+            "updated_at": "2026-01-01",
+            "created_at": "2026-01-01",
+            "records": [
+                {
+                    "namespace": "wikidata",
+                    "key": qid,
+                    "created_at": "2026-01-01",
+                    "updated_at": "2026-01-01",
+                }
+            ],
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    ("old_parent", "district_in_cadre", "code", "moved"),
+    [
+        pytest.param(2, False, None, True, id="into a new inserted tier"),
+        pytest.param(2, True, None, True, id="into a published inserted tier"),
+        pytest.param(1, False, None, True, id="from the country root"),
+        pytest.param(9, False, None, False, id="sideways"),
+        pytest.param(2, False, "xx-01", False, id="rigour territory"),
+    ],
+)
+def test_move_only_into_inserted_tier(
+    old_parent: int, district_in_cadre: bool, code: str | None, moved: bool
+) -> None:
+    """A published unit changes parent only to a tier inside its current parent."""
+
+    def unit(qid: str, parent: str) -> Unit:
+        u = Unit(qid, qid, set(), set(), set(), set(), None, None, None)
+        u.parent = parent
+        return u
+
+    graph = {
+        "Q2": unit("Q2", "Q1"),
+        "Q3": unit("Q3", "Q2"),
+        "Q4": unit("Q4", "Q3"),
+    }
+    existing = {
+        "Q1": stored(1, "Q1", None, "xx"),
+        "Q2": stored(2, "Q2", 1),
+        "Q9": stored(9, "Q9", 1),
+    }
+    if district_in_cadre:
+        existing["Q3"] = stored(3, "Q3", 2)
+    graph["Q4"].existing = stored(4, "Q4", old_parent, code)
+    assert refines(graph["Q4"], graph, existing, "Q1") is moved
