@@ -20,28 +20,60 @@ import type {
   TerritoryDetail,
 } from '@/lib/cadre/types';
 
+// A date the tenure does not give itself, with a marker saying where it came from.
+function MarkedDate({
+  value,
+  marker,
+  hint,
+}: {
+  value: string;
+  marker: string;
+  hint: string;
+}) {
+  return (
+    <>
+      <PartialDate value={value} />{' '}
+      <Hint text={hint}>
+        <span className="small text-body-secondary">{marker}</span>
+      </Hint>
+    </>
+  );
+}
+
 // Most sources give only the term an office-holder served in; its date stands in
-// for the tenure's own, marked so a reader can tell the two apart.
+// for the tenure's own, marked so a reader can tell the two apart. Without either
+// end, the day cadre counts the tenure over from stands in, marked as inferred.
 function TenureDate({
   own,
   term,
+  inferred = null,
   missing,
 }: {
   own: string | null;
   term: string | null;
+  inferred?: string | null;
   missing?: string;
 }) {
-  if (own !== null || term === null) {
-    return <PartialDate value={own} missing={missing} />;
+  if (own !== null) return <PartialDate value={own} />;
+  if (term !== null) {
+    return (
+      <MarkedDate
+        value={term}
+        marker="term"
+        hint="The term's date: the tenure gives none of its own"
+      />
+    );
   }
-  return (
-    <>
-      <PartialDate value={term} />{' '}
-      <Hint text="The term's date: the tenure gives none of its own">
-        <span className="small text-body-secondary">term</span>
-      </Hint>
-    </>
-  );
+  if (inferred !== null) {
+    return (
+      <MarkedDate
+        value={inferred}
+        marker="inferred"
+        hint="Inferred by cadre from the body's terms, a declaration, the holder's death or a dissolution: the tenure gives no end of its own"
+      />
+    );
+  }
+  return <PartialDate value={null} missing={missing} />;
 }
 
 // One end of a tenure: its link when cadre resolves it and it was fetched, its id
@@ -72,7 +104,8 @@ function sources(tenure: TenureRead): string {
  *
  * On a person, pass `positions` and `territories` to show what was held and where;
  * on a position, pass `persons` to show who held it. Start and end fall back to the
- * term's, marked as such, and a current tenure's missing end reads "open". An end
+ * term's, marked as such; a missing end falls back to the day cadre counts the
+ * tenure over from, marked as inferred, and else reads "open" when current. An end
  * cadre does not resolve shows as the record the tenure names it by. Each row links
  * to the tenure's dialog through `tenureHref`.
  */
@@ -172,6 +205,7 @@ export default function TenuresTable({
                 <TenureDate
                   own={tenure.end_date}
                   term={tenure.term_end}
+                  inferred={tenure.ended_on}
                   missing={tenure.status === 'current' ? 'open' : 'unknown'}
                 />
               </td>
