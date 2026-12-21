@@ -1,77 +1,92 @@
 country: gr
 
 # https://www.ypes.gr/en/local-government/
-# 13 regions and 332 municipalities since the 2019 Kleisthenis I reform.
-# Decentralised administrations are state offices, and regional units have
-# no council of their own. Traverse both. Local and municipal communities
-# elect councils inside a municipality but are not a separate government.
+# Seven decentralised administrations under appointed general secretaries,
+# 13 regions, 74 regional units and 332 municipalities since the 2019
+# Kleisthenis I reform. Each regional unit has an elected deputy regional
+# governor. Local and municipal communities elect a council or president
+# inside a municipality; Kleisthenis I counts about 6,100 of them.
+# Municipal units are electoral districts without a government. Traverse
+# them.
 kinds:
-  region:
-    label: Periféreia
+  decentralised_administration:
+    label: Apokentroméni Diíkisi
     level: regional
     parents: [country]
     classes:
+      Q3559207: decentralized administration of Greece
+
+  region:
+    label: Periféreia
+    level: regional
+    parents: [decentralised_administration, country]
+    classes:
       Q207299: administrative region of Greece
+
+  regional_unit:
+    label: Periferiakí enótita
+    level: subregional
+    parents: [region]
+    classes:
+      Q1234255: regional unit of Greece
 
   municipality:
     label: Dímos
     level: municipal
-    parents: [region]
+    parents: [regional_unit, region]
     classes:
       Q1349648: municipality of Greece
 
-# Regional units in Karditsa and Magnesia give the geographic Thessaly
-# Q166919 as P131. Name the administrative region instead.
+  local_community:
+    label: Topikí or Dimotikí koinótita
+    level: submunicipal
+    parents: [municipality]
+    classes:
+      Q111904027: commune of Greece
+
 overrides:
-  Q12875687:
-    kind: municipality
+  Q180484:
+    kind: region
+    parent: Q9254348
+    note: Epirus gives only Greece as P131.
+  # Karditsa and Magnesia give the geographic Thessaly Q166919 as P131.
+  Q212810:
+    kind: regional_unit
     parent: Q22807284
     note: Karditsa is in the Thessaly Region.
-  Q1808735:
-    kind: municipality
+  Q1884468:
+    kind: regional_unit
     parent: Q22807284
-    note: Lake Plastiras is in the Thessaly Region.
-  Q1887039:
+    note: Magnesia is in the Thessaly Region.
+  Q6627746:
     kind: municipality
-    parent: Q22807284
-    note: Palamas is in the Thessaly Region.
-  Q2035813:
-    kind: municipality
-    parent: Q22807284
-    note: Rigas Feraios is in the Thessaly Region.
-  Q2061140:
-    kind: municipality
-    parent: Q22807284
-    note: Sofades is in the Thessaly Region.
-  Q21144478:
-    kind: municipality
-    parent: Q22807284
-    note: Volos is in the Thessaly Region.
-  Q2182103:
-    kind: municipality
-    parent: Q22807284
-    note: Mouzaki is in the Thessaly Region.
-  Q2510273:
-    kind: municipality
-    parent: Q22807284
-    note: Zagora-Mouresi is in the Thessaly Region.
-  Q25164438:
-    kind: municipality
-    parent: Q22807284
-    note: Almyros is in the Thessaly Region.
-  Q2634096:
-    kind: municipality
-    parent: Q22807284
-    note: Argithea is in the Thessaly Region.
-  Q980686:
-    kind: municipality
-    parent: Q22807284
-    note: Southern Pelion is in the Thessaly Region.
+    parent: Q210176
+    note: Thessaloniki gives only the Central Macedonia Region as P131.
   Q64865001:
     kind: municipality
-    parent: Q1147674
-    note: Central Corfu and Diapontia Islands is in the Ionian Islands Region.
+    parent: Q842235
+    note: Central Corfu and Diapontia Islands has no current P131.
 
 exclude:
+  Q204728: The Chalkidiki peninsula; the regional unit is Q18564295.
   Q12875752: Paramythia was merged into Souli Q585638 in 2011.
   Q3559255: Skyritida is a pre-2011 municipality of Corfu.
+  # Former municipalities, now municipal units. Reach the municipality through them.
+  Q118411970: Melissia is a municipal unit.
+  Q12874215: Afantou is a municipal unit.
+  Q12875719: Malia is a municipal unit.
+  Q12875746: Orchomenos is a municipal unit.
+  Q16329949: Koronia is a municipal unit.
+  Q16737233: Dion is a municipal unit.
+  Q21421130: Menemeni is a municipal unit.
+  Q21422715: Eleftherio-Kordelio is a municipal unit.
+  Q21422768: Neapoli is a municipal unit.
+  Q21621979: Nea Philadelfia is a municipal unit.
+  Q21622422: Moschato is a municipal unit.
+  Q21623839: Nikea is a municipal unit.
+  Q3559269: Koilada is a municipal unit.
+  Q3560957: Kameiros is a municipal unit.
+  Q746040: Drymalia is a municipal unit.
+  Q845093: Eira is a municipal unit.
+  Q923211: Iniades is a municipal unit.
+  Q95388827: Doirani is a municipal unit.

@@ -4,7 +4,9 @@ country: hr
 # The LAU 2025 workbook lists the 556 towns and municipalities by name.
 # 20 counties and the City of Zagreb, which has county status, 127 other
 # towns and 428 municipalities. The 17 city districts of Zagreb elect
-# district councils. Local committees (mjesni odbori) stay out.
+# district councils. Local committees (mjesni odbori) elect councils too,
+# but in December 2026 Wikidata typed only 139 of Zagreb's 218 and eight
+# elsewhere. They stay out until coverage is useful.
 kinds:
   county:
     label: Županija

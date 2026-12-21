@@ -6,8 +6,9 @@ former_classes:
 
 # https://www.statistik.at/services/tools/regionale-internationale-daten/regionale-daten-und-gliederungen/regionale-gliederungen
 # Nine Länder and 2,092 Gemeinden, including Vienna and 15 Statutarstädte.
-# Bezirke are state administrative districts with an appointed
-# Bezirkshauptmann and no elected body. Traverse them without creating them.
+# 79 Bezirke are state administrations under an appointed
+# Bezirkshauptmann. A Statutarstadt is its own Bezirk and stays a
+# municipality directly under its Land.
 # Vienna's 23 and Graz's 17 Bezirke elect their own district councils.
 kinds:
   land:
@@ -17,10 +18,17 @@ kinds:
     classes:
       Q261543: federal state of Austria
 
+  bezirk:
+    label: Bezirk
+    level: subregional
+    parents: [land]
+    classes:
+      Q871419: district of Austria
+
   municipality:
     label: Gemeinde
     level: municipal
-    parents: [land]
+    parents: [bezirk, land]
     classes:
       Q667509: municipality of Austria
       Q262882: statutory city of Austria
@@ -37,3 +45,46 @@ overrides:
   Q1741:
     kind: land
     note: Vienna is both a Land and a municipality.
+  # Statutarstädte are typed both as statutory city and as district.
+  Q126321:
+    kind: municipality
+    note: Eisenstadt is a Statutarstadt.
+  Q259214:
+    kind: municipality
+    note: Rust is a Statutarstadt.
+  Q41753:
+    kind: municipality
+    note: Klagenfurt am Wörthersee is a Statutarstadt.
+  Q483522:
+    kind: municipality
+    note: Villach is a Statutarstadt.
+  Q131266:
+    kind: municipality
+    note: Krems is a Statutarstadt.
+  Q82500:
+    kind: municipality
+    note: St. Pölten is a Statutarstadt.
+  Q427385:
+    kind: municipality
+    note: Waidhofen an der Ybbs is a Statutarstadt.
+  Q131612:
+    kind: municipality
+    note: Wiener Neustadt is a Statutarstadt.
+  Q41329:
+    kind: municipality
+    note: Linz is a Statutarstadt.
+  Q260320:
+    kind: municipality
+    note: Steyr is a Statutarstadt.
+  Q178582:
+    kind: municipality
+    note: Wels is a Statutarstadt.
+  Q34713:
+    kind: municipality
+    note: Salzburg is a Statutarstadt.
+  Q13298:
+    kind: municipality
+    note: Graz is a Statutarstadt.
+  Q1735:
+    kind: municipality
+    note: Innsbruck is a Statutarstadt.

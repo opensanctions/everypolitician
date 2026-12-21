@@ -8,31 +8,43 @@ country: cy
 # The LAU 2025 roster lists the 29 municipalities and 509 communities,
 # including those in the north. Wikidata has two more communities than LAU;
 # the uncertain ones are depopulated villages such as Kosi, Agios
-# Sozomenos, Petrofani and Phasli. Districts are state administrations.
-# The five district organisations (EOA) elect presidents but have no
-# Wikidata items yet.
+# Sozomenos, Petrofani and Phasli.
+# https://en.wikipedia.org/wiki/Kyrenia_District
+# Six districts under district officers of the Ministry of Interior. The
+# Kyrenia district office works in exile from Nicosia. The five
+# district organisations (EOA) elect presidents but have no Wikidata items
+# yet.
 kinds:
+  district:
+    label: Eparchía
+    level: subregional
+    parents: [country]
+    classes:
+      Q59136: district of Cyprus
+
   municipality:
     label: Dímos
     level: municipal
-    parents: [country]
+    parents: [district, country]
     classes:
       Q16739079: municipality of Cyprus
 
   community:
     label: Koinótita
     level: municipal
-    parents: [country]
+    parents: [district, country]
     classes:
       Q29414133: community of Cyprus
 
 overrides:
   Q140306601:
     kind: municipality
-    parent: Q229
-    note: Kourion Municipality was created in 2024 and lacks a class and P131.
+    parent: Q59150
+    note: Kourion in Limassol District dates from 2024 and lacks a class and P131.
 
 exclude:
+  Q14848076: The government-controlled part of Nicosia District Q59147 has no office of its own.
+  Q14913971: The government-controlled part of Famagusta District Q59148 has no office of its own.
   # Former municipalities merged on 2024-07-01, now municipal districts.
   Q2542169: Aglantzia is part of Nicosia Q56037497.
   Q2430460: Agios Dometios is part of Nicosia Q56037497.

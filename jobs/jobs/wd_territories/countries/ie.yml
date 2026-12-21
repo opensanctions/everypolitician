@@ -4,8 +4,15 @@ country: ie
 # 31 local authorities: 26 county councils, three city councils and two city
 # and county councils. Traditional county items stand for their councils;
 # County Dublin is split between four authorities. Each is the single tier of local government, so it is
-# municipal. Municipal districts are electoral areas of a council. The three
-# regional assemblies are joint bodies of nominated councillors.
+# municipal. The three regional assemblies are joint bodies of nominated
+# councillors.
+# https://www.gov.ie/en/organisation-information/2631c-local-government-reform
+# 95 municipal, metropolitan and borough districts in the 25 councils
+# outside Dublin and the cities of Cork and Galway. A district's councillors
+# sit as its council and elect a cathaoirleach.
+# They stay out: Wikidata types the 166 local electoral areas of 2019 as
+# municipal districts, including those of the city and Dublin councils,
+# which have none, and has separate items for only a few true districts.
 kinds:
   authority:
     label: Local authority
