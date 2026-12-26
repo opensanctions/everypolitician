@@ -18,6 +18,7 @@ from sqlalchemy import (
     DateTime,
     Float,
     MetaData,
+    RowMapping,
     Table,
     Text,
     create_engine,
@@ -30,7 +31,7 @@ from sqlalchemy.dialects import postgresql, sqlite
 MAX_WAIT = 120
 # How old a cached source read may be before it is fetched again.
 MAX_AGE = timedelta(days=20)
-ITEM_CHUNK = 10_000
+CHUNK = 10_000
 
 
 class RateLimited(RuntimeError):
@@ -65,6 +66,34 @@ wikidata_item = Table(
         "entity", JSON().with_variant(postgresql.JSONB(), "postgresql"), nullable=False
     ),
     Column("fetched_at", DateTime(timezone=True), nullable=False),
+)
+
+wikipedia_article = Table(
+    "wikipedia_article",
+    metadata,
+    Column("lang", Text, primary_key=True),
+    # The title asked for. `landed` names the page it led to through any redirect.
+    Column("title", Text, primary_key=True),
+    Column("landed", Text, nullable=False),
+    Column("page_id", BigInteger, nullable=False),
+    Column("revision", BigInteger, nullable=False),
+    Column("html", Text, nullable=False),
+    Column("fetched_at", DateTime(timezone=True), nullable=False),
+)
+llm_answer = Table(
+    "llm_answer",
+    metadata,
+    # Covers all that shapes the answer, so a changed question never finds an old one.
+    Column("digest", Text, primary_key=True),
+    Column("task", Text, nullable=False),
+    Column("model", Text, nullable=False),
+    Column(
+        "output", JSON().with_variant(postgresql.JSONB(), "postgresql"), nullable=False
+    ),
+    Column(
+        "usage", JSON().with_variant(postgresql.JSONB(), "postgresql"), nullable=False
+    ),
+    Column("answered_at", DateTime(timezone=True), nullable=False),
 )
 
 
@@ -151,7 +180,7 @@ class Cache:
         items: dict[str, dict[str, Any]] = {}
         # Chunked, as databases cap the parameters of one statement.
         with self.engine.connect() as conn:
-            for chunk in batched(sorted(set(qids)), ITEM_CHUNK):
+            for chunk in batched(sorted(set(qids)), CHUNK):
                 query = select(cols.qid, cols.entity).where(
                     cols.qid.in_(chunk), cols.fetched_at >= since
                 )
@@ -229,3 +258,85 @@ class Cache:
                     "fetched_at": datetime.now(UTC),
                 },
             )
+
+    def _put(self, table: Table, row: Mapping[str, Any]) -> None:
+        """Insert a row, or replace the one that holds its primary key."""
+        pg = self.engine.dialect.name == "postgresql"
+        insert = (postgresql.insert if pg else sqlite.insert)(table)
+        keys = [c.name for c in table.primary_key]
+        stmt = insert.on_conflict_do_update(
+            index_elements=keys,
+            set_={k: insert.excluded[k] for k in row if k not in keys},
+        )
+        with self.engine.begin() as conn:
+            conn.execute(stmt, dict(row))
+
+    def get_article(
+        self, lang: str, title: str, max_age: timedelta
+    ) -> RowMapping | None:
+        """Return the stored `wikipedia_article` row unless it is older than `max_age`."""
+        if max_age <= timedelta(0):
+            return None
+        cols = wikipedia_article.c
+        stmt = select(wikipedia_article).where(
+            cols.lang == lang,
+            cols.title == title,
+            cols.fetched_at >= datetime.now(UTC) - max_age,
+        )
+        with self.engine.connect() as conn:
+            return conn.execute(stmt).mappings().first()
+
+    def put_article(
+        self,
+        lang: str,
+        title: str,
+        *,
+        landed: str,
+        page_id: int,
+        revision: int,
+        html: str,
+    ) -> None:
+        """Store an article under the title it was asked for."""
+        self._put(
+            wikipedia_article,
+            {
+                "lang": lang,
+                "title": title,
+                "landed": landed,
+                "page_id": page_id,
+                "revision": revision,
+                "html": html,
+                "fetched_at": datetime.now(UTC),
+            },
+        )
+
+    def get_answers(
+        self, digests: Iterable[str], max_age: timedelta | None = None
+    ) -> dict[str, RowMapping]:
+        """Return the stored `llm_answer` rows by digest, of any age unless given one."""
+        answers: dict[str, RowMapping] = {}
+        with self.engine.connect() as conn:
+            for chunk in batched(sorted(set(digests)), CHUNK):
+                stmt = select(llm_answer).where(llm_answer.c.digest.in_(chunk))
+                if max_age is not None:
+                    since = datetime.now(UTC) - max_age
+                    stmt = stmt.where(llm_answer.c.answered_at >= since)
+                for row in conn.execute(stmt).mappings():
+                    answers[row["digest"]] = row
+        return answers
+
+    def put_answer(
+        self, digest: str, *, task: str, model: str, output: Any, usage: dict[str, int]
+    ) -> None:
+        """Store a model's answer with the tokens it cost."""
+        self._put(
+            llm_answer,
+            {
+                "digest": digest,
+                "task": task,
+                "model": model,
+                "output": output,
+                "usage": usage,
+                "answered_at": datetime.now(UTC),
+            },
+        )

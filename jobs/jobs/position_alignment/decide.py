@@ -1,59 +1,33 @@
 """Candidates from reconcile and the model that picks one of them."""
 
-import hashlib
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
 
 from cadet import BodyType, CadreClient, PositionType, PositionTypeHit
-from pydantic import BaseModel, Field
-from pydantic_ai import Agent, ModelRetry, RunContext
-from pydantic_ai.models import Model
+from pepkit.llm import Answer, Choice, Failure, Inference, Shortlist, Task, pick_all
 
-from jobs.position_alignment.context import PositionContext
+from jobs.position_alignment.context import Lookup, PositionContext
 
 DEFAULT_MODEL = "anthropic:claude-sonnet-5-5"
 PROMPT = Path(__file__).with_name("prompt.md")
-
-Confidence = Literal["low", "medium", "high"]
 
 # A name search rarely finds these bodyless types.
 STUBS = ("not_a_position", "honour", "unclassified", "other_position")
 
 
-class Decision(BaseModel):
-    code: str | None = Field(
-        description="The code of the chosen candidate, or null when none fits."
-    )
-    confidence: Confidence
-    reason: str = Field(description="One sentence, citing the words that decide it.")
+@dataclass(frozen=True)
+class Case:
+    """A position and the types reconcile ranked for it."""
+
+    context: PositionContext
+    hits: list[PositionTypeHit]
 
 
-Aligner = Agent[frozenset[str], Decision]
-
-
-def prompt_hash() -> str:
-    """Name the prompt version, so a report says which prompt made its decisions."""
-    return hashlib.sha256(PROMPT.read_bytes()).hexdigest()[:8]
-
-
-def aligner(model: Model | str = DEFAULT_MODEL) -> Aligner:
-    """Build the agent that picks a candidate type for a position, or none."""
-    agent: Aligner = Agent(
-        model,
-        output_type=Decision,
-        deps_type=frozenset[str],
-        instructions=PROMPT.read_text(encoding="utf-8"),
-        defer_model_check=True,
-    )
-
-    @agent.output_validator
-    def among_candidates(ctx: RunContext[frozenset[str]], out: Decision) -> Decision:
-        if out.code is not None and out.code not in ctx.deps:
-            raise ModelRetry(f"{out.code!r} is not a candidate; pick one or null.")
-        return out
-
-    return agent
+def alignment(model: str = DEFAULT_MODEL) -> Task[Choice]:
+    """Describe the choice of a type for a position, by a pydantic_ai model name."""
+    prompt = PROMPT.read_text(encoding="utf-8")
+    return Task("position_alignment", prompt, Choice, model)
 
 
 def stubs(types: Mapping[str, PositionType]) -> list[PositionTypeHit]:
@@ -128,19 +102,20 @@ def render(
 
 
 def decide(
-    agent: Aligner,
-    ctx: PositionContext,
-    hits: list[PositionTypeHit],
-    body_types: Mapping[str, BodyType],
-    position_types: Mapping[str, PositionType],
-) -> Decision:
-    """Ask the model for a candidate; without candidates there is nothing to pick."""
-    if not hits:
-        return Decision(
-            code=None, confidence="high", reason="Reconcile found no types."
-        )
-    result = agent.run_sync(
-        render(ctx, hits, body_types, position_types),
-        deps=frozenset(h.code for h in hits),
+    llm: Inference, task: Task[Choice], lookup: Lookup, cases: Iterable[Case]
+) -> Iterator[Answer[Choice] | Failure]:
+    """Ask the model for a candidate per case; the answers carry the context's ref."""
+    return pick_all(
+        llm,
+        task,
+        (
+            Shortlist(
+                case.context.ref,
+                render(
+                    case.context, case.hits, lookup.body_types, lookup.position_types
+                ),
+                [h.code for h in case.hits],
+            )
+            for case in cases
+        ),
     )
-    return result.output

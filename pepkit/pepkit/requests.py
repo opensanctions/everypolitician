@@ -1,4 +1,4 @@
-"""Pace Wikidata requests across all jobs sharing a cache."""
+"""Pace requests to public services across all jobs sharing a cache."""
 
 import logging
 import random
@@ -70,25 +70,49 @@ class PacedTransport(BaseTransport):
         raise AssertionError("unreachable")
 
 
-def request[T](
+class _Later(RuntimeError):
+    """The service answered, but asks for the request to be repeated after a pause."""
+
+    def __init__(self, message: str, seconds: float) -> None:
+        super().__init__(message)
+        self.seconds = seconds
+
+
+def _budget(host: str) -> tuple[str, float]:
+    """Name the shared budget a host draws on, and the seconds between its requests."""
+    # Wikimedia limits a client across all its wikis, not per language edition.
+    if host == "www.wikidata.org" or host.endswith(".wikipedia.org"):
+        return "wikimedia.org", 0.5
+    return host, {"qlever.dev": 15.0}.get(host, 1.0)
+
+
+def fetch[T](
     cache: Cache,
     http: Client,
     url: str,
-    params: dict[str, str],
-    parse: Callable[[dict[str, Any]], T],
+    parse: Callable[[Response], T],
     *,
+    params: dict[str, str] | None = None,
+    headers: dict[str, str] | None = None,
+    follow_redirects: bool = False,
     sparql: bool = False,
 ) -> T:
+    """Read a URL within its host's shared budget, retrying what may pass.
+
+    A `parse` that raises a value, type, key or runtime error counts as a failed
+    attempt, for services that report trouble inside a successful response. Other
+    client errors, such as a 404, are raised at once as `HTTPStatusError`.
+    """
     host = urlsplit(url).netloc
-    interval = {"www.wikidata.org": 0.5, "qlever.dev": 15.0}.get(host, 1.0)
-    headers = {"User-Agent": USER_AGENT}
-    if sparql:
-        headers["Accept"] = "application/sparql-results+json"
+    budget, interval = _budget(host)
+    headers = {"User-Agent": USER_AGENT, **(headers or {})}
     for attempt in range(4):
-        cache.wait(host, interval)
+        cache.wait(budget, interval)
         wait = 0.0
         try:
-            response = http.get(url, params=params, headers=headers)
+            response = http.get(
+                url, params=params, headers=headers, follow_redirects=follow_redirects
+            )
             wait = retry_after(response.headers.get("Retry-After", ""))
             if response.status_code == 429:
                 wait = max(wait, 10 * 2**attempt)
@@ -106,16 +130,12 @@ def request[T](
                 and not response.text.lstrip().startswith("{")
             ):
                 raise QueryTimeout(f"{host} timed out")
-            result = response.json()
-            if not isinstance(result, dict):
-                raise TypeError(f"Invalid JSON object from {host}")
-            if result.get("error", {}).get("code") == "maxlag":
-                wait = max(5, wait)
-                raise RuntimeError("Wikidata maxlag")
-            return parse(result)
+            return parse(response)
         except (TransportError, TypeError, ValueError, KeyError, RuntimeError) as exc:
+            if isinstance(exc, _Later):
+                wait = max(exc.seconds, wait)
             if wait:
-                cache.defer(host, wait)
+                cache.defer(budget, wait)
                 if wait > MAX_WAIT:
                     raise RateLimited(f"{host} deferred for {wait:.0f}s") from exc
             if attempt == 3:
@@ -126,3 +146,28 @@ def request[T](
             log.warning("%s: %s, retrying in %.1fs", host, exc, delay)
             time.sleep(delay)
     raise AssertionError("unreachable")
+
+
+def request[T](
+    cache: Cache,
+    http: Client,
+    url: str,
+    params: dict[str, str],
+    parse: Callable[[dict[str, Any]], T],
+    *,
+    sparql: bool = False,
+) -> T:
+    """Read a JSON object from an API; `fetch` says how it is paced and retried."""
+
+    def decode(response: Response) -> T:
+        result = response.json()
+        if not isinstance(result, dict):
+            raise TypeError(f"Invalid JSON object from {urlsplit(url).netloc}")
+        if result.get("error", {}).get("code") == "maxlag":
+            raise _Later("Wikidata maxlag", 5)
+        return parse(result)
+
+    headers = {"Accept": "application/sparql-results+json"} if sparql else None
+    return fetch(
+        cache, http, url, decode, params=params, headers=headers, sparql=sparql
+    )

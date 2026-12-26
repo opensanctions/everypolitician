@@ -16,6 +16,43 @@ entry holds the latest fetched entity, including its revision. Reads accept item
 up to 20 days old by default. Pass a shorter or longer `max_age` as a
 `timedelta`, or zero duration to bypass all cached items.
 
+## Models
+
+`pepkit.llm` puts typed questions to language models through pydantic_ai. Reach for it
+whenever a job needs a model, so that answers are cached and calls run in parallel.
+
+```python
+from pepkit.llm import Failure, Inference, Question, Task
+
+task = Task("birthplace", INSTRUCTIONS, Birthplace, "anthropic:claude-sonnet-5-5")
+with Cache() as cache, Inference(cache) as llm:
+    for answer in llm.ask_all(
+        task, [Question(qid, text) for qid, text in texts.items()]
+    ):
+        if not isinstance(answer, Failure):
+            print(answer.id, answer.output)
+```
+
+* Collect the questions of a stage and ask them together. Answers arrive in any order;
+  match them by `id`.
+* An answer is reused until its model, settings, instructions, output type or prompt
+  changes. Set `max_age` on a task whose answer depends on anything else.
+* A question that fails is yielded as a `Failure` and asked again on the next run.
+* `pick_all` has a model choose one candidate or none from shortlists, for aligning or
+  matching what cadre's reconcile found.
+* `task.note` names the model and prompt version for the audit note of a write.
+
+Each provider reads its API key from its usual variable, such as `ANTHROPIC_API_KEY`.
+
+## Wikipedia
+
+`WikipediaClient(cache, http).fetch_article("en", title)` in `pepkit.wikipedia` returns
+an `Article`, or `None` if the page doesn't exist. Its `text` keeps the headings, prose,
+infobox and succession boxes, and `revision_url` cites the revision that was read.
+Articles are reused for 30 to 60 days, depending on the title so that they don't all
+expire at once. Requests send `FTM_USER_AGENT`, and share one request budget with
+Wikidata, as Wikimedia limits a client across all its sites.
+
 ## Reference data
 
 Use `refdata_path("terms.csv")` from `pepkit.refdata` to open a file in the

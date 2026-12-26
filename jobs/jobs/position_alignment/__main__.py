@@ -5,23 +5,23 @@ import csv
 import logging
 import os
 import sys
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from datetime import UTC, datetime
 from itertools import islice
 from pathlib import Path
 from typing import TextIO
 
 from cadet import CadreClient, NotFound, Position
+from pepkit import Cache
+from pepkit.llm import Choice, Failure, Inference, Task
 
 from jobs.position_alignment.context import Lookup, PositionContext, parse_ref
 from jobs.position_alignment.decide import (
     DEFAULT_MODEL,
-    Aligner,
-    Decision,
-    aligner,
+    Case,
+    alignment,
     candidates,
     decide,
-    prompt_hash,
     stubs,
 )
 from jobs.position_alignment.gold import (
@@ -50,9 +50,19 @@ def queue(
             yield position
 
 
+def gather(
+    client: CadreClient, lookup: Lookup, positions: Iterable[Position], k: int
+) -> dict[str, Case]:
+    """Collect what the model needs to know about each position, by its ref."""
+    always = stubs(lookup.position_types)
+    contexts = (lookup.context(position) for position in positions)
+    return {c.ref: Case(c, candidates(client, c, k, always)) for c in contexts}
+
+
 def run_train(
     client: CadreClient,
-    agent: Aligner,
+    llm: Inference,
+    task: Task[Choice],
     k: int,
     limit: int,
     territory: int | None,
@@ -61,13 +71,14 @@ def run_train(
 ) -> None:
     """Print the context, candidates and pick for unaligned positions not yet labelled."""
     lookup = Lookup(client)
-    always = stubs(lookup.position_types)
     skip = {v.context.ref for v in read(gold)}
-    for position in islice(queue(client, territory, skip), limit):
-        ctx = lookup.context(position)
-        hits = candidates(client, ctx, k, always)
-        decision = decide(agent, ctx, hits, lookup.body_types, lookup.position_types)
-        print(f"── {ctx.ref}  {ctx.label}", file=out)
+    positions = islice(queue(client, territory, skip), limit)
+    cases = gather(client, lookup, positions, k)
+    answers = {a.id: a for a in decide(llm, task, lookup, cases.values())}
+    for ref, case in cases.items():
+        ctx, answer = case.context, answers[ref]
+        pick = None if isinstance(answer, Failure) else answer.output
+        print(f"── {ref}  {ctx.label}", file=out)
         print(f"   territory: {' < '.join(ctx.territory)} ({ctx.level})", file=out)
         if ctx.body:
             print(f"   body: {ctx.body} [{ctx.body_type or 'untyped'}]", file=out)
@@ -77,21 +88,24 @@ def run_train(
             print(f"   description: {note}", file=out)
         for name in ctx.names:
             print(f"   name: {name.value} [{name.lang or '-'}]", file=out)
-        for rank, hit in enumerate(hits, 1):
-            mark = "*" if hit.code == decision.code else " "
+        for rank, hit in enumerate(case.hits, 1):
+            mark = "*" if pick and hit.code == pick.code else " "
             print(
                 f"  {mark}{rank:>2}. {hit.code:<32} {hit.score:>7.3f}  {hit.label}",
                 file=out,
             )
-        print(
-            f"   pick: {decision.code or NONE} ({decision.confidence}) {decision.reason}",
-            file=out,
-        )
-        print(
-            f"   label: python -m jobs.position_alignment label {ctx.ref} "
-            f"{decision.code or NONE}",
-            file=out,
-        )
+        if isinstance(answer, Failure):
+            print(f"   failed: {answer.error}", file=out)
+        else:
+            code = answer.output.code or NONE
+            print(
+                f"   pick: {code} ({answer.output.confidence}) {answer.output.reason}",
+                file=out,
+            )
+            print(
+                f"   label: python -m jobs.position_alignment label {ref} {code}",
+                file=out,
+            )
         print(file=out)
 
 
@@ -108,30 +122,42 @@ def run_label(client: CadreClient, ref: str, code: str, gold: Path) -> Verdict:
 
 
 def run_eval(
-    client: CadreClient, agent: Aligner, k: int, gold: Path, out: TextIO
+    client: CadreClient,
+    llm: Inference,
+    task: Task[Choice],
+    k: int,
+    gold: Path,
+    out: TextIO,
 ) -> None:
     """Replay the verdicts against the current reconcile index, prompt and model."""
     lookup = Lookup(client)
     always = stubs(lookup.position_types)
+    verdicts = {v.context.ref: v for v in read(gold)}
+    cases = {
+        ref: Case(v.context, candidates(client, v.context, k, always))
+        for ref, v in verdicts.items()
+    }
+    answers = {a.id: a for a in decide(llm, task, lookup, cases.values())}
     outcomes = []
-    leaked = 0
-    for verdict in read(gold):
-        ctx = verdict.context
-        hits = candidates(client, ctx, k, always)
-        decision = decide(agent, ctx, hits, lookup.body_types, lookup.position_types)
-        outcomes.append(
-            Outcome(
-                ctx.ref, ctx.label, verdict.code, [h.code for h in hits], decision.code
-            )
-        )
+    leaked = failed = 0
+    for ref, verdict in verdicts.items():
+        answer = answers[ref]
+        if isinstance(answer, Failure):
+            failed += 1
+            continue
+        codes = [h.code for h in cases[ref].hits]
+        label = verdict.context.label
+        outcomes.append(Outcome(ref, label, verdict.code, codes, answer.output.code))
         try:
-            if client.get_position(parse_ref(ctx.ref)).position_type_code:
+            if client.get_position(parse_ref(ref)).position_type_code:
                 leaked += 1
         except NotFound:
             pass
     for line in lines(measure(outcomes, (*RECALL_AT, k))):
         print(line, file=out)
     print(f"aligned in cadre, so in the type index: {leaked}", file=out)
+    if failed:
+        print(f"no answer from the model, left out: {failed}", file=out)
 
 
 COLUMNS = [
@@ -148,7 +174,7 @@ COLUMNS = [
 
 
 def apply(
-    client: CadreClient, ctx: PositionContext, decision: Decision, note: str
+    client: CadreClient, ctx: PositionContext, decision: Choice, note: str
 ) -> str:
     """Write a high-confidence pick to a position still without a type."""
     if decision.code is None or decision.confidence != "high":
@@ -171,37 +197,47 @@ def apply(
 
 def run_align(
     client: CadreClient,
-    agent: Aligner,
+    llm: Inference,
+    task: Task[Choice],
     k: int,
     limit: int | None,
     territory: int | None,
     write: bool,
-    note: str,
     out: TextIO,
 ) -> None:
-    """Decide unaligned positions, writing the high-confidence picks with `write`."""
+    """Decide unaligned positions, writing the high-confidence picks with `write`.
+
+    Picks are written and reported as they arrive, so an interrupted run keeps them.
+    """
     lookup = Lookup(client)
-    always = stubs(lookup.position_types)
     report = csv.DictWriter(out, COLUMNS)
     report.writeheader()
     # Writes take positions out of the unaligned listing and shift its pages, so the
     # queue is read in full before the first write.
-    for position in list(islice(queue(client, territory, set()), limit)):
-        ctx = lookup.context(position)
-        hits = candidates(client, ctx, k, always)
-        decision = decide(agent, ctx, hits, lookup.body_types, lookup.position_types)
-        written = apply(client, ctx, decision, note) if write else "dry run"
+    positions = islice(queue(client, territory, set()), limit)
+    cases = gather(client, lookup, positions, k)
+    for answer in decide(llm, task, lookup, cases.values()):
+        case = cases[answer.id]
+        ctx = case.context
+        row = {
+            "ref": ctx.ref,
+            "label": ctx.label,
+            "territory": " < ".join(ctx.territory),
+            "body": ctx.body or "",
+            "candidates": " ".join(h.code for h in case.hits),
+        }
+        if isinstance(answer, Failure):
+            report.writerow({**row, "written": "failed", "reason": str(answer.error)})
+            continue
+        decision = answer.output
+        written = apply(client, ctx, decision, task.note) if write else "dry run"
         report.writerow(
             {
-                "ref": ctx.ref,
-                "label": ctx.label,
-                "territory": " < ".join(ctx.territory),
-                "body": ctx.body or "",
+                **row,
                 "pick": decision.code or "",
                 "confidence": decision.confidence,
                 "written": written,
                 "reason": decision.reason,
-                "candidates": " ".join(h.code for h in hits),
             }
         )
 
@@ -235,40 +271,28 @@ def main() -> None:
             verdict = run_label(client, args.ref, args.code, args.gold)
             print(f"{verdict.context.ref} {verdict.context.label!r}: {args.code}")
             return
-        agent = aligner(args.model)
+        task = alignment(args.model)
         territory = None
         if getattr(args, "territory", None):
             ref = int(args.territory) if args.territory.isdigit() else args.territory
             territory = client.get_territory(ref).id
-        if args.mode == "train":
-            run_train(
-                client,
-                agent,
-                args.candidates,
-                args.limit,
-                territory,
-                args.gold,
-                sys.stdout,
-            )
-        elif args.mode == "eval":
-            run_eval(client, agent, args.candidates, args.gold, sys.stdout)
-        else:
-            stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S")
-            path = args.output or REPORTS / f"align-{stamp}.csv"
-            path.parent.mkdir(parents=True, exist_ok=True)
-            note = f"position_alignment {args.model} prompt {prompt_hash()}"
-            with path.open("w", encoding="utf-8", newline="") as fh:
-                run_align(
-                    client,
-                    agent,
-                    args.candidates,
-                    args.limit,
-                    territory,
-                    args.write,
-                    note,
-                    fh,
+        k = args.candidates
+        with Cache() as cache, Inference(cache) as llm:
+            if args.mode == "train":
+                run_train(
+                    client, llm, task, k, args.limit, territory, args.gold, sys.stdout
                 )
-            log.info("Report written to %s", path)
+            elif args.mode == "eval":
+                run_eval(client, llm, task, k, args.gold, sys.stdout)
+            else:
+                stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S")
+                path = args.output or REPORTS / f"align-{stamp}.csv"
+                path.parent.mkdir(parents=True, exist_ok=True)
+                with path.open("w", encoding="utf-8", newline="") as fh:
+                    run_align(
+                        client, llm, task, k, args.limit, territory, args.write, fh
+                    )
+                log.info("Report written to %s", path)
 
 
 if __name__ == "__main__":

@@ -45,7 +45,12 @@ python -m jobs.position_alignment align --write           # write high-confidenc
   already aligned in cadre: their labels are in the type index, which inflates recall.
 - `align` writes only high-confidence picks, and only to positions that still have no
   type. The model, the prompt version and the reason are stored as the write's audit
-  note. Reports go to `data/reports/`.
+  note. Reports go to `data/reports/`, with rows in the order the picks arrive.
+
+The model is asked about all positions of a run in parallel, after their contexts are
+read. Its answers are kept in [pepkit's cache](../../../pepkit/README.md#models), so a
+repeated run only pays for positions whose context, candidates or prompt changed. A
+position the model fails on is reported and asked again by the next run.
 
 `--model` takes a pydantic_ai model name and defaults to `anthropic:claude-sonnet-5-5`.
 `--candidates` sets K, the number of candidates, and defaults to 10.

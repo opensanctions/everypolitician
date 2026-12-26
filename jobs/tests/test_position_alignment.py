@@ -1,6 +1,7 @@
 """Reconcile ranks the types for a position; the model may only pick among them."""
 
 import json
+from collections.abc import Iterator
 from datetime import UTC, datetime
 from io import StringIO
 from pathlib import Path
@@ -9,12 +10,21 @@ from typing import Any
 import pytest
 from cadet import CadreClient
 from httpx2 import MockTransport, Request, Response
+from pepkit import Cache
+from pepkit.llm import Answer, Inference
 from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from jobs.position_alignment.__main__ import run_align
 from jobs.position_alignment.context import Lookup, PositionContext
-from jobs.position_alignment.decide import aligner, candidates, decide, render, stubs
+from jobs.position_alignment.decide import (
+    Case,
+    alignment,
+    candidates,
+    decide,
+    render,
+    stubs,
+)
 from jobs.position_alignment.gold import Outcome, Verdict, append, measure, read
 
 NOW = "2026-03-01T00:00:00Z"
@@ -164,6 +174,12 @@ def model(*answers: Row) -> FunctionModel:
     return FunctionModel(respond)
 
 
+@pytest.fixture
+def cache(tmp_path: Path) -> Iterator[Cache]:
+    with Cache(f"sqlite:///{tmp_path / 'cache.db'}") as cache:
+        yield cache
+
+
 def context(cadre: Cadre) -> PositionContext:
     with CadreClient(transport=MockTransport(cadre)) as client:
         lookup = Lookup(client)
@@ -196,20 +212,22 @@ def test_candidates_always_offer_the_stubs() -> None:
     assert "legislature.head" in prompt
 
 
-def test_pick_is_one_of_the_candidates() -> None:
-    agent = aligner(
-        model(
-            {"code": "legislature.head", "confidence": "high", "reason": "x"},
-            {"code": "government.head", "confidence": "high", "reason": "y"},
-        )
+def test_pick_is_one_of_the_candidates(cache: Cache) -> None:
+    answers = model(
+        {"code": "legislature.head", "confidence": "high", "reason": "x"},
+        {"code": "government.head", "confidence": "high", "reason": "y"},
     )
     cadre = Cadre(["government.head"])
-    with CadreClient(transport=MockTransport(cadre)) as client:
+    with (
+        CadreClient(transport=MockTransport(cadre)) as client,
+        Inference(cache, model=answers) as llm,
+    ):
         lookup = Lookup(client)
         ctx = lookup.context(next(client.all_positions(aligned=False)))
-        hits = candidates(client, ctx, 10, stubs(lookup.position_types))
-        decision = decide(agent, ctx, hits, lookup.body_types, lookup.position_types)
-    assert decision.code == "government.head"
+        case = Case(ctx, candidates(client, ctx, 10, stubs(lookup.position_types)))
+        (answer,) = decide(llm, alignment(), lookup, [case])
+    assert isinstance(answer, Answer)
+    assert (answer.id, answer.output.code) == ("src:p7", "government.head")
 
 
 @pytest.mark.parametrize(
@@ -222,20 +240,27 @@ def test_pick_is_one_of_the_candidates() -> None:
     ids=["high-pick-written", "medium-pick-kept", "aligned-meanwhile-kept"],
 )
 def test_align_writes_high_confidence_picks_to_unaligned_positions(
-    confidence: str, current: str | None, written: str
+    cache: Cache, confidence: str, current: str | None, written: str
 ) -> None:
     cadre = Cadre(["government.head"], current)
-    agent = aligner(
-        model({"code": "government.head", "confidence": confidence, "reason": "mayor"})
+    answers = model(
+        {"code": "government.head", "confidence": confidence, "reason": "mayor"}
     )
+    task = alignment()
     out = StringIO()
-    with CadreClient(transport=MockTransport(cadre)) as client:
-        run_align(client, agent, 10, None, None, True, "test", out)
+    with (
+        CadreClient(transport=MockTransport(cadre)) as client,
+        Inference(cache, model=answers) as llm,
+    ):
+        run_align(client, llm, task, 10, None, None, True, out)
     assert f",{written}," in out.getvalue()
     expected = [
         (
             "positions/r/src/p7",
-            {"position_type_code": "government.head", "audit": {"note": "test: mayor"}},
+            {
+                "position_type_code": "government.head",
+                "audit": {"note": f"{task.note}: mayor"},
+            },
         )
     ]
     assert cadre.writes == (expected if written == "yes" else [])
