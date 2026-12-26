@@ -40,11 +40,11 @@ country YAML -> seed -> scope gate -> articles -> extract -> place offices -> ve
 5. **Quote gate.** Plain code, run after the cache. No matching quote, no value.
 6. **Place bodies, then offices.** Territories are resolved, the spellings of each body
    merged across the country, and permanent institutions matched to cadre's bodies
-   (built: `places.py`, `bodies.py`), as a position names its body. Then group mentions by title, territory and body across the whole country,
-   then settle each group once: a model picks one cadre position or none. It sees all of
-   the country's positions where they are few (Malta has 67), as cadre's search can miss
-   the right one, and a `reconcile_positions` shortlist where they are many. With no
-   match, create the position untyped for `position_alignment`.
+   (built: `places.py`, `bodies.py`), as a position names its body. Built in
+   `place.py`, a run of its own: every title gets a position type from the whole catalogue,
+   then one question per territory and institution sorts titles into offices and picks a
+   cadre position or none (`catalogue.py`, `offices.py`). With no match, the position is
+   created, with a type only if that is beyond doubt.
 7. **Verify.** A second, stronger model reads each person's planned tenures against the
    articles. Only supported ones are written.
 8. **Write.** People, positions, then tenures. A dry run unless `--write`.
@@ -139,9 +139,9 @@ Changing `notes` re-asks every person in that country, since it is part of the p
   `write_record` retires this job's stale facts. Tenures that vanish from an article are
   reported and left alone, as `wd_person` does.
 - **Evidence:** `original_value` holds the value as the article prints it
-  ("6 February 1962"). Keep it short, because cadre exports it. The audit note holds the
-  quotes, model and prompt hash. cadre logs no event when a write changes nothing, so
-  the CSV is the complete record of a run.
+  ("6 February 1962") or a short quote; cadre exports it. The audit note holds longer
+  quotes, model and prompt hash. The title as printed goes into the tenure's `role`. cadre
+  logs no event when a write changes nothing, so the CSV is the complete record of a run.
 
 ## Shared inference in pepkit
 

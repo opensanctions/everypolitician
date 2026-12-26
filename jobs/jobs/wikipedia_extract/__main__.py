@@ -9,30 +9,18 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, TextIO
 
-from cadet import CadreClient
 from httpx2 import Client
 from pepkit import Cache
-from pepkit.cadre.client import connect
 from pepkit.llm import Failure, Inference
 from pepkit.wikidata import WikidataClient
 from pepkit.wikipedia import Article, WikipediaClient
 
-from jobs.wikipedia_extract.bodies import (
-    Known,
-    Merged,
-    collect,
-    match,
-    matching,
-    mention_key,
-    merge,
-    merging,
-)
 from jobs.wikipedia_extract.country import CategoryEntry, Country, load
 from jobs.wikipedia_extract.extract import (
     DEFAULT_MODEL,
+    JOINED,
     Extraction,
     Finding,
-    Held,
     Stated,
     Tenure,
     check_names,
@@ -42,7 +30,6 @@ from jobs.wikipedia_extract.extract import (
     extraction,
     is_past,
 )
-from jobs.wikipedia_extract.places import Places, placement
 from jobs.wikipedia_extract.seed import Candidate, Yield, plain_name, seed, yields
 from jobs.wikipedia_extract.select import in_scope, read_articles, sample
 
@@ -107,13 +94,9 @@ TENURES = [
     "person",
     "title",
     "territory",
-    "territory_id",
     "body",
     "body_type",
     "body_territory",
-    "institution",
-    "body_status",
-    "body_id",
     "constituency",
     "start",
     "end",
@@ -125,23 +108,8 @@ TENURES = [
 ]
 
 
-BODIES = [
-    "institution",
-    "type",
-    "territory",
-    "territory_id",
-    "status",
-    "body_id",
-    "body_label",
-    "tenures",
-    "names",
-    "reason",
-    "note",
-]
-
-
 class Reports:
-    """Write the facts as they arrive, and keep the tenures until bodies are merged.
+    """Write the facts as they arrive, and keep the tenures to write them in one order.
 
     What was rejected is reported too, with the reason.
     """
@@ -151,7 +119,7 @@ class Reports:
         self.today = datetime.datetime.now(datetime.UTC).date()
         self.facts = csv.DictWriter(facts, FACTS)
         self.facts.writeheader()
-        self.tenures: list[tuple[dict[str, str], Finding[Tenure]]] = []
+        self.tenures: list[tuple[dict[str, str], Tenure]] = []
         # Values by kind, and rejected ones by kind and problem.
         self.counts: Counter[str] = Counter()
 
@@ -187,11 +155,23 @@ class Reports:
                 self.facts.writerow(row | judged)
         for tenure in check_tenures(output.tenures, articles, self.country, self.today):
             judged = self._judge("tenure", tenure, tenure.value.quotes)
-            self.tenures.append((who | judged, tenure))
+            self.tenures.append((who | judged, tenure.value))
 
-    def held(self) -> list[Held]:
-        """Return the tenures that passed the checks."""
-        return [Held(who["key"], t.value) for who, t in self.tenures if not t.problem]
+    def write_tenures(self, path: Path) -> None:
+        # One order for every run, whichever answers came first.
+        rows = sorted(self.tenures, key=lambda row: row[0]["key"])
+        with path.open("w", encoding="utf-8", newline="") as fh:
+            out = csv.DictWriter(fh, TENURES)
+            out.writeheader()
+            for who, tenure in rows:
+                row = who | tenure.model_dump(exclude={"quotes", "body"})
+                if body := tenure.body:
+                    row |= {
+                        "body": body.name,
+                        "body_type": body.type,
+                        "body_territory": body.territory,
+                    }
+                out.writerow(row)
 
     def _judge(
         self, kind: str, found: Finding[Any], quotes: list[str]
@@ -199,66 +179,9 @@ class Reports:
         self.counts[f"{kind}: {found.problem}" if found.problem else kind] += 1
         return {
             "problem": found.problem or "",
-            "quote": " […] ".join(quotes),
+            "quote": JOINED.join(quotes),
             "url": found.source.revision_url if found.source else "",
         }
-
-
-def write_tenures(
-    path: Path, reports: Reports, places: Places, merged: list[Merged]
-) -> None:
-    """Report every tenure, with the territory and body it would have in cadre."""
-    by_key = {mention.key: m for m in merged for mention in m.mentions}
-    # One order for every run, whichever answers came first.
-    rows = sorted(reports.tenures, key=lambda row: row[0]["key"])
-    with path.open("w", encoding="utf-8", newline="") as fh:
-        out = csv.DictWriter(fh, TENURES)
-        out.writeheader()
-        for who, found in rows:
-            tenure = found.value
-            row = who | tenure.model_dump(exclude={"quotes", "body"})
-            if place := places.of(who["key"], tenure.territory):
-                row["territory_id"] = place.id
-            if body := tenure.body:
-                row |= {
-                    "body": body.name,
-                    "body_type": body.type,
-                    "body_territory": body.territory,
-                }
-                place = places.of(who["key"], body.territory)
-                m = by_key.get(mention_key(body.name, place))
-                if m is not None and not found.problem:
-                    row["institution"] = m.institution.name
-                    row["body_status"] = m.status
-                    row["body_id"] = m.match.id if m.match else None
-            out.writerow(row)
-
-
-def write_bodies(path: Path, merged: list[Merged]) -> None:
-    """Report the institutions, the most used ones first."""
-
-    def size(m: Merged) -> int:
-        return sum(mention.types.total() for mention in m.mentions)
-
-    with path.open("w", encoding="utf-8", newline="") as fh:
-        out = csv.DictWriter(fh, BODIES)
-        out.writeheader()
-        for m in sorted(merged, key=lambda m: (-size(m), m.institution.name)):
-            out.writerow(
-                {
-                    "institution": m.institution.name,
-                    "type": m.institution.type,
-                    "territory": m.territory.label if m.territory else None,
-                    "territory_id": m.territory.id if m.territory else None,
-                    "status": m.status,
-                    "body_id": m.match.id if m.match else None,
-                    "body_label": m.match.label if m.match else None,
-                    "tenures": size(m),
-                    "names": " | ".join(mention.name for mention in m.mentions),
-                    "reason": m.institution.reason,
-                    "note": m.note,
-                }
-            )
 
 
 def run_extract(
@@ -266,12 +189,11 @@ def run_extract(
     wiki: WikipediaClient,
     wd: WikidataClient,
     llm: Inference,
-    cadre: CadreClient,
     people: list[Candidate],
     model: str,
     output: Path,
 ) -> None:
-    """Read these people's articles, then settle the places and bodies they name."""
+    """Read these people's articles and report what they say."""
     items = wd.fetch_items({p.qid for p in people if p.qid})
     read: dict[str, tuple[Candidate, list[Article]]] = {}
     for person in people:
@@ -288,15 +210,7 @@ def run_extract(
                 log.error("No answer about %s: %s", answer.id, answer.error)
             else:
                 reports.add(*read[answer.id], answer.output)
-    held = reports.held()
-    places = Places(cadre, country.code)
-    places.settle(llm, placement(model), held)
-    mentions = collect(held, places)
-    merged = merge(llm, merging(model), country, mentions, places.everywhere)
-    match(llm, matching(model), Known(cadre), merged)
-    write_tenures(output / "tenures.csv", reports, places, merged)
-    write_bodies(output / "bodies.csv", merged)
-    reports.counts.update(f"body: {m.status}" for m in merged)
+    reports.write_tenures(output / "tenures.csv")
     for kind, count in sorted(reports.counts.items()):
         log.info("%5d %s", count, kind)
 
@@ -337,10 +251,7 @@ def main() -> None:
         )
         if args.limit:
             chosen = sample(current, args.limit)
-            with connect() as cadre:
-                run_extract(
-                    country, wiki, wd, llm, cadre, chosen, args.model, args.output
-                )
+            run_extract(country, wiki, wd, llm, chosen, args.model, args.output)
 
 
 if __name__ == "__main__":

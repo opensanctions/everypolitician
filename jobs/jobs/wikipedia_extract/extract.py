@@ -1,12 +1,13 @@
 """Ask a model what a person's articles say, and keep only what they can be quoted on."""
 
+import csv
 import datetime
 import re
 import unicodedata
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pepkit.llm import Answer, Failure, Inference, Question, Task
 from pepkit.wikipedia import Article
@@ -22,6 +23,8 @@ PROMPT = Path(__file__).with_name("extract.md")
 # Room for a career of several dozen offices, each with its quotes.
 SETTINGS = ModelSettings(max_tokens=16_000)
 
+# Between the quotes of one value in a report.
+JOINED = " […] "
 # As the prompt has the model write it.
 UNION = "European Union"
 
@@ -130,6 +133,27 @@ class Held:
 
     key: str
     tenure: Tenure
+    url: str = ""
+
+
+def read_tenures(path: Path) -> list[Held]:
+    """Read back the usable tenures of an extraction's report."""
+    with path.open(encoding="utf-8", newline="") as fh:
+        return [_held(row) for row in csv.DictReader(fh) if not row["problem"]]
+
+
+def _held(row: dict[str, str]) -> Held:
+    values: dict[str, Any] = {
+        f: row[f] or None for f in Tenure.model_fields if f in row
+    }
+    if row["body"]:
+        values["body"] = {
+            "name": row["body"],
+            "type": row["body_type"],
+            "territory": row["body_territory"] or None,
+        }
+    values["quotes"] = row["quote"].split(JOINED)
+    return Held(row["key"], Tenure.model_validate(values), row["url"])
 
 
 def extraction(model: str = DEFAULT_MODEL) -> Task[Extraction]:

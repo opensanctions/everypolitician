@@ -34,9 +34,8 @@ merge does more harm than a double.
 
 * `name`: the best of the listed names, copied exactly: the official English one if there
   is one, in full, without an abbreviation in brackets.
-* `type`: the type that fits the institution. The listed types can be wrong. `agency` is
-  for state bodies that fit no other type, `ngo` for non-state ones, `io` for organisations
-  of states.
+* `type`: the type that fits the institution, by the descriptions at the end. The listed types
+  are hints and can be wrong.
 * `permanent`: whether this is a standing institution. True for one meant to last, with
   tasks and an organisation of its own: a parliament, court, tribunal, regulator, agency,
   state company, party, church. It stays true if the institution was later abolished.
@@ -50,3 +49,5 @@ merge does more harm than a double.
   for those of the European Union and the United Nations, which are territories here.
 * `reason`: a few words on why it is permanent or not, and on any merge that is not obvious.
 * `mentions`: the numbers of all its names.
+
+## Types

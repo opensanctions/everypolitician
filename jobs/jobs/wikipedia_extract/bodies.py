@@ -6,9 +6,10 @@ from dataclasses import dataclass, field
 from functools import cache
 from itertools import islice
 from pathlib import Path
-from typing import Literal
+from typing import Literal, get_args
 
 from cadet import Body as CadreBody
+from cadet import BodyType as CadreBodyType
 from cadet import CadreClient, Rank, Territory
 from pepkit.llm import (
     Check,
@@ -23,6 +24,7 @@ from pepkit.llm import (
 from pydantic import BaseModel, Field
 from pydantic_ai.settings import ModelSettings
 
+from jobs.wikipedia_extract.catalogue import describe
 from jobs.wikipedia_extract.country import Country
 from jobs.wikipedia_extract.extract import BodyType, Held, fold
 from jobs.wikipedia_extract.places import GLOBAL, Places
@@ -86,8 +88,12 @@ def mention_key(name: str, territory: Territory | None) -> tuple[str, int | None
     return fold(name), territory.id if territory else None
 
 
-def merging(model: str) -> Task[Institutions]:
-    prompt = MERGE_PROMPT.read_text(encoding="utf-8")
+def merging(model: str, types: Iterable[CadreBodyType]) -> Task[Institutions]:
+    """Describe the sorting of names, with what cadre's body types mean."""
+    codes = get_args(BodyType)
+    known = sorted((t for t in types if t.code in codes), key=lambda t: t.code)
+    catalogue = "\n".join(describe(t) for t in known)
+    prompt = f"{MERGE_PROMPT.read_text(encoding='utf-8')}\n{catalogue}\n"
     return Task("wikipedia_bodies", prompt, Institutions, model, MERGE_SETTINGS)
 
 

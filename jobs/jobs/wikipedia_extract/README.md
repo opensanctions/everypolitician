@@ -1,16 +1,17 @@
 # wikipedia_extract
 
 Reads the Wikipedia articles about a country's office holders and extracts their offices
-and life facts, each with a quote, and works out which cadre territories and bodies the
-offices belong to. It writes CSV reports and nothing to cadre yet.
+and life facts, each with a quote. A second run works out which cadre territories, bodies
+and positions the offices belong to. Both write CSV reports and nothing to cadre yet.
 
 ```sh
 python -m jobs.wikipedia_extract mt --output /tmp/mt              # only list people
 python -m jobs.wikipedia_extract mt --output /tmp/mt --limit 20   # and read about 20
+python -m jobs.wikipedia_extract.place mt --input /tmp/mt         # find them in cadre
 ```
 
-To read articles it needs `ANTHROPIC_API_KEY`, and `CADRE_API_URL` and `CADRE_API_TOKEN` to
-look up territories and bodies. It takes `PEPKIT_DATABASE_URL` if the
+Both need `ANTHROPIC_API_KEY`, and `place` needs `CADRE_API_URL` and `CADRE_API_TOKEN` with
+a role that can read. They take `PEPKIT_DATABASE_URL` if the
 [cache](../../../pepkit/README.md) is shared. It sends the user agent in
 `FTM_USER_AGENT`. Articles and answers are cached: a repeated run asks only about people
 whose articles, notes, prompt or model changed.
@@ -26,7 +27,6 @@ in `facts.csv`. A tenure that ended before then is marked `ended too long ago`.
   an article without an item. Those may not be about people.
 * `tenures.csv` has a row per period in an office, in the article's words. Two articles
   that word an office differently can yield it twice.
-* `bodies.csv` has a row per institution, with all the names it goes by. See below.
 * `facts.csv` has names, gender, dates of birth and death, birthplace and countries.
 
 A row with a `problem` failed a check in code, such as a quote that is not in the article
@@ -39,14 +39,19 @@ embassies are not given as bodies, since the title and territory already say as 
 An office in an institution of the European Union belongs to the Union; for a member of its
 parliament, `constituency` is the country, if the articles name it.
 
-## Bodies
+## Placing in cadre
 
-`body` in `tenures.csv` is the name as printed. `institution` is what it stands for, once a
-model has sorted all names of the country, and `body_status` what would become of it:
+`place` reads `tenures.csv` and adds three reports next to it: `bodies.csv`, `offices.csv`
+and `placed.csv`, which has a row per usable tenure with the ids it would be written under.
+
+### Bodies
+
+`body` in `tenures.csv` is the name as printed. A model sorts all names of the country into
+institutions, a row each in `bodies.csv`, with a `status`:
 
 * `match`: it is the cadre body in `body_id`.
 * `new`: cadre doesn't have it.
-* `check`: a person has to decide, for the reason in the `note` of `bodies.csv`.
+* `check`: a person has to decide, for the reason in the `note`.
 * `not permanent`: a one-off commission, an advisory board or a unit of something else. It
   gets no body, and its offices stand without one.
 
@@ -55,6 +60,25 @@ International bodies go to cadre's `Global` territory.
 
 The names of a country are sorted in a single question, so a new name asks it again and can
 change how others are grouped. Read `bodies.csv` before using it.
+
+### Offices
+
+A model first gives every title a position type, reading cadre's whole catalogue: the search
+for types misses the right one for more than half of the titles. cadre's own positions
+without a type are typed too, for this run only. A second question per territory and
+institution then sorts the titles into offices and finds each among cadre's positions. The
+types are hints there and rule nothing out.
+
+A new position is acceptable but not good, so an office is made once however it is worded.
+Portfolios are the exception: one with another subject is another office. Offices of no
+interest for screening are kept, under types that no rule covers. In `offices.csv`:
+
+* `match`: it is the cadre position in `position_id`. `note` lists doubles found in cadre.
+* `mint`: cadre doesn't have it.
+* `check`: a person has to decide, for the reason in the `note`.
+
+`type` is a suggestion. In `placed.csv`, a new position only gets one of `high` confidence;
+the rest are for `position_alignment`.
 
 `citizenship` and `country` are different claims. `citizenship` needs an article to say
 that the person is a citizen or national. "A Maltese politician", or an office in Malta,

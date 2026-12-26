@@ -190,7 +190,7 @@ def merged(cadre: CadreClient, llm: Inference, *tenures: Held) -> list[Merged]:
     places = Places(cadre, "mt")
     places.settle(llm, placement("test"), tenures)
     mentions = collect(tenures, places)
-    return merge(llm, merging("test"), COUNTRY, mentions, places.everywhere)
+    return merge(llm, merging("test", []), COUNTRY, mentions, places.everywhere)
 
 
 @pytest.mark.parametrize(
