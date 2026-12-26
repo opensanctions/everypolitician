@@ -1,0 +1,69 @@
+# Leadership roles of state-owned enterprises, for wd_soe and wd_person.
+
+alignments:
+  ceo: soe.head
+  chair-ceo: soe.head
+  cfo: soe.senior_executive
+  deputy-managing-director: soe.senior_executive
+  deputy-general-manager: soe.senior_executive
+  director-general: soe.head
+  chair: soe.chair
+  supervisory-chair: soe.chair
+  supervisory-deputy: soe.board_member
+  supervisory-member: soe.board_member
+  deputy-chair: soe.board_member
+  executive-member: soe.senior_executive
+  managing-director: soe.senior_executive
+  board-member: soe.board_member
+roles:
+  ceo: Chief Executive
+  director: Director
+  chair: Chairperson
+  supervisory-member: Member of the Supervisory Board
+  board-member: Member of the Board
+  chair-ceo: Chair and Chief Executive
+  cfo: Chief Financial Officer
+  deputy-managing-director: Deputy Managing Director
+  deputy-general-manager: Deputy General Manager
+  director-general: Director General
+  president: President
+  supervisory-chair: Chair of the Supervisory Board
+  deputy-chair: Deputy Chair of the Board
+  executive-member: Member of the Executive Board
+  managing-director: Managing Director
+  supervisory-deputy: Deputy Chair of the Supervisory Board
+seats:
+  P169: ceo
+  P1037: director
+  P488: chair
+  P5052: supervisory-member
+  P3320: board-member
+generic:
+  Q484876: ceo  # chief executive officer
+  Q428322: chair-ceo  # président-directeur général
+  Q623268: cfo  # chief financial officer
+  Q25378518: deputy-managing-director  # deputy managing director
+  Q108399360: deputy-general-manager  # deputy general manager
+  Q2534525: ceo  # chairperson of the executive board
+  Q1162163: director  # director
+  Q1501800: director-general  # director general
+  Q1255921: president  # president
+  Q140686: chair  # chairperson
+  Q15818143: supervisory-chair  # chair of the supervisory board
+  Q63858690: supervisory-member  # member of the supervisory board
+  Q1127270: deputy-chair  # deputy chairperson
+  Q141755781: executive-member  # member of the executive board
+  Q19940089: managing-director  # managing director
+  Q2824523: board-member  # board member
+  Q55168644: board-member  # board of directors member
+refinements:
+  supervisory-member:
+    Q15818143: supervisory-chair  # chair of the supervisory board
+    Q140686: supervisory-chair  # chairperson
+    Q1127270: supervisory-deputy  # deputy chairperson
+  board-member:
+    Q63858690: supervisory-member  # member of the supervisory board
+    Q1127270: deputy-chair  # deputy chairperson
+    Q141755781: executive-member  # member of the executive board
+    Q2824523: board-member  # board member
+    Q19940089: managing-director  # managing director

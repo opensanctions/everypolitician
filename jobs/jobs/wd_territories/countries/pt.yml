@@ -1,0 +1,45 @@
+country: pt
+former_classes:
+  Q56046844: former freguesia of Portugal
+
+# https://www.dgterritorio.gov.pt/cartografia/cartografia-tematica/caop
+# https://diariodarepublica.pt/dr/detalhe/lei/25-a-2025-910933580
+# Two autonomous regions, 308 municipalities and 3,259 freguesias after the
+# 2025 restoration of freguesias. Freguesias elect their own assemblies and
+# executives. Districts lost their civil governors in 2011, and the
+# intermunicipal communities are joint bodies. Traverse both.
+kinds:
+  region:
+    label: Região autónoma
+    level: regional
+    parents: [country]
+    rigour: true
+    classes:
+      Q2914565: autonomous region of Portugal
+
+  municipality:
+    label: Município
+    level: municipal
+    parents: [region, country]
+    classes:
+      Q13217644: municipality of Portugal
+
+  freguesia:
+    label: Freguesia
+    level: submunicipal
+    parents: [municipality]
+    classes:
+      Q1131296: freguesia of Portugal
+
+overrides:
+  Q564759:
+    kind: municipality
+    parent: Q25263
+    note: Lagoa in the Azores has no current P131.
+  Q14808749:
+    kind: freguesia
+    parent: Q190187
+    note: Queluz was restored in Sintra in 2025 and has no current P131.
+
+exclude:
+  Q10395688: Águas de Peixe is a village in Alvito, not a municipality.

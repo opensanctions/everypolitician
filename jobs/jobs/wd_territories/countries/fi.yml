@@ -1,0 +1,126 @@
+country: fi
+lau:
+  identifier: P1203
+
+# https://stat.fi/fi/luokitukset/kunta/kunta_1_20260101
+# 308 municipalities, 16 of them on Åland, and 18 mainland regions with
+# regional councils. 21 wellbeing services counties elect county councils
+# since 2023. Helsinki organises the same services itself. Åland is a
+# separate rigour territory, so its municipalities have no parent here.
+kinds:
+  region:
+    label: Maakunta
+    level: regional
+    parents: [country]
+    classes:
+      Q193512: region of Finland
+
+  wellbeing:
+    label: Hyvinvointialue
+    level: regional
+    parents: [region]
+    classes:
+      Q107302308: wellbeing services county
+
+  municipality:
+    label: Kunta
+    level: municipal
+    parents: [region]
+    classes:
+      Q856076: municipality of Finland
+
+# Wellbeing services counties have no P131. Name the region that contains each.
+overrides:
+  Q5693:
+    kind: region
+    parent: Q33
+    note: Southern Savonia has no current P131 to Finland.
+  Q110236678:
+    kind: wellbeing
+    parent: Q5700
+    note: Lapland wellbeing services county.
+  Q110237082:
+    kind: wellbeing
+    parent: Q5704
+    note: North Ostrobothnia wellbeing services county.
+  Q110237135:
+    kind: wellbeing
+    parent: Q5694
+    note: Kainuu wellbeing services county.
+  Q110237323:
+    kind: wellbeing
+    parent: Q5696
+    note: Central Ostrobothnia wellbeing services county.
+  Q110237481:
+    kind: wellbeing
+    parent: Q5697
+    note: Central Finland wellbeing services county.
+  Q110237669:
+    kind: wellbeing
+    parent: Q5706
+    note: North Savo wellbeing services county.
+  Q110237775:
+    kind: wellbeing
+    parent: Q5703
+    note: North Karelia wellbeing services county.
+  Q110238707:
+    kind: wellbeing
+    parent: Q5693
+    note: South Savo wellbeing services county.
+  Q110245145:
+    kind: wellbeing
+    parent: Q5692
+    note: South Ostrobothnia wellbeing services county.
+  Q110245172:
+    kind: wellbeing
+    parent: Q5701
+    note: Pirkanmaa wellbeing services county.
+  Q110245176:
+    kind: wellbeing
+    parent: Q5695
+    note: Kanta-Häme wellbeing services county.
+  Q110245181:
+    kind: wellbeing
+    parent: Q5702
+    note: Ostrobothnia wellbeing services county.
+  Q110245189:
+    kind: wellbeing
+    parent: Q5709
+    note: Satakunta wellbeing services county.
+  Q110245191:
+    kind: wellbeing
+    parent: Q5712
+    note: Southwest Finland wellbeing services county.
+  Q110245203:
+    kind: wellbeing
+    parent: Q5711
+    note: Western Uusimaa wellbeing services county.
+  Q110245211:
+    kind: wellbeing
+    parent: Q5711
+    note: Central Uusimaa wellbeing services county.
+  Q110245220:
+    kind: wellbeing
+    parent: Q5711
+    note: East Uusimaa wellbeing services county.
+  Q110245223:
+    kind: wellbeing
+    parent: Q5708
+    note: Päijät-Häme wellbeing services county.
+  Q110245247:
+    kind: wellbeing
+    parent: Q5698
+    note: Kymenlaakso wellbeing services county.
+  Q110245287:
+    kind: wellbeing
+    parent: Q5691
+    note: South Karelia wellbeing services county.
+  Q110245340:
+    kind: wellbeing
+    parent: Q5711
+    note: Vantaa and Kerava wellbeing services county.
+
+exclude:
+  Q5689: Åland is a separate rigour territory with its own government.
+  Q115943467: Helsinki provides these services as a division of the city.
+  Q104057195: Suomenselkä is a proposed municipality.

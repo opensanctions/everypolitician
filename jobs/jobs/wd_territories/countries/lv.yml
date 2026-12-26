@@ -1,0 +1,27 @@
+country: lv
+lau:
+  identifier: P1115
+former_classes:
+  Q110211119: former municipality of Latvia
+
+# https://www.varam.gov.lv/lv/pasvaldibas
+# 35 municipalities and seven independently governed state cities after
+# the 2025 elections. Three other state cities belong to larger units.
+kinds:
+  municipality:
+    label: Novads
+    level: municipal
+    parents: [country]
+    classes:
+      Q3345345: municipality of Latvia
+  city:
+    label: Valstspilsēta
+    level: municipal
+    parents: [country]
+    classes:
+      Q109329953: state city of Latvia
+
+exclude:
+  Q108037: Valmiera is part of Valmiera Municipality Q97233086.
+  Q191120: Jēkabpils is part of Jēkabpils Municipality Q97231194.
+  Q731915: Ogre is part of Ogre Municipality Q97232220.

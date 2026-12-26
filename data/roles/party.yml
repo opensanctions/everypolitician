@@ -1,0 +1,40 @@
+# Leadership roles of political parties, for wd_party and wd_person.
+
+alignments:
+  leader: party.head
+  deputy-leader: party.deputy
+  treasurer: party.senior_official
+  board-member: party.board_member
+roles:
+  chair: Chair
+  secretary-general: Secretary-General
+  board-member: Board Member
+  leader: Party Leader
+  deputy-leader: Deputy Party Leader
+  deputy-chair: Deputy Chair
+  treasurer: Treasurer
+# P488 can describe the leader or a separate presiding chair, and a
+# secretary-general can be the party leader. Neither proves seniority alone.
+seats:
+  P488: chair
+  P3975: secretary-general
+  P3320: board-member
+generic:
+  Q1553195: leader  # party leader
+  Q5261098: deputy-leader  # deputy party leader
+  Q6501749: secretary-general  # general secretary
+  Q1127270: deputy-chair  # deputy chairperson
+  Q388338: treasurer  # treasurer
+  Q2824523: board-member  # board member
+refinements:
+  chair:
+    Q1553195: leader  # party leader
+    Q5261098: deputy-leader  # deputy party leader
+    Q1127270: deputy-chair  # deputy chairperson
+  secretary-general:
+    Q1553195: leader  # party leader
+  board-member:
+    Q388338: treasurer  # treasurer
+    Q1127270: deputy-chair  # deputy chairperson
+    Q5261098: deputy-leader  # deputy party leader
+qualifiers: [P108, P2389, P102]

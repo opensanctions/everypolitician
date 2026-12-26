@@ -1,0 +1,132 @@
+country: cy
+
+# https://en.wikipedia.org/wiki/Local_government_reform_(Cyprus)
+# Since 2024-07-01, 20 municipalities in the government-controlled area and
+# nine displaced municipalities in the north, which still elect councils.
+# 62 communities and 19 municipalities merged into municipal districts.
+# https://ec.europa.eu/eurostat/web/nuts/local-administrative-units
+# The LAU 2025 roster lists the 29 municipalities and 509 communities,
+# including those in the north. Wikidata has two more communities than LAU;
+# the uncertain ones are depopulated villages such as Kosi, Agios
+# Sozomenos, Petrofani and Phasli.
+# https://en.wikipedia.org/wiki/Kyrenia_District
+# Six districts under district officers of the Ministry of Interior. The
+# Kyrenia district office works in exile from Nicosia. The five
+# district organisations (EOA) elect presidents but have no Wikidata items
+# yet.
+kinds:
+  district:
+    label: Eparchía
+    level: subregional
+    parents: [country]
+    classes:
+      Q59136: district of Cyprus
+
+  municipality:
+    label: Dímos
+    level: municipal
+    parents: [district, country]
+    classes:
+      Q16739079: municipality of Cyprus
+
+  community:
+    label: Koinótita
+    level: municipal
+    parents: [district, country]
+    classes:
+      Q29414133: community of Cyprus
+
+overrides:
+  Q140306601:
+    kind: municipality
+    parent: Q59150
+    note: Kourion in Limassol District dates from 2024 and lacks a class and P131.
+
+exclude:
+  Q14848076: The government-controlled part of Nicosia District Q59147 has no office of its own.
+  Q14913971: The government-controlled part of Famagusta District Q59148 has no office of its own.
+  # Former municipalities merged on 2024-07-01, now municipal districts.
+  Q2542169: Aglantzia is part of Nicosia Q56037497.
+  Q2430460: Agios Dometios is part of Nicosia Q56037497.
+  Q2430556: Engomi is part of Nicosia Q56037497.
+  Q3541492: Tseri is part of Lakatameia Q349503.
+  Q2430447: Latsia is part of Latsia–Geri Q141738106.
+  Q3104074: Geri is part of Latsia–Geri Q141738106.
+  Q2555453: Dali is part of South Nicosia–Idalion Q136048209.
+  Q1014266: Sotira is part of Agia Napa Q393593.
+  Q954174: Paralimni is part of Paralimni–Deryneia Q141738107.
+  Q777760: Deryneia is part of Paralimni–Deryneia Q141738107.
+  Q11762209: Livadia is part of Larnaca Q55099871.
+  Q2626623: Pano Lefkara is part of Lefkara Q141738108.
+  Q3606577: Agios Athanasios is part of Amathounta Q136674318.
+  Q349340: Germasogeia is part of Amathounta Q136674318.
+  Q649368: Mesa Geitonia is part of Limassol Q28870916.
+  Q2423938: Kato Polemidia is part of Polemidia Q141738109.
+  Q3560553: Ypsonas is part of Kourion Q140306601.
+  Q2538717: Pegeia is part of Akamas Q141738110.
+  Q588760: Geroskipou is part of Ierokipia Q141738111.
+  Q4773823: Anthoupolis is a settlement in Lakatameia Q349503.
+  Q6732397: Makounta is part of Polis Chrysochous Q2626631.
+  # Former communities merged on 2024-07-01, now municipal districts.
+  Q827206: Alampra is part of South Nicosia–Idalion Q136048209.
+  Q6708289: Lympia is part of South Nicosia–Idalion Q136048209.
+  Q3563343: Nisou is part of South Nicosia–Idalion Q136048209.
+  Q3563309: Pera Chorio is part of South Nicosia–Idalion Q136048209.
+  Q1632691: Potamia is part of South Nicosia–Idalion Q136048209.
+  Q56421345: Achna is part of Agia Napa Q393593.
+  Q3560533: Avgorou is part of Agia Napa Q393593.
+  Q546060: Liopetri is part of Agia Napa Q393593.
+  Q3556301: Acheritou is part of Paralimni–Deryneia Q141738107.
+  Q1455222: Frenaros is part of Paralimni–Deryneia Q141738107.
+  Q6385783: Kellia is part of Aradippou Q2009604.
+  Q7846552: Troulloi is part of Aradippou Q2009604.
+  Q4827920: Avdellero is part of Athienou Q570146.
+  Q6418213: Kiti is part of Dromolaxia–Meneou Q24287419.
+  Q7168940: Perivolia is part of Dromolaxia–Meneou Q24287419.
+  Q7705213: Tersefanou is part of Dromolaxia–Meneou Q24287419.
+  Q7103757: Oroklini is part of Larnaca Q55099871.
+  Q747896: Delikipos is part of Lefkara Q141738108.
+  Q16269991: Kato Lefkara is part of Lefkara Q141738108.
+  Q6432453: Kornos is part of Lefkara Q141738108.
+  Q603018: Lageia is part of Lefkara Q141738108.
+  Q7534010: Skarinou is part of Lefkara Q141738108.
+  Q7917510: Vavla is part of Lefkara Q141738108.
+  Q4701722: Akrounta is part of Amathounta Q136674318.
+  Q9159968: Armenochori is part of Amathounta Q136674318.
+  Q4831310: Agios Tychonas is part of Amathounta Q136674318.
+  Q5464169: Foinikaria is part of Amathounta Q136674318.
+  Q6787255: Mathikoloni is part of Amathounta Q136674318.
+  Q11786854: Mouttagiaka is part of Amathounta Q136674318.
+  Q7849568: Tserkezoi is part of Limassol Q28870916.
+  Q16269888: Pano Polemidia is part of Polemidia Q141738109.
+  Q14623619: Akrotiri is part of Kourion Q140306601.
+  Q4807589: Asomatos is part of Kourion Q140306601.
+  Q5383505: Episkopi is part of Kourion Q140306601.
+  Q5389081: Erimi is part of Kourion Q140306601.
+  Q11735005: Kantou is part of Kourion Q140306601.
+  Q3353547: Kolossi is part of Kourion Q140306601.
+  Q733386: Sotira is part of Kourion Q140306601.
+  Q7831340: Trachoni is part of Kourion Q140306601.
+  Q4701560: Akoursos is part of Akamas Q141738110.
+  Q11712531: Ineia is part of Akamas Q141738110.
+  Q6376621: Kathikas is part of Akamas Q141738110.
+  Q4795469: Kato Arodes is part of Akamas Q141738110.
+  Q6417285: Kissonerga is part of Akamas Q141738110.
+  Q22988498: Pano Arodes is part of Akamas Q141738110.
+  Q4700714: Acheleia is part of Ierokipia Q141738111.
+  Q4818326: Agia Marinouda is part of Ierokipia Q141738111.
+  Q6429311: Konia is part of Ierokipia Q141738111.
+  Q7806650: Timi is part of Ierokipia Q141738111.
+  Q6427511: Koloni is part of Ierokipia Q141738111.
+  Q4759475: Androlikou is part of Polis Chrysochous Q2626631.
+  Q744626: Argaka is part of Polis Chrysochous Q2626631.
+  Q4817755: Agia Marina Chrysochous is part of Polis Chrysochous Q2626631.
+  Q9190933: Chrysochou is part of Polis Chrysochous Q2626631.
+  Q5269806: Drouseia is part of Polis Chrysochous Q2626631.
+  Q6438582: Kritou Terra is part of Polis Chrysochous Q2626631.
+  Q6983929: Nea Dimmata is part of Polis Chrysochous Q2626631.
+  Q18639579: Neo Chorio is part of Polis Chrysochous Q2626631.
+  Q7161212: Pelathousa is part of Polis Chrysochous Q2626631.
+  Q4818415: Pomos is part of Polis Chrysochous Q2626631.
+  Q1307574: Terra is part of Polis Chrysochous Q2626631.
+  Q8053480: Gialia is part of Polis Chrysochous Q2626631.

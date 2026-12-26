@@ -25,6 +25,8 @@ env:
 
 jobs:
   docker:
+    # Dependabot runs get no Actions secrets, so the build cannot reach the API.
+    if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     permissions:
       contents: read

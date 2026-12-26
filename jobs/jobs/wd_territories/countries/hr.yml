@@ -1,0 +1,168 @@
+country: hr
+
+# https://ec.europa.eu/eurostat/web/nuts/local-administrative-units
+# The LAU 2025 workbook lists the 556 towns and municipalities by name.
+# 20 counties and the City of Zagreb, which has county status, 127 other
+# towns and 428 municipalities. The 17 city districts of Zagreb elect
+# district councils. Local committees (mjesni odbori) elect councils too,
+# but in December 2026 Wikidata typed only 139 of Zagreb's 218 and eight
+# elsewhere. They stay out until coverage is useful.
+kinds:
+  county:
+    label: Županija
+    level: regional
+    parents: [country]
+    classes:
+      Q57053: county of Croatia
+
+  municipality:
+    label: Grad ili općina
+    level: municipal
+    parents: [county]
+    classes:
+      Q15105893: town in Croatia
+      Q57058: municipality of Croatia
+
+  district:
+    label: Gradska četvrt
+    level: submunicipal
+    parents: [county]
+    classes:
+      Q12645496: district of Zagreb
+
+overrides:
+  Q1435:
+    kind: county
+    note: The City of Zagreb is both a town and a county.
+  Q1293909:
+    kind: municipality
+    parent: Q58159
+    note: Drenje has no P131.
+  Q519837:
+    kind: municipality
+    parent: Q58159
+    note: Levanjska Varoš has no P131.
+
+# Many towns have a second item for the town administration. Keep the item
+# that carries the population and the county.
+exclude:
+  Q25295346: Grad Karlovac duplicates Karlovac Q3617.
+  Q85993260: Knin Municipality duplicates the town of Knin Q208514.
+  Q25299126: City of Drniš duplicates Drniš Q398131.
+  Q81654666: City of Skradin duplicates Skradin Q400036.
+  Q86660071: Duplicates the municipality of Pučišća Q769612.
+  Q97375458: Viškovo Municipality duplicates Viškovo Q963229.
+  Q12756600: Duplicates the municipality of Vojnić.
+  Q81654574: Nin Town duplicates the town of Nin.
+  Q81654688: City of Sveta Nedelja duplicates the town item.
+  Q25301020: Grad Beli Manastir duplicates the town item.
+  Q25301063: Grad Biograd na Moru duplicates the town item.
+  Q25300397: Grad Bjelovar duplicates the town item.
+  Q25299635: Grad Buje duplicates the town item.
+  Q25300565: Grad Buzet duplicates the town item.
+  Q25298995: Grad Crikvenica duplicates the town item.
+  Q25299053: Grad Daruvar duplicates the town item.
+  Q25299073: Grad Delnice duplicates the town item.
+  Q25299096: Grad Donja Stubica duplicates the town item.
+  Q25299665: Grad Donji Miholjac duplicates the town item.
+  Q25297105: Grad Duga Resa duplicates the town item.
+  Q25299672: Grad Dugo Selo duplicates the town item.
+  Q25297220: Grad Glina duplicates the town item.
+  Q25295464: Grad Hrvatska Kostajnica duplicates the town item.
+  Q25295204: Grad Hvar duplicates the town item.
+  Q25295214: Grad Imotski duplicates the town item.
+  Q25295242: Grad Jastrebarsko duplicates the town item.
+  Q25295373: Grad Klanjec duplicates the town item.
+  Q25295432: Grad Koprivnica duplicates the town item.
+  Q25295523: Grad Krk duplicates the town item.
+  Q25295574: Grad Labin duplicates the town item.
+  Q25291924: Grad Pazin duplicates the town item.
+  Q25288388: Grad Pula duplicates the town item.
+  Q25288457: Grad Rovinj duplicates the town item.
+  Q25292055: Grad Sinj duplicates the town item.
+  Q25300469: Grad Supetar duplicates the town item.
+  Q25287149: Grad Sveti Ivan Zelina duplicates the town item.
+  Q81654449: Miasto Bakar duplicates the town item.
+  Q81654453: Miasto Belišće duplicates the town item.
+  Q81654455: Miasto Benkovac duplicates the town item.
+  Q81654475: Miasto Cres duplicates the town item.
+  Q81654492: Miasto Dubrownik duplicates the town item.
+  Q25297188: Miasto Garešnica duplicates the town item.
+  Q81654503: Miasto Gospić duplicates the town item.
+  Q25295169: Miasto Grubišno Polje duplicates the town item.
+  Q81654511: Miasto Ilok duplicates the town item.
+  Q81654515: Miasto Ivanec duplicates the town item.
+  Q81654517: Miasto Ivanić-Grad duplicates the town item.
+  Q81654529: Miasto Knin duplicates the town item.
+  Q81654531: Miasto Komiža duplicates the town item.
+  Q25295433: Miasto Korčula duplicates the town item.
+  Q81654537: Miasto Kraljevica duplicates the town item.
+  Q81654540: Miasto Krapina duplicates the town item.
+  Q81654543: Miasto Križevci duplicates the town item.
+  Q81654547: Miasto Kutina duplicates the town item.
+  Q81654550: Miasto Kutjevo duplicates the town item.
+  Q81654553: Miasto Lepoglava duplicates the town item.
+  Q81654558: Miasto Ludbreg duplicates the town item.
+  Q81654562: Miasto Makarska duplicates the town item.
+  Q81654565: Miasto Mali Lošinj duplicates the town item.
+  Q81654566: Miasto Metković duplicates the town item.
+  Q81654569: Miasto Mursko Središće duplicates the town item.
+  Q81654571: Miasto Našice duplicates the town item.
+  Q81654577: Miasto Nova Gradiška duplicates the town item.
+  Q81654579: Miasto Novalja duplicates the town item.
+  Q81654581: Miasto Novi Marof duplicates the town item.
+  Q81654586: Miasto Novigrad duplicates the town item.
+  Q81654588: Miasto Novska duplicates the town item.
+  Q81654590: Miasto Obrovac duplicates the town item.
+  Q81654597: Miasto Opatija duplicates the town item.
+  Q81654599: Miasto Opuzen duplicates the town item.
+  Q81654602: Miasto Orahovica duplicates the town item.
+  Q81654604: Miasto Oroslavje duplicates the town item.
+  Q81654606: Miasto Osijek duplicates the town item.
+  Q81654613: Miasto Otok duplicates the town item.
+  Q81654608: Miasto Otočac duplicates the town item.
+  Q81654615: Miasto Ozalj duplicates the town item.
+  Q81654616: Miasto Pag duplicates the town item.
+  Q81654619: Miasto Pakrac duplicates the town item.
+  Q81654623: Miasto Petrinja duplicates the town item.
+  Q81654626: Miasto Pleternica duplicates the town item.
+  Q81654629: Miasto Ploče duplicates the town item.
+  Q25288347: Miasto Poreč duplicates the town item.
+  Q25288564: Miasto Požega duplicates the town item.
+  Q81654637: Miasto Pregrada duplicates the town item.
+  Q81654639: Miasto Prelog duplicates the town item.
+  Q81654644: Miasto Rab duplicates the town item.
+  Q81654646: Miasto Rijeka duplicates the town item.
+  Q81654656: Miasto Senj duplicates the town item.
+  Q81654662: Miasto Sisak duplicates the town item.
+  Q81654668: Miasto Slatina duplicates the town item.
+  Q81654670: Miasto Slavonski Brod duplicates the town item.
+  Q81654673: Miasto Slunj duplicates the town item.
+  Q81654675: Miasto Solin duplicates the town item.
+  Q81654677: Miasto Split duplicates the town item.
+  Q81654681: Miasto Stari Grad duplicates the town item.
+  Q81654694: Miasto Trilj duplicates the town item.
+  Q81654697: Miasto Trogir duplicates the town item.
+  Q81654698: Miasto Umag duplicates the town item.
+  Q81654701: Miasto Valpovo duplicates the town item.
+  Q81654704: Miasto Varaždin duplicates the town item.
+  Q81654706: Miasto Varaždinske Toplice duplicates the town item.
+  Q81654712: Miasto Vinkovci duplicates the town item.
+  Q81654714: Miasto Virovitica duplicates the town item.
+  Q81654716: Miasto Vis duplicates the town item.
+  Q81654719: Miasto Vodice duplicates the town item.
+  Q81654721: Miasto Vodnjan duplicates the town item.
+  Q81654723: Miasto Vrbovec duplicates the town item.
+  Q81654726: Miasto Vrbovsko duplicates the town item.
+  Q81654728: Miasto Vrgorac duplicates the town item.
+  Q81654730: Miasto Vrlika duplicates the town item.
+  Q81654733: Miasto Vukovar duplicates the town item.
+  Q81654736: Miasto Zabok duplicates the town item.
+  Q81654747: Miasto Zlatar duplicates the town item.
+  Q25299644: Miasto Čabar duplicates the town item.
+  Q25298954: Miasto Čazma duplicates the town item.
+  Q81654480: Miasto Đakovo duplicates the town item.
+  Q81654750: Miasto Županja duplicates the town item.
+  Q33511516: Velika Gorica duplicates the town item.
+  Q25287127: Zaprešić duplicates the town item.
+  Q25298945: Čakovec duplicates the town item.

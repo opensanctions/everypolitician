@@ -1,0 +1,51 @@
+country: ro
+lau:
+  identifier: P843
+
+# https://ec.europa.eu/eurostat/web/nuts/local-administrative-units
+# 41 counties and Bucharest; 103 municipalities including Bucharest, 216
+# towns and 2,862 communes. Bucharest's six sectors elect mayors and councils.
+# Copăcel Q16425628 in Bihor gives China as P17 and stays out until fixed.
+kinds:
+  county:
+    label: Județ
+    level: regional
+    parents: [country]
+    classes:
+      Q1776764: county of Romania
+
+  municipality:
+    label: Municipiu, oraș sau comună
+    level: municipal
+    parents: [county]
+    classes:
+      Q640364: municipality of Romania
+      Q16858213: town in Romania
+      Q659103: commune of Romania
+
+  sector:
+    label: Sector
+    level: submunicipal
+    parents: [county]
+    classes:
+      Q15921300: sector of Bucharest
+
+overrides:
+  Q19660:
+    kind: county
+    note: Bucharest is a municipality with county status.
+  Q179779:
+    kind: county
+    parent: Q218
+    note: Bacău County has no current P131 to Romania.
+  Q45868:
+    kind: county
+    parent: Q218
+    note: Alba County has no current P131 to Romania.
+  Q188959:
+    kind: county
+    parent: Q218
+    note: Covasna County has no current P131 to Romania.
+  Q12146916:
+    kind: municipality
+    note: Racovița in Sibiu County gives the Kingdom of Romania as P17.

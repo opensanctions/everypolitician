@@ -1,0 +1,129 @@
+# cadre
+
+A stand-alone API for politically exposed person (PEP) data, named for the cadres who
+fill positions. It is the system of record for EveryPolitician's PEP data: the
+territories, bodies and positions that make someone a PEP, the people who hold them, and
+the regimes that say which positions count. everypolitician.org is its public face;
+OpenSanctions consumes its export as the `everypolitician` dataset, and zavod relies on
+it for position classification and exposure.
+
+## Why
+
+Whether someone is a PEP is inferred from the office they hold, and office-holding is
+documented across thousands of fragmented sources. cadre tracks offices and who holds
+them, measures coverage against the regulatory regimes that define PEPs, and keeps the
+state across sources that a stateless crawler pipeline lacks. The background is in
+`docs/background.md`.
+
+## How it works
+
+**Many jobs, one set of integrity rules.** cadre acquires nothing itself. Every writer
+is a *job*: a crawler, an LLM loop, a one-off script with a human in it. Jobs talk to
+the API over HTTP and hold the rules of their own task; the API holds the integrity
+rules and applies them on every write, so the data stays coherent whatever the jobs
+send.
+
+**The model** has a policy side and a data side:
+
+- territories, regimes and their rules, body types and position types;
+- bodies, positions, people, and tenures (one person holding one position for one term).
+
+**Records, facts, merges.**
+
+- *Records* are a resource's external IDs, a namespace and a key such as
+  `wikidata`/`Q64`. Jobs look up and write resources by record key, so they never need
+  to know cadre's own IDs.
+- *Facts* hold descriptive and multi-valued data (names in other languages,
+  identifiers, source URLs), each value with its own lineage and quality rank, in the
+  style of the FollowTheMoney statement model. Columns hold only what the rules query
+  on.
+- *Merging* reflects resolution decisions a job has made; cadre does not run an entity
+  resolution pipeline of its own.
+
+**On top:** *exposure* derives which rules apply to a position, tenure or person
+from position types, territories and regime rules; it is never stored as a flag.
+*Removal* slims a person who has died or is out of scope, after a set period, and
+lets an admin restrict or suppress one. *Reconcile* answers "do you know X?" with
+ranked candidates and leaves the decision to the job. The *export* is a statement CSV
+that zavod reads as the OpenSanctions `everypolitician` dataset.
+
+## Status
+
+Early and moving fast. All of the above is built, the export and the audit log
+included, and so is sign-in through IAP; split and the admin UI are not. Jobs: `territory_base`
+(rigour's territory set), `regime_data` (the YAML in `../data/`) `mysociety_ep`
+(EveryPolitician's legislators) and `mysociety_ep_qids` (their Wikidata QIDs from
+OpenSanctions).
+
+## Running it
+
+Python 3.13+, a local Postgres and uv:
+
+    createdb cadre
+    uv sync
+    make migrate
+    make serve
+
+The API is under `http://localhost:8000/api/1`, its interactive docs at `/docs`.
+Every call needs an account. Jobs run as a job account and send its secret, which is
+shown once; a job that reads holds `data-viewer` next to its editor role:
+
+    cadre account create --kind job --name territory-base \
+        --role policy-editor --role data-viewer
+    export CADRE_API_TOKEN=cadre_...
+    export CADRE_API_URL=http://localhost:8000
+    cd ../jobs
+    make territory-base
+    make regime-data
+
+A data job's account holds `data-editor` and `data-viewer`; `make mysociety-ep` loads every
+legislature, `python -m jobs.mysociety_ep DE AD` only the countries named.
+
+Settings come from `CADRE_*` environment variables, such as `CADRE_DATABASE_URL`.
+
+## Development
+
+With the `.venv` activated, `make check` runs ruff, mypy strict and pytest, then the
+same for `../cadet/`, which has its own `.venv` (`cd ../cadet && uv sync`). It is the
+one gate, and CI runs it against a Postgres service. Tests need a Postgres database
+named `cadre_test` on localhost, or `CADRE_DATABASE_URL` pointing elsewhere; its schema
+is built from the migrations once per session and truncated after each test, and one
+test checks that the migrations match the model.
+
+The code is layered: `cadre/api` (routers) calls `cadre/logic` (plain functions, where
+the integrity rules live) over `cadre/model` (SQLAlchemy Core tables), with
+`cadre/shapes` for the pydantic wire models. Jobs live in `../jobs/`, a project of
+their own, and use only the API, through the `cadet` client in `../cadet/`.
+
+## Deployment
+
+The deployments are defined in `operations/tf/everypolitician`, beside the sites'.
+CI builds a two-stage image (`python:3.13-slim`, a non-root `app` user) and pushes it to
+the everypolitician Artifact Registry as `test` from `develop` and `prod` from `main`.
+cadre-test serves `api.test.everypolitician.org` and accepts IAP assertions from the
+test site; cadre-prod is not deployed yet. Each deployment has its own database and
+user (`cadre_test`, `cadre_prod`) on the Cloud SQL instance `everypolitician`, which
+takes connections only through Cloud SQL connectors, so reaching it needs IAM access
+to the instance as well as the password.
+
+CI runs `alembic upgrade head` as a Cloud Run job before deploying a new image, so
+migrations land on test first. `cadre reprocess` runs hourly as a scheduled Cloud Run
+job, and `cadre export` nightly, streaming the statement CSV into
+`everypolitician/ep-test-latest.csv` in the internal-data bucket.
+
+Settings are read once, from `CADRE_*` variables, in `cadre/settings.py`. Logs are
+structlog lines, JSON when `CADRE_LOG_JSON` is set.
+
+## Documents
+
+The design is written down in `docs/`, each document listing what is decided and what
+is still open:
+
+- why and what: `background.md`, `spec.md`
+- the model: `model.md`, `identity.md`, `facts.md`, `tenures.md`
+- on top: `exposure.md`, `removal.md`, `reconcile.md`
+- the export and its trail: `export.md`, `audit_log.md`
+- how it is built: `logic.md`, `api.md`, `security.md`, `stack.md`, `ui.md`, `jobs.md`
+
+`../data/` holds the reference data the first jobs load: `types.yml` for body and position
+types, `regimes/` for regimes and their rules.

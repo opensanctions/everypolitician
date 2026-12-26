@@ -1,0 +1,12 @@
+@import './variables';
+
+.panel {
+  scroll-margin-top: $sp-16;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: $sp-2;
+  max-width: $prose-width;
+}

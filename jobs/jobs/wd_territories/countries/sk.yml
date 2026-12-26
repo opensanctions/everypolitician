@@ -1,0 +1,195 @@
+country: sk
+
+# https://ec.europa.eu/eurostat/web/nuts/local-administrative-units
+# Eight self-governing regions and 2,890 obce: 2,887 municipalities and
+# three military districts, which have appointed offices instead of councils.
+# Bratislava's 17 and Košice's 22 boroughs (mestské časti) elect their own
+# mayors and councils. Okresy are state administrative districts. Traverse
+# them.
+kinds:
+  region:
+    label: Samosprávny kraj
+    level: regional
+    parents: [country]
+    classes:
+      Q15057583: region of Slovakia
+
+  municipality:
+    label: Obec
+    level: municipal
+    parents: [region]
+    classes:
+      Q6784672: municipality of Slovakia
+
+  borough:
+    label: Mestská časť
+    level: submunicipal
+    parents: [municipality]
+
+# Wikidata types the boroughs only as quarters. Their P131 is a state
+# okres, so name the city as the parent.
+overrides:
+  Q23120:
+    kind: municipality
+    parent: Q183640
+    note: Sklené Teplice has no current P131.
+  Q246755:
+    kind: borough
+    parent: Q1780
+    note: Záhorská Bystrica is a borough of Bratislava.
+  Q341724:
+    kind: borough
+    parent: Q1780
+    note: Čunovo is a borough of Bratislava.
+  Q616170:
+    kind: borough
+    parent: Q1780
+    note: Dúbravka is a borough of Bratislava.
+  Q661046:
+    kind: borough
+    parent: Q1780
+    note: Devín is a borough of Bratislava.
+  Q683983:
+    kind: borough
+    parent: Q1780
+    note: Podunajské Biskupice is a borough of Bratislava.
+  Q740351:
+    kind: borough
+    parent: Q1780
+    note: Nové Mesto is a borough of Bratislava.
+  Q787303:
+    kind: borough
+    parent: Q1780
+    note: Lamač is a borough of Bratislava.
+  Q934473:
+    kind: borough
+    parent: Q1780
+    note: Ružinov is a borough of Bratislava.
+  Q970325:
+    kind: borough
+    parent: Q1780
+    note: Devínska Nová Ves is a borough of Bratislava.
+  Q1012707:
+    kind: borough
+    parent: Q1780
+    note: Karlova Ves is a borough of Bratislava.
+  Q1013328:
+    kind: borough
+    parent: Q1780
+    note: Petržalka is a borough of Bratislava.
+  Q1020906:
+    kind: borough
+    parent: Q1780
+    note: Vrakuňa is a borough of Bratislava.
+  Q1025249:
+    kind: borough
+    parent: Q1780
+    note: Rača is a borough of Bratislava.
+  Q1055697:
+    kind: borough
+    parent: Q1780
+    note: Jarovce is a borough of Bratislava.
+  Q1091778:
+    kind: borough
+    parent: Q1780
+    note: Vajnory is a borough of Bratislava.
+  Q1091791:
+    kind: borough
+    parent: Q1780
+    note: Rusovce is a borough of Bratislava.
+  Q1898406:
+    kind: borough
+    parent: Q1780
+    note: Staré Mesto is a borough of Bratislava.
+  Q220702:
+    kind: borough
+    parent: Q25409
+    note: Poľov is a borough of Košice.
+  Q221097:
+    kind: borough
+    parent: Q25409
+    note: Sídlisko KVP is a borough of Košice.
+  Q246926:
+    kind: borough
+    parent: Q25409
+    note: Západ is a borough of Košice.
+  Q286229:
+    kind: borough
+    parent: Q25409
+    note: Ťahanovce is a borough of Košice.
+  Q336076:
+    kind: borough
+    parent: Q25409
+    note: Dargovských hrdinov is a borough of Košice.
+  Q390911:
+    kind: borough
+    parent: Q25409
+    note: Šaca is a borough of Košice.
+  Q521751:
+    kind: borough
+    parent: Q25409
+    note: Košická Nová Ves is a borough of Košice.
+  Q524993:
+    kind: borough
+    parent: Q25409
+    note: Lorinčík is a borough of Košice.
+  Q572748:
+    kind: borough
+    parent: Q25409
+    note: Kavečany is a borough of Košice.
+  Q587344:
+    kind: borough
+    parent: Q25409
+    note: Sídlisko Ťahanovce is a borough of Košice.
+  Q663919:
+    kind: borough
+    parent: Q25409
+    note: Sever is a borough of Košice.
+  Q938471:
+    kind: borough
+    parent: Q25409
+    note: Myslava is a borough of Košice.
+  Q946422:
+    kind: borough
+    parent: Q25409
+    note: Pereš is a borough of Košice.
+  Q1046961:
+    kind: borough
+    parent: Q25409
+    note: Staré Mesto is a borough of Košice.
+  Q1046972:
+    kind: borough
+    parent: Q25409
+    note: Džungľa is a borough of Košice.
+  Q1088727:
+    kind: borough
+    parent: Q25409
+    note: Luník IX is a borough of Košice.
+  Q1105157:
+    kind: borough
+    parent: Q25409
+    note: Juh is a borough of Košice.
+  Q1046978:
+    kind: borough
+    parent: Q25409
+    note: Nad jazerom is a borough of Košice.
+  Q391375:
+    kind: borough
+    parent: Q25409
+    note: Šebastovce is a borough of Košice.
+  Q1046965:
+    kind: borough
+    parent: Q25409
+    note: Vyšné Opátske is a borough of Košice.
+  Q377416:
+    kind: borough
+    parent: Q25409
+    note: Barca is a borough of Košice.
+  Q479329:
+    kind: borough
+    parent: Q25409
+    note: Krásna is a borough of Košice.
+
+exclude:
+  Q246728: Záhorie is a military district without a council.
+  Q546120: Lešť is a military district without a council.

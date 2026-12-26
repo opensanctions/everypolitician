@@ -1,0 +1,158 @@
+country: es
+lau:
+  identifier: P772
+former_classes:
+  Q55863584: former municipality of Spain
+
+# https://www.ine.es/daco/daco42/codmun/cod_num_muni_provincia_ccaa.htm
+# https://ec.europa.eu/eurostat/web/nuts/local-administrative-units
+# 17 autonomous communities, Ceuta and Melilla, and 8,132 municipalities.
+# 41 provinces have a government: 38 diputaciones provinciales and three
+# diputaciones forales. Single-province communities absorbed theirs, and the
+# Canary provinces are governed through seven island cabildos. Mallorca,
+# Menorca and Ibiza have consells insulars. Catalonia's 42
+# consells comarcals plus the Conselh Generau d'Aran and Aragon's 32
+# comarcas have councils.
+# https://www.hacienda.gob.es/SGT/catalogo_sefp/219_estudio-registro-entidades-locales-internet.pdf
+# The Registro de Entidades Locales counted 3,725 entidades locales menores
+# in 2009, Navarre's concejos among them. Each has an elected alcalde
+# pedáneo or junta vecinal. Wikidata types about a thousand: the concejos
+# of Navarre and Álava, Catalonia's EMDs and a few hundred others. Most of
+# Castile and León's 2,200 juntas vecinales have no class yet.
+kinds:
+  community:
+    label: Comunidad o ciudad autónoma
+    level: regional
+    parents: [country]
+    rigour: true
+    classes:
+      Q10742: autonomous community of Spain
+      Q16532593: autonomous city of Spain
+
+  province:
+    label: Provincia
+    level: subregional
+    parents: [community]
+    classes:
+      Q162620: province of Spain
+
+  comarca:
+    label: Comarca
+    level: subregional
+    parents: [province, community]
+    classes:
+      Q937876: comarca of Catalonia
+      Q61763799: comarca of Aragon
+
+  island:
+    # Cabildos insulares and consells insulars. The island items stand for
+    # their councils. Formentera's council is also its municipality.
+    label: Isla con cabildo o consell insular
+    level: subregional
+    parents: [community]
+
+  municipality:
+    label: Municipio
+    level: municipal
+    parents: [comarca, island, province, community]
+    classes:
+      Q2074737: municipality of Spain
+      Q33146843: municipality of Catalonia
+      Q123754112: municipality of the Valencian Community
+      Q61763947: municipality of Aragon
+      Q2276925: municipality of Galicia
+      Q123680441: municipality of La Rioja
+      Q123095923: municipality of Cantabria
+      Q5055981: council of Asturies
+
+  entidad_local_menor:
+    label: Entidad local menor
+    level: submunicipal
+    parents: [municipality]
+    classes:
+      Q3333989: minor local entity of Spain
+      Q16543169: concejo of Álava
+      Q6554043: decentralized municipal entity
+      Q8776404: autonomous local entity of Andalusia
+
+  concejo:
+    label: Concejo de Navarra
+    level: submunicipal
+    parents: [municipality]
+    classes:
+      Q2989421: council of Navarre
+
+overrides:
+  Q4018:
+    kind: community
+    note: Navarre is typed as a chartered community.
+  Q5823:
+    kind: community
+    note: Ceuta is an autonomous city that also acts as its municipality.
+  Q5831:
+    kind: community
+    note: Melilla is an autonomous city that also acts as its municipality.
+  Q12602:
+    kind: comarca
+    note: Val d'Aran has the Conselh Generau in place of a consell comarcal.
+  Q8717:
+    kind: municipality
+    parent: Q95088
+    note: Seville's current P131 to its province is not recognised.
+  Q13936:
+    kind: municipality
+    parent: Q13948
+    note: Sant Cugat del Vallès also names the former Corporació Metropolitana.
+  Q1066654:
+    kind: municipality
+    parent: Q81803
+    note: Bodonal de la Sierra gives a neighbouring town as P131.
+  Q1771178:
+    kind: municipality
+    parent: Q54888
+    note: Cañaveras gives the city of Cuenca as P131, not the province.
+  Q40846:
+    kind: island
+    note: Cabildo de Tenerife.
+  Q178925:
+    kind: island
+    note: Cabildo de Gran Canaria.
+  Q182432:
+    kind: island
+    note: Cabildo de Lanzarote, including La Graciosa.
+  Q192534:
+    kind: island
+    note: Cabildo de Fuerteventura.
+  Q201689:
+    kind: island
+    note: Cabildo de La Palma.
+  Q105967:
+    kind: island
+    note: Cabildo de La Gomera.
+  Q1036287:
+    kind: island
+    note: Cabildo de El Hierro.
+  Q8828:
+    kind: island
+    note: Consell de Mallorca.
+  Q52636:
+    kind: island
+    note: Consell Insular de Menorca.
+  Q52631:
+    kind: island
+    note: Consell d'Eivissa.
+
+exclude:
+  Q16543169: The class item for the concejos of Álava.
+  Q24004403: Asturias has no province government apart from the community.
+  Q95006: Former name of the Province of Asturias.
+  Q31920747: Cantabria has no province government apart from the community.
+  Q95007: Former name of the Province of Cantabria.
+  Q31844097: La Rioja has no province government apart from the community.
+  Q24004405: Madrid has no province government apart from the community.
+  Q24271891: Murcia has no province government apart from the community.
+  Q24004404: Navarre has no province government apart from the community.
+  Q95080: Las Palmas is governed through its island cabildos.
+  Q99976: Santa Cruz de Tenerife is governed through its island cabildos.
+  Q593632: The Zaragoza comarcal delimitation has no comarcal council.
+  Q24022058: Melilla's municipal government is the autonomous city Q5831.

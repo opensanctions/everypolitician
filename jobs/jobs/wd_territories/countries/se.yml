@@ -1,0 +1,21 @@
+country: se
+lau:
+  identifier: P525
+
+# https://www.scb.se/hitta-statistik/regional-statistik-och-kartor/regionala-indelningar/lan-och-kommuner/
+# 21 regions with elected councils and 290 municipalities. Gotland is a
+# municipality that also carries the regional responsibilities.
+kinds:
+  region:
+    label: Region
+    level: regional
+    parents: [country]
+    classes:
+      Q200547: county of Sweden
+
+  municipality:
+    label: Kommun
+    level: municipal
+    parents: [region]
+    classes:
+      Q127448: municipality of Sweden

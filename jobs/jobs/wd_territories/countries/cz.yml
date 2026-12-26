@@ -1,0 +1,47 @@
+country: cz
+lau:
+  identifier: P782
+  prefix: CZ
+
+# https://csu.gov.cz/uzemni-jednotky
+# 14 kraje, including Prague, and 6,258 obce, including Prague, 26 statutory
+# cities and four military districts. The military districts have appointed
+# offices instead of councils and stay out. Okresy lost their offices in
+# 2003 and are traversed.
+# Prague's 57 městské části and 83 self-governing parts of Brno, Ostrava,
+# Plzeň, Pardubice, Opava, Ústí nad Labem and Liberec elect councils.
+kinds:
+  kraj:
+    label: Kraj
+    level: regional
+    parents: [country]
+    classes:
+      Q38911: region of the Czech Republic
+
+  obec:
+    label: Obec
+    level: municipal
+    # A municipality code excludes cadastral areas typed as municipalities.
+    required_identifier: P7606
+    parents: [kraj]
+    classes:
+      Q5153359: municipality of the Czech Republic
+      Q257978: statutory city in the Czech Republic
+
+  district:
+    label: Městská část nebo obvod
+    level: submunicipal
+    parents: [obec, kraj]
+    classes:
+      Q75338598: municipal part of Prague
+      Q21851888: self-governing city part in the Czech Republic
+      Q113126851: self-governing city district in Czechia
+
+overrides:
+  Q1085:
+    kind: kraj
+    note: Prague is both a kraj and an obec.
+  Q12029982:
+    kind: district
+    parent: Q156080
+    note: Komárov is a self-governing part of Opava with a cyclic P131.

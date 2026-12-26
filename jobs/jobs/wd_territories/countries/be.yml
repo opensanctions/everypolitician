@@ -1,0 +1,63 @@
+country: be
+lau:
+  identifier: P1567
+
+# https://statbel.fgov.be/en/about-statbel/what-we-do/visibility/structure-belgium
+# Three regions, ten provinces and 565 municipalities after the 2025 Flemish
+# mergers. Brussels-Capital belongs to no province.
+# Of the 43 administrative arrondissements only Brussels-Capital has a head
+# of its own, a governor appointed by the Brussels government. Elsewhere
+# each province has at most one arrondissement commissioner, attached to
+# its governor; Hainaut's second one covers only Mouscron and Comines.
+# Traverse the other arrondissements.
+# The communities govern people rather than territory and overlap the regions.
+# Antwerp's 11 districts elect their own councils.
+kinds:
+  region:
+    label: Gewest / Région
+    level: regional
+    parents: [country]
+    rigour: true
+    classes:
+      Q83057: region of Belgium
+
+  province:
+    label: Provincie / Province
+    level: subregional
+    parents: [region]
+    classes:
+      Q83116: province of Belgium
+
+  arrondissement:
+    label: Administratief arrondissement / Arrondissement administratif
+    level: subregional
+    parents: [region]
+
+  municipality:
+    label: Gemeente / Commune
+    level: municipal
+    parents: [arrondissement, province, region]
+    classes:
+      Q493522: municipality of Belgium
+      Q15273785: Belgian municipality with the title of city
+
+  district:
+    label: District
+    level: submunicipal
+    parents: [municipality]
+    classes:
+      Q2597772: district of Antwerp
+
+overrides:
+  Q90870:
+    kind: arrondissement
+    parent: Q240
+    note: Brussels-Capital also gives the two communities as P131.
+  Q83407:
+    kind: municipality
+    parent: Q1129
+    note: Mons gives only the historical County of Hainaut as P131.
+
+exclude:
+  Q23376446: Former municipality of Glabbeek in Limburg, without an end date.
+  Q18786372: Former municipality of Huysse-Lozère, now part of Kruisem Q46865464.

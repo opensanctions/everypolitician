@@ -1,0 +1,216 @@
+country: it
+lau:
+  identifier: P635
+
+# https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/
+# 20 regions, 7,896 comuni and the provincial tier: provinces, metropolitan
+# cities, Sicily's free municipal consortia and the autonomous provinces of
+# Trento and Bolzano. Friuli-Venezia Giulia abolished its provinces in 2017.
+# Comuni over 250,000 inhabitants must have elected circoscrizioni. Only
+# Rome's 15 municipi, Milan's nine, Bologna's six quartieri and Florence's
+# five quartieri have consistent Wikidata items. Turin, Naples, Genoa,
+# Palermo, Bari, Catania, Venice and Verona need their own items first.
+kinds:
+  region:
+    label: Regione
+    level: regional
+    parents: [country]
+    classes:
+      Q16110: region of Italy
+      Q1710033: autonomous region with special statute
+
+  province:
+    label: Provincia o città metropolitana
+    level: subregional
+    parents: [region]
+    classes:
+      Q15089: province of Italy
+      Q15110: metropolitan city of Italy
+      Q21190155: free municipal consortium
+
+  comune:
+    label: Comune
+    level: municipal
+    # Merged comuni often keep the class without an end date.
+    required_identifier: P635
+    parents: [province, region]
+    classes:
+      Q747074: comune of Italy
+      Q954172: sparse municipality
+
+  circoscrizione:
+    label: Municipio o circoscrizione
+    level: submunicipal
+    parents: [comune]
+    classes:
+      Q525504: municipio of Rome
+      Q610625: municipio of Milan
+      Q3927244: borough of Bologna
+      Q3927247: borough of Florence
+
+# Rome's current municipi have no P131.
+overrides:
+  Q550592:
+    kind: circoscrizione
+    parent: Q220
+    note: Municipio I of Rome.
+  Q16494134:
+    kind: circoscrizione
+    parent: Q220
+    note: Municipio II of Rome.
+  Q16003470:
+    kind: circoscrizione
+    parent: Q220
+    note: Municipio III of Rome.
+  Q16003516:
+    kind: circoscrizione
+    parent: Q220
+    note: Municipio IV of Rome.
+  Q16481953:
+    kind: circoscrizione
+    parent: Q220
+    note: Municipio V of Rome.
+  Q16481961:
+    kind: circoscrizione
+    parent: Q220
+    note: Municipio VI of Rome.
+  Q16481966:
+    kind: circoscrizione
+    parent: Q220
+    note: Municipio VII of Rome.
+  Q16495467:
+    kind: circoscrizione
+    parent: Q220
+    note: Municipio VIII of Rome.
+  Q16481947:
+    kind: circoscrizione
+    parent: Q220
+    note: Municipio IX of Rome.
+  Q16481977:
+    kind: circoscrizione
+    parent: Q220
+    note: Municipio X of Rome.
+  Q16481986:
+    kind: circoscrizione
+    parent: Q220
+    note: Municipio XI of Rome.
+  Q16481992:
+    kind: circoscrizione
+    parent: Q220
+    note: Municipio XII of Rome.
+  Q16481997:
+    kind: circoscrizione
+    parent: Q220
+    note: Municipio XIII of Rome.
+  Q16482002:
+    kind: circoscrizione
+    parent: Q220
+    note: Municipio XIV of Rome.
+  Q16482005:
+    kind: circoscrizione
+    parent: Q220
+    note: Municipio XV of Rome.
+  # Ogliastra's comuni name only the province, which Wikidata ends in 2016.
+  Q339713:
+    kind: comune
+    parent: Q1462
+    note: Arzana is in Ogliastra, Sardinia.
+  Q339728:
+    kind: comune
+    parent: Q1462
+    note: Bari Sardo is in Ogliastra, Sardinia.
+  Q339776:
+    kind: comune
+    parent: Q1462
+    note: Baunei is in Ogliastra, Sardinia.
+  Q339798:
+    kind: comune
+    parent: Q1462
+    note: Cardedu is in Ogliastra, Sardinia.
+  Q339898:
+    kind: comune
+    parent: Q1462
+    note: Elini is in Ogliastra, Sardinia.
+  Q339919:
+    kind: comune
+    parent: Q1462
+    note: Gairo is in Ogliastra, Sardinia.
+  Q339943:
+    kind: comune
+    parent: Q1462
+    note: Girasole is in Ogliastra, Sardinia.
+  Q339968:
+    kind: comune
+    parent: Q1462
+    note: Ilbono is in Ogliastra, Sardinia.
+  Q339993:
+    kind: comune
+    parent: Q1462
+    note: Jerzu is in Ogliastra, Sardinia.
+  Q13657:
+    kind: comune
+    parent: Q1462
+    note: Lanusei is in Ogliastra, Sardinia.
+  Q340027:
+    kind: comune
+    parent: Q1462
+    note: Loceri is in Ogliastra, Sardinia.
+  Q340042:
+    kind: comune
+    parent: Q1462
+    note: Lotzorai is in Ogliastra, Sardinia.
+  Q340603:
+    kind: comune
+    parent: Q1462
+    note: Osini is in Ogliastra, Sardinia.
+  Q340604:
+    kind: comune
+    parent: Q1462
+    note: Perdasdefogu is in Ogliastra, Sardinia.
+  Q340609:
+    kind: comune
+    parent: Q1462
+    note: Seui is in Ogliastra, Sardinia.
+  Q340610:
+    kind: comune
+    parent: Q1462
+    note: Talana is in Ogliastra, Sardinia.
+  Q340611:
+    kind: comune
+    parent: Q1462
+    note: Tertenia is in Ogliastra, Sardinia.
+  Q13659:
+    kind: comune
+    parent: Q1462
+    note: Tortolì is in Ogliastra, Sardinia.
+  Q340612:
+    kind: comune
+    parent: Q1462
+    note: Triei is in Ogliastra, Sardinia.
+  Q340613:
+    kind: comune
+    parent: Q1462
+    note: Ulassai is in Ogliastra, Sardinia.
+  Q340614:
+    kind: comune
+    parent: Q1462
+    note: Urzulei is in Ogliastra, Sardinia.
+  Q340615:
+    kind: comune
+    parent: Q1462
+    note: Ussassai is in Ogliastra, Sardinia.
+  Q340616:
+    kind: comune
+    parent: Q1462
+    note: Villagrande Strisaili is in Ogliastra, Sardinia.
+
+exclude:
+  Q16272: The former Province of Sassari, replaced in the Sardinian reform.
+  Q23498165: The Province of South Sardinia was abolished in the Sardinian reform.
+  Q16223: Wikidata ends the Province of Ogliastra in 2016; the reform restored it.
+  Q16294: Friuli-Venezia Giulia abolished the Province of Udine in 2017.
+  Q34704: Carceri merged into Borgo Veneto in 2018.
+  Q20749290: San Nazzaro Mella is not a current comune.
+  Q3699601: Curdomo is not a current comune and has no ISTAT code.
+  Q3927244: The class item for Bologna's quartieri.
+  Q3828328: Le Cure is a neighbourhood of Florence, not a quartiere.

@@ -1,0 +1,26 @@
+country: dk
+# Rigour records Denmark proper and the Kingdom on the same country.
+# P17 and P131 for the five Danish regions refer to Denmark proper.
+wikidata_country: Q35
+lau:
+  identifier: P1168
+  exclude:
+    # https://www.christiansoe.dk/en/life-on-the-island/christiansoe-administration-en/
+    "411": Christiansø has a separate state administration.
+
+# https://www.dst.dk/en/Statistik/dokumentation/documentationofstatistics/elections-to-municipal-and-regional-councils/comparability
+# 98 municipal councils and five regions through 2026. Recheck the two
+# eastern regions and their successor when the 2027 reform takes effect.
+kinds:
+  region:
+    label: Region
+    level: regional
+    parents: [country]
+    classes:
+      Q62326: region of Denmark
+  municipality:
+    label: Kommune
+    level: municipal
+    parents: [region]
+    classes:
+      Q2177636: municipality of Denmark
