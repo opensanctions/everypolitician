@@ -25,6 +25,7 @@ export CADRE_API_TOKEN=$CADRE_TEST_API_BASE_SECRET
 ## Modes
 
 ```sh
+python -m jobs.position_alignment seed --write            # align the hand-picked seeds
 python -m jobs.position_alignment train --limit 20        # print picks, write nothing
 python -m jobs.position_alignment label src:key government.head  # record a verdict
 python -m jobs.position_alignment label src:key none      # no candidate type fits
@@ -33,6 +34,10 @@ python -m jobs.position_alignment align --limit 100       # dry run, CSV report
 python -m jobs.position_alignment align --write           # write high-confidence picks
 ```
 
+- `seed` aligns the positions in `data/position_seeds.csv`, about half a dozen per type,
+  so that reconcile has examples of every type before anything else is aligned. It
+  leaves a type a position already has, and reports the positions cadre does not hold:
+  run it again after an import. Run `cadre reprocess` afterwards.
 - `train` prints each unaligned position that has no verdict yet: its context, the
   ranked candidates with their scores, and the model's pick. Each block ends with the
   `label` command that would accept the pick.

@@ -571,7 +571,7 @@ positions:
     label: Senior cleric
     description: Holds a senior office in a religious body below its head and deputies.
     topics: []
-    examples: [Archdeacon of Sheffield and Rotherham, Archdeacon of Meath, dean of a cathedral]
+    examples: [Archdeacon of Sheffield and Rotherham, Archdeacon of Meath, dean of a cathedral, cardinal]
   - code: religious.staff
     body_type_code: religious
     role: junior

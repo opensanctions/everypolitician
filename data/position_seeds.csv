@@ -1,0 +1,510 @@
+qid,position_type,label
+Q218014,head_of_state,President of Latvia
+Q5708511,head_of_state,President of Peru
+Q1261215,head_of_state,King of Bhutan
+Q29570674,head_of_state,King of Swaziland
+Q26869648,head_of_state,monarch of Jamaica
+Q500282,head_of_state,President of Nigeria
+Q258045,head_of_state,Captain Regent of San Marino
+Q2457774,head_of_state,Prince of Monaco
+Q1641162,deputy_head_of_state,Vice President of India
+Q3543445,deputy_head_of_state,Vice President of Indonesia
+Q16151167,deputy_head_of_state,Vice President of the Republic of Ghana
+Q2914766,deputy_head_of_state,Vice President of Argentina
+Q27329487,deputy_head_of_state,Second Vice-President of Burundi
+Q11699,deputy_head_of_state,Vice President of the United States
+Q1769489,state_representative,Governor-general of Norway
+Q6544408,state_representative,Lieutenant Governor of British Columbia
+Q53996469,state_representative,Lieutenant Governor of South Australia
+Q91483134,state_representative,prefect of Dâmbovița county
+Q64447994,state_representative,Prefect of Loiret
+Q28032754,state_representative,Prefect of Lefkada
+Q2565583,state_representative,Governor of Svalbard
+Q3402192,consort,First Lady of Peru
+Q6086452,consort,First Lady or First Gentleman of Costa Rica
+Q19946212,consort,Consort of the United Kingdom
+Q114825692,consort,Queen Consort of Italy
+Q126958772,consort,Princess consort of Morocco
+Q384769,consort,First Ladies and Gentlemen of Ecuador
+Q5756871,honour,Sheriff of Monmouthshire
+Q1059510,honour,Duke of Rothesay
+Q5781574,honour,count of Floridablanca
+Q10855271,honour,Knight of the Legion of Honour
+Q981258,honour,United States Poet Laureate
+Q16150560,honour,High Sheriff of County Galway
+Q17109726,notary,Virginia notary public
+Q140291337,notary,notary of the City of Breslau
+Q189010,notary,notary
+Q15479268,notary,notary public
+Q113897661,notary,village notary
+Q65184703,government.head,Mayor of Calès
+Q26695168,government.head,mayor of Artés
+Q117350200,government.head,Landrat des Landkreises Mühldorf am Inn
+Q99293574,government.head,metropolitan mayor of Milan
+Q7241276,government.head,president of Lombardy
+Q4151341,government.head,Governor of Perm Krai
+Q2741486,government.head,Chief Executive of Hong Kong
+Q106782417,government.head,"chairman of the municipal board in Berg Municipality, Sweden"
+Q39593532,government.head,Prime Minister of the Cook Islands
+Q3753803,government.head,President of Navarre
+Q33083287,government.minister,Minister of War
+Q27990812,government.minister,Minister for Economic Affairs
+Q50840445,government.minister,Minister of Agriculture
+Q54217583,government.minister,Finance minister of Algeria
+Q37991886,government.minister,Italian minister of Post-war Assistance
+Q57547780,government.minister,"Conseiller d'éducation, culture, sports et jeunesse dans le gouvernement des Asturies"
+Q61988154,government.minister,Counselor of Tourism of the Government of the Balearic Islands
+Q126735386,government.minister,state secretary of Bahia
+Q141810118,government.minister,Secretary of Sports of the State of São Paulo
+Q107694326,government.minister,"Cabinet Secretary for the Constitution, Europe and External Affairs"
+Q15051532,government.deputy_head,Deputy Prime Minister of the Republic of Poland
+Q6366494,government.deputy_head,Third Deputy Prime Minister of Spain
+Q115534398,government.deputy_head,deputy mayor of Budapest
+Q131379261,government.deputy_head,premier adjoint au maire de Moutiers-sur-le-Lay
+Q13644819,government.deputy_head,Vice Premier of the Republic of China
+Q3556875,government.deputy_head,Deputy Premier of Ontario
+Q108894506,government.deputy_head,Vicealcalde de València
+Q1853515,government.deputy_head,Lieutenant Governor of Arkansas
+Q136666367,government.deputy_head,Deputy Governor
+Q106642241,government.deputy_minister,Deputy Minister of Foreign Affairs of Ethiopia
+Q124515208,government.deputy_minister,Parliamentary Under-Secretary of State for Affordability and Skills
+Q107349387,government.deputy_minister,secrétaire d'État chargé de l'Enseignement
+Q130382298,government.deputy_minister,Secretario de Estado de Digitalización e Inteligencia Artificial
+Q4809042,government.deputy_minister,"Assistant Secretary of the Navy for Research, Development and Acquisition"
+Q7883170,government.deputy_minister,Under Secretary of Energy for Science
+Q110663728,government.deputy_minister,State Secretary for Kingdom Relations and Digitalisation
+Q114416141,government.deputy_minister,Minister of State for Finance
+Q85751936,government.senior_staff,Chief of Staff to the Prime Minister
+Q97363314,government.senior_staff,Advisor to the President of Cyprus
+Q16989040,government.senior_staff,Downing Street Press Secretary
+Q50586423,government.senior_staff,chief of staff of the Prime Minister of Hungary
+Q5097042,government.senior_staff,Chief of Staff of the Presidency Brazil
+Q4371765,government.senior_staff,Assistant to the President of the Russian Federation
+Q109989461,government.senior_staff,National Security Advisor to the Prime Minister of Ethiopia
+Q3409222,legislature.head,President of the Senate of France
+Q6597925,legislature.head,Speaker of the House of Representatives of Belize
+Q110532419,legislature.head,Speaker of the National Assembly
+Q7574293,legislature.head,Speaker of the Maryland House of Delegates
+Q111771739,legislature.head,Presidente da Assembleia de Freguesia de São Sebastião
+Q141595187,legislature.head,president of the Municipal Assembly of Portimão
+Q59383904,legislature.head,president of the Legislative Assembly of Rio Grande do Norte
+Q108797965,legislature.head,Speaker of the Brunei Legislative Council
+Q65526447,legislature.member,conseiller municipal de Servins
+Q64784909,legislature.member,regidor de l'Ajuntament de Camós
+Q63758917,legislature.member,member of the departmental council of Sarthe
+Q106212141,legislature.member,municipal councillor of Noardeast-Fryslân
+Q17487661,legislature.member,member of the Mississippi House of Representatives
+Q3510904,legislature.member,irremovable senator
+Q66763746,legislature.member,Member of the Grand Council of Grisons
+Q64940401,legislature.member,Masquefa city councilor
+Q66501076,legislature.member,conseiller communautaire de Lavalette Tude Dronne
+Q20065395,legislature.member,Nebraska State Senator
+Q115028479,legislature.office_holder,Minority Leader of the Oregon State Senate
+Q142475774,legislature.office_holder,Majority Leader of the Wisconsin State Assembly
+Q104774480,legislature.office_holder,Shadow Minister for Brexit and EU Negotations
+Q110360219,legislature.office_holder,Deputy Speaker of the House of Commons
+Q142385313,legislature.office_holder,Speaker Pro Tempore of the Kentucky House of Representatives
+Q24897848,legislature.office_holder,Vice President of the National Assembly of Quebec
+Q141193045,legislature.office_holder,Chairperson of the Sports Committee of the Parliament of Georgia
+Q43798158,legislature.office_holder,First Secretary of the Parliament of Catalonia
+Q104774669,legislature.office_holder,Shadow Deputy Leader of the House of Commons
+Q1072311,court.president,Chief Justice of Ghana
+Q139742189,court.president,président du tribunal judiciaire de Bobigny
+Q141970838,court.president,President of the Supreme Court of Slovenia
+Q116977177,court.president,"presidente del Tribunal Superior de Justicia de Andalucía, Ceuta y Melilla"
+Q124360236,court.president,Chief Judge of the United States District Court for the Northern District of Indiana
+Q7241377,court.president,President of the Supreme Court of the United Kingdom
+Q138836320,court.president,President of the Court of Final Appeal of Macau
+Q97383171,court.president,president of the district court
+Q843020,court.judge_apex,justice of the Supreme Court of Canada
+Q9982713,court.judge_apex,judge of the Supreme Court of India
+Q142310739,court.judge_apex,Judge of the Constitutional Court of Lithuania
+Q117826610,court.judge_apex,Associate Justice of the Ohio Supreme Court
+Q141164407,court.judge_apex,magistrate of the Supreme Tribunal of Justice of Venezuela
+Q26268315,court.judge_apex,member of the Constitutional Council
+Q33028389,court.judge_apex,Substitute Member of the Constitutional Court of Austria
+Q23933716,court.judge_appeal,Judge of the United States Court of Appeals for the Second Circuit
+Q141898735,court.judge_appeal,Justice of the Court of Appeal of Newfoundland and Labrador
+Q111187761,court.judge_appeal,judge of the Quebec Court of Appeal
+Q134384192,court.judge_appeal,Judge of the Utah Court of Appeals
+Q108555867,court.judge_appeal,justice of the Court of Appeal for Ontario
+Q117554497,court.judge_appeal,Senior Judge of the United States Court of Appeals for the First Circuit
+Q111295797,court.judge_lower,Judge of the United States District Court for the District of Virginia
+Q118645368,court.judge_lower,Senior Judge of the United States District Court for the Central District of California
+Q58412318,court.judge_lower,judge of a United States district court
+Q108575115,court.judge_lower,judge of the Quebec Superior Court
+Q56373163,court.judge_lower,Judge of the High Court of Tuvalu
+Q106731030,court.judge_lower,justice of the High Court of Ontario
+Q18982888,prosecution.head,Prosecutor General of Greece
+Q16822025,prosecution.head,Attorney General of the British Virgin Islands
+Q7080745,prosecution.head,Ohio Attorney General
+Q138516356,prosecution.head,Kepala Kejaksaan Negeri Ngawi
+Q138516081,prosecution.head,Kepala Kejaksaan Tinggi Sulawesi Selatan
+Q107677279,prosecution.head,procureur-generaal
+Q8840171,prosecution.head,Polish Public Prosecutor General
+Q3406479,prosecution.head,procureur-syndic
+Q141174401,prosecution.deputy,Deputy Prosecutor General of Azerbaijan
+Q3051579,prosecution.deputy,United States Associate Attorney General
+Q138528030,prosecution.deputy,Deputy Attorney General for Intelligence
+Q23956505,audit_office.head,First President of the Court of Auditors of France
+Q142195985,audit_office.head,Colorado State auditor
+Q5157197,audit_office.head,Comptroller of Maryland
+Q4819972,audit_office.head,Auditor-General
+Q141880661,audit_office.head,riksrevisor
+Q37724484,audit_office.head,President of the Court of Audit
+Q77248326,audit_office.head,The President of Supreme Audit Office
+Q47471991,audit_office.head,President of the Court of Auditors
+Q62129412,audit_office.member,conseiller référendaire à la Cour des comptes
+Q113337874,audit_office.member,conseiller maître en service extraordinaire à la Cour des comptes
+Q62131051,audit_office.member,auditeur à la Cour des comptes
+Q21500772,audit_office.member,Puisne judges of the French court of Audit
+Q45971793,audit_office.member,Member of the Board of the Public Audit Office for Catalonia
+Q98412855,audit_office.member,Minister of the Court of Accounts of the Union of Brazil
+Q132544600,audit_office.member,member of the European Court of Auditors
+Q110419407,central_bank.head,President of the Central Bank of Bolivia
+Q109623456,central_bank.head,Governor of the National Bank of Georgia
+Q13017098,central_bank.head,Governor of the Bank of Thailand
+Q44007793,central_bank.head,president of Sveriges Riksbank
+Q109549719,central_bank.head,President of De Nederlandsche Bank
+Q14536141,central_bank.head,Governor of the Reserve Bank of India
+Q136270924,central_bank.head,Chairman of the State Bank of the USSR
+Q50362555,central_bank.head,Governor of the Bank of Portugal
+Q16829398,central_bank.deputy,Deputy Governor of the Bank of England
+Q3254627,central_bank.deputy,deputy governor of the Banque de France
+Q50364810,central_bank.deputy,subgobernador del Banco de España
+Q107600102,central_bank.deputy,Vice Chair of the Federal Reserve
+Q38082726,central_bank.deputy,Vicegovernor of the National Bank of Romania
+Q74222014,central_bank.deputy,Deputy Governor of the National Bank of Ukraine
+Q28598459,central_bank.board_member,member of the Bank Board of the Czech National Bank
+Q133540086,central_bank.board_member,Member of the Bank of Russia Board of Directors
+Q141103095,central_bank.board_member,member of the Board of Bank Al-Maghrib
+Q69650415,central_bank.board_member,member of Hungarian Monetary Council
+Q93338235,central_bank.board_member,director of the Bank of England
+Q123825500,regulator.head,Chair of the Federal Communications Commission
+Q110292820,regulator.head,Director General of the Swedish Competition Authority
+Q142310989,regulator.head,Chairperson of Competition Council
+Q140719209,regulator.head,President of the Energy Regulatory Office
+Q114895801,regulator.head,Chairperson of the Financial Supervisory Commission
+Q142273303,regulator.head,Director of State Data Protection Inspectorate
+Q114714120,regulator.head,President of the Banking and Insurance Commission
+Q142339741,regulator.head,Chair of the National Energy Regulatory Council of Lithuania
+Q140689218,regulator.head,President of the Office for Competition and Consumer Protection
+Q101072544,regulator.deputy,Deputy Data Protection Ombudsman
+Q18390053,regulator.board_member,Member of the United States Securities and Exchange Commission
+Q50136188,regulator.board_member,Commissioner of the New Jersey Board of Public Utilities
+Q47085930,regulator.board_member,member of the Catalan Audiovisual Council
+Q140132182,regulator.board_member,Arizona Corporation Commissioner
+Q140689176,agency.head,Director General of the State Archives
+Q125198136,agency.head,Administrator of the Federal Emergency Management Agency
+Q142349509,agency.head,Director of the National Health Insurance Fund
+Q5280577,agency.head,Director of the United States Census Bureau
+Q110292883,agency.head,generaldirektör för Transportstyrelsen
+Q141237324,agency.head,Director-General of the Queen Sirikit Department of Sericulture
+Q47510616,agency.head,director of the Library of Catalonia
+Q138612533,agency.head,Head of Subang Primary Tax Office
+Q136666678,agency.head,Head of the Department of Physical Culture and Sports
+Q113013140,agency.deputy,Deputy Director of the Taiwan Affairs Office of the State Council
+Q14905941,agency.deputy,Deputy Administrator of NASA
+Q138641895,agency.deputy,Deputy Head of the National Nutrition Agency
+Q138904516,agency.deputy,"Deputy Director General (Engineering), Department of Highways"
+Q136666662,agency.deputy,Deputy Head of the Department of Construction and Housing and Public Services
+Q112117396,agency.deputy,Deputy Librarian of Congress
+Q111133911,agency.deputy,Deputy Director of the Spanish Institute of Oceanography
+Q130359055,agency.board_member,Member of the National Labor Relations Board
+Q142241641,agency.board_member,Member of the Illinois State Board of Education
+Q125195889,agency.board_member,Member of the National Transportation Safety Board
+Q140917422,agency.board_member,member of the Commonwealth Transportation Board
+Q136484623,agency.board_member,member of the Ohio Oil and Gas Commission
+Q131542200,agency.board_member,member of the State Board of Equalization
+Q86700696,agency.senior_official,Permanent Secretary to the Department for Education
+Q57954194,agency.senior_official,Permanent Secretary to the Home Office
+Q140739373,agency.senior_official,Permanent Secretary of the Ministry of Social Development and Human Security
+Q142537779,agency.senior_official,Subsecretari de Justícia
+Q91873418,agency.senior_official,secrétaire général du ministère de l’Écologie
+Q141752016,agency.senior_official,Secretary to the Cabinet of Zambia
+Q75726858,agency.senior_official,"subsecretario de Asuntos Exteriores, Unión Europea y Cooperación"
+Q138792290,agency.staff,"Kepala Bagian Perlengkapan, Sekretariat Direktorat Jenderal Pajak"
+Q138653189,agency.staff,Kepala Seksi Keberatan dan Banding II Kantor Wilayah DJP Wajib Pajak Besar
+Q138653176,agency.staff,"Kepala Bidang Penyuluhan, Pelayanan, dan Hubungan Masyarakat Kantor Wilayah DJP Jawa Bagian Barat III"
+Q138521550,agency.staff,Kepala Bagian Tata Usaha pada Kejaksaan Tinggi Jawa Barat
+Q138641901,agency.staff,"Head of the Protocol Sub-Section, National Nutrition Agency"
+Q138544800,agency.staff,Kepala Subbagian Daskrimti dan Perpustakaan pada Asisten Bidang Pembinaan Kejaksaan Tinggi Lampung
+Q2869863,agency.staff,attaché d'administration de l'État
+Q110192816,armed_forces.head,Chief of the Defence Staff of Uruguay
+Q109587453,armed_forces.head,Chief of the Polish General Staff
+Q5648922,armed_forces.head,Commander of the Peruvian navy
+Q2961992,armed_forces.head,Commander of the Canadian Army
+Q130535612,armed_forces.head,Commander-in-Chief of the Bahrain Defence Force
+Q4683224,armed_forces.head,Adjutant General of Massachusetts
+Q54952134,armed_forces.head,Commander of the Defence Force
+Q23641158,armed_forces.head,Chief of Naval Staff
+Q1664614,armed_forces.head,Inspector of the Air Force
+Q7925024,armed_forces.deputy,Vice Chief of the Defence Force
+Q1373217,armed_forces.deputy,Vice Chief of Naval Operations
+Q25205985,armed_forces.deputy,Vice Chief of Army Staff
+Q6965097,armed_forces.deputy,Deputy Chief of the General Staff
+Q100377481,armed_forces.deputy,Stellvertreter des Inspekteurs der Luftwaffe
+Q4808952,armed_forces.deputy,Assistant Chief of the General Staff
+Q6544388,armed_forces.senior_officer,lieutenant-general
+Q125408763,armed_forces.senior_officer,lieutenant general
+Q4902790,armed_forces.senior_officer,Vice admiral
+Q5152166,armed_forces.senior_officer,"Commander, U.S. Pacific Fleet"
+Q138680843,armed_forces.senior_officer,Commander of Army Strategic Reserve Command
+Q98861157,armed_forces.senior_officer,commander of Canadian Joint Operations Command
+Q96377895,armed_forces.senior_officer,Field marshal
+Q4967196,armed_forces.general_officer,brigadier general
+Q1278830,armed_forces.general_officer,rear admiral
+Q3280545,armed_forces.general_officer,Major general
+Q138674498,armed_forces.general_officer,Commander of Korem 031/Wira Bima
+Q407033,armed_forces.general_officer,air commodore
+Q138674476,armed_forces.general_officer,Commander of Kodam XII/Tanjungpura
+Q106062821,armed_forces.general_officer,commandant de la brigade de sapeurs-pompiers de Paris
+Q136431382,armed_forces.general_officer,Commander of the 101st Airborne Division
+Q2984198,armed_forces.officer,Colonel
+Q21074326,armed_forces.officer,second lieutenant
+Q5036507,armed_forces.officer,captain
+Q104840830,armed_forces.officer,warrant officer
+Q138674732,armed_forces.officer,Commander of Kodim 0814/Jombang
+Q135489753,armed_forces.officer,Command Chief Warrant Officer of the Army National Guard
+Q109517943,armed_forces.officer,Commander of the Life Regiment Cavalry
+Q4896145,armed_forces.officer,major
+Q112862567,security_service.head,Chief of the Hellenic Police
+Q98499345,security_service.head,Chief Constable of West Yorkshire Police
+Q16197417,security_service.head,Chief of the Los Angeles Police Department
+Q26464634,security_service.head,Director of the Mossad
+Q4399975,security_service.head,Director of the Federal Security Service
+Q4376665,security_service.head,Chairman of the KGB
+Q6038391,security_service.head,Inspector General of Police
+Q11282034,security_service.head,Chief of the Indonesian National Police
+Q5261023,security_service.deputy,Deputy Commissioner of Police of the Metropolis
+Q56757263,security_service.deputy,Deputy Director of the Mossad
+Q141162307,security_service.deputy,Deputy Director of the Federal Security Service
+Q17017918,security_service.deputy,Deputy Director of the Federal Bureau of Investigation
+Q65084076,security_service.deputy,Deputy Inspector-General of Police (Malaysia)
+Q25469307,security_service.deputy,Wakil Kepala Kepolisian Negara Republik Indonesia
+Q15612133,security_service.deputy,Principal Deputy Director of National Intelligence
+Q138805584,security_service.commander,Resort Police Chief East Jakarta
+Q139577899,security_service.commander,Dir Reskrim Polda Jabar
+Q139585419,security_service.commander,Wadir Intelkam Polda Jateng
+Q138829577,security_service.commander,Director of Socio-Cultural Directorate of Baintelkam Polri
+Q138830055,security_service.commander,Head of the Mobile Detective Squad of Bareskrim Polri
+Q59148230,security_service.commander,regional director of the judicial police of the Paris police headquarters
+Q105379199,security_service.officer,FBI agent
+Q384593,security_service.officer,police officer
+Q165654,security_service.officer,constable
+Q110808788,soe.head,Israel Railways CEO
+Q111042498,soe.head,CEO of Gazprom
+Q124282809,soe.head,CEO of Hydro-Québec
+Q98550858,soe.head,president of Petrobras
+Q99518222,soe.head,President of Japanese National Railways
+Q108872893,soe.head,Head of the Belarusian Railways
+Q141099478,soe.head,Governor of the State Railway of Thailand
+Q65939186,soe.head,President of the SNCF
+Q133544973,soe.board_member,Commissioner of the Société de transport de Montréal
+Q106989016,soe.board_member,member of the supervisory board
+Q63858690,soe.board_member,supervisory board member
+Q124736689,soe.chair,chairman of Deutsche Bahn
+Q123330228,soe.chair,chairperson of East Nippon Expressway Company
+Q113773115,soe.chair,Chairman of the Metropolitan Water Board
+Q135270966,soe.chair,President of the Port Authority of Bilbao
+Q50579815,soe.chair,Chairman of the Port Authority of New York and New Jersey
+Q15818143,soe.chair,chairman of the supervisory board
+Q623268,soe.senior_executive,chief financial officer
+Q25378518,soe.senior_executive,deputy managing director
+Q141755781,soe.senior_executive,member of the executive board
+Q73682606,party.head,leader of the Green Party of Canada
+Q136536303,party.head,Leader of the Social Democratic Party
+Q141800743,party.head,President of the New Zealand National Party
+Q55616682,party.head,leader of the Christian Democratic Union
+Q109307096,party.head,Leader of the Moderate Party
+Q68997421,party.head,President of the Spanish Socialist Workers' Party
+Q81733774,party.head,Secretary-General of the Portuguese Communist Party
+Q114141437,party.head,Party Chairman of the CDU Mecklenburg-Western Pomerania
+Q139412193,party.chair,Chair of the West Virginia Republican Party
+Q28492264,party.chair,Chair of the Republican National Committee
+Q125860571,party.chair,Chairperson of the Utah Republican Party
+Q141678177,party.chair,Chairperson of the Okinawa Social Mass Party
+Q29549398,party.senior_official,Secretary General of the CDU
+Q22947352,party.senior_official,Secretary-General of the Democratic Progressive Party
+Q141671019,party.senior_official,Secretary-General of the People's Justice Party
+Q106773639,party.senior_official,secrétaire général du Parti populaire de la Communauté valencienne
+Q139584945,party.senior_official,General Secretary of the Authenticity and Modernity Party
+Q54878494,party.senior_official,General Coordinator of the Catalan European Democratic Party
+Q24301902,party.deputy,Deputy Leader of the Conservative Party
+Q5261043,party.deputy,Deputy Leader of the Labour Party
+Q115248348,party.deputy,deputy leader of the Australian Democrats
+Q6568825,party.deputy,Deputy Leader of the Liberal Democrats
+Q11612956,party.deputy,Vice President of the Liberal Democratic Party (Japan)
+Q60795116,party.deputy,Vice Chair of the Democratic National Committee
+Q136471070,party.deputy,Deputy Leader of the Scottish National Party
+Q20046316,party.board_member,member of the Politburo of the Chinese Communist Party
+Q60988843,party.board_member,member of the Central Committee of the Chinese Communist Party
+Q125825786,party.board_member,ledamot av Sverigedemokraternas partistyrelse
+Q78345605,party.board_member,Alternate member of the Central Committee of the Romanian Communist Party
+Q112105336,party.board_member,membro do Comité Central do Movimento de Esquerda Socialista (MES)
+Q138354648,party.board_member,member of Feministisk Initiativ's main board
+Q118120123,party.board_member,member of Central Committee of the Hungarian Socialist Workers' Party
+Q7889347,diplomatic_mission.head,United States Ambassador to New Zealand
+Q129497875,diplomatic_mission.head,ambassador of Russia to Mali
+Q124973587,diplomatic_mission.head,ambassador of Egypt to India
+Q56760916,diplomatic_mission.head,High Commissioner of the United Kingdom to New Zealand
+Q110549096,diplomatic_mission.head,Apostolic Nuncio to Cook Islands
+Q114407593,diplomatic_mission.head,Permanent Representative of Belarus to the UN Office in Geneva
+Q16823113,diplomatic_mission.head,Permanent Representative of Lithuania to the United Nations
+Q123047025,diplomatic_mission.head,diplomatic envoy of Venezuela to Israel
+Q141790492,diplomatic_mission.head,Permanent Representative of Lithuania to the European Union
+Q73383237,diplomatic_mission.consul,Consul General of France in Recife
+Q125450052,diplomatic_mission.consul,consul de France à Séoul
+Q136093017,diplomatic_mission.consul,Consul General of Malaysia in Jeddah
+Q141611906,diplomatic_mission.consul,Consulul General al României la Madrid
+Q110537657,diplomatic_mission.consul,Honorary Consul of France in Dubrovnik
+Q140986670,diplomatic_mission.consul,Consul General of the United Kingdom to New York
+Q105724344,diplomatic_mission.consul,consul général de France à Athènes
+Q1491183,diplomatic_mission.senior_staff,Legationsrat
+Q100552845,diplomatic_mission.senior_staff,First Embassy Secretary
+Q78849467,diplomatic_mission.senior_staff,Secretary of the Legation of the Federal Republic of Central America in England
+Q302691,diplomatic_mission.senior_staff,military attaché
+Q4426313,diplomatic_mission.senior_staff,minister-counselor
+Q1390369,diplomatic_mission.senior_staff,cultural attaché
+Q16864857,diplomatic_mission.senior_staff,Deputy Head of Mission
+Q81066,io.head,Secretary-General of the United Nations
+Q4166474,io.head,President of the World Bank Group
+Q167662,io.head,Secretary General of NATO
+Q8882,io.head,President of the European Commission
+Q20054152,io.head,Managing Director of the International Monetary Fund
+Q1328043,io.head,Secretary-General of ASEAN
+Q28784183,io.head,Director-General of UNESCO
+Q2942251,io.head,Secretary General of the Council of Europe
+Q651703,io.deputy,vice-president of the European Commission
+Q2661677,io.board_member,European Commissioner
+Q1780232,io.board_member,European Commissioner for Competition
+Q1780183,io.board_member,"European Commissioner for Employment, Social Affairs and Inclusion"
+Q2932400,io.senior_official,Under-Secretary-General of the United Nations
+Q358664,io.senior_official,Under-Secretary-General for Humanitarian Affairs and Emergency Relief Coordinator
+Q116781107,io.senior_official,director of the African Department of the International Monetary Fund
+Q117329864,io.representative,ambassador of the European Union to Singapore
+Q107466278,io.representative,ambassador of the European Union to Moldova
+Q470446,io.representative,High Representative for Bosnia and Herzegovina
+Q60809895,io.representative,Special Envoy of the Secretary-General on Yemen
+Q784084,io.representative,Special Representative of the Secretary-General for Kosovo
+Q788111,io.representative,Special Representative of the Secretary-General
+Q116457945,sports.head,President of the Italian Football Federation
+Q104775949,sports.head,President of Catalan Football Federation
+Q5869995,sports.head,Commissioner of the National Football League
+Q81636111,sports.head,President of the Romanian Olympic Committee
+Q118353189,sports.head,President of the American League
+Q138427352,sports.head,Vietnam Football Federation president
+Q5152815,sports.head,Commissioner of Baseball
+Q110935805,sports.head,ordförande för Svenska Budo- och Kampsportsförbundet
+Q128212331,sports.board_member,member of the International Olympic Committee
+Q1008767,sports.coach,Germany men's national handball team coach
+Q133894857,sports.coach,trainer of the German national dressage team
+Q115042469,sports.coach,Coach of a German National Team
+Q1969425,sports.coach,national team coach
+Q7241380,education.head,President of the University of Michigan
+Q33646233,education.head,Rector of Sofia University “St. Kliment Ohridski”
+Q50413932,education.head,Rector of the University of Barcelona
+Q120681287,education.head,Vice-Chancellor of Universiti Teknologi MARA
+Q20895456,education.head,rector of Utrecht University
+Q123335134,education.head,Rektor Universitas Islam Negeri Imam Bonjol
+Q114874511,education.head,Rector of Woodstock College
+Q124846124,education.head,président de l'université Paris-Dauphine
+Q97155731,education.head,vice chancellor of Lund University
+Q3924053,education.deputy,pro-rector
+Q141761772,education.deputy,Prorektor für Studium und Lehre
+Q112163592,education.deputy,Vice-Rector for Economic Planning
+Q138842231,education.deputy,Wakil Rektor Bidang Administrasi Institut Pemerintahan Dalam Negeri Kementerian Dalam Negeri
+Q2113250,education.deputy,prorector
+Q109513480,education.staff,Juniorprofessor
+Q5025806,education.staff,Camden Professor of Ancient History
+Q3303220,education.staff,assistant professor
+Q10556751,education.staff,lecturer
+Q3406834,education.staff,school teacher
+Q118384634,education.staff,teacher in physics and chemistry
+Q108197604,education.staff,Chair of Obstetric Clinic
+Q28128358,professional_body.head,President of the Swedish Bar Association
+Q117195919,professional_body.head,President of the Indonesian Advocates Association
+Q109772515,professional_body.head,Bâtonnier de la Mauricie
+Q132540829,professional_body.head,Dean of Ilustre Colegio de la Abogacía de Madrid
+Q104253535,professional_body.head,President of the American Medical Association
+Q23902459,professional_body.head,President of the British Medical Association
+Q131520403,professional_body.head,Presidente del Ilustre Colegio Oficial de Médicos de Madrid
+Q97584367,religious.head,Roman Catholic Bishop of Saint-Malo
+Q135208817,religious.head,Roman Catholic Archbishop of Catanzaro-Squillace
+Q125927935,religious.head,Bishop of Lapua
+Q47545033,religious.head,Chief Rabbi of France
+Q124340336,religious.head,Vicar Apostolic of Fernando Poo
+Q4917962,religious.head,Roman Catholic Bishop of Reykjavík
+Q50410643,religious.deputy,Auxiliary bishop of Burgos
+Q136431055,religious.deputy,Auxiliary bishop of the Roman Catholic Diocese of Canarias
+Q4918018,religious.deputy,Bishop of Woolwich
+Q127395672,religious.deputy,obispo coadjutor de Urgel
+Q130635446,religious.deputy,Vicar General of the Archdiocese of Zaragoza
+Q16191149,religious.deputy,Bishop of Dover
+Q4785806,religious.senior,Archdeacon of Totnes
+Q48803482,religious.senior,Archdeacon of Meath
+Q5246664,religious.senior,Dean of St Edmundsbury
+Q131673696,religious.senior,Canon of the Toledo Cathedral
+Q20019101,religious.senior,Provost of Portsmouth
+Q130912965,religious.senior,archpriest of Hita
+Q134445945,religious.head,kyrkoherde i Gammalkils församling
+Q129747093,religious.staff,komminister in Appuna Parish
+Q126986864,religious.head,Pastor of the Six Mile Run Reformed Church
+Q765778,religious.staff,organist
+Q1753370,religious.staff,curate
+Q3201315,royal_household.member,Crown Prince of Japan
+Q125693554,royal_household.member,Crown Prince of Bahrain
+Q113879628,royal_household.member,Heir Apparent of the United Kingdom
+Q110627307,royal_household.member,Princess of Sweden
+Q18221450,royal_household.member,Hereditary Grand Duke of Luxembourg
+Q54965863,royal_household.member,Crown Prince of Qatar
+Q16931219,royal_household.officer,Lord Chamberlain
+Q4577691,royal_household.officer,Comptroller of the Household
+Q10728593,royal_household.officer,Master of the Horse (Sweden)
+Q2031396,royal_household.officer,Marshal of the Realm
+Q6797876,royal_household.officer,mayordomo mayor of the King of Spain
+Q135450844,royal_household.officer,Grand Chamberlain of Istana Negara
+Q3216038,royal_household.officer,Lady of the Bedchamber
+Q3888947,royal_household.staff,Page of Honour
+Q3245309,royal_household.staff,premier valet de chambre
+Q7189654,royal_household.staff,Physician to the Sovereign
+Q2443288,royal_household.staff,Master of the King's Music
+Q105974348,royal_household.staff,Chaplain of the King of Spain
+Q984276,royal_household.staff,court painter
+Q48181,public_media.head,Director-General of the BBC
+Q113129251,public_media.head,Director-General of the Norwegian Broadcasting Corporation
+Q108122065,public_media.head,Director general de Radio Televisión Madrid
+Q134384024,public_media.head,Director General of the Czech Television
+Q24025931,public_media.head,managing director of the Australian Broadcasting Corporation
+Q141633220,public_media.head,Head of the National State Television and Radio Company of Belarus
+Q65640402,public_media.head,Head of Instituto Mexicano de la Radio
+Q106844844,public_media.head,director of Catalan News Agency
+Q104160733,public_media.board_member,member of the Czech Radio Council
+Q19970453,public_media.board_member,Governor of the BBC
+Q111011783,private_media.head,Editor of The Truth Seeker
+Q120964717,private_media.head,Medi 1 radio's Editor-in-chief
+Q589298,private_media.head,editor-in-chief
+Q110609704,private_media.staff,"NRK correspondent in Washington, DC"
+Q110216386,private_media.staff,Political Editor of the BBC
+Q113979503,private_media.staff,NRK correspondent in Moskva
+Q130278325,private_media.staff,Foreign correspondent for NRK in the Middle East and Northern Africa
+Q65658848,private_media.staff,correspondent of Televisió de Catalunya in Washington
+Q61742226,private_media.staff,White House correspondent
+Q134958809,union.head,President of the Canadian Auto Workers
+Q15361450,union.head,general secretary of the General Confederation of Labour
+Q17330593,union.head,Chairman of the Belarusian Independent Trade Union
+Q79630206,union.head,generalsekreterare för Arbetarkommissionerna (CCOO)
+Q112270291,union.head,Secretari General de la UGT del País Valencià
+Q17330587,union.head,President of the Belarusian Congress of Democratic Trade Unions
+Q136658128,ngo.head,Chairperson of the Raajje Foundation
+Q141154580,ngo.head,President of Amical Wikimedia
+Q98807943,ngo.head,President of the Fredrika Bremer Association
+Q137536460,ngo.head,president of the Royal Spanish Mathematical Society
+Q29052263,ngo.head,President of the American Library Association
+Q117705315,ngo.head,President of the Linnean Society of London
+Q136333549,ngo.head,President of the Polish Scouting and Guiding Association
+Q142832888,ngo.board_member,Treasurer of Manchester Numismatic Society
+Q139694745,ngo.board_member,Vice-president of the board of trustees of the Las Edades del Hombre Foundation
+Q124001116,ngo.board_member,centralstyrelsemedlem i centralstyrelsen i landsföreningen för kvinnans politiska rösträtt
+Q142832885,ngo.board_member,Secretary of Manchester Numismatic Society
+Q134283896,ngo.board_member,board member of Wikimedia Nederland

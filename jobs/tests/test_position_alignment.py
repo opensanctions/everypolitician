@@ -26,6 +26,7 @@ from jobs.position_alignment.decide import (
     stubs,
 )
 from jobs.position_alignment.gold import Outcome, Verdict, append, measure, read
+from jobs.position_alignment.seed import Seed, run_seed
 
 NOW = "2026-03-01T00:00:00Z"
 TIMES = {"created_at": NOW, "updated_at": NOW, "changed_at": NOW}
@@ -117,11 +118,12 @@ class Cadre:
             return Response(
                 200, json={"results": page, "total": 1, "limit": 1000, "offset": 0}
             )
-        if path in ("positions/7", "positions/r/src/p7") and request.method == "GET":
+        paths = ("positions/7", "positions/r/src/p7", "positions/r/wikidata/Q7")
+        if path in paths and request.method == "GET":
             return Response(
                 200, json={**self.position, "position_type_code": self.current}
             )
-        if path == "positions/r/src/p7":
+        if path in paths:
             self.writes.append((path, json.loads(request.content)))
             return Response(200, json=self.position)
         if path.startswith("territories/"):
@@ -300,3 +302,36 @@ def test_latest_verdict_for_a_position_wins(tmp_path: Path) -> None:
     for code in ("government.head", None):
         append(path, Verdict(context=ctx, code=code, labelled_at=datetime.now(UTC)))
     assert [(v.context, v.code) for v in read(path)] == [(ctx, None)]
+
+
+@pytest.mark.parametrize(
+    "qid, current, outcome",
+    [
+        ("Q7", None, "aligned"),
+        ("Q7", "government.head", "unchanged"),
+        ("Q7", "legislature.head", "conflict"),
+        ("Q8", None, "missing"),
+    ],
+)
+def test_seed_only_types_positions_cadre_holds_without_a_type(
+    qid: str, current: str | None, outcome: str
+) -> None:
+    cadre = Cadre([], current)
+    seed = Seed(qid=qid, position_type="government.head", label="x")
+    with CadreClient(transport=MockTransport(cadre)) as client:
+        assert run_seed(client, [seed], write=True) == {outcome: 1}
+    assert len(cadre.writes) == (outcome == "aligned")
+
+
+def test_seed_with_an_unknown_type_writes_nothing() -> None:
+    cadre = Cadre([])
+    seeds = [
+        Seed(qid="Q7", position_type=code, label="x")
+        for code in ("government.head", "nope")
+    ]
+    with (
+        CadreClient(transport=MockTransport(cadre)) as client,
+        pytest.raises(ValueError, match="nope"),
+    ):
+        run_seed(client, seeds, write=True)
+    assert cadre.writes == []

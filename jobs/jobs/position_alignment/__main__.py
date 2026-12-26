@@ -33,6 +33,7 @@ from jobs.position_alignment.gold import (
     measure,
     read,
 )
+from jobs.position_alignment.seed import read_seeds, run_seed
 
 REPORTS = Path(__file__).with_name("data") / "reports"
 RECALL_AT = (1, 5)
@@ -260,6 +261,8 @@ def main() -> None:
     align.add_argument("--territory", help="Territory id or rigour code")
     align.add_argument("--write", action="store_true", help="Write to cadre")
     align.add_argument("--output", type=Path, help="CSV report path")
+    seed = modes.add_parser("seed", help="Align the hand-picked seed positions")
+    seed.add_argument("--write", action="store_true", help="Write to cadre")
     args = parser.parse_args()
     if not os.environ.get("CADRE_API_TOKEN"):
         parser.error("CADRE_API_TOKEN is required to read positions")
@@ -270,6 +273,10 @@ def main() -> None:
         if args.mode == "label":
             verdict = run_label(client, args.ref, args.code, args.gold)
             print(f"{verdict.context.ref} {verdict.context.label!r}: {args.code}")
+            return
+        if args.mode == "seed":
+            counts = run_seed(client, list(read_seeds()), args.write)
+            print(("" if args.write else "dry run: ") + str(dict(counts)))
             return
         task = alignment(args.model)
         territory = None
