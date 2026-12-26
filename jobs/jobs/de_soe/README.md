@@ -1,6 +1,6 @@
 # German federal holdings and Wikidata
 
-[entities.csv](data/entities.csv) is a curated register of 711 organisations
+[beteiligungskatalog_2024.csv](../../../data/de/beteiligungskatalog_2024.csv) is a curated register of 711 organisations
 named in two Federal Ministry of Finance publications. It includes minority
 stakes, foreign subsidiaries, former holdings and historical bodies. Inclusion
 alone does not establish current federal control.
@@ -45,8 +45,8 @@ From `jobs/` with the jobs dependencies installed, run the summary offline
 or request fresh candidate output using the shared pepkit cache.
 
 ```sh
-python -m de_soe.reconcile --summary
-PEPKIT_DATABASE_URL=postgresql+psycopg:///pepkit python -m de_soe.reconcile > /tmp/de-soe-pilot.jsonl
+python -m jobs.de_soe.reconcile --summary
+PEPKIT_DATABASE_URL=postgresql+psycopg:///pepkit python -m jobs.de_soe.reconcile > /tmp/de-soe-pilot.jsonl
 ```
 
 The search uses the [Wikidata API](https://www.wikidata.org/w/api.php)

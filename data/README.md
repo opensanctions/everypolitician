@@ -14,3 +14,4 @@ Each entry is either curated by hand or written by one job, never both.
 | `generic_positions.csv` | hand | Wikidata titles such as "mayor" that name no single office. |
 | `intl_orgs.csv` | hand | The 197 international organisations (gov.igo) from zavod's register, with their scope. |
 | `terms.csv` | `wd_terms` | Legislative terms from Wikidata, loaded by `wd_terms.load`. |
+| `de/beteiligungskatalog_2024.csv` | hand | The 711 organisations in the Federal Ministry of Finance's holdings publications, with their stakes, sources and Wikidata match verdicts; read by `de_soe`. |

@@ -5,7 +5,8 @@ cadre through cadet. Jobs are built from pepkit.
 
 ## Layout
 
-- A job is a directory `jobs/<name>/` holding its script or scripts, a README, a
+- A job is a directory in the `jobs` package, `jobs/jobs/<name>/` from the repo root,
+  run as `python -m jobs.<name>`. It holds its script or scripts, a README, a
   `data/` directory for inputs only it reads, and its tests. Deleting the directory
   removes the job completely.
 - Reference data that is shared, curated or combined goes in `data/` at the repo root,

@@ -6,15 +6,15 @@ import json
 import re
 from collections import Counter
 from hashlib import sha256
-from pathlib import Path
 from typing import Any
 
 from httpx2 import Client
 from pepkit.cache import MAX_AGE, Cache
+from pepkit.refdata import refdata_path
 from pepkit.requests import request
 from pepkit.wikidata import API, Item, WikidataClient
 
-REGISTER = Path(__file__).parent / "data/entities.csv"
+REGISTER = refdata_path("de", "beteiligungskatalog_2024.csv")
 QUOTAS = {
     "direct": 15,
     "Deutsche Bahn": 10,

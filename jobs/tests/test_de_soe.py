@@ -4,7 +4,7 @@ from collections import Counter
 import pytest
 from rigour.ids.wikidata import is_qid
 
-from de_soe.reconcile import QUOTAS, REGISTER, Row, pilot, stratum, summary, terms
+from jobs.de_soe.reconcile import QUOTAS, REGISTER, Row, pilot, stratum, summary, terms
 
 
 @pytest.fixture
