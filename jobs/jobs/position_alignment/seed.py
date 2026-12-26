@@ -1,53 +1,69 @@
-"""Seed the position types with hand-picked positions, so reconcile has examples."""
+"""Seed the types with known positions and bodies, so reconcile has examples."""
 
 import csv
 import logging
 from collections import Counter
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Literal
 
-from cadet import CadreClient, NotFound, RecordRef
+from cadet import BodyType, CadreClient, NotFound, PositionType, RecordRef
 from pepkit.refdata import refdata_path
 from pydantic import BaseModel
 
-SEEDS = "position_seeds.csv"
-NOTE = "position_alignment seed, picked by hand"
+Seeded = Literal["position", "body"]
+PATHS: dict[Seeded, str] = {"position": "positions", "body": "bodies"}
+NOTE = "position_alignment seed"
 
 log = logging.getLogger("jobs.position_alignment")
 
 
 class Seed(BaseModel):
-    """A Wikidata position whose type a person is sure of."""
+    """A Wikidata position or body whose type is known."""
 
     qid: str
-    position_type: str
+    type: str
     label: str
 
 
-def read_seeds(path: Path | None = None) -> Iterator[Seed]:
-    with (path or refdata_path(SEEDS)).open(encoding="utf-8", newline="") as fh:
+def read_seeds(resource: Seeded, path: Path | None = None) -> Iterator[Seed]:
+    path = path or refdata_path(f"{resource}_seeds.csv")
+    with path.open(encoding="utf-8", newline="") as fh:
         for row in csv.DictReader(fh):
-            yield Seed.model_validate(row)
+            yield Seed(qid=row["qid"], type=row[f"{resource}_type"], label=row["label"])
 
 
-def run_seed(client: CadreClient, seeds: list[Seed], write: bool) -> Counter[str]:
-    """Align the seeds cadre holds, leaving any type a position already has.
+def current_type(client: CadreClient, resource: Seeded, ref: RecordRef) -> str | None:
+    if resource == "position":
+        return client.get_position(ref).position_type_code
+    return client.get_body(ref).body_type_code
+
+
+def run_seed(
+    client: CadreClient, resource: Seeded, seeds: list[Seed], write: bool
+) -> Counter[str]:
+    """Align the seeds cadre holds, leaving any type a position or body already has.
 
     A type cadre lacks fails the run before the first write.
     """
-    known = {t.code for t in client.all_position_types()}
-    if unknown := {s.position_type for s in seeds} - known:
-        raise ValueError(f"Position types not in cadre: {', '.join(sorted(unknown))}")
+    types: Iterator[PositionType | BodyType] = (
+        client.all_position_types()
+        if resource == "position"
+        else client.all_body_types()
+    )
+    known = {t.code for t in types}
+    if unknown := {s.type for s in seeds} - known:
+        raise ValueError(f"Types not in cadre: {', '.join(sorted(unknown))}")
     counts: Counter[str] = Counter()
     for seed in seeds:
         ref = RecordRef(namespace="wikidata", key=seed.qid)
         try:
-            current = client.get_position(ref).position_type_code
+            current = current_type(client, resource, ref)
         except NotFound:
             log.info("%s %s is not in cadre", seed.qid, seed.label)
             counts["missing"] += 1
             continue
-        if current == seed.position_type:
+        if current == seed.type:
             counts["unchanged"] += 1
         elif current is not None:
             log.warning(
@@ -55,15 +71,12 @@ def run_seed(client: CadreClient, seeds: list[Seed], write: bool) -> Counter[str
                 seed.qid,
                 seed.label,
                 current,
-                seed.position_type,
+                seed.type,
             )
             counts["conflict"] += 1
         else:
             if write:
-                data = {
-                    "position_type_code": seed.position_type,
-                    "audit": {"note": NOTE},
-                }
-                client.write("positions", ref, data)
+                data = {f"{resource}_type_code": seed.type, "audit": {"note": NOTE}}
+                client.write(PATHS[resource], ref, data)
             counts["aligned"] += 1
     return counts

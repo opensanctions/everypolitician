@@ -33,7 +33,7 @@ from jobs.position_alignment.gold import (
     measure,
     read,
 )
-from jobs.position_alignment.seed import read_seeds, run_seed
+from jobs.position_alignment.seed import PATHS, read_seeds, run_seed
 
 REPORTS = Path(__file__).with_name("data") / "reports"
 RECALL_AT = (1, 5)
@@ -261,7 +261,7 @@ def main() -> None:
     align.add_argument("--territory", help="Territory id or rigour code")
     align.add_argument("--write", action="store_true", help="Write to cadre")
     align.add_argument("--output", type=Path, help="CSV report path")
-    seed = modes.add_parser("seed", help="Align the hand-picked seed positions")
+    seed = modes.add_parser("seed", help="Align the seed positions and bodies")
     seed.add_argument("--write", action="store_true", help="Write to cadre")
     args = parser.parse_args()
     if not os.environ.get("CADRE_API_TOKEN"):
@@ -275,8 +275,11 @@ def main() -> None:
             print(f"{verdict.context.ref} {verdict.context.label!r}: {args.code}")
             return
         if args.mode == "seed":
-            counts = run_seed(client, list(read_seeds()), args.write)
-            print(("" if args.write else "dry run: ") + str(dict(counts)))
+            for resource in PATHS:
+                seeds = list(read_seeds(resource))
+                counts = run_seed(client, resource, seeds, args.write)
+                dry = "" if args.write else "dry run, "
+                print(f"{dry}{resource}: {dict(counts)}")
             return
         task = alignment(args.model)
         territory = None

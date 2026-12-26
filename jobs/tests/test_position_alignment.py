@@ -26,7 +26,7 @@ from jobs.position_alignment.decide import (
     stubs,
 )
 from jobs.position_alignment.gold import Outcome, Verdict, append, measure, read
-from jobs.position_alignment.seed import Seed, run_seed
+from jobs.position_alignment.seed import Seed, Seeded, run_seed
 
 NOW = "2026-03-01T00:00:00Z"
 TIMES = {"created_at": NOW, "updated_at": NOW, "changed_at": NOW}
@@ -131,9 +131,39 @@ class Cadre:
             return Response(
                 200, json=territory(pk, *{1: ("Germany", None), 2: ("Munich", 1)}[pk])
             )
+        if path == "bodies/r/wikidata/Q7":
+            body: Row = {
+                **TIMES,
+                "id": 7,
+                "body_type_code": self.current,
+                "territory_id": 2,
+                "seat_id": None,
+                "parent_id": None,
+                "label": "Stadtrat",
+                "status": "active",
+                "dissolution_date": None,
+                "expected_size": None,
+                "records": [],
+                "facts": {},
+            }
+            if request.method != "GET":
+                self.writes.append((path, json.loads(request.content)))
+            return Response(200, json=body)
         if path == "body-types":
+            rows: list[Row] = [
+                {
+                    **TIMES,
+                    "code": code,
+                    "label": code,
+                    "description": None,
+                    "topics": [],
+                    "examples": [],
+                }
+                for code in ("government", "legislature")
+            ]
             return Response(
-                200, json={"results": [], "total": 0, "limit": 1000, "offset": 0}
+                200,
+                json={"results": rows, "total": len(rows), "limit": 1000, "offset": 0},
             )
         if path == "position-types/_reconcile":
             results = [position_type(code) for code in self.hits]
@@ -308,30 +338,44 @@ def test_latest_verdict_for_a_position_wins(tmp_path: Path) -> None:
     "qid, current, outcome",
     [
         ("Q7", None, "aligned"),
-        ("Q7", "government.head", "unchanged"),
-        ("Q7", "legislature.head", "conflict"),
+        ("Q7", "own", "unchanged"),
+        ("Q7", "other", "conflict"),
         ("Q8", None, "missing"),
     ],
 )
-def test_seed_only_types_positions_cadre_holds_without_a_type(
-    qid: str, current: str | None, outcome: str
+@pytest.mark.parametrize(
+    "resource, own, other",
+    [
+        ("position", "government.head", "legislature.head"),
+        ("body", "government", "legislature"),
+    ],
+)
+def test_seed_only_types_what_cadre_holds_without_a_type(
+    resource: Seeded,
+    own: str,
+    other: str,
+    qid: str,
+    current: str | None,
+    outcome: str,
 ) -> None:
-    cadre = Cadre([], current)
-    seed = Seed(qid=qid, position_type="government.head", label="x")
+    codes = {None: None, "own": own, "other": other}
+    cadre = Cadre([], codes[current])
+    seed = Seed(qid=qid, type=own, label="x")
     with CadreClient(transport=MockTransport(cadre)) as client:
-        assert run_seed(client, [seed], write=True) == {outcome: 1}
-    assert len(cadre.writes) == (outcome == "aligned")
+        assert run_seed(client, resource, [seed], write=True) == {outcome: 1}
+    assert [data[f"{resource}_type_code"] for _, data in cadre.writes] == (
+        [own] if outcome == "aligned" else []
+    )
 
 
 def test_seed_with_an_unknown_type_writes_nothing() -> None:
     cadre = Cadre([])
     seeds = [
-        Seed(qid="Q7", position_type=code, label="x")
-        for code in ("government.head", "nope")
+        Seed(qid="Q7", type=code, label="x") for code in ("government.head", "nope")
     ]
     with (
         CadreClient(transport=MockTransport(cadre)) as client,
         pytest.raises(ValueError, match="nope"),
     ):
-        run_seed(client, seeds, write=True)
+        run_seed(client, "position", seeds, write=True)
     assert cadre.writes == []
