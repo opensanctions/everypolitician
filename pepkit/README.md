@@ -48,10 +48,13 @@ Each provider reads its API key from its usual variable, such as `ANTHROPIC_API_
 
 `WikipediaClient(cache, http).fetch_article("en", title)` in `pepkit.wikipedia` returns
 an `Article`, or `None` if the page doesn't exist. Its `text` keeps the headings, prose,
-infobox and succession boxes, and `revision_url` cites the revision that was read.
-Articles are reused for 30 to 60 days, depending on the title so that they don't all
-expire at once. Requests send `FTM_USER_AGENT`, and share one request budget with
-Wikidata, as Wikimedia limits a client across all its sites.
+infobox and succession boxes, but not infoboxes filled from Wikidata, and `revision_url` cites the revision that was read.
+`category` and `links` list the articles in a category tree or linked from a list, with
+their Wikidata items.
+
+Articles and listings are reused for 30 to 60 days, depending on the title so that they
+don't all expire at once. Requests send `FTM_USER_AGENT`, and share one request budget
+with Wikidata, as Wikimedia limits a client across all its sites.
 
 ## Reference data
 

@@ -3,6 +3,7 @@
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import pytest
 from followthemoney.settings import USER_AGENT
@@ -98,6 +99,65 @@ def test_only_a_missing_page_is_none(wiki: Wiki, http: Client, cache: Cache) -> 
         client.fetch_article("evil.example/", "Target")
 
 
+LISTINGS: dict[str, list[str | int]] = {
+    "Category:Ministri": ["Category:Finanzi", "Category:Familja", 1],
+    "Category:Finanzi": ["Category:Ministri", 2, 3],
+    "Category:Familja": ["Category:Tfal", 3, 4],
+    "Category:Tfal": [5],
+    "Lista": [1, 2],
+}
+
+
+def serve_listing(request: Request) -> Response:
+    """List one page per batch, and name its item only in the batch after it."""
+    params = request.url.params
+    entries = LISTINGS.get(params.get("gcmtitle") or params["titles"], [])
+    step = int(params.get("step", 0))
+    entry = entries[step // 2] if entries else None
+    body: dict[str, Any] = {}
+    if isinstance(entry, str):
+        title = entry.replace("Category", "Kategorija")
+        page: dict[str, Any] = {"pageid": 100 + step, "ns": 14, "title": title}
+        body["query"] = {"pages": [page]}
+    elif entry is not None:
+        page = {"pageid": entry, "ns": 0, "title": f"P{entry}"}
+        if step % 2:
+            page["pageprops"] = {"wikibase_item": f"Q{entry}"}
+        gone = {"ns": 0, "title": "Gone", "missing": True}
+        body["query"] = {"pages": [page, gone]}
+    if step + 1 < 2 * len(entries):
+        body["continue"] = {"step": str(step + 1)}
+    return Response(200, json=body)
+
+
+@pytest.mark.parametrize(
+    "depth, exclude, found",
+    [(0, [], {1}), (1, [], {1, 2, 3, 4}), (2, ["Familja"], {1, 2, 3})],
+    ids=["own-pages", "one-level", "pruned-branch"],
+)
+def test_category_lists_the_articles_down_to_a_depth(
+    wiki: Wiki, cache: Cache, depth: int, exclude: list[str], found: set[int]
+) -> None:
+    with Client(transport=MockTransport(serve_listing)) as http:
+        pages = WikipediaClient(cache, http).category("mt", "Ministri", depth, exclude)
+    assert {p.page_id for p in pages} == found
+    assert all(p.qid == f"Q{p.page_id}" for p in pages)
+
+
+def test_links_are_listed_once_until_they_expire(wiki: Wiki, cache: Cache) -> None:
+    with Client(transport=MockTransport(serve_listing)) as http:
+        pages = WikipediaClient(cache, http).links("mt", "Lista")
+    assert [p.title for p in pages] == ["P1", "P2"]
+    with Client(transport=MockTransport(lambda request: Response(500))) as http:
+        assert WikipediaClient(cache, http).links("mt", "Lista") == pages
+
+
+def infobox(params: str) -> str:
+    template = f'{{"parts": [{{"template": {{"params": {params}}}}}]}}'
+    row = "<tr><th>Nationality</th><td>Malta</td></tr>"
+    return f"<table class='infobox' data-mw='{template}'>{row}</table>"
+
+
 @pytest.mark.parametrize(
     "html, text",
     [
@@ -130,8 +190,38 @@ def test_only_a_missing_page_is_none(wiki: Wiki, http: Client, cache: Cache) -> 
             ),
             "Kept.",
         ),
+        (
+            infobox("{}") + "<p>Kept.</p>",
+            "Kept.",
+        ),
+        (
+            infobox('{"name": {"wt": " "}}') + "<p>Kept.</p>",
+            "Kept.",
+        ),
+        (
+            infobox('{"image": {"wt": "Ann.jpg"}}') + "<p>Kept.</p>",
+            "Kept.",
+        ),
+        (
+            infobox('{"name": {"wt": "Ann"}}'),
+            "Nationality: Malta",
+        ),
+        (
+            "<p>Kept<span class='wikidata-claim'>, copied</span>.</p>",
+            "Kept.",
+        ),
     ],
-    ids=["infobox", "succession", "prose", "noise"],
+    ids=[
+        "infobox",
+        "succession",
+        "prose",
+        "noise",
+        "infobox-from-wikidata",
+        "infobox-with-blank-values",
+        "infobox-with-only-a-picture",
+        "infobox-filled-by-editors",
+        "value-from-wikidata",
+    ],
 )
 def test_text_keeps_what_describes_the_subject(html: str, text: str) -> None:
     assert to_text(f"<html><body>{html}</body></html>") == text

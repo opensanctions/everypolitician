@@ -80,6 +80,17 @@ wikipedia_article = Table(
     Column("html", Text, nullable=False),
     Column("fetched_at", DateTime(timezone=True), nullable=False),
 )
+wikipedia_listing = Table(
+    "wikipedia_listing",
+    metadata,
+    Column("lang", Text, primary_key=True),
+    # A category, with its `Category:` prefix, or an article whose links are listed.
+    Column("title", Text, primary_key=True),
+    Column(
+        "pages", JSON().with_variant(postgresql.JSONB(), "postgresql"), nullable=False
+    ),
+    Column("fetched_at", DateTime(timezone=True), nullable=False),
+)
 llm_answer = Table(
     "llm_answer",
     metadata,
@@ -306,6 +317,34 @@ class Cache:
                 "page_id": page_id,
                 "revision": revision,
                 "html": html,
+                "fetched_at": datetime.now(UTC),
+            },
+        )
+
+    def get_listing(
+        self, lang: str, title: str, max_age: timedelta
+    ) -> list[dict[str, Any]] | None:
+        """Return the pages a category or list named, unless older than `max_age`."""
+        if max_age <= timedelta(0):
+            return None
+        cols = wikipedia_listing.c
+        stmt = select(cols.pages).where(
+            cols.lang == lang,
+            cols.title == title,
+            cols.fetched_at >= datetime.now(UTC) - max_age,
+        )
+        with self.engine.connect() as conn:
+            pages: list[dict[str, Any]] | None = conn.scalar(stmt)
+            return pages
+
+    def put_listing(self, lang: str, title: str, pages: list[dict[str, Any]]) -> None:
+        """Store the pages a category or list names."""
+        self._put(
+            wikipedia_listing,
+            {
+                "lang": lang,
+                "title": title,
+                "pages": pages,
                 "fetched_at": datetime.now(UTC),
             },
         )

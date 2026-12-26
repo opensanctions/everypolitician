@@ -28,9 +28,9 @@ Decided:
 country YAML -> seed -> scope gate -> articles -> extract -> place offices -> verify -> write
 ```
 
-1. **Seed.** PetScan per category, links per list article. Keep which entries admitted
+1. **Seed.** The API's category members per category, links per list article. Keep which entries admitted
    each person. People without a QID are kept.
-2. **Scope gate.** Drop non-humans, people dead over 5 years or born over 90 years ago,
+2. **Scope gate.** Drop non-humans, people dead over 50 years or born over 140 years ago,
    from the Wikidata item. Repeat it on the extracted dates. Port of `scope.py`.
 3. **Articles.** English and the file's languages, as reduced text with a revision URL.
 4. **Extract.** One request per person: names, birth and death dates, gender,
@@ -38,10 +38,13 @@ country YAML -> seed -> scope gate -> articles -> extract -> place offices -> ve
    show what cadre already holds, unlike peploop's: the job diffs facts itself, and
    answers stay cached when cadre changes.
 5. **Quote gate.** Plain code, run after the cache. No matching quote, no value.
-6. **Place offices.** Group mentions by title and jurisdiction across the whole country,
-   then settle each group once: YAML title match, else `reconcile_positions` and a model
-   that picks one candidate or none, else create the position untyped for
-   `position_alignment`.
+6. **Place bodies, then offices.** Territories are resolved, the spellings of each body
+   merged across the country, and permanent institutions matched to cadre's bodies
+   (built: `places.py`, `bodies.py`), as a position names its body. Then group mentions by title, territory and body across the whole country,
+   then settle each group once: a model picks one cadre position or none. It sees all of
+   the country's positions where they are few (Malta has 67), as cadre's search can miss
+   the right one, and a `reconcile_positions` shortlist where they are many. With no
+   match, create the position untyped for `position_alignment`.
 7. **Verify.** A second, stronger model reads each person's planned tenures against the
    articles. Only supported ones are written.
 8. **Write.** People, positions, then tenures. A dry run unless `--write`.
@@ -57,59 +60,43 @@ job, and validated by a strict pydantic model that refuses unknown keys. The fil
 is the rigour territory code.
 
 **What belongs in it:** what a person learned about this country's Wikipedia coverage
-and offices that neither cadre nor the code can know.
+and politics that neither cadre nor the code can know.
 
 ```yaml
-languages: [en, mt]            # articles read, in order; default: English, then rigour's
+languages: [en, mt]            # articles read, in order; the first is the default `lang`
 
 sweep:
-  - category: Presidents_of_Malta
-    lang: en
+  - category: Presidents of Malta
     depth: 0                   # default 1; children hold first ladies and elections
-    office: president          # what membership suggests, a hint and never evidence
-  - category: Government_ministers_of_Malta
-    lang: en
-  - article: List_of_members_of_the_parliament_of_Malta,_2026–2031
-    lang: en
-    office: house_member
-  - category: Politiċi_Maltin
+    hint: President of Malta   # words for the model, a lead and never evidence
+  - category: Government ministers of Malta
+    hint: minister
+  - article: List of members of the parliament of Malta, 2026–2031
+  - category: Politiċi Maltin
     lang: mt
     depth: 2
     exclude: []                # subcategories to prune
 
-offices:
-  president:
-    position: wikidata:Q796593       # an existing cadre record
-  house_member:
-    position: wikidata:Q19367406
-    titles: [Member of Parliament, MP]   # placed here without asking the model
-  attorney_general:                  # no record known: created once an article attests it
-    label: {en: Attorney General of Malta}
-    type: prosecution.head
-
 ignore:
-  titles: []                         # never an office here
-  people: {}                         # QID: reason
+  titles: []                   # never an office here
+  people: {}                   # QID: reason
 
-notes: |                             # country context for the extract and place prompts
+notes: |                       # country context for the extract and place prompts
   Parliamentary secretaries are junior ministers and are named per portfolio.
-
-rules:                               # only where the country differs from the default
-  ended_within_years: 20
+  A renamed portfolio is a new position.
 ```
 
 | Section | Why it earns its place |
 |---|---|
 | `languages` | Decides cost and recall. rigour's list is a default, not a judgement. |
-| `sweep` | Where to look. `office` improves matching, `exclude` fixes bad subtrees. |
-| `offices` | Pins the few offices that matter most, and lists expected ones, so a run can report which had no holder. Replaces peploop's `census`. |
+| `sweep` | Where to look. `hint` gives the model a lead, `exclude` fixes bad subtrees. |
 | `ignore` | Known traps, each with its reason. |
 | `notes` | Prose is the cheapest override: most country quirks are context, not rules. |
-| `rules` | A closed set of typed values, no expressions. |
 
-**Rules in the MVP**, defaults in code:
+**Rules**, not in the format until the step that applies them, defaults in code:
 
-- `ended_within_years` (20): skip tenures that ended earlier.
+- `ended_within_years` (50, built as a constant in `select.py`): skip tenures that ended
+  earlier.
 - `create_offices` (true): turn off where cadre's positions are already complete.
 - `undated_tenures` (`current`): keep one without dates only if the article says it is
   held now; `skip` drops them all.
@@ -119,6 +106,8 @@ is fixed in the code or prompt.
 
 **Left out on purpose**
 
+- Positions: cadre holds them, and they are cheap to create and merge there. Pin one only
+  if placement keeps getting it wrong.
 - Territory hierarchy, predecessor states, position types: cadre and rigour hold them.
 - Measured category sizes: each run reports them, so comments don't go stale.
 - Verdicts on single tenures: fix those in cadre.
@@ -137,8 +126,8 @@ Changing `notes` re-asks every person in that country, since it is part of the p
   survive renames. Once the page gets a QID, write under it with `same_as` the old key.
   Before creating anyone without a QID, ask `reconcile_persons`; report likely matches
   instead of writing.
-- **Position key:** `wikipedia-office/<cc>-<office key>` for offices in the file, else
-  `<cc>-<hash of folded title and territory>`. Re-runs reach the same position.
+- **Position key:** `wikipedia-office/<cc>-<hash of folded title and territory>`. Re-runs
+  reach the same position.
 - **Tenure key:** `wikipedia-tenure/<person key>-<position id>-<start, end or "undated">`,
   as first written. Before writing, read the person's tenures on that position:
   - one of ours with compatible dates: reuse its key, so a refined date is an update;
@@ -268,8 +257,7 @@ reconciles the leftover groups among themselves before it creates anything.
   cached for 30 to 60 days and requested with `FTM_USER_AGENT`.
 - **Built:** `pepkit/pepkit/requests.py`: `fetch` reads non-JSON responses, and all
   Wikimedia wikis share one request budget.
-- Still to add to `wikipedia.py`: PetScan and list links, ported from peploop's
-  `wikipedia.py`, with a cache table. PetScan reports errors inside HTTP 200.
+- **Built:** `category` and `links` in `wikipedia.py`, with a cache table.
 - `pepkit/pepkit/cadre/facts.py`: let `FactBuilder` take a source URL and not only a
   Wikidata `Item`.
 
@@ -294,8 +282,10 @@ the error.
    `eval` replays become free when nothing changed. This is useful on its own and can land
    before the rest.
 2. **Built: article fetching** in `pepkit.wikipedia`, with the cache and pacing changes.
-3. **Country file and seed**: PetScan and list links in `pepkit.wikipedia`, then port Malta's `seeds` and `census` from peploop.
-4. **Extract and quote gate**, on 20 people, read by hand.
+3. **Built: country file and seed**, with Malta's file. Categories are read through
+   Wikipedia's own API, not PetScan. `rules` is not in the format yet: it comes with the
+   steps that apply it, and `languages` is required.
+4. **Built: extract and quote gate**, run on 20 people; reading them by hand is open.
 5. **Office placement**, dry run over all of Malta.
 6. **Verify and publish**, dry run, then `--write` to the test server.
 
@@ -303,7 +293,7 @@ Command: `python -m jobs.wikipedia_extract mt [--limit N] [--write] [--output DI
 `--limit 0` stops after seeding, to tune categories without paying for inference.
 
 Reports: `seeds.csv` (people per entry, and how many only that entry found),
-`people.csv`, `offices.csv` (placed, created, expected but unattested), `tenures.csv`
+`people.csv`, `offices.csv` (placed or created), `tenures.csv`
 (every tenure with quote, decision and reason).
 
 ## Verification
@@ -328,5 +318,3 @@ Reports: `seeds.csv` (people per entry, and how many only that entry found),
 - What precision is good enough to write to production?
 - Audit notes would hold quotes about people. cadre has not decided how removal scrubs
   events (`api/docs/removal.md`), and this adds to that question.
-- Should an expected office that no article attests still be created, so gaps show in
-  cadre and not only in the report?

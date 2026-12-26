@@ -1,0 +1,76 @@
+# Malta. English Wikipedia files its office holders by tier: ministers by portfolio, the
+# House, MEPs by term, judges by century. Maltese Wikipedia files them by party.
+#
+# No category holds the parliamentary secretaries, the regulators' and state companies'
+# heads, or the regional presidents.
+
+languages: [en, mt]
+
+sweep:
+  # Head of state and government
+  - category: Presidents of Malta
+    depth: 0 # below: spouses, elections
+    hint: President of Malta
+  - category: Prime ministers of Malta
+    hint: Prime Minister of Malta
+  - category: Deputy prime ministers of Malta
+    hint: Deputy Prime Minister of Malta
+  - category: Government ministers of Malta
+    hint: minister
+
+  # Parliament
+  - category: Members of the House of Representatives of Malta
+    hint: member of the House of Representatives
+  - article: List of members of the parliament of Malta, 2026–2031 # links to other people too
+  - category: Members of the European Parliament for Malta
+    hint: member of the European Parliament
+    depth: 2 # by term, by party
+  - category: Maltese European commissioners
+    hint: European commissioner
+    depth: 0
+
+  # Courts, central bank, administration and security
+  - category: Maltese judges
+    depth: 2 # by century
+  - category: Governors of the Central Bank of Malta
+    depth: 0
+    hint: Governor of the Central Bank of Malta
+  - category: Maltese civil servants
+  - category: Commanders of the Armed Forces of Malta
+    depth: 0
+    hint: Commander of the Armed Forces of Malta
+  - category: Maltese police officers
+    depth: 0
+
+  # Diplomats
+  - category: Ambassadors of Malta
+    depth: 2 # by host country, high commissioners
+  - category: Ambaxxaturi ta' Malta
+    lang: mt
+
+  # Church
+  - category: Bishops of Malta
+  - category: Roman Catholic bishops of Gozo
+    depth: 0
+    hint: Bishop of Gozo
+
+  # Local government
+  - category: Mayors of places in Malta
+    hint: mayor of a local council
+
+  # Parties and what the tiers miss
+  - category: Leaders of political parties in Malta
+    depth: 0
+  - category: 21st-century Maltese politicians
+  - category: Maltese politician stubs
+    depth: 0
+  - category: Politiċi Maltin
+    lang: mt
+    depth: 2 # by party
+
+notes: |
+  Parliamentary secretaries are junior ministers. They belong to the government, and each
+  has a portfolio.
+  Portfolios are renamed with most cabinets. A renamed portfolio is a new position.
+  Ministers sit in the House of Representatives, so a minister usually holds two offices.
+  Before 1974 the head of state was the monarch, represented by a governor-general.

@@ -1,10 +1,13 @@
-"""Read Wikipedia articles as plain text that a model can quote from."""
+"""Find Wikipedia articles, and read them as text that a model can quote from."""
 
+import json
+import logging
 import re
-from collections.abc import Iterator
+from collections.abc import Collection, Iterator
 from dataclasses import dataclass
 from datetime import timedelta
 from functools import cached_property
+from typing import Any
 from urllib.parse import quote, unquote
 from zlib import crc32
 
@@ -14,8 +17,10 @@ from lxml import html as lxml_html
 from lxml.html import HtmlElement
 
 from pepkit.cache import Cache
-from pepkit.requests import fetch
+from pepkit.requests import fetch, request
 
+log = logging.getLogger(__name__)
+API = "https://{lang}.wikipedia.org/w/api.php"
 PAGE_HTML = "https://{lang}.wikipedia.org/w/rest.php/v1/page/{title}/html"
 LANG = re.compile(r"[a-z]{2,}(-[a-z]+)*")
 # How long an article is reused, in days. Spread by title, so that the articles one
@@ -45,8 +50,22 @@ DROP_CLASSES = (
     "ambox",
 )
 SUCCESSION = "succession-box"
+# Marks a value that a template took from Wikidata.
+WIKIDATA_VALUE = "wikidata-claim"
+# Infobox parameters that only choose a picture, which says nothing about the subject.
+PICTURE_PARAMS = ("image", "imagesize", "image_size", "caption", "alt")
 # Joining the text nodes of a cell leaves spaces no writer would put there.
 STRAY_SPACE = re.compile(r"\s+(?=[,.;:)])|(?<=\()\s+")
+
+
+@dataclass(frozen=True)
+class Page:
+    """An article that a category or list names. `qid` is its Wikidata item, if any."""
+
+    lang: str
+    title: str
+    page_id: int
+    qid: str | None
 
 
 @dataclass(frozen=True)
@@ -74,10 +93,10 @@ class Article:
 
 
 class WikipediaClient:
-    """Fetch articles through the cache, within the request budget jobs share.
+    """List and fetch articles through the cache, within the budget jobs share.
 
-    Sends the user agent set by `FTM_USER_AGENT`. An article is reused for 30 to 60
-    days; `refresh` fetches each article anew, once per client.
+    Sends the user agent set by `FTM_USER_AGENT`. What was read is reused for 30 to 60
+    days; `refresh` reads everything anew, once per client.
     """
 
     def __init__(self, cache: Cache, http: Client, *, refresh: bool = False) -> None:
@@ -92,11 +111,8 @@ class WikipediaClient:
         Redirects are followed, so compare the article's `title` where it matters that
         the page is still about the same subject.
         """
-        if not LANG.fullmatch(lang):
-            raise ValueError(f"Not a Wikipedia language code: {lang!r}")
-        title = " ".join(title.replace("_", " ").split())
-        key = (lang, title)
-        if not self.refresh or key in self._refreshed:
+        title = _title(lang, title)
+        if not self.refresh or (lang, title) in self._refreshed:
             row = self.cache.get_article(lang, title, _max_age(lang, title))
             if row is not None:
                 return Article(
@@ -124,8 +140,132 @@ class WikipediaClient:
             revision=article.revision,
             html=article.html,
         )
-        self._refreshed.add(key)
+        self._refreshed.add((lang, title))
         return article
+
+    def category(
+        self, lang: str, name: str, depth: int = 0, exclude: Collection[str] = ()
+    ) -> list[Page]:
+        """List the articles in a category and `depth` levels of its subcategories.
+
+        `exclude` names subcategories to leave out with everything below them. Their
+        articles still count where another branch holds them too. Names go without the
+        `Category:` prefix. Expect more than people: lists and offices are filed too.
+        """
+        pruned = {_title(lang, n) for n in exclude}
+        unseen = set(pruned)
+        level = [_title(lang, name)]
+        seen = set(level)
+        found: dict[int, Page] = {}
+        for remaining in range(depth, -1, -1):
+            below: list[str] = []
+            for current in level:
+                pages = self._listing(lang, f"Category:{current}")
+                if not pages:
+                    log.warning("%s: Category:%s is empty or missing", lang, current)
+                for page in pages:
+                    if page["ns"] == 0:
+                        found[page["id"]] = _page(lang, page)
+                    elif page["ns"] == 14:
+                        # The prefix comes back in the language of the wiki.
+                        sub = page["title"].partition(":")[2]
+                        unseen.discard(sub)
+                        if remaining and sub not in seen | pruned:
+                            seen.add(sub)
+                            below.append(sub)
+            level = below
+        for missing in sorted(unseen):
+            log.warning("%s: excluded %s is not below %s", lang, missing, name)
+        return list(found.values())
+
+    def links(self, lang: str, title: str) -> list[Page]:
+        """List the articles that an article links to, such as the members in a list.
+
+        This includes the places, parties and events it mentions.
+        """
+        title = _title(lang, title)
+        pages = self._listing(lang, title)
+        if not pages:
+            log.warning("%s: %s has no links or is missing", lang, title)
+        return [_page(lang, page) for page in pages]
+
+    def _listing(self, lang: str, title: str) -> list[dict[str, Any]]:
+        if not self.refresh or (lang, title) in self._refreshed:
+            cached = self.cache.get_listing(lang, title, _max_age(lang, title))
+            if cached is not None:
+                return cached
+        if title.startswith("Category:"):
+            query = {
+                "generator": "categorymembers",
+                "gcmtitle": title,
+                "gcmtype": "page|subcat",
+                "gcmlimit": "500",
+            }
+        else:
+            query = {
+                "generator": "links",
+                "titles": title,
+                "gplnamespace": "0",
+                "gpllimit": "500",
+                "redirects": "1",
+            }
+        pages = self._query(lang, query)
+        self.cache.put_listing(lang, title, pages)
+        self._refreshed.add((lang, title))
+        return pages
+
+    def _query(self, lang: str, query: dict[str, str]) -> list[dict[str, Any]]:
+        """Read all batches of a listing. A page's item can come in a later batch."""
+
+        def parse(result: dict[str, Any]) -> dict[str, Any]:
+            if "error" in result:
+                raise RuntimeError(f"Wikipedia query failed: {result['error']}")
+            return result
+
+        params = {
+            "action": "query",
+            "prop": "pageprops",
+            "ppprop": "wikibase_item",
+            "format": "json",
+            "formatversion": "2",
+            **query,
+        }
+        headers = {"User-Agent": USER_AGENT}
+        pages: dict[int, dict[str, Any]] = {}
+        more: dict[str, str] = {}
+        while True:
+            url = API.format(lang=lang)
+            sent = {**params, **more}
+            result = request(self.cache, self.http, url, sent, parse, headers=headers)
+            for page in result.get("query", {}).get("pages", []):
+                if page.get("missing"):
+                    continue
+                known = pages.setdefault(
+                    page["pageid"],
+                    {
+                        "id": page["pageid"],
+                        "ns": page["ns"],
+                        "title": page["title"],
+                        "qid": None,
+                    },
+                )
+                known["qid"] = known["qid"] or page.get("pageprops", {}).get(
+                    "wikibase_item"
+                )
+            more = result.get("continue", {})
+            if not more:
+                return list(pages.values())
+
+
+def _title(lang: str, title: str) -> str:
+    """Spell a title as the wiki does, and refuse a code that would leave Wikipedia."""
+    if not LANG.fullmatch(lang):
+        raise ValueError(f"Not a Wikipedia language code: {lang!r}")
+    return " ".join(title.replace("_", " ").split())
+
+
+def _page(lang: str, page: dict[str, Any]) -> Page:
+    return Page(lang, page["title"], page["id"], page["qid"])
 
 
 def _max_age(lang: str, title: str) -> timedelta:
@@ -153,6 +293,10 @@ def to_text(html: str) -> str:
 
     Table rows become one line each: `label: value` in an infobox, and cells separated
     by bars in a succession box. Other tables are left out.
+
+    So are infoboxes that no editor filled in: they repeat the Wikidata item, and quoting
+    them would make Wikidata look confirmed by Wikipedia. A wiki that mixes both sources
+    in one infobox without marking the values still lets some through.
     """
     root = lxml_html.fromstring(html)
     for element in list(root.iter()):
@@ -176,10 +320,24 @@ def _is_noise(element: HtmlElement) -> bool:
     if element.tag in DROP_TAGS:
         return True
     classes = _classes(element)
+    if WIKIDATA_VALUE in classes or ("infobox" in classes and _is_unfilled(element)):
+        return True
     if element.tag == "sup":
         return "reference" in classes or "mw-ref" in classes
     # English marks its succession boxes `noprint` as well.
     return SUCCESSION not in classes and any(c in classes for c in DROP_CLASSES)
+
+
+def _is_unfilled(element: HtmlElement) -> bool:
+    """Tell whether an element is a single template given no values, or just a picture."""
+    match json.loads(element.get("data-mw") or "{}"):
+        case {"parts": [{"template": {"params": params}}]}:
+            return not any(
+                value.get("wt", "").strip()
+                for name, value in params.items()
+                if name.lower() not in PICTURE_PARAMS
+            )
+    return False
 
 
 def _lines(element: HtmlElement) -> Iterator[str]:

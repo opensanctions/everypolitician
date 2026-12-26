@@ -155,6 +155,7 @@ def request[T](
     params: dict[str, str],
     parse: Callable[[dict[str, Any]], T],
     *,
+    headers: dict[str, str] | None = None,
     sparql: bool = False,
 ) -> T:
     """Read a JSON object from an API; `fetch` says how it is paced and retried."""
@@ -167,7 +168,8 @@ def request[T](
             raise _Later("Wikidata maxlag", 5)
         return parse(result)
 
-    headers = {"Accept": "application/sparql-results+json"} if sparql else None
+    if sparql:
+        headers = {"Accept": "application/sparql-results+json", **(headers or {})}
     return fetch(
         cache, http, url, decode, params=params, headers=headers, sparql=sparql
     )
