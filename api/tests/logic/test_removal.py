@@ -31,6 +31,7 @@ from cadre.logic.tenure import live_tenure_ids_of_person, write_tenure
 from cadre.logic.territory import write_territory
 from cadre.logic.types import write_position_type
 from cadre.model import (
+    INDEXES,
     Account,
     Level,
     Person,
@@ -40,7 +41,6 @@ from cadre.model import (
     Status,
     fact_table,
     person_table,
-    reconcile_table,
 )
 from cadre.shapes.common import RecordRef
 from cadre.shapes.fact import FactWrite
@@ -116,10 +116,8 @@ async def person_fact_rows(conn: AsyncConnection) -> int:
 
 
 async def indexed(conn: AsyncConnection, person: Person) -> bool:
-    stmt = select(reconcile_table.c.key).where(
-        reconcile_table.c.resource == "person",
-        reconcile_table.c.key == str(person.id),
-    )
+    index = INDEXES["person"]
+    stmt = select(index.c.key).where(index.c.key == person.id)
     return (await conn.execute(stmt)).first() is not None
 
 

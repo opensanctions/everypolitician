@@ -104,7 +104,7 @@ async def slim_person(conn: AsyncConnection, person: Person) -> None:
     await purge_facts(conn, person_table.name, person.id)
     values = {"label": None, "changed_at": func.now()}
     await update_resource(conn, person_table, person.id, values)
-    await drop_index_row(conn, person_table.name, str(person.id))
+    await drop_index_row(conn, person_table.name, person.id)
 
 
 async def set_status(

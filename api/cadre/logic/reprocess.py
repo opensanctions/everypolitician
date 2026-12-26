@@ -18,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from cadre.logic.body import refresh_body_statuses
 from cadre.logic.person import repick_persons
 from cadre.logic.position import refresh_position_facts, refresh_position_statuses
-from cadre.logic.reconcile import reindex_stale
+from cadre.logic.reconcile import count_words, reindex_stale
 from cadre.logic.removal import refresh_person_statuses
 from cadre.logic.tenure import fold_duplicate_tenures, refresh_tenures
 from cadre.logs import get_logger
@@ -50,3 +50,5 @@ async def reprocess(conn: AsyncConnection, now: datetime) -> None:
     log.info("Refreshed person statuses", changed=statuses, slimmed=slimmed)
     indexed = await reindex_stale(conn)
     log.info("Refreshed stale reconcile rows", indexed=indexed)
+    await count_words(conn)
+    log.info("Counted the words of the indexes")

@@ -1,6 +1,6 @@
 ---
 description: Reconciliation, the candidate lookup across all resources — the index, the query, the endpoint, and the questions still open.
-date: 2026-12-13
+date: 2026-12-26
 tags: [reconcile, lookup, postgres, fts, positions, people, territories, index, search]
 ---
 
@@ -43,13 +43,22 @@ DuckDB blocking index, so there is nothing to reuse directly.
 
 Index
 
-- One table, `reconcile`, holds one row per live resource of every reconcilable type: a
-  weighted tsvector of its text, its own territory ids, its neighbours as
-  `resource:id` strings, and when it was indexed. A merged-away resource has no row.
-- The resource's own names weigh most, then its other names, then its record keys, and
-  the labels of its neighbours least. A type's names include the labels of what is
-  aligned to it, which are examples in all but origin. Deprecated facts are not
-  indexed, as they are not picked.
+- Each resource has an index table of its own, `person_index` to `body_type_index`,
+  all of one shape and ranked by one recipe. A live resource has one row: its words as
+  a weighted tsvector, its own territory ids, its neighbours as `resource:id` strings,
+  and when it was indexed. The row goes with its resource, by foreign key.
+- The index is a table beside the resource rather than columns on it: a refresh would
+  otherwise rewrite the resource's row, and a sweep's batch would hold up writes to it.
+- A word stands in a row once, under the strongest weight it has there. The resource's
+  own names weigh most, its other names nearly as much, its record keys little, and the
+  labels of its neighbours least. Deprecated facts are not indexed, as they are not
+  picked.
+- Finding a type is a classification, so a type's words are those of its examples: its
+  own texts and every name, in every language, of what is aligned to it. This is the
+  only way in which types differ. A word is placed as often as examples use it, up to
+  twenty times, and a type keeps its 5000 most used words.
+- `word` counts how many rows of each resource use each word. It makes a word rare or
+  common, and it is the vocabulary that misspellings are looked up in.
 - The neighbours: a person's positions, through its live tenures whatever their
   status; a position's body and type; a body's parent, type and positions; a
   territory's parent. Holders are not a position's neighbours: a position may have
@@ -68,12 +77,24 @@ Index
 - The index may lag. A write refreshes the row of the resource it writes, inside its
   transaction, and the rows a tenure write or a merge touches; neighbours are left for
   `cadre reprocess`, which refreshes every row that is missing, or older than its
-  resource, or older than a neighbour.
+  resource, or older than a neighbour, and then counts the words. A word new since the
+  last count is taken for a rare one.
 
 Query
 
 - A query is for one resource type; `cadre/shapes/reconcile.py` says what each field
-  means. Every name is folded into terms, each a prefix.
+  means. Every name is folded into words.
+- With `any`, the default, words match whole. A row scores the sum of the rarity of the
+  words it shares with the query, so that in "Mayor of Laon" it is "Laon" that decides.
+  A row's length counts for nothing against it: many names make a resource well
+  documented, not vague.
+- A word that at most three rows use may be misspelt, or spelt another way: the words
+  one edit away from it count half. A word with a digit is a key and stands for itself.
+- Without a territory, the rarest words pick the rows to rank, about a thousand, and the
+  common ones only rank them; `total` counts the rows ranked.
+- With `all`, for a picker that searches as the user types, every word must start one of
+  the row's. All rows then match every word, so rarity says nothing: the weights rank
+  them, a label that starts as the search does goes first, then the shorter row.
 - `territory` is a hard filter, expanded at query time to everything below the given
   territories or along the whole chain, so the scope can be chosen per call. A row
   without territories passes every filter: the types have none, and a person without
@@ -96,8 +117,7 @@ Territory use cases the rules rest on
 
 ## Open
 
-- Weights, the adjacency boost and the ranking as a whole are untuned. Recall and
-  precision against a labelled set are to be measured before anything is tuned.
+- The adjacency boost is untuned: in the measurements it moved hardly any rank.
 - Whether a re-ranking stage in Python, with holder counts and date fit as peploop
   has, is needed once the SQL pool is measured.
 - A name written only in a script the fold drops, an Arabic or Chinese name with no
@@ -105,8 +125,9 @@ Territory use cases the rules rest on
   transliteration for those scripts that does not shatter into syllables.
 - Whether short Cyrillic or Greek names, Ли, should keep their short tokens as Latin
   ones do.
-- Whether the rank should be normalised for the length of the row: with `match=any`,
-  a row with many aliases matches many terms and outranks closer names.
+- A query in a language none of a resource's names are in, such as a Malay ambassador,
+  shares no word but the place's. Translation, or an index of embeddings, would be a
+  different recipe.
 - The sweep's cost at scale: finding stale persons runs correlated subqueries over
   every person. A watermark design, reindexing the holders of positions changed since
   the last run, is the next step if it shows.

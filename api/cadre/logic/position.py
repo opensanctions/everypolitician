@@ -363,11 +363,11 @@ async def reconcile_positions(
     """Rank positions against the query; returns one page of hits and the total."""
     like = None
     if query.like is not None:
-        like = str(await resolve_ref(conn, RESOURCE, query.like, ("body", "like")))
+        like = await resolve_ref(conn, RESOURCE, query.like, ("body", "like"))
     scope = await expand_territories(conn, query.territory, query.territory_scope)
     rows, scores, total = await reconcile_rows(conn, position_table, query, scope, like)
     reads = await read_positions(conn, [Position(**row) for row in rows])
-    hits = [PositionHit(**r.model_dump(), score=scores[str(r.id)]) for r in reads]
+    hits = [PositionHit(**r.model_dump(), score=scores[r.id]) for r in reads]
     return hits, total
 
 

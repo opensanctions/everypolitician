@@ -42,7 +42,7 @@ Adjacent = Annotated[str, AfterValidator(check_adjacent)]
 
 
 class Match(StrEnum):
-    """How the query's terms combine: any of them, ranked, or all of them."""
+    """How the words combine: any of them, ranked by rarity, or all, as they are typed."""
 
     any = "any"
     all = "all"
@@ -63,7 +63,10 @@ class ReconcileTerms(BaseModel):
     names: list[str] = Field(
         default_factory=list,
         examples=[["Olaf Scholz"]],
-        description="Free text, each folded into prefix terms.",
+        description=(
+            "Free text, folded into words. With `match` `any`, words match whole, or "
+            "near misses for a rare one; with `all`, each may be the start of a word."
+        ),
     )
     match: Match = Match.any
     limit: int = Field(default=100, ge=1, le=1000)

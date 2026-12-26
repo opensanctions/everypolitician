@@ -1,6 +1,6 @@
 import pytest
 import pytest_asyncio
-from sqlalchemy import func, insert, select, text, update
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.exc import InvalidWrite, NotFound
@@ -20,8 +20,10 @@ from cadre.logic.position import (
     write_position,
 )
 from cadre.logic.reconcile import (
+    count_words,
     fold,
     index_person,
+    index_position_type,
     reconcile,
     reindex_stale,
     tsquery,
@@ -40,11 +42,12 @@ from cadre.logic.types import (
     write_position_type,
 )
 from cadre.model import (
+    INDEXES,
     Account,
     Level,
     Role,
+    person_table,
     position_table,
-    reconcile_table,
     territory_table,
 )
 from cadre.shapes.body import BodyWrite
@@ -85,14 +88,14 @@ class Row:
         self.adjacent = adjacent
 
 
-async def index_row(conn: AsyncConnection, resource: str, key: str) -> Row | None:
-    table = reconcile_table
+async def index_row(conn: AsyncConnection, resource: str, key: int | str) -> Row | None:
+    table = INDEXES[resource]
     stmt = select(
-        func.tsvector_to_array(table.c.text),
+        func.tsvector_to_array(table.c.words),
         table.c.territory_ids,
         table.c.country_ids,
         table.c.adjacent,
-    ).where(table.c.resource == resource, table.c.key == key)
+    ).where(table.c.key == key)
     row = (await conn.execute(stmt)).one_or_none()
     return None if row is None else Row(*row)
 
@@ -271,42 +274,42 @@ async def test_write_indexes_the_resource_inline(
     mayor = await position_id(conn, "Q3")
     council = (await get_body_by_key(conn, "wikidata", "Q100")).id
 
-    scholz = await index_row(conn, "person", str(await person_id(conn, "Q10")))
+    scholz = await index_row(conn, "person", (await person_id(conn, "Q10")))
     assert scholz is not None
     assert {"olaf", "scholz", "scholzomat", "q10", "chancellor"} <= scholz.lexemes
     assert scholz.territory_ids == [de]
     assert scholz.country_ids == [de]
     assert scholz.adjacent == [f"position:{chancellor}"]
 
-    row = await index_row(conn, "position", str(mayor))
+    row = await index_row(conn, "position", (mayor))
     assert row is not None
     assert {"mayor", "munich", "q3", "city", "council"} <= row.lexemes
     assert row.territory_ids == [munich]
     assert row.adjacent == [f"body:{council}"]
-    row = await index_row(conn, "position", str(chancellor))
+    row = await index_row(conn, "position", (chancellor))
     assert row is not None
     assert row.adjacent == ["position_type:government.head"]
 
-    row = await index_row(conn, "body", str(council))
+    row = await index_row(conn, "body", (council))
     assert row is not None
     assert {"munich", "council", "q100", "legislature"} <= row.lexemes
     assert {"rathaus", "mcc"} <= row.lexemes
     assert row.territory_ids == [munich]
     assert row.adjacent == ["body_type:legislature"]
-    soder = await index_row(conn, "person", str(await person_id(conn, "Q11")))
+    soder = await index_row(conn, "person", (await person_id(conn, "Q11")))
     assert soder is not None and "huber" in soder.lexemes
     at = await territory_id(conn, "rigour", "at")
     assert soder.territory_ids == [by]
     assert soder.country_ids == sorted([de, at])
-    reiter = await index_row(conn, "person", str(await person_id(conn, "Q12")))
+    reiter = await index_row(conn, "person", (await person_id(conn, "Q12")))
     assert reiter is not None and reiter.country_ids == [de]
 
-    row = await index_row(conn, "territory", str(munich))
+    row = await index_row(conn, "territory", (munich))
     assert row is not None
     assert {"munich", "q1726", "bavaria"} <= row.lexemes
     assert row.territory_ids == [munich]
     assert row.adjacent == [f"territory:{by}"]
-    row = await index_row(conn, "territory", str(by))
+    row = await index_row(conn, "territory", (by))
     assert row is not None
     assert {"bavaria", "de", "by", "germany"} <= row.lexemes
 
@@ -320,16 +323,86 @@ async def test_write_indexes_the_resource_inline(
     assert "chancellor" not in row.lexemes
 
 
+@pytest.mark.parametrize(
+    ("typed", "match", "found"),
+    [
+        ("Olaf Merz", Match.any, ["Q10"]),
+        ("Olaf Sch", Match.any, ["Q10"]),
+        ("Schloz", Match.any, ["Q10"]),
+        ("Sch", Match.any, []),
+        ("Q11", Match.any, ["Q11"]),
+        ("Olaf Merz", Match.all, []),
+        ("scholz ol", Match.all, ["Q10"]),
+    ],
+    ids=[
+        "any word",
+        "a half word beside a whole one",
+        "a misspelt word",
+        "half a word alone",
+        "a key is never read as a misspelling",
+        "all needs every word",
+        "all takes the start of a word",
+    ],
+)
 @pytest.mark.asyncio
-async def test_any_token_matches_by_prefix_unless_match_all(
-    conn: AsyncConnection, world: None
+async def test_any_matches_whole_or_misspelt_words_and_all_their_starts(
+    conn: AsyncConnection, world: None, typed: str, match: Match, found: list[str]
 ) -> None:
-    assert await person_keys(conn, ReconcileQuery(names=["Olaf Sch"])) == ["Q10"]
-    assert await person_keys(conn, ReconcileQuery(names=["Olaf Merz"])) == ["Q10"]
-    query = ReconcileQuery(names=["Olaf Merz"], match=Match.all)
-    assert await person_keys(conn, query) == []
-    query = ReconcileQuery(names=["Olaf", "Scholz"], match=Match.all)
-    assert await person_keys(conn, query) == ["Q10"]
+    await count_words(conn)
+    query = ReconcileQuery(names=[typed], match=match)
+    assert await person_keys(conn, query) == found
+
+
+@pytest.mark.asyncio
+async def test_a_rare_word_counts_more_than_common_ones(
+    conn: AsyncConnection, world: None, op: Operation
+) -> None:
+    for key, label in enumerate(
+        ["Mayor of the City", "Mayor of the Town", "Mayor of the Port", "Laon Mayor"]
+    ):
+        mayor = PositionWrite(label=label, territory=ref("rigour", "de"))
+        await write_position(conn, "wikidata", f"Q3{key}", mayor, op)
+    await count_words(conn)
+    query = ReconcileQuery(names=["Head of the Laon"])
+    assert (await position_keys(conn, query))[0] == "Q33"
+
+
+@pytest.mark.asyncio
+async def test_a_label_that_starts_as_typed_goes_first(
+    conn: AsyncConnection, world: None, op: Operation
+) -> None:
+    for key, label in [("Q31", "Vice Governor"), ("Q32", "Governor of a Province")]:
+        position = PositionWrite(label=label, territory=ref("rigour", "de"))
+        await write_position(conn, "wikidata", key, position, op)
+    query = ReconcileQuery(names=["gov"], match=Match.all)
+    assert (await position_keys(conn, query))[:2] == ["Q32", "Q31"]
+
+
+@pytest.mark.asyncio
+async def test_a_type_is_found_by_what_most_of_its_examples_are_called(
+    conn: AsyncConnection, world: None, op: Operation
+) -> None:
+    alias = PositionWrite(facts={"alias": names("Bourgmestre")})
+    await write_position(conn, "wikidata", "Q1", alias, op)
+    for key, code in [("Q41", "legislature.member"), ("Q42", "government.head")]:
+        for n in range(1 if code == "government.head" else 3):
+            position = PositionWrite(
+                label=f"Deputy {key}{n}",
+                territory=ref("rigour", "de"),
+                position_type_code=code,
+            )
+            await write_position(conn, "wikidata", f"{key}{n}", position, op)
+    for code in ("legislature.member", "government.head"):
+        await index_position_type(conn, code)
+    await count_words(conn)
+    for typed, first in [
+        ("Deputy", "legislature.member"),
+        ("Bourgmestre", "government.head"),
+    ]:
+        types, _ = await reconcile_position_types(
+            conn, CodedReconcileQuery(names=[typed])
+        )
+        assert types[0].code == first
 
 
 @pytest.mark.asyncio
@@ -537,8 +610,8 @@ async def test_merge_drops_the_loser_and_reindexes_the_survivor(
     survivor = await merge_persons(
         conn, [ref("wikidata", "Q10"), ref("wikidata", "Q15")], op
     )
-    assert await index_row(conn, "person", str(loser)) is None
-    row = await index_row(conn, "person", str(survivor.id))
+    assert await index_row(conn, "person", (loser)) is None
+    row = await index_row(conn, "person", (survivor.id))
     assert row is not None
     assert {"olaf", "o", "scholz", "q10", "q15"} <= row.lexemes
     ids = {await person_id(conn, "Q11"), await person_id(conn, "Q12")}
@@ -547,8 +620,8 @@ async def test_merge_drops_the_loser_and_reindexes_the_survivor(
     )
     merged, _ = await write_person(conn, "wikidata", "Q12", data, op)
     (loser,) = ids - {merged.id}
-    assert await index_row(conn, "person", str(loser)) is None
-    row = await index_row(conn, "person", str(merged.id))
+    assert await index_row(conn, "person", (loser)) is None
+    row = await index_row(conn, "person", (merged.id))
     assert row is not None
     assert {"markus", "soder", "dieter", "reiter"} <= row.lexemes
 
@@ -564,7 +637,7 @@ async def test_delete_drops_the_row(
     await write_person(conn, "wikidata", "Q14", alone, op)
     merkel = await person_id(conn, "Q14")
     await delete_person(conn, merkel, op)
-    assert await index_row(conn, "person", str(merkel)) is None
+    assert await index_row(conn, "person", (merkel)) is None
     await write_body_type(conn, "party", BodyTypeWrite(label="Party"), op)
     assert await index_row(conn, "body_type", "party") is not None
     await delete_body_type(conn, "party", op)
@@ -581,15 +654,15 @@ async def test_retiring_facts_reindexes_the_resource(
     scholz = await person_id(conn, "Q10")
     (alias,) = (await facts_of(conn, "person", scholz))["alias"]
     await retire_facts(conn, op, [alias.id])
-    row = await index_row(conn, "person", str(scholz))
+    row = await index_row(conn, "person", (scholz))
     assert row is not None and "scholzomat" not in row.lexemes
     de = await territory_id(conn, "rigour", "de")
     data = TerritoryWrite(facts={"alias": names("Deutschland")})
     await write_territory(conn, "rigour", "de", data, op)
-    row = await index_row(conn, "territory", str(de))
+    row = await index_row(conn, "territory", (de))
     assert row is not None and "deutschland" in row.lexemes
     await retire_record_facts(conn, territory_table, "rigour", "de", op)
-    row = await index_row(conn, "territory", str(de))
+    row = await index_row(conn, "territory", (de))
     assert row is not None and "deutschland" not in row.lexemes
 
 
@@ -607,19 +680,19 @@ async def test_tenure_writes_reindex_the_persons_concerned(
     munich = await territory_id(conn, "wikidata", "Q1726")
     term = TenureWrite(person=ref("wikidata", "Q14"), position=ref("wikidata", "Q3"))
     await write_tenure(conn, "test", "T14", term, op)
-    row = await index_row(conn, "person", str(merkel))
+    row = await index_row(conn, "person", (merkel))
     assert row is not None
     assert row.territory_ids == [munich] and row.adjacent == [f"position:{mayor}"]
     assert "mayor" in row.lexemes
     moved = TenureWrite(person=ref("wikidata", "Q11"))
     await write_tenure(conn, "test", "T14", moved, op)
-    row = await index_row(conn, "person", str(merkel))
+    row = await index_row(conn, "person", (merkel))
     assert row is not None and row.adjacent == [] and row.territory_ids == []
-    row = await index_row(conn, "person", str(soder))
+    row = await index_row(conn, "person", (soder))
     assert row is not None
     assert row.adjacent == [f"position:{premier}", f"position:{mayor}"]
     await delete_tenure(conn, (await get_tenure_by_key(conn, "test", "T14")).id, op)
-    row = await index_row(conn, "person", str(soder))
+    row = await index_row(conn, "person", (soder))
     assert row is not None and row.adjacent == [f"position:{premier}"]
 
 
@@ -630,11 +703,8 @@ async def test_sweep_indexes_missing_and_changed_rows_and_counts_them(
     await conn.commit()
     scholz = await person_id(conn, "Q10")
     chancellor = await position_id(conn, "Q1")
-    await conn.execute(
-        reconcile_table.delete().where(
-            reconcile_table.c.resource == "person", reconcile_table.c.key == str(scholz)
-        )
-    )
+    index = INDEXES["person"]
+    await conn.execute(index.delete().where(index.c.key == scholz))
     await conn.execute(
         update(position_table)
         .where(position_table.c.id == chancellor)
@@ -642,7 +712,7 @@ async def test_sweep_indexes_missing_and_changed_rows_and_counts_them(
     )
     await conn.commit()
     assert await reindex_stale(conn) == 3
-    row = await index_row(conn, "person", str(scholz))
+    row = await index_row(conn, "person", (scholz))
     assert row is not None and "federal" in row.lexemes
     row = await index_row(conn, "position_type", "government.head")
     assert row is not None and "federal" in row.lexemes
@@ -674,11 +744,11 @@ async def test_sweep_refreshes_neighbours(
     await write_position(conn, "wikidata", "Q4", new, op)
     await conn.commit()
     await reindex_stale(conn)
-    scholz = await index_row(conn, "person", str(await person_id(conn, "Q10")))
+    scholz = await index_row(conn, "person", (await person_id(conn, "Q10")))
     assert scholz is not None and "bundeskanzler" in scholz.lexemes
-    mayor = await index_row(conn, "position", str(await position_id(conn, "Q3")))
+    mayor = await index_row(conn, "position", (await position_id(conn, "Q3")))
     assert mayor is not None and "stadtrat" in mayor.lexemes
-    premier = await index_row(conn, "position", str(await position_id(conn, "Q2")))
+    premier = await index_row(conn, "position", (await position_id(conn, "Q2")))
     assert premier is not None and "regierungschef" in premier.lexemes
     head_type = await index_row(conn, "position_type", "government.head")
     assert head_type is not None
@@ -686,29 +756,26 @@ async def test_sweep_refreshes_neighbours(
     legislature = await index_row(conn, "body_type", "legislature")
     assert legislature is not None and "stadtrat" in legislature.lexemes
     council = await index_row(
-        conn, "body", str((await get_body_by_key(conn, "wikidata", "Q100")).id)
+        conn, "body", ((await get_body_by_key(conn, "wikidata", "Q100")).id)
     )
     assert council is not None
     assert {"parliament", "treasurer"} <= council.lexemes
     assert f"position:{await position_id(conn, 'Q4')}" in council.adjacent
     munich = await index_row(
-        conn, "territory", str(await territory_id(conn, "wikidata", "Q1726"))
+        conn, "territory", (await territory_id(conn, "wikidata", "Q1726"))
     )
     assert munich is not None and "bayern" in munich.lexemes
 
 
 @pytest.mark.asyncio
-async def test_stale_calls_on_a_tombstone_or_missing_resource_remove_the_row(
+async def test_indexing_a_resource_no_longer_live_removes_the_row(
     conn: AsyncConnection, world: None
 ) -> None:
+    scholz, soder = await person_id(conn, "Q10"), await person_id(conn, "Q11")
     await conn.execute(
-        insert(reconcile_table).values(
-            resource="person",
-            key="999",
-            text=text("to_tsvector('simple', 'ghost')"),
-            territory_ids=[],
-            adjacent=[],
-        )
+        update(person_table)
+        .where(person_table.c.id == soder)
+        .values(merged_into_id=scholz)
     )
-    await index_person(conn, 999)
-    assert await index_row(conn, "person", "999") is None
+    await index_person(conn, soder)
+    assert await index_row(conn, "person", soder) is None

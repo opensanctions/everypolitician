@@ -13,7 +13,7 @@ from cadre.model.position import (
     position_table,
 )
 from cadre.model.position_page import PageStatus, PositionPage, position_page_table
-from cadre.model.reconcile import ReconcileRow, reconcile_table
+from cadre.model.reconcile import INDEXES, word_table
 from cadre.model.record import Record, record_table
 from cadre.model.regime import (
     PositionTypeRule,
@@ -38,6 +38,7 @@ from cadre.model.world import world_table
 
 __all__ = [
     "DECIDED",
+    "INDEXES",
     "REMOVED",
     "Account",
     "AccountKind",
@@ -55,7 +56,6 @@ __all__ = [
     "PositionType",
     "PositionTypeRule",
     "Rank",
-    "ReconcileRow",
     "Record",
     "Regime",
     "Role",
@@ -79,12 +79,12 @@ __all__ = [
     "position_table",
     "position_type_rule_table",
     "position_type_table",
-    "reconcile_table",
     "record_table",
     "regime_table",
     "rule_table",
     "tenure_table",
     "term_table",
     "territory_table",
+    "word_table",
     "world_table",
 ]
