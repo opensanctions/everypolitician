@@ -1918,7 +1918,7 @@ export interface components {
     CodedReconcileQuery: {
       /**
        * Names
-       * @description Free text, each folded into prefix terms.
+       * @description Free text, folded into words. With `match` `any`, words match whole, or near misses for a rare one; with `all`, each may be the start of a word.
        * @example [
        *       "Olaf Scholz"
        *     ]
@@ -2164,7 +2164,7 @@ export interface components {
     ListSort: 'changed' | 'created' | 'label';
     /**
      * Match
-     * @description How the query's terms combine: any of them, ranked, or all of them.
+     * @description How the words combine: any of them, ranked by rarity, or all, as they are typed.
      * @enum {string}
      */
     Match: 'any' | 'all';
@@ -3012,7 +3012,7 @@ export interface components {
     ReconcileQuery: {
       /**
        * Names
-       * @description Free text, each folded into prefix terms.
+       * @description Free text, folded into words. With `match` `any`, words match whole, or near misses for a rare one; with `all`, each may be the start of a word.
        * @example [
        *       "Olaf Scholz"
        *     ]

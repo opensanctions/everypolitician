@@ -99,7 +99,7 @@ async def list_persons(
         conditions.append(person_table.c.status.in_(statuses))
     if territories:
         below = await expand_territories(conn, territories, TerritoryScope.below)
-        conditions.append(in_territories(person_table, below))
+        conditions.append(in_territories(below))
     rows, total = await page_resources(
         conn,
         person_table,
@@ -299,11 +299,11 @@ async def reconcile_persons(
     """Rank persons against the query; returns one page of hits and the total."""
     like = None
     if query.like is not None:
-        like = str(await resolve_ref(conn, RESOURCE, query.like, ("body", "like")))
+        like = await resolve_ref(conn, RESOURCE, query.like, ("body", "like"))
     scope = await expand_territories(conn, query.territory, query.territory_scope)
     rows, scores, total = await reconcile_rows(conn, person_table, query, scope, like)
     reads = await read_persons(conn, [Person(**row) for row in rows])
-    return [PersonHit(**r.model_dump(), score=scores[str(r.id)]) for r in reads], total
+    return [PersonHit(**r.model_dump(), score=scores[r.id]) for r in reads], total
 
 
 async def read_person(conn: AsyncConnection, person: Person) -> PersonDetail:

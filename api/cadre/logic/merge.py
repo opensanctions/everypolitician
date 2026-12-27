@@ -28,7 +28,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.exc import InvalidWrite, NotFound
 from cadre.keys import NAMESPACE_EP, validate_record_key
-from cadre.logic.coded import drop_index_row, noun, referring_columns
+from cadre.logic.coded import noun, referring_columns
 from cadre.logic.operation import Operation
 from cadre.logic.record import mark_changed, resolve_records, resolve_ref
 from cadre.logs import get_logger
@@ -175,7 +175,6 @@ async def merge_into(
     await repoint_references(conn, table, loser, survivor)
     tombstone = update(table).where(table.c.id == loser).values(merged_into_id=survivor)
     await conn.execute(tombstone)
-    await drop_index_row(conn, resource, str(loser))
     await mark_changed(conn, table, [survivor])
     if op is not None:
         op.touch(resource, survivor)
