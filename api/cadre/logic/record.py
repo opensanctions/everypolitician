@@ -67,14 +67,6 @@ class Saved[R](NamedTuple):
     created: bool
 
 
-class Stored(NamedTuple):
-    """A saved row, whether it was created, and whether it was created or changed."""
-
-    row: RowMapping
-    created: bool
-    changed: bool
-
-
 @dataclass(frozen=True, eq=False)
 class End:
     """One end of a tenure: the resource it names, and the columns holding the record.
@@ -319,9 +311,10 @@ async def save_resource(
     existing_id: int | None,
     columns: dict[str, Any],
     target: WriteTarget,
-) -> Stored:
+) -> tuple[RowMapping, bool, bool]:
     """Insert or update a resource and attach the records of the write.
 
+    Returns the row, whether it was created, and whether it was created or changed.
     `changed_at` moves when a column differs from what is stored or a record is newly
     attached; a repeated record is not a change.
     """
@@ -359,7 +352,7 @@ async def save_resource(
         changed_at = {"changed_at": func.now()}
         row = await update_resource(conn, table, existing_id, changed_at)
     created = existing_id is None
-    return Stored(row, created, created or differed or added)
+    return row, created, created or differed or added
 
 
 async def update_resource(
