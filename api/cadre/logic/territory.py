@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from cadre.exc import Conflict, InvalidWrite
 from cadre.keys import NAMESPACE_EP, NAMESPACE_RIGOUR
 from cadre.logic.fact import (
+    FactRow,
     add_facts,
     facts_of,
     record_join,
@@ -22,6 +23,8 @@ from cadre.logic.operation import Operation
 from cadre.logic.reconcile.index import index_territory
 from cadre.logic.reconcile.query import reconcile_rows, search
 from cadre.logic.record import (
+    Saved,
+    WriteTarget,
     delete_resource,
     get_resource,
     get_resource_by_key,
@@ -118,7 +121,7 @@ async def write_territory(
     key: str | None,
     data: TerritoryWrite,
     op: Operation,
-) -> tuple[Territory, bool]:
+) -> Saved[Territory]:
     """Create or update the territory holding a record; returns it and whether created.
 
     Without a key, it creates one whose only record is its `ep` record.
@@ -127,12 +130,11 @@ async def write_territory(
     parent re-derives the facts of the positions in the territory or below it, which
     the operation's account authors.
     """
+    target = WriteTarget.of(namespace, key, data.same_as)
     existing_id, _ = await resolve_target(
         conn,
         territory_table,
-        namespace,
-        key,
-        data.same_as,
+        target,
         op,
         check_before=check_merge,
         check_after=check_merged_survivor,
@@ -150,9 +152,7 @@ async def write_territory(
         territory_table,
         existing_id,
         columns,
-        namespace,
-        key,
-        data.same_as,
+        target,
         data.facts,
         op,
         pick=pick_territory_columns,
@@ -165,7 +165,7 @@ async def write_territory(
         await derive_positions_below(conn, territory.id, op.account.id)
     await index_territory(conn, territory.id)
     await bump_world(conn)
-    return territory, created
+    return Saved(territory, created)
 
 
 def chain_link(territory: Territory) -> tuple[str | None, str, int | None]:
@@ -405,7 +405,7 @@ async def territory_chain(conn: AsyncConnection, territory_id: int) -> list[Terr
     return chain
 
 
-def territory_facts(chain: Sequence[Territory]) -> list[dict[str, Any]]:
+def territory_facts(chain: Sequence[Territory]) -> list[FactRow]:
     """Derive the FtM `country` and `subnationalArea` rows of a territory chain.
 
     The country is the nearest territory whose code rigour marks as an FtM country
@@ -414,7 +414,7 @@ def territory_facts(chain: Sequence[Territory]) -> list[dict[str, Any]]:
     such territory gives areas only. Each row names its territory in
     `original_value` as `territory:<id>`.
     """
-    rows: list[dict[str, Any]] = []
+    rows: list[FactRow] = []
     for territory in chain:
         rigour = (
             None if territory.code is None else get_rigour_territory(territory.code)
@@ -491,32 +491,24 @@ async def derive_position_facts(
         if territory_id not in chains:
             chains[territory_id] = await territory_chain(conn, territory_id)
         rows = territory_facts(chains[territory_id])
-        record = (NAMESPACE_EP, str(position_id))
+        own = RecordRef(namespace=NAMESPACE_EP, key=str(position_id))
         wanted = {
-            (*record, r["property"], r["value"], r["original_value"]) for r in rows
+            (own.namespace, own.key, r.prop, r.value, r.original_value) for r in rows
         }
         writer = author if author is not None else authors.get(position_id)
         if live[position_id] == wanted or writer is None:
             continue
         await retire_derived_facts(conn, position_table, position_id)
-        key = {
-            "resource": position_table.name,
-            "namespace": record[0],
-            "key": record[1],
-        }
-        await add_facts(conn, key, rows, writer)
+        await add_facts(conn, position_table.name, own, rows, writer)
         await mark_changed(conn, position_table, [position_id])
         changed += 1
     return changed
 
 
-def derived_row(prop: str, value: str, territory: Territory) -> dict[str, Any]:
-    return {
-        "property": prop,
-        "value": value,
-        "original_value": f"territory:{territory.id}",
-        "lang": None,
-        "source_url": None,
-        "origin": None,
-        "rank": Rank.derived.value,
-    }
+def derived_row(prop: str, value: str, territory: Territory) -> FactRow:
+    return FactRow(
+        prop=prop,
+        value=value,
+        original_value=f"territory:{territory.id}",
+        rank=Rank.derived,
+    )

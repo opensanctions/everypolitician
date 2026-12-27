@@ -25,6 +25,8 @@ from cadre.logic.operation import Operation
 from cadre.logic.reconcile.index import index_position
 from cadre.logic.reconcile.query import reconcile_rows, search
 from cadre.logic.record import (
+    Saved,
+    WriteTarget,
     delete_resource,
     get_resource,
     get_resource_by_key,
@@ -124,7 +126,7 @@ async def write_position(
     key: str | None,
     data: PositionWrite,
     op: Operation,
-) -> tuple[Position, bool]:
+) -> Saved[Position]:
     """Create or update the position holding a record; returns it and whether created.
 
     Without a key, it creates one whose only record is its `ep` record.
@@ -136,12 +138,11 @@ async def write_position(
     territory. A dissolution date the write changes, or a `same_as` merge brings,
     is carried into the position's tenures.
     """
+    target = WriteTarget.of(namespace, key, data.same_as)
     existing_id, merged = await resolve_target(
         conn,
         position_table,
-        namespace,
-        key,
-        data.same_as,
+        target,
         op,
         check_before=check_merge,
     )
@@ -173,9 +174,7 @@ async def write_position(
         position_table,
         existing_id,
         columns,
-        namespace,
-        key,
-        data.same_as,
+        target,
         data.facts,
         op,
         pick=partial(
@@ -194,7 +193,7 @@ async def write_position(
     else:
         await drop_merged_derived_facts(conn, position.id)
     await index_position(conn, position.id)
-    return await get_position(conn, position.id), created
+    return Saved(await get_position(conn, position.id), created)
 
 
 def chain_is_historical(chain: Sequence[Territory]) -> bool:

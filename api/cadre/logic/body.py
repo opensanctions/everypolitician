@@ -18,6 +18,8 @@ from cadre.logic.operation import Operation
 from cadre.logic.reconcile.index import index_body
 from cadre.logic.reconcile.query import reconcile_rows, search
 from cadre.logic.record import (
+    Saved,
+    WriteTarget,
     delete_resource,
     get_resource,
     get_resource_by_key,
@@ -91,7 +93,7 @@ async def write_body(
     key: str | None,
     data: BodyWrite,
     op: Operation,
-) -> tuple[Body, bool]:
+) -> Saved[Body]:
     """Create or update the body holding a record; returns it and whether created.
 
     Without a key, it creates one whose only record is its `ep` record.
@@ -100,8 +102,9 @@ async def write_body(
     changes, or a `same_as` merge brings, is carried into the tenures of the body's
     own positions.
     """
+    target = WriteTarget.of(namespace, key, data.same_as)
     existing_id, merged = await resolve_target(
-        conn, body_table, namespace, key, data.same_as, op, check_before=check_merge
+        conn, body_table, target, op, check_before=check_merge
     )
     stored = None if existing_id is None else await get_body(conn, existing_id)
     columns = data.given(creating=existing_id is None)
@@ -119,9 +122,7 @@ async def write_body(
         body_table,
         existing_id,
         columns,
-        namespace,
-        key,
-        data.same_as,
+        target,
         data.facts,
         op,
         pick=partial(pick_body_columns, now=datetime.now(UTC)),
@@ -131,7 +132,7 @@ async def write_body(
     if merged or moved:
         await repick_tenures_of_body(conn, body.id)
     await index_body(conn, body.id)
-    return body, created
+    return Saved(body, created)
 
 
 def pick_body_columns(

@@ -91,9 +91,9 @@ def test_values_are_cleaned_and_keep_what_was_sent(
     resource: str, prop: str, sent: dict[str, Any], value: str, original: str | None
 ) -> None:
     (row,) = clean_facts(resource, facts(**{prop: [sent]}))
-    assert row["value"] == value
-    assert row["original_value"] == original
-    assert row["rank"] == Rank.unsourced
+    assert row.value == value
+    assert row.original_value == original
+    assert row.rank == Rank.unsourced
 
 
 @pytest.mark.parametrize(
@@ -101,7 +101,7 @@ def test_values_are_cleaned_and_keep_what_was_sent(
 )
 def test_langs_are_normalised_to_one_code(sent: str | None, lang: str | None) -> None:
     (row,) = clean_facts("territory", facts(name=[{"value": "X", "lang": sent}]))
-    assert row["lang"] == lang
+    assert row.lang == lang
 
 
 @pytest.mark.parametrize(

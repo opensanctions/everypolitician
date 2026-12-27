@@ -15,6 +15,8 @@ from cadre.logic.operation import Operation
 from cadre.logic.reconcile.index import countries_of_persons, index_person
 from cadre.logic.reconcile.query import in_territories, reconcile_rows, search
 from cadre.logic.record import (
+    Saved,
+    WriteTarget,
     delete_resource,
     get_resource,
     get_resource_by_key,
@@ -113,7 +115,7 @@ async def write_person(
     key: str | None,
     data: PersonWrite,
     op: Operation,
-) -> tuple[Person, bool]:
+) -> Saved[Person]:
     """Create or update the person holding a record; returns it and whether created.
 
     Without a key, it creates one whose only record is its `ep` record.
@@ -122,12 +124,11 @@ async def write_person(
     person's tenures, whose `ended_on` and status follow it. A suppressed person
     takes no writes.
     """
+    target = WriteTarget.of(namespace, key, data.same_as)
     existing_id, merged = await resolve_target(
         conn,
         person_table,
-        namespace,
-        key,
-        data.same_as,
+        target,
         op,
         check_before=check_undecided,
     )
@@ -141,9 +142,7 @@ async def write_person(
         person_table,
         existing_id,
         columns,
-        namespace,
-        key,
-        data.same_as,
+        target,
         data.facts,
         op,
         pick=pick_person_columns,
@@ -154,7 +153,7 @@ async def write_person(
     if merged or stored is None or stored.death_date != person.death_date:
         await repick_tenures(conn, await live_tenure_ids_of_person(conn, person.id))
     await index_person(conn, person.id)
-    return person, created
+    return Saved(person, created)
 
 
 def pick_person_columns(

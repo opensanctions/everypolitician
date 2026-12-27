@@ -18,6 +18,8 @@ from cadre.logic.reconcile.index import index_person
 from cadre.logic.record import (
     ENDS,
     POSITION_END,
+    Saved,
+    WriteTarget,
     delete_resource,
     get_resource,
     resolve_ref,
@@ -59,7 +61,7 @@ async def write_tenure(
     key: str | None,
     data: TenureWrite,
     op: Operation,
-) -> tuple[Tenure, bool]:
+) -> Saved[Tenure]:
     """Create or update the tenure holding a record; returns it and whether created.
 
     Without a key, it creates one whose only record is its `ep` record.
@@ -68,8 +70,9 @@ async def write_tenure(
     persons the tenure names before and after the write are reindexed, since the
     tenure is what links them to their positions.
     """
+    target = WriteTarget.of(namespace, key, data.same_as)
     existing_id, _ = await resolve_target(
-        conn, tenure_table, namespace, key, data.same_as, op, check_before=check_merge
+        conn, tenure_table, target, op, check_before=check_merge
     )
     holders: set[int] = set()
     person_id = position_id = None
@@ -95,9 +98,7 @@ async def write_tenure(
         tenure_table,
         existing_id,
         columns,
-        namespace,
-        key,
-        data.same_as,
+        target,
         data.facts,
         op,
         pick=partial(pick_tenure_columns, context=context),
@@ -110,7 +111,7 @@ async def write_tenure(
     holders.update(await holders_of(conn, tenure.id))
     for holder in sorted(holders):
         await index_person(conn, holder)
-    return tenure, created
+    return Saved(tenure, created)
 
 
 async def fold_tenure(

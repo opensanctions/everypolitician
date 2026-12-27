@@ -11,7 +11,7 @@ The resource functions take the resource's table, whose name is the record's
 from collections import defaultdict
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, NamedTuple, Self
 
 from sqlalchemy import (
     Column,
@@ -37,6 +37,42 @@ from cadre.logic.coded import check_unreferenced, differs, noun
 from cadre.logic.operation import Operation
 from cadre.model import Record, person_table, position_table, record_table, tenure_table
 from cadre.shapes.common import ListSort, RecordRef, SortOrder
+
+
+@dataclass(frozen=True)
+class WriteTarget:
+    """What a write addresses: the record in its path and the records it attaches.
+
+    Without a `ref` the write creates a resource whose only record is its `ep`
+    record.
+    """
+
+    ref: RecordRef | None
+    same_as: Sequence[RecordRef] = ()
+
+    @classmethod
+    def of(
+        cls, namespace: str | None, key: str | None, same_as: Sequence[RecordRef] = ()
+    ) -> Self:
+        """Build the target of a route, whose path may carry no record key."""
+        if namespace is None or key is None:
+            return cls(None, same_as)
+        return cls(RecordRef(namespace=namespace, key=key), same_as)
+
+
+class Saved[R](NamedTuple):
+    """What a write left: the resource, and whether the write created it."""
+
+    row: R
+    created: bool
+
+
+class Stored(NamedTuple):
+    """A saved row, whether it was created, and whether it was created or changed."""
+
+    row: RowMapping
+    created: bool
+    changed: bool
 
 
 @dataclass(frozen=True, eq=False)
@@ -281,15 +317,10 @@ async def save_resource(
     table: Table,
     existing_id: int | None,
     columns: dict[str, Any],
-    namespace: str | None,
-    key: str | None,
-    same_as: Sequence[RecordRef],
-) -> tuple[RowMapping, bool, bool]:
+    target: WriteTarget,
+) -> Stored:
     """Insert or update a resource and attach the records of the write.
 
-    Without a key, the write creates a resource whose only record is its `ep` record.
-
-    Returns the row, whether it was created, and whether it was created or changed.
     `changed_at` moves when a column differs from what is stored or a record is newly
     attached; a repeated record is not a change.
     """
@@ -308,11 +339,16 @@ async def save_resource(
 
     resource_id = row["id"]
     added = False
-    if namespace is not None and key is not None:
+    if target.ref is not None:
         _, added = await attach_record(
-            conn, resource, namespace, key, resource_id, loc=("path",)
+            conn,
+            resource,
+            target.ref.namespace,
+            target.ref.key,
+            resource_id,
+            loc=("path",),
         )
-    for i, ref in enumerate(same_as):
+    for i, ref in enumerate(target.same_as):
         loc = ("body", "same_as", i)
         _, ref_added = await attach_record(
             conn, resource, ref.namespace, ref.key, resource_id, loc
@@ -322,7 +358,7 @@ async def save_resource(
         changed_at = {"changed_at": func.now()}
         row = await update_resource(conn, table, existing_id, changed_at)
     created = existing_id is None
-    return row, created, created or differed or added
+    return Stored(row, created, created or differed or added)
 
 
 async def update_resource(

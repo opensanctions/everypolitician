@@ -10,6 +10,7 @@ some may retire only their own facts is deferred.
 
 from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 from typing import Any
 
 from followthemoney import model
@@ -36,6 +37,8 @@ from cadre.keys import NAMESPACE_EP
 from cadre.logic.coded import differs
 from cadre.logic.operation import Operation
 from cadre.logic.record import (
+    Saved,
+    WriteTarget,
     get_record,
     get_resource,
     mark_changed,
@@ -73,10 +76,40 @@ TABLES: dict[str, Table] = {
 DERIVED: dict[str, dict[str, str]] = {
     position_table.name: {"country": "territory", "subnationalArea": "territory"},
 }
-# Within one record and author, a fact is the same fact when these match.
-IDENTITY = ("property", "value", "lang")
-# The evidence behind a claim, replaced by what the latest write of the claim sends.
-SUPPORT = ("original_value", "source_url", "origin", "rank")
+
+
+@dataclass(frozen=True)
+class FactRow:
+    """One fact as it is stored on a record: a claim, and the support behind it."""
+
+    prop: str
+    value: str
+    lang: str | None = None
+    # The value as sent, where cleaning changed it.
+    original_value: str | None = None
+    source_url: str | None = None
+    origin: str | None = None
+    rank: Rank = Rank.unsourced
+
+    @property
+    def claim(self) -> tuple[str, str, str | None]:
+        """What the fact says: within one record and author, its identity."""
+        return (self.prop, self.value, self.lang)
+
+    @property
+    def support(self) -> dict[str, Any]:
+        """The evidence behind the claim, as columns: the latest write's replaces it."""
+        return {
+            "original_value": self.original_value,
+            "source_url": self.source_url,
+            "origin": self.origin,
+            "rank": self.rank.value,
+        }
+
+    @property
+    def columns(self) -> dict[str, Any]:
+        claim = {"property": self.prop, "value": self.value, "lang": self.lang}
+        return {**claim, **self.support}
 
 
 def get_property(resource: str, name: str) -> Property:
@@ -116,14 +149,14 @@ def list_properties(resource: str, derived: bool = False) -> list[Property]:
     return sorted(found.values(), key=lambda prop: prop.name)
 
 
-def clean_facts(resource: str, facts: FactsWrite) -> list[dict[str, Any]]:
-    """Check and clean the facts of a write into column values, rejecting it whole.
+def clean_facts(resource: str, facts: FactsWrite) -> list[FactRow]:
+    """Check and clean the facts of a write into rows, rejecting it whole.
 
     A lang is normalised to one of FollowTheMoney's language codes, so `de` and
     `deu` make one claim; a lang outside that list is refused. `original_value` is the value as sent unless the fact gives one, and null when it
     equals the cleaned value, so it only marks values that cleaning changed.
     """
-    rows: list[dict[str, Any]] = []
+    rows: list[FactRow] = []
     for name, values in facts.items():
         prop = get_property(resource, name)
         for i, fact in enumerate(values):
@@ -140,23 +173,24 @@ def clean_facts(resource: str, facts: FactsWrite) -> list[dict[str, Any]]:
                 raise InvalidWrite(msg, loc=("body", "facts", name, i))
             original = fact.original_value or fact.value
             rows.append(
-                {
-                    "property": name,
-                    "value": cleaned,
-                    "original_value": None if original == cleaned else original,
-                    "lang": lang,
-                    "source_url": fact.source_url,
-                    "origin": fact.origin,
-                    "rank": fact.rank.value,
-                }
+                FactRow(
+                    prop=name,
+                    value=cleaned,
+                    lang=lang,
+                    original_value=None if original == cleaned else original,
+                    source_url=fact.source_url,
+                    origin=fact.origin,
+                    rank=fact.rank,
+                )
             )
     return rows
 
 
 async def add_facts(
     conn: AsyncConnection,
-    record: dict[str, str],
-    rows: Sequence[dict[str, Any]],
+    resource: str,
+    ref: RecordRef,
+    rows: Sequence[FactRow],
     author: int,
 ) -> bool:
     """Add facts to a record; returns whether any was new or took new support.
@@ -167,32 +201,41 @@ async def add_facts(
     hundreds of names per resource costs three queries a write, plus one per claim
     whose support changed.
     """
-    columns = [fact_table.c[name] for name in IDENTITY + SUPPORT]
-    stmt = select(fact_table.c.id, *columns).where(
-        *[fact_table.c[name] == value for name, value in record.items()],
-        fact_table.c.author == author,
-        fact_table.c.deleted_at.is_(None),
+    table = fact_table
+    record = {"resource": resource, "namespace": ref.namespace, "key": ref.key}
+    stmt = select(table).where(
+        *[table.c[name] == value for name, value in record.items()],
+        table.c.author == author,
+        table.c.deleted_at.is_(None),
     )
-    split = 1 + len(IDENTITY)
-    live: dict[tuple[Any, ...], tuple[int, tuple[Any, ...]]] = {}
+    live: dict[tuple[str, str, str | None], tuple[int, dict[str, Any]]] = {}
     for r in await conn.execute(stmt):
-        live[tuple(r[1:split])] = (r[0], tuple(r[split:]))
-    seen: set[tuple[Any, ...]] = set()
+        stored = FactRow(
+            prop=r.property,
+            value=r.value,
+            lang=r.lang,
+            original_value=r.original_value,
+            source_url=r.source_url,
+            origin=r.origin,
+            rank=Rank(r.rank),
+        )
+        live[stored.claim] = (r.id, stored.support)
+    seen: set[tuple[str, str, str | None]] = set()
     bumped: set[int] = set()
     refreshed: dict[int, dict[str, Any]] = {}
     new: list[dict[str, Any]] = []
     for row in rows:
-        identity = tuple(row[name] for name in IDENTITY)
-        if identity in seen:
+        if row.claim in seen:
             continue
-        seen.add(identity)
-        support = tuple(row[name] for name in SUPPORT)
-        if identity not in live:
-            new.append({**record, **row, "author": author})
-        elif support == live[identity][1]:
-            bumped.add(live[identity][0])
+        seen.add(row.claim)
+        if row.claim not in live:
+            new.append({**record, **row.columns, "author": author})
+            continue
+        fact_id, support = live[row.claim]
+        if row.support == support:
+            bumped.add(fact_id)
         else:
-            refreshed[live[identity][0]] = {name: row[name] for name in SUPPORT}
+            refreshed[fact_id] = row.support
     if bumped:
         bump = (
             update(fact_table)
@@ -222,13 +265,11 @@ async def save_with_facts(
     table: Table,
     existing_id: int | None,
     columns: dict[str, Any],
-    namespace: str | None,
-    key: str | None,
-    same_as: Sequence[RecordRef],
+    target: WriteTarget,
     facts: FactsWrite | None,
     op: Operation,
     pick: Pick | None = None,
-) -> tuple[RowMapping, bool]:
+) -> Saved[RowMapping]:
     """Save a resource as `save_resource` does, then add the write's facts.
 
     The facts attach to the record the write addresses, or to the `ep` record of a
@@ -236,41 +277,35 @@ async def save_with_facts(
     the facts the resource will hold after the write, the claims this write
     deprecates left out, and saved with the rest.
     """
-    rows: list[dict[str, Any]] = []
+    rows: list[FactRow] = []
     if facts is not None:
         rows = clean_facts(table.name, facts)
     if pick is not None:
         stored: Mapping[str, Any] = {}
         values: dict[str, list[LangStr]] = defaultdict(list)
-        deprecated = {
-            (w["property"], w["value"], w["lang"])
-            for w in rows
-            if w["rank"] == Rank.deprecated.value
-        }
+        deprecated = {w.claim for w in rows if w.rank == Rank.deprecated}
         if existing_id is not None:
             stored = dict(await get_resource(conn, table, existing_id))
             held = await fact_values(conn, table.name, existing_id)
             for prop, found in held.items():
                 values[prop] = [v for v in found if (prop, v, v.lang) not in deprecated]
         for written in rows:
-            if written["rank"] != Rank.deprecated.value:
-                value = LangStr(written["value"], lang=written["lang"])
-                values[written["property"]].append(value)
+            if written.rank != Rank.deprecated:
+                value = LangStr(written.value, lang=written.lang)
+                values[written.prop].append(value)
         columns = {**columns, **pick(values, {**stored, **columns})}
     row, created, changed = await save_resource(
-        conn, table, existing_id, columns, namespace, key, same_as
+        conn, table, existing_id, columns, target
     )
     if rows:
-        if namespace is None or key is None:
-            namespace, key = NAMESPACE_EP, str(row["id"])
-        record = {"resource": table.name, "namespace": namespace, "key": key}
-        if await add_facts(conn, record, rows, op.account.id):
+        ref = target.ref or RecordRef(namespace=NAMESPACE_EP, key=str(row["id"]))
+        if await add_facts(conn, table.name, ref, rows, op.account.id):
             await mark_changed(conn, table, [row["id"]])
             row = await get_resource(conn, table, row["id"])
             changed = True
     if changed:
         op.touch(table.name, row["id"])
-    return row, created
+    return Saved(row, created)
 
 
 async def retire_derived_facts(

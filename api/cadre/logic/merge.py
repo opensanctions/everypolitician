@@ -11,7 +11,7 @@ tombstoned, for the call's audit event.
 """
 
 from collections.abc import Awaitable, Callable, Sequence
-from typing import Any
+from typing import Any, NamedTuple
 
 from sqlalchemy import (
     Column,
@@ -30,7 +30,12 @@ from cadre.exc import InvalidWrite, NotFound
 from cadre.keys import NAMESPACE_EP, validate_record_key
 from cadre.logic.coded import noun, referring_columns
 from cadre.logic.operation import Operation
-from cadre.logic.record import mark_changed, resolve_records, resolve_ref
+from cadre.logic.record import (
+    WriteTarget,
+    mark_changed,
+    resolve_records,
+    resolve_ref,
+)
 from cadre.logs import get_logger
 from cadre.model import record_table
 from cadre.shapes.common import RecordRef
@@ -47,42 +52,49 @@ CheckAfter = Callable[[AsyncConnection, int], Awaitable[None]]
 NOTHING: frozenset[str] = frozenset()
 
 
+class Resolved(NamedTuple):
+    """The resource a write addresses, once its records are resolved."""
+
+    # None when no resource holds any of the records, so the write creates one.
+    id: int | None
+    # Whether resolving merged several resources, for a writer whose derived state
+    # the losers moved.
+    merged: bool
+
+
 async def resolve_target(
     conn: AsyncConnection,
     table: Table,
-    namespace: str | None,
-    key: str | None,
-    same_as: Sequence[RecordRef],
+    target: WriteTarget,
     op: Operation,
     *,
     check_before: CheckBefore | None = None,
     check_after: CheckAfter | None = None,
     never_filled: frozenset[str] = NOTHING,
-) -> tuple[int | None, bool]:
-    """Return the id of the resource a write addresses, or None to create one.
+) -> Resolved:
+    """Find the resource a write addresses, merging first if its records name several.
 
     The path key and every `same_as` ref are resolved together: none held creates,
     one resource is the target, several are merged first and the survivor is the
-    target. The second value says whether a merge happened, for a writer whose
-    derived state the losers moved. A key in the `ep` namespace is one of the
-    application's own ids and must already exist. Without a key the write creates a
-    resource whose only record is its `ep` record, so it may name no `same_as`.
+    target. A key in the `ep` namespace is one of the application's own ids and must
+    already exist. Without a key the write creates a resource whose only record is
+    its `ep` record, so it may name no `same_as`.
     """
-    if namespace is None or key is None:
+    path, same_as = target.ref, target.same_as
+    if path is None:
         if same_as:
             msg = "A write without a record key creates; it cannot name same_as"
             raise InvalidWrite(msg, loc=("body", "same_as"))
-        return None, False
-    validate_record_key(namespace, key, loc=("path",))
+        return Resolved(None, False)
+    validate_record_key(path.namespace, path.key, loc=("path",))
     for i, ref in enumerate(same_as):
         validate_record_key(ref.namespace, ref.key, loc=("body", "same_as", i))
-    path = RecordRef(namespace=namespace, key=key)
     held = await resolve_records(conn, table.name, [path, *same_as])
-    if path not in held and namespace == NAMESPACE_EP:
-        raise NotFound(f"No {noun(table)} with id {key}", loc=("path",))
+    if path not in held and path.namespace == NAMESPACE_EP:
+        raise NotFound(f"No {noun(table)} with id {path.key}", loc=("path",))
     ids = sorted(set(held.values()))
     if not ids:
-        return None, False
+        return Resolved(None, False)
     survivor = await merge_resources(
         conn,
         table,
@@ -92,7 +104,7 @@ async def resolve_target(
         check_after=check_after,
         never_filled=never_filled,
     )
-    return survivor, len(ids) > 1
+    return Resolved(survivor, len(ids) > 1)
 
 
 async def merge_by_refs(
