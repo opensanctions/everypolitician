@@ -15,7 +15,6 @@ from pepkit.cadre.client import connect
 from pepkit.cadre.territories import EU27
 from pepkit.wikidata import SparqlClient, WikidataClient
 
-from jobs.wd_territories import lau
 from jobs.wd_territories.inventory import Unit, discover, outside_inventory, resolve
 from jobs.wd_territories.publish import TEST_URL, publish, verify, writable
 from jobs.wd_territories.spec import COUNTRIES, Spec, load
@@ -155,18 +154,11 @@ def main() -> None:
         help="Maximum cadre requests per second across workers (default 9)",
     )
     parser.add_argument("--output", type=Path, help="Directory for one CSV per country")
-    parser.add_argument(
-        "--lau", type=Path, help="Compare against a directory of Eurostat country CSVs"
-    )
     args = parser.parse_args()
     if bool(args.countries) == args.eu27:
         parser.error("Provide country codes or --eu27")
     if args.resume and not args.write:
         parser.error("--resume requires --write")
-    if args.lau and not args.output:
-        parser.error("--lau requires --output for the comparison reports")
-    if args.lau and args.lau.resolve() == args.output.resolve():
-        parser.error("Choose different directories for --lau and --output")
     if not 1 <= args.workers <= 50 or not 0 < args.rate <= 100:
         parser.error(
             "Use 1–50 workers and a positive rate of at most 100 requests per second"
@@ -185,7 +177,6 @@ def main() -> None:
         )
     try:
         specs = [load(code) for code in codes]
-        rosters = {s.country: lau.read(s, args.lau) for s in specs} if args.lau else {}
     except (ValueError, FileNotFoundError) as exc:
         parser.error(str(exc))
     if not os.environ.get("CADRE_API_TOKEN"):
@@ -216,14 +207,6 @@ def main() -> None:
                     "w", newline="", encoding="utf-8"
                 ) as output:
                     report(spec, rows, output)
-                if spec.country in rosters:
-                    summary = lau.compare(
-                        spec,
-                        rows,
-                        rosters[spec.country],
-                        args.output / f"{spec.country}.lau.csv",
-                    )
-                    log.info("%s LAU %s", spec.country, dict(summary))
             else:
                 report(spec, rows, sys.stdout, header=i == 0)
             if args.write:

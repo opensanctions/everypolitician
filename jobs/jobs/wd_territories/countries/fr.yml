@@ -1,6 +1,4 @@
 country: fr
-lau:
-  identifier: P374
 
 # INSEE, Code officiel géographique, 2026-01-01. From Composition_communale
 # export distinct (EPCI, DEP, REG) as (code, department, region), preserving

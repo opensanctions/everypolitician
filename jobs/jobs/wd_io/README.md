@@ -15,8 +15,7 @@ limit a run to specific organisations.
 
 The reviewed organisations and their roles are in
 [`data/roles/io.yml`](../../../data/roles/io.yml), a subset of the register in
-[`data/intl_orgs.csv`](../../../data/intl_orgs.csv) that
-[`wd_io_screen`](../wd_io_screen/README.md) screens. To add one, check the
+[`data/intl_orgs.csv`](../../../data/intl_orgs.csv). To add one, check the
 institution, its scope, head property, office QID and generic titles on
 Wikidata. Specify any additional organs directed by the same office explicitly.
 The job checks the direction links at import time. P17 often names a host

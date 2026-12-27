@@ -93,8 +93,6 @@ def discover(
     properties: set[str] = set()
     if roster := spec.membership:
         properties = {roster.identifier, *roster.parents.values()}
-    if spec.lau:
-        properties.add(spec.lau.identifier)
     properties.update(
         k.required_identifier for k in spec.kinds.values() if k.required_identifier
     )

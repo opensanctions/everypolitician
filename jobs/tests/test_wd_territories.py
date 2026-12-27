@@ -1,7 +1,6 @@
 import json
 import sys
 from datetime import date
-from pathlib import Path
 from threading import Barrier
 from typing import Any
 
@@ -12,7 +11,6 @@ from httpx2 import Client, MockTransport, Request, Response
 from pepkit import Cache
 from pepkit.wikidata import Item, SparqlClient, WikidataClient
 
-from jobs.wd_territories import lau
 from jobs.wd_territories.__main__ import main
 from jobs.wd_territories.inventory import (
     MembershipIndex,
@@ -28,7 +26,7 @@ from tests.factories import claim, entity, label, link, when
 
 
 def test_country_rules(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     for path in COUNTRIES.glob("*.yml"):
         spec = load(path.stem)
@@ -96,26 +94,6 @@ def test_country_rules(
     region = Item(start["id"], start)
     assert Unit.read(region, date(2026, 12, 31)).status == "future"
     assert Unit.read(region, date(2027, 1, 1)).status == "active"
-
-    source = tmp_path / "si.csv"
-    source.write_text(
-        "EU LAU CODE;LAU NAME NATIONAL;POPULATION\nSI_085;Novo mesto;51000\nSI_002;Beltinci;8000\n"
-    )
-    slovenia = load("si")
-    areas = lau.read(slovenia, tmp_path)
-    city = coded("Q398116", "municipality", "085")
-    city.codes = {"P300": {"SI-085"}}
-    city.population = 49000
-    result = tmp_path / "si.lau.csv"
-    assert lau.compare(slovenia, [city], areas, result) == {
-        "matched": 1,
-        "official only": 1,
-    }
-    assert "different sides of 50000" in result.read_text()
-    assert city.population == 49000 and not city.issue
-    source.write_text(source.read_text() + "SI_085;Duplicate;51000\n")
-    with pytest.raises(ValueError, match="duplicate LAU code"):
-        lau.read(slovenia, tmp_path)
 
     monkeypatch.setenv("CADRE_API_URL", "https://api.everypolitician.org")
     for args, reason in [

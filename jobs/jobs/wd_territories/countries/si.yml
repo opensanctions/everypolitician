@@ -1,7 +1,4 @@
 country: si
-lau:
-  identifier: P300
-  prefix: SI-
 
 exclude:
   Q5266: The town of Novo Mesto is governed by the city municipality Q398116.

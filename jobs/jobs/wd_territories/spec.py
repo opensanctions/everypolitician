@@ -39,15 +39,6 @@ class Override(Model):
     note: Text
 
 
-class Lau(Model):
-    """Compare municipal governments to Eurostat's local administrative units."""
-
-    identifier: Property
-    prefix: str = ""
-    include: list[QID] = Field(default_factory=list)
-    exclude: dict[Text, Text] = Field(default_factory=dict)
-
-
 class Membership(Model):
     """Match a body and its members' enclosing governments by official codes."""
 
@@ -83,7 +74,6 @@ class Spec(Model):
     overrides: dict[QID, Override] = Field(default_factory=dict)
     exclude: dict[QID, Text] = Field(default_factory=dict)
     membership: Membership | None = None
-    lau: Lau | None = None
 
     @property
     def root(self) -> str:

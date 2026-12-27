@@ -35,27 +35,6 @@ or specification before rerunning. The job holds children of unresolved
 parents. Check stderr for official codes without matches and existing
 territories outside the inventory. Neither triggers a deletion.
 
-## Check municipal coverage
-
-Export the relevant national worksheets from the [Eurostat LAU workbook](https://ec.europa.eu/eurostat/web/nuts/local-administrative-units)
-as UTF-8 CSVs in one directory. Name them by lowercase country code, such
-as `ee.csv`. Keep the header and the full `EU LAU CODE` and
-`LAU NAME NATIONAL` columns, including country prefixes and leading zeros.
-`PERIOD` and `POPULATION` are optional. Commas and semicolons are accepted.
-Keep the release date in the directory name. A release may contain data
-from an earlier year.
-
-```sh
-python -m jobs.wd_territories de dk ee fr lu lv si \
-    --lau .cache/lau-2026 --output .cache/territories
-```
-
-Each `<country>.lau.csv` shows both sides of the comparison. Look for absent
-or ambiguous identifiers, duplicate codes and differences across the 50,000
-threshold. The comparison never creates a territory or changes a population.
-For Lithuania and Malta, Wikidata's ISO subdivision codes do not correspond
-to the LAU codes. Inspect these two countries without `--lau`.
-
 ## Publish and resume
 
 `--write` accepts only the test URL above or a local cadre on plain http. It rebuilds the inventory on every
@@ -108,7 +87,6 @@ rigour and cadre record, as in Denmark. `former_classes` names classes that
 signal former units. A future inception date also keeps a unit out of the
 current tree. A kind's `required_identifier` requires one unique current
 Wikidata code. France uses P374 to hold former communes with no end date.
-This rule applies even when no comparison CSV was supplied.
 
 For intermunicipal bodies, `membership` associates official identifiers with
 the administrative codes of member communes. The dated CSV has one row per

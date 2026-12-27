@@ -1,3 +1,4 @@
+import csv
 from datetime import date
 from io import StringIO
 from pathlib import Path
@@ -9,12 +10,12 @@ from pepkit.cadre.evidence import write_evidence
 from pepkit.cadre.publish import Publisher, namespace, prepare_term, review_dates
 from pepkit.cadre.report import Report, publish_bodies
 from pepkit.cadre.session import Session
+from pepkit.refdata import refdata_path
 from pepkit.wikidata import Claim, Item
 from pepkit.wikidata.positions import vocabulary
 from pepkit.wikidata.tenures import Body, Research, compare
 
 from jobs import wd_io, wd_party
-from jobs.wd_io_screen import candidates
 from tests.factories import Row, company, country, entity, link, term, when
 
 PARTY = vocabulary("party")
@@ -144,11 +145,14 @@ def test_evidence_comparisons(
     assert compare(x, y) == compare(y, x) == reason
 
 
-def test_registry_scope_and_namespaces() -> None:
-    data = candidates()
-    assert len(data) == 197
+def test_reviewed_organisations_have_the_scope_of_the_register() -> None:
+    with refdata_path("intl_orgs.csv").open(encoding="utf-8") as f:
+        scopes = {r["qid"]: r["scope"] for r in csv.DictReader(f)}
     for q, org in vocabulary("io").bodies.items():
-        assert data[q]["scope"] == org.scope
+        assert scopes[q] == org.scope
+
+
+def test_statements_are_filed_by_the_property_they_come_from() -> None:
     assert namespace("P1308", "fallback") == "wikidata-p1308"
     assert namespace("P39", "fallback") == "wikidata-p39"
     assert namespace("P108", "fallback") == "wikidata-org-role"

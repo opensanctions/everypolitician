@@ -1,7 +1,4 @@
 country: de
-lau:
-  identifier: P439
-  include: [Q64, Q1055]  # Berlin and Hamburg also act as municipalities.
 
 # https://www.destatis.de/DE/Themen/Laender-Regionen/Regionales/Gemeindeverzeichnis/_inhalt.html
 # Compare the governed units with GV-ISys. A statistical grouping of
