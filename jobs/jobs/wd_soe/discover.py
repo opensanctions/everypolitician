@@ -74,7 +74,7 @@ class Country:
     def jurisdiction(
         self, item: Item, owners: dict[str, Item]
     ) -> tuple[str | None, str]:
-        types = orgs.Organisation(item).types(self.today, self.types)
+        types = orgs.types(item, self.today, self.types)
         if types & REVIEW_TYPES:
             return None, "uncertain legal form or foreign state control"
         if types & EXCLUDED:

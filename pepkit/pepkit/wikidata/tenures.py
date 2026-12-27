@@ -15,7 +15,7 @@ from pepkit.wikidata.positions import (
     dedicated,
     links,
 )
-from pepkit.wikidata.sparql import SparqlClient, Value
+from pepkit.wikidata.sparql import SparqlClient
 
 TIES = ("P108", "P463", "P1416", "P102")
 ROLE_QUALIFIERS = ("P39", "P2868")
@@ -47,20 +47,9 @@ class Appointment:
     key: str
     prop: str
     position: Position = field(repr=False, compare=False)
-    paths: set[str] = field(default_factory=set)
-
-    @property
-    def capacity(self) -> str:
-        if self.position.role.key.startswith("deputy"):
-            return "deputy"
-        return capacity(self.claim)
 
     def dates(self, prop: str) -> tuple[str, ...]:
         return tuple(self.claim.dates(prop))
-
-    @property
-    def reference(self) -> str:
-        return self.claim.reference_url or self.source.revision_url
 
 
 @dataclass
@@ -71,8 +60,6 @@ class Body:
     offices: dict[Role, Position] = field(default_factory=dict)
     issues: list[tuple[str, str]] = field(default_factory=list)
     ambiguous: set[Role] = field(default_factory=set)
-
-    leads: list[tuple[str, str]] = field(default_factory=list)
 
     def issue(self, evidence: str, reason: str) -> None:
         self.issues.append((evidence, reason))
@@ -85,7 +72,6 @@ class Body:
         holder: Item | None,
         *,
         prop: str,
-        path: str = "",
     ) -> None:
         key = statement_key(claim)
         if marker := capacity(claim):
@@ -100,41 +86,24 @@ class Body:
             self.issue(key, "missing or non-human holder")
         elif role not in self.ambiguous:
             office = self.offices.setdefault(role, Position(role))
-            existing = next((t for t in office.terms if t.key == key), None)
-            if existing:
-                existing.paths.add(path or prop)
-            else:
+            if not any(t.key == key for t in office.terms):
                 office.terms.append(
-                    Appointment(
-                        source, claim, holder, key, prop, office, {path or prop}
-                    )
+                    Appointment(source, claim, holder, key, prop, office)
                 )
 
 
-@dataclass
-class Research:
-    bodies: dict[str, Body]
-    standalone: dict[str, Position] = field(default_factory=dict)
-    leads: list[tuple[str, str]] = field(default_factory=list)
-    skipped: list[tuple[Claim, str]] = field(default_factory=list)
-    items: dict[str, Item] = field(default_factory=dict)
-
-    def positions(self) -> Iterator[Position]:
-        yield from self.standalone.values()
-        for body in self.bodies.values():
-            yield from body.offices.values()
-
-    def appointments(self) -> Iterator[Appointment]:
-        for position in self.positions():
-            yield from position.terms
+def _selectors(bodies: dict[str, Body]) -> set[str]:
+    """Return the qualifiers that can name the body of a generic office."""
+    return {p for b in bodies.values() for p in b.roles.qualifiers} | {"P642"}
 
 
-def related_people(
-    wd: WikidataClient, service: SparqlClient, bodies: set[str], selectors: set[str]
-) -> list[dict[str, Value]]:
-    path = "|".join(f"pq:{p}" for p in sorted(selectors))
+def scoped_people(
+    wd: WikidataClient, service: SparqlClient, bodies: dict[str, Body]
+) -> set[str]:
+    """Find people whose office or tie to an organisation names one of the bodies."""
+    path = "|".join(f"pq:{p}" for p in sorted(_selectors(bodies)))
     ties = " UNION ".join(f"{{ ?person p:{p} ?s . ?s ps:{p} ?body }}" for p in TIES)
-    return service.batches(
+    rows = service.batches(
         bodies,
         lambda values: (
             f"""SELECT DISTINCT ?person ?body WHERE {{
@@ -146,13 +115,6 @@ def related_people(
         ),
         wd.max_age,
     )
-
-
-def scoped_people(
-    wd: WikidataClient, service: SparqlClient, bodies: dict[str, Body]
-) -> set[str]:
-    selectors = {p for b in bodies.values() for p in b.roles.qualifiers} | {"P642"}
-    rows = related_people(wd, service, set(bodies), selectors)
     return {row["person"].qid for row in rows}
 
 
@@ -182,7 +144,6 @@ def ties_to(
             values = [q for p in ROLE_QUALIFIERS for q in c.qualifier_qids(p)]
             evidence = statement_key(c) or person.qid
             if not values:
-                body.leads.append((evidence, "unqualified " + prop))
                 continue
             roles: set[Role | None] = set()
             for q in values:
@@ -198,29 +159,22 @@ def ties_to(
             ):
                 body.issue(evidence, "ambiguous or unknown role on " + prop)
                 continue
-            body.add(
-                roles.pop(),
-                person,
-                c,
-                person,
-                prop=prop,
-                path=prop
-                + "."
-                + "+".join(p for p in ROLE_QUALIFIERS if c.qualified(p)),
-            )
+            body.add(roles.pop(), person, c, person, prop=prop)
 
 
 def collect(
     wd: WikidataClient,
     service: SparqlClient,
     bodies: dict[str, Body],
-) -> Research:
-    """Discover candidates in batches and check each claim on its owner."""
-    result = Research(bodies)
+) -> None:
+    """Fill in the offices of the bodies, with the issues that need a person to look.
+
+    Candidates are discovered in batches, and each claim is checked on its owner.
+    """
     if not bodies:
-        return result
+        return
     offices = dedicated(wd, service, bodies)
-    selectors = {p for b in bodies.values() for p in b.roles.qualifiers} | {"P642"}
+    selectors = _selectors(bodies)
     people = scoped_people(wd, service, bodies)
     people |= holders_for(wd, service, set(offices))
     seats = [
@@ -247,13 +201,11 @@ def collect(
                         )
     people.update(c.qid for _, _, _, c, _ in seats if c.qid)
     holders = wd.fetch_items(sorted(people))
-    result.items.update(holders)
     for body, prop, source, c, seat_role in seats:
         body.add(seat_role, source, c, holders.get(c.qid or ""), prop=prop)
     for holder in {i.qid: i for i in holders.values()}.values():
         ties_to(holder, bodies, offices)
         read_p39(holder, bodies, offices, selectors)
-    return result
 
 
 def read_p39(
@@ -297,28 +249,21 @@ def read_p39(
                 "conflicting dedicated office role",
             )
             continue
-        body.add(
-            refined,
-            person,
-            claim,
-            person,
-            prop="P39",
-            path="P39.office" if dedicated_role else "P39.scoped",
-        )
+        body.add(refined, person, claim, person, prop="P39")
 
 
-def read_holders(offices: Iterable[Item], holders: Iterable[Item]) -> Research:
+def read_holders(offices: Iterable[Item], holders: Iterable[Item]) -> list[Position]:
     """Read when people held offices, from the statements on either side.
 
     For many offices at once, whose bodies are not known: find the people with
     `holders_for` and the offices' P1308, and pass their items in batches of any size.
-    Each office is in `standalone`, even if none of these people held it. Those who only
+    Each office is returned, even if none of these people held it. Those who only
     stood in are among its terms, and `capacity` tells them apart.
     """
-    result = Research({})
+    positions: dict[str, Position] = {}
     known: dict[str, Position] = {}
     for office in offices:
-        position = result.standalone.setdefault(
+        position = positions.setdefault(
             office.qid, Position(Role(office.qid, label(office)), office)
         )
         known[office.qid] = known[office.requested] = position
@@ -335,18 +280,18 @@ def read_holders(offices: Iterable[Item], holders: Iterable[Item]) -> Research:
         if claim.rank == "deprecated" or not key or key in seen:
             return
         seen.add(key)
-        pos.terms.append(Appointment(source, claim, holder, key, prop, pos, {prop}))
+        pos.terms.append(Appointment(source, claim, holder, key, prop, pos))
 
     for holder in {h.qid: h for h in people.values()}.values():
         for claim in holder.claims("P39"):
             if held := known.get(claim.qid or ""):
                 add(holder, claim, holder, "P39", held)
-    for position in result.standalone.values():
+    for position in positions.values():
         assert position.item
         for claim in position.item.claims("P1308"):
             if person := people.get(claim.qid or ""):
                 add(position.item, claim, person, "P1308", position)
-    return result
+    return list(positions.values())
 
 
 def compare(a: Appointment, b: Appointment) -> str:

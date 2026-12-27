@@ -1,56 +1,29 @@
 """Wikidata organisation evidence, independent of publication policy."""
 
 from collections import defaultdict
-from collections.abc import Iterable, Iterator
-from dataclasses import dataclass
+from collections.abc import Iterable
 from datetime import date, timedelta
 
 from rigour.ids.wikidata import is_qid
 
 from pepkit.wikidata.client import WikidataClient
-from pepkit.wikidata.model import Claim, Item
+from pepkit.wikidata.model import Item
 from pepkit.wikidata.sparql import SparqlClient
 
 RELATIONS = ("P127", "P749", "P361")
-PROPERTIES = (
-    "P31",
-    "P1454",
-    "P17",
-    "P131",
-    "P1001",
-    "P571",
-    "P576",
-    "P2388",
-    *RELATIONS,
-)
 
 
-@dataclass(frozen=True)
-class Organisation:
-    item: Item
-
-    def evidence(
-        self, properties: Iterable[str] = PROPERTIES
-    ) -> Iterator[tuple[str, Claim]]:
-        for p in properties:
-            for c in self.item.claims(p):
-                if c.rank != "deprecated":
-                    yield p, c
-
-    def current(self, properties: Iterable[str], today: date) -> set[str]:
-        return {q for p in properties for q in self.item.current_qids(p, today)}
-
-    def types(self, today: date, classes: dict[str, set[str]]) -> set[str]:
-        return {
-            t
-            for _, c in self.evidence(("P31", "P1454"))
-            if c.current(today)
-            and (q := c.qid)
-            and all(
-                end.snaktype == "novalue" or end.time for end in c.qualifiers("P582")
-            )
-            for t in classes.get(q, set()) | {q}
-        }
+def types(item: Item, today: date, classes: dict[str, set[str]]) -> set[str]:
+    """Return an organisation's current classes and legal forms, and what they fall under."""
+    return {
+        t
+        for prop in ("P31", "P1454")
+        for c in item.claims(prop)
+        if c.current(today)
+        and (q := c.qid)
+        and all(end.snaktype == "novalue" or end.time for end in c.qualifiers("P582"))
+        for t in classes.get(q, set()) | {q}
+    }
 
 
 def related(
@@ -67,7 +40,7 @@ def related(
     seen: dict[str, Item] = {}
     for _ in range(depth):
         keys = {
-            q for i in frontier for q in Organisation(i).current(properties, today)
+            q for i in frontier for p in properties for q in i.current_qids(p, today)
         } - visited
         if not keys:
             break

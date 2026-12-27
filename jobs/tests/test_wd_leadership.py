@@ -1,19 +1,17 @@
 import csv
 from datetime import date
 from io import StringIO
-from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
 from cadet import Level
-from pepkit.cadre.evidence import write_evidence
 from pepkit.cadre.publish import Publisher, namespace, prepare_term, review_dates
 from pepkit.cadre.report import Report, publish_bodies
 from pepkit.cadre.session import Session
 from pepkit.refdata import refdata_path
 from pepkit.wikidata import Claim, Item
 from pepkit.wikidata.positions import vocabulary
-from pepkit.wikidata.tenures import Body, Research, compare
+from pepkit.wikidata.tenures import Body, compare
 
 from jobs import wd_io, wd_party
 from tests.factories import Row, company, country, entity, link, term, when
@@ -158,7 +156,7 @@ def test_statements_are_filed_by_the_property_they_come_from() -> None:
     assert namespace("P108", "fallback") == "wikidata-org-role"
 
 
-def test_corrected_dates_inside_a_fold_are_visible(tmp_path: Path) -> None:
+def test_corrected_dates_inside_a_fold_are_visible() -> None:
     body = Body(company(), "Q183", PARTY.roles)
     holder = Item("Q5", entity("Q5", "Person", P31=[link("Q5")]))
     for key, end in [("seat", "2019-11-30"), ("source", "2019-12-01")]:
@@ -181,15 +179,3 @@ def test_corrected_dates_inside_a_fold_are_visible(tmp_path: Path) -> None:
     )
     assert write.existing == 33
     assert "conflicting endDate inside tenure 33" in body.issues[0][1]
-    write_evidence(
-        tmp_path,
-        "de",
-        Research({"Q100": body}),
-        {"Q100": job},
-        {"Q100-seat": 33, "Q100-source": 33},
-        {},
-    )
-    assert (
-        "conflict inside stored tenure" in (tmp_path / "reconciliation.csv").read_text()
-    )
-    assert len(list(tmp_path.glob("*.csv"))) == 6

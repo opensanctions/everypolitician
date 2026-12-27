@@ -151,7 +151,7 @@ def links(item: Item, props: tuple[str, ...]) -> set[str]:
     }
 
 
-def office_links(
+def _office_links(
     wd: WikidataClient, service: SparqlClient, items: dict[str, Item]
 ) -> dict[str, set[str]]:
     """Broad candidates, including offices scoped by a weak association only."""
@@ -176,7 +176,7 @@ def office_links(
 def dedicated(
     wd: WikidataClient, service: SparqlClient, bodies: dict[str, Body]
 ) -> dict[str, tuple[Body, Role]]:
-    candidates = office_links(wd, service, {q: b.item for q, b in bodies.items()})
+    candidates = _office_links(wd, service, {q: b.item for q, b in bodies.items()})
     inverse: dict[str, set[str]] = defaultdict(set)
     for q, body in bodies.items():
         for c in body.item.claims("P2388"):
@@ -217,8 +217,6 @@ def dedicated(
             )
         ):
             targets = weak
-        for candidate in weak.intersection(bodies) - targets:
-            bodies[candidate].leads.append((key, "weak office scope"))
         for q, body in bodies.items():
             vocabulary = body.roles
             explicit = vocabulary.offices.get(key)

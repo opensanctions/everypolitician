@@ -308,10 +308,11 @@ def run(
         held = {q for h in holders for c in h.claims("P39") if (q := c.qid) in keys}
         held |= {o for h in holders for o in named.get(h.requested, ())}
         chosen = {canonical.get(q, q) for q in held if q}
-        research = read_holders([offices.items[q] for q in sorted(chosen)], holders)
+        held_here = read_holders([offices.items[q] for q in sorted(chosen)], holders)
         terms: dict[str, list[Appointment]] = defaultdict(list)
-        for term in research.appointments():
-            terms[term.holder.qid].append(term)
+        for position in held_here:
+            for term in position.terms:
+                terms[term.holder.qid].append(term)
         own = [list(fill_gaps(t, offices)) for t in terms.values()]
         linked = wd.fetch_items(
             sorted(

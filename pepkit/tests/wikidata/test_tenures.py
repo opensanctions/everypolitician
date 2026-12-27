@@ -6,6 +6,7 @@ from pepkit.wikidata import Claim, Item
 from pepkit.wikidata.positions import Role, Roles
 from pepkit.wikidata.tenures import (
     Body,
+    capacity,
     collect,
     read_holders,
 )
@@ -111,21 +112,13 @@ def test_statements_of_body_office_and_person_reach_one_position() -> None:
 def test_repeated_discovery_and_temporary_roles() -> None:
     body = Body(item("Q1"), "un", Roles({}, {}))
     person = item("Q2", P31=[link("Q5")])
-    for path in ("seat", "person", "seat"):
-        body.add(
-            HEAD,
-            body.item,
-            Claim(link("Q2", "Q1$seat")),
-            person,
-            prop="P488",
-            path=path,
-        )
+    for _ in range(2):
+        body.add(HEAD, body.item, Claim(link("Q2", "Q1$seat")), person, prop="P488")
     for q in ("Q4895105", "Q3153784"):
         body.add(
             HEAD, body.item, Claim(link("Q2", "Q1$" + q, P2868=q)), person, prop="P488"
         )
     assert len(body.offices[HEAD].terms) == 1
-    assert body.offices[HEAD].terms[0].paths == {"seat", "person"}
     assert {r for _, r in body.issues} == {
         "review acting appointment",
         "review interim appointment",
@@ -183,11 +176,11 @@ def test_holders_of_many_offices_are_read_from_both_sides() -> None:
         item("Q32", P31=[link("Q43229")]),
     ]
     result = read_holders(offices, holders)
-    found = {q: [t.key for t in p.terms] for q, p in result.standalone.items()}
+    found = {p.role.key: [t.key for t in p.terms] for p in result}
     assert found == {
         "Q20": ["Q30-first", "Q20-holder", "Q20-acting"],
         "Q22": ["Q30-redirect", "Q30-canonical"],
         "Q23": [],
     }
-    acting = [t.key for t in result.appointments() if t.capacity]
+    acting = [t.key for p in result for t in p.terms if capacity(t.claim)]
     assert acting == ["Q20-acting"]
