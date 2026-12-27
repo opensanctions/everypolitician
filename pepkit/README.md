@@ -72,35 +72,31 @@ clients once per run and pass them to the research modules below.
 
 ## Wikidata appointment research
 
-* `pepkit.wikidata.orgs` provides organisation evidence, country and subclass queries,
-  and bounded ownership and parent traversal. `Organisation.evidence()`
-  returns the source claims with their qualifiers, dates and references.
+* `pepkit.wikidata.orgs` finds organisations by country and class, and follows ownership
+  and parents for a bounded number of steps.
+* `pepkit.wikidata.people` tells humans from other items, and those who died or were born
+  too long ago for a job to want them.
 * `pepkit.wikidata.positions` distinguishes generic titles from specific offices.
   Callers supply a `Roles` vocabulary, including appointment properties,
   allowed refinements and reviewed links to specific offices.
-* `pepkit.wikidata.tenures` collects evidence from an organisation, a person or a
-  position. Pass the same Wikidata and SPARQL clients throughout a run.
-  A resolver takes an item and returns a fresh `Body` for organisations
-  understood by the caller, or `None` to leave a lead.
+* `pepkit.wikidata.tenures` finds who held an office, from either end.
+
+To start from organisations, pass `collect` a mapping of QIDs to fresh bodies. It fills in
+their offices, with the terms, and the issues that need a person to look:
 
 ```python
-from pepkit.wikidata.tenures import from_organisation, from_person, from_position
+from pepkit.wikidata.tenures import Body, collect
 
-result = from_organisation(wd, service, body)
-for term in result.appointments():
-    print(term.holder.qid, term.position.role.title, term.key, term.reference)
-
-one_person = from_person(wd, service, person_item, resolve)
-one_office = from_position(wd, service, office_item, resolve)
+body = Body(item, "mt", roles)
+collect(wd, service, {item.qid: body})
+for role, office in body.offices.items():
+    for term in office.terms:
+        print(term.holder.qid, role.title, term.key)
 ```
 
-For a batch, `collect(wd, service, bodies)` accepts a mapping of QIDs to
-fresh bodies, populates their offices and returns a `Research` result.
-Inspect the leads and issues on each body as well as the result's leads
-and skipped claims. A person lookup only expands the subject's own terms.
-For many offices whose bodies are not known, find people with `holders_for` and pass
-offices and people to `read_holders`. `comparisons(position)` describes pairs of source claims. The caller owns
-publication policy and the destination determines tenure identity.
+To start from offices whose bodies are not known, find people with `holders_for` and pass
+offices and people to `read_holders`. The caller decides what to publish, and cadre which
+terms are the same tenure.
 
 Jobs using the same cache share per-host request pacing and Retry-After
 cooldowns. Query batches split on timeouts. Successful batches are reusable.
@@ -162,7 +158,8 @@ across all jobs sharing the cache.
   diplomats under the state that sends them, which `pepkit.wikidata.diplomacy` tells from
   the one that receives them. A session loads that once, as `session.diplomacy`.
 * `pepkit.cadre.report` researches, plans and reports a set of bodies, publishing
-  them unless it is a dry run. `pepkit.cadre.evidence` writes the research reports.
+  them if the job was run with `--write`. `csv_stream` opens a report file, or stdout.
+* `pepkit.cadre.records` looks cadre's things up by QID.
 * `pepkit.cadre.territories` matches countries and their subdivisions to cadre
   territories.
 
@@ -174,30 +171,18 @@ international organisations come from `vocabulary(kind)` in
 
 The reader combines organisation seats, P1308 officeholders, dedicated
 and scoped P39 statements, and P108, P463, P1416 or party P102 statements
-qualified with a recognised role (P39 or P2868). Bare ties and uncertain
-roles are leads. Explicit acting or interim markers require review.
+qualified with a recognised role (P39 or P2868). Uncertain roles and explicit
+acting or interim markers require review.
 A person holding a generic office needs a clear organisation. A dedicated
 office can group evidence from several directions.
 
-`publish_bodies` writes one summary CSV row per record. With an output
-directory, `write_evidence` adds a directory of research reports per scope.
+`publish_bodies` writes one CSV row per record, and one per issue to review.
 
-| File | How to use it |
-| --- | --- |
-| organisations.csv | Inspect classification, territory and source relationships. |
-| positions.csv | Check roles, office QIDs and proposed alignments. |
-| appointments.csv | Inspect each statement, its dates, citation and resolved tenure ID. |
-| reconciliation.csv | Compare claims for the same holder and role with observed cadre IDs. |
-| leads.csv | Follow up other holders, unresolved links, conflicts and skipped evidence. |
-| coverage.csv | Compare source paths, including people and positions unique to one path. |
-
-A shared start month can corroborate service even if one end is missing.
 Different days in the same field conflict. Year-only and undated evidence
 can remain separate. Only cadre folds new keys. Replaying a known key
 updates facts and does not trigger a new fold. Compare source dates even
 when two statements already resolve to the same tenure. No job requests
-explicit tenure merges. Count distinct tenure IDs across paths because
-one stored tenure can have several sources.
+explicit tenure merges.
 
 ### Review and replay
 
@@ -223,7 +208,7 @@ role. A dedicated office retains its QID.
 Inspect review rows for unmapped roles, competing links, imprecise dates
 and alignment decisions. Count distinct published tenure IDs for stored terms.
 Run another preview with the same inputs to check the resolved IDs. The live
-cadre reads use cadet. Source queries and items use pepkit's seven-day cache
+cadre reads use cadet. Source queries and items use pepkit's cache
 and shared cooldowns. Use `--refresh` for fresh source evidence.
 
 ## Development

@@ -7,15 +7,15 @@ territories and SOE types from `territory_base` and `regime_data`.
 
 ```sh
 export PEPKIT_DATABASE_URL=postgresql+psycopg:///pepkit
-python -m jobs.wd_soe de --body Q658270 --dry-run --output /tmp/kfw
-python -m jobs.wd_soe de mt --dry-run --output /tmp/soe-preview
-python -m jobs.wd_soe de mt --output /tmp/soe-import
-python -m jobs.wd_soe --eu27 --dry-run --output /tmp/soe-eu
+python -m jobs.wd_soe de --body Q658270 --output /tmp/kfw
+python -m jobs.wd_soe de mt --output /tmp/soe-preview
+python -m jobs.wd_soe de mt --write --output /tmp/soe-import
+python -m jobs.wd_soe --eu27 --output /tmp/soe-eu
 ```
 
-The cache defaults to the local PostgreSQL database `pepkit`. A dry run fills
-the cache and reads existing cadre records. Omit `--dry-run` to write through
-cadet. Use `--refresh` to bypass the seven-day source cache. Cadre lookups are
+The cache defaults to the local PostgreSQL database `pepkit`. Runs preview by
+default: they fill the cache and read existing cadre records. Use `--write` to write
+through cadet, and `--refresh` to bypass the source cache. Cadre lookups are
 always live. Repeat `--body` within one country to check selected typed
 enterprises. Focused runs skip the ownership-only review queue.
 
@@ -41,7 +41,7 @@ enterprises. Focused runs skip the ownership-only review queue.
 * Each QID uses `wikidata`. A generated position groups one enterprise's
   statements for the same role using their GUIDs as records. The namespaces
   are `wikidata-soe-seat` for enterprise statements and `wikidata-p39` for
-  P39 statements, shared with `wd_person`. Officeholder claims use
+  P39 statements, shared with `wd_holders`. Officeholder claims use
   `wikidata-p1308` and role-qualified ties use `wikidata-org-role`. The same GUID identifies a
   tenure on the tenure resource. Cadre may fold overlapping evidence into
   a single tenure. A dedicated office's QID takes precedence.
@@ -51,9 +51,6 @@ enterprises. Focused runs skip the ownership-only review queue.
   when their source is revisited and are left intact.
 
 ## Reading the reports
-
-See [appointment evidence](../../../pepkit/README.md#appointment-evidence) for the
-six research reports written alongside each country CSV.
 
 The CSV goes to stdout or one file per country in `--output`. A published row
 includes the cadre ID returned by the API. Count distinct tenure IDs to count

@@ -54,7 +54,7 @@ in German and English, taking up to five results per language and search
 term. It tries the name, aliases and variants without legal forms or trailing
 qualifiers. Each JSON line records one sampled entity, search terms and
 candidate items with their revisions, matching queries and selected claims.
-Requests share pepkit's pacing and seven-day cache. If a request fails, rerun
+Requests share pepkit's pacing and cache. If a request fails, rerun
 the command. A partial output file is an incomplete search. Neither command
 edits the register or writes to cadre.
 
