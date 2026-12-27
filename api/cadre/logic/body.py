@@ -15,7 +15,8 @@ from cadre.logic import coded, dates
 from cadre.logic.fact import facts_of, repick, save_with_facts
 from cadre.logic.merge import merge_by_refs, resolve_target
 from cadre.logic.operation import Operation
-from cadre.logic.reconcile import index_body, reconcile_rows, search
+from cadre.logic.reconcile.index import index_body
+from cadre.logic.reconcile.query import reconcile_rows, search
 from cadre.logic.record import (
     delete_resource,
     get_resource,
@@ -26,7 +27,7 @@ from cadre.logic.record import (
     resolve_refs,
     sort_order,
 )
-from cadre.logic.tenure import repick_tenures_of_body
+from cadre.logic.tenure.write import repick_tenures_of_body
 from cadre.logic.term import check_calendar_merge
 from cadre.logic.territory import expand_territories
 from cadre.logic.text import require_label

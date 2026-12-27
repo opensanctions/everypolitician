@@ -18,7 +18,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre import settings
-from cadre.logic.tenure import (
+from cadre.logic.tenure.read import (
     live_tenures_of_person,
     live_tenures_of_persons,
     resolve_ends,

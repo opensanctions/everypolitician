@@ -19,7 +19,8 @@ from cadre.logic.fact import (
 )
 from cadre.logic.merge import merge_by_refs, resolve_target
 from cadre.logic.operation import Operation
-from cadre.logic.reconcile import index_territory, reconcile_rows, search
+from cadre.logic.reconcile.index import index_territory
+from cadre.logic.reconcile.query import reconcile_rows, search
 from cadre.logic.record import (
     delete_resource,
     get_resource,

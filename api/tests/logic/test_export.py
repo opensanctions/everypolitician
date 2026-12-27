@@ -17,7 +17,7 @@ from cadre.logic.person import write_person
 from cadre.logic.position import write_position
 from cadre.logic.regime import write_rule
 from cadre.logic.removal import restrict_person, suppress_person
-from cadre.logic.tenure import write_tenure
+from cadre.logic.tenure.write import write_tenure
 from cadre.logic.territory import write_territory
 from cadre.model import Fact, Level, Person, Rank, Scope
 from cadre.shapes.common import RecordRef

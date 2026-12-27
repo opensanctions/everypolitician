@@ -19,8 +19,8 @@ from cadre.authz import Action, Resource
 from cadre.db import ConnDep
 from cadre.exc import NotFound
 from cadre.logic import exposure
-from cadre.logic import tenure as logic
 from cadre.logic.operation import commit
+from cadre.logic.tenure import read, write
 from cadre.model import PersonStatus, TenureStatus, tenure_table
 from cadre.shapes.common import MergeWrite, Page, SortOrder
 from cadre.shapes.exposure import TenureExposure
@@ -61,7 +61,7 @@ async def list_tenures(
     ] = None,
     order: OrderQuery = SortOrder.asc,
 ) -> Page[TenureRead]:
-    rows, total = await logic.list_tenures(
+    rows, total = await read.list_tenures(
         conn,
         limit,
         offset,
@@ -72,7 +72,7 @@ async def list_tenures(
         sort=sort,
         order=order,
     )
-    results = await logic.read_tenures(conn, rows)
+    results = await read.read_tenures(conn, rows)
     return Page(results=results, total=total, limit=limit, offset=offset)
 
 
@@ -85,9 +85,9 @@ async def list_tenures(
 async def merge_tenures(
     conn: ConnDep, op: OperationDep, data: MergeWrite
 ) -> TenureDetail:
-    tenure = await logic.merge_tenures(conn, data.records, op)
+    tenure = await write.merge_tenures(conn, data.records, op)
     await commit(conn, op)
-    return await logic.read_tenure(conn, tenure)
+    return await read.read_tenure(conn, tenure)
 
 
 @router.get(
@@ -98,7 +98,7 @@ async def merge_tenures(
 async def tenure_exposure(
     conn: ConnDep, tenure_id: int, as_of: AsOfQuery = None
 ) -> TenureExposure:
-    tenure = await logic.get_tenure(conn, tenure_id)
+    tenure = await read.get_tenure(conn, tenure_id)
     answer = await exposure.tenure_exposure(conn, tenure, as_of or exposure.today())
     if answer is None:
         raise NotFound(f"Tenure {tenure_id} names a position nothing holds")
@@ -107,8 +107,8 @@ async def tenure_exposure(
 
 @router.get("/{tenure_id}", summary="Get a tenure by id", dependencies=[TENURE_READ])
 async def get_tenure(conn: ConnDep, tenure_id: int) -> TenureDetail:
-    tenure = await logic.get_tenure(conn, tenure_id)
-    return await logic.read_tenure(conn, tenure)
+    tenure = await read.get_tenure(conn, tenure_id)
+    return await read.read_tenure(conn, tenure)
 
 
 @router.get(
@@ -117,8 +117,8 @@ async def get_tenure(conn: ConnDep, tenure_id: int) -> TenureDetail:
     dependencies=[TENURE_READ],
 )
 async def get_tenure_by_key(conn: ConnDep, namespace: str, key: str) -> TenureDetail:
-    tenure = await logic.get_tenure_by_key(conn, namespace, key)
-    return await logic.read_tenure(conn, tenure)
+    tenure = await read.get_tenure_by_key(conn, namespace, key)
+    return await read.read_tenure(conn, tenure)
 
 
 @router.patch(
@@ -137,11 +137,11 @@ async def write_tenure(
 ) -> TenureDetail:
     """A key no tenure holds creates one and folds it into its one structural match
     among the live tenures of the pair, answering 200 for the fold and 201 otherwise."""
-    tenure, created = await logic.write_tenure(conn, namespace, key, data, op)
+    tenure, created = await write.write_tenure(conn, namespace, key, data, op)
     await commit(conn, op)
     if created:
         response.status_code = status.HTTP_201_CREATED
-    return await logic.read_tenure(conn, tenure)
+    return await read.read_tenure(conn, tenure)
 
 
 @router.post(
@@ -156,11 +156,11 @@ async def create_tenure(
 ) -> TenureDetail:
     """A tenure that folds into its one structural match among the live tenures
     of the pair answers that tenure, with 200."""
-    tenure, created = await logic.write_tenure(conn, None, None, data, op)
+    tenure, created = await write.write_tenure(conn, None, None, data, op)
     await commit(conn, op)
     if not created:
         response.status_code = status.HTTP_200_OK
-    return await logic.read_tenure(conn, tenure)
+    return await read.read_tenure(conn, tenure)
 
 
 @router.delete(
@@ -170,7 +170,7 @@ async def create_tenure(
     dependencies=[TENURE_WRITE, NOTE],
 )
 async def delete_tenure(conn: ConnDep, op: OperationDep, tenure_id: int) -> None:
-    await logic.delete_tenure(conn, tenure_id, op)
+    await write.delete_tenure(conn, tenure_id, op)
     await commit(conn, op)
 
 
@@ -183,8 +183,8 @@ async def delete_tenure(conn: ConnDep, op: OperationDep, tenure_id: int) -> None
 async def delete_tenure_by_key(
     conn: ConnDep, op: OperationDep, namespace: str, key: str
 ) -> None:
-    tenure = await logic.get_tenure_by_key(conn, namespace, key)
-    await logic.delete_tenure(conn, tenure.id, op)
+    tenure = await read.get_tenure_by_key(conn, namespace, key)
+    await write.delete_tenure(conn, tenure.id, op)
     await commit(conn, op)
 
 

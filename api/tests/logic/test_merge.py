@@ -23,13 +23,8 @@ from cadre.logic.position import (
     write_successor,
 )
 from cadre.logic.position_page import create_page
-from cadre.logic.tenure import (
-    get_tenure_by_key,
-    list_tenures,
-    merge_tenures,
-    read_tenure,
-    write_tenure,
-)
+from cadre.logic.tenure.read import get_tenure_by_key, list_tenures, read_tenure
+from cadre.logic.tenure.write import merge_tenures, write_tenure
 from cadre.logic.territory import (
     get_territory,
     get_territory_by_key,

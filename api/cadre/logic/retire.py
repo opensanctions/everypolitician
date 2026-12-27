@@ -15,8 +15,8 @@ from cadre.logic.body import refresh_body
 from cadre.logic.operation import Operation
 from cadre.logic.person import decided_person, refresh_person
 from cadre.logic.position import refresh_position
-from cadre.logic.reconcile import index_territory
-from cadre.logic.tenure import repick_tenures
+from cadre.logic.reconcile.index import index_territory
+from cadre.logic.tenure.write import repick_tenures
 from cadre.logic.territory import pick_territory_columns
 from cadre.model import (
     body_table,

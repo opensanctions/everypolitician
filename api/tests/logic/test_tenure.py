@@ -17,19 +17,23 @@ from cadre.logic.person import (
 )
 from cadre.logic.position import delete_position, get_position_by_key, write_position
 from cadre.logic.retire import retire_facts
-from cadre.logic.tenure import (
-    DATE_FACTS,
-    compatible_tenures,
-    delete_tenure,
-    fold_duplicate_tenures,
+from cadre.logic.tenure.read import (
     get_tenure,
     get_tenure_by_key,
     list_tenures,
     read_tenure,
-    refresh_tenures,
+)
+from cadre.logic.tenure.rules import (
+    DATE_FACTS,
+    compatible_tenures,
     same_term,
     tenure_ended_on,
     tenure_status_from_dates,
+)
+from cadre.logic.tenure.write import (
+    delete_tenure,
+    fold_duplicate_tenures,
+    refresh_tenures,
     write_tenure,
 )
 from cadre.logic.territory import write_territory

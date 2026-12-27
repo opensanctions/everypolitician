@@ -21,7 +21,8 @@ from cadre.logic.operation import Operation
 from cadre.logic.person import get_person_by_key, write_person
 from cadre.logic.position import get_position_by_key, write_position
 from cadre.logic.regime import write_rule
-from cadre.logic.tenure import get_tenure_by_key, write_tenure
+from cadre.logic.tenure.read import get_tenure_by_key
+from cadre.logic.tenure.write import write_tenure
 from cadre.logic.territory import get_territory_by_key, write_territory
 from cadre.logic.types import write_body_type, write_position_type
 from cadre.model import (

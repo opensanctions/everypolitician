@@ -5,11 +5,8 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.logic import coded
 from cadre.logic.operation import Operation
-from cadre.logic.reconcile import (
-    index_body_type,
-    index_position_type,
-    reconcile_coded_rows,
-)
+from cadre.logic.reconcile.index import index_body_type, index_position_type
+from cadre.logic.reconcile.query import reconcile_coded_rows
 from cadre.logic.world import bump_world
 from cadre.model import (
     BodyType,

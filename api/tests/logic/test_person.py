@@ -16,7 +16,7 @@ from cadre.logic.person import (
 )
 from cadre.logic.position import write_position
 from cadre.logic.retire import retire_facts
-from cadre.logic.tenure import write_tenure
+from cadre.logic.tenure.write import write_tenure
 from cadre.logic.territory import get_territory_by_key, write_territory
 from cadre.model import Account, Level, PersonStatus, Rank, person_table
 from cadre.shapes.common import RecordRef

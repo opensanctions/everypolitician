@@ -21,7 +21,7 @@ from cadre.logic.exposure import person_exposure, person_exposures
 from cadre.logic.fact import purge_facts, record_join
 from cadre.logic.operation import Operation
 from cadre.logic.person import get_person, undecided_persons
-from cadre.logic.reconcile import index_person
+from cadre.logic.reconcile.index import index_person
 from cadre.logic.record import update_resource
 from cadre.model import (
     DECIDED,

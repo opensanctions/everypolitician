@@ -18,9 +18,9 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from cadre.logic.body import refresh_body_statuses
 from cadre.logic.person import repick_persons
 from cadre.logic.position import refresh_position_facts, refresh_position_statuses
-from cadre.logic.reconcile import count_words, reindex_stale
+from cadre.logic.reconcile.sweep import count_words, reindex_stale
 from cadre.logic.removal import refresh_person_statuses
-from cadre.logic.tenure import fold_duplicate_tenures, refresh_tenures
+from cadre.logic.tenure.write import fold_duplicate_tenures, refresh_tenures
 from cadre.logs import get_logger
 
 log = get_logger(__name__)

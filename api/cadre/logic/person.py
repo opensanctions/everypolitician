@@ -12,13 +12,8 @@ from cadre.logic import dates
 from cadre.logic.fact import facts_of, repick, save_with_facts
 from cadre.logic.merge import merge_by_refs, resolve_target
 from cadre.logic.operation import Operation
-from cadre.logic.reconcile import (
-    countries_of_persons,
-    in_territories,
-    index_person,
-    reconcile_rows,
-    search,
-)
+from cadre.logic.reconcile.index import countries_of_persons, index_person
+from cadre.logic.reconcile.query import in_territories, reconcile_rows, search
 from cadre.logic.record import (
     delete_resource,
     get_resource,
@@ -28,7 +23,8 @@ from cadre.logic.record import (
     resolve_ref,
     sort_order,
 )
-from cadre.logic.tenure import live_tenure_ids_of_person, repick_tenures
+from cadre.logic.tenure.read import live_tenure_ids_of_person
+from cadre.logic.tenure.write import repick_tenures
 from cadre.logic.territory import expand_territories
 from cadre.logic.text import pick_label
 from cadre.model import (

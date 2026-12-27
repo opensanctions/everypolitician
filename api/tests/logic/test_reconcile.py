@@ -19,17 +19,13 @@ from cadre.logic.position import (
     reconcile_positions,
     write_position,
 )
-from cadre.logic.reconcile import (
-    count_words,
-    fold,
-    index_person,
-    index_position_type,
-    reconcile,
-    reindex_stale,
-    tsquery,
-)
+from cadre.logic.reconcile.index import index_person, index_position_type
+from cadre.logic.reconcile.query import reconcile
+from cadre.logic.reconcile.sweep import count_words, reindex_stale
+from cadre.logic.reconcile.text import fold, tsquery
 from cadre.logic.retire import retire_facts, retire_record_facts
-from cadre.logic.tenure import delete_tenure, get_tenure_by_key, write_tenure
+from cadre.logic.tenure.read import get_tenure_by_key
+from cadre.logic.tenure.write import delete_tenure, write_tenure
 from cadre.logic.territory import (
     get_territory_by_key,
     reconcile_territories,

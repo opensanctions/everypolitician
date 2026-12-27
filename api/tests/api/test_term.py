@@ -8,7 +8,7 @@ from httpx2 import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from cadre.logic.tenure import refresh_tenures
+from cadre.logic.tenure.write import refresh_tenures
 from cadre.model import term_table
 from tests.conftest import ClientFactory
 

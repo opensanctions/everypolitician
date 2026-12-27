@@ -27,7 +27,8 @@ from cadre.logic.removal import (
     suppress_person,
 )
 from cadre.logic.retire import retire_facts, retire_record_facts
-from cadre.logic.tenure import live_tenure_ids_of_person, write_tenure
+from cadre.logic.tenure.read import live_tenure_ids_of_person
+from cadre.logic.tenure.write import write_tenure
 from cadre.logic.territory import write_territory
 from cadre.logic.types import write_position_type
 from cadre.model import (

@@ -22,7 +22,8 @@ from cadre.logic.fact import (
 )
 from cadre.logic.merge import merge_by_refs, resolve_target
 from cadre.logic.operation import Operation
-from cadre.logic.reconcile import index_position, reconcile_rows, search
+from cadre.logic.reconcile.index import index_position
+from cadre.logic.reconcile.query import reconcile_rows, search
 from cadre.logic.record import (
     delete_resource,
     get_resource,
@@ -34,7 +35,7 @@ from cadre.logic.record import (
     resolve_refs,
     sort_order,
 )
-from cadre.logic.tenure import repick_tenures_of_positions
+from cadre.logic.tenure.write import repick_tenures_of_positions
 from cadre.logic.territory import (
     derive_position_facts,
     expand_territories,
