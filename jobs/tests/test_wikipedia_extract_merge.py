@@ -64,7 +64,7 @@ def body(pk: int, label: str) -> Row:
         "label": label,
         "body_type_code": None,
         "territory_id": 1,
-        "seat_id": None,
+        "receiving_territory_id": None,
         "parent_id": None,
         "status": "active",
         "dissolution_date": None,

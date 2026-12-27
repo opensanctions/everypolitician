@@ -106,7 +106,7 @@ async def write_body(
     columns = data.given(creating=existing_id is None)
     refs = {
         "territory": (territory_table.name, "territory_id"),
-        "seat": (territory_table.name, "seat_id"),
+        "receiving_territory": (territory_table.name, "receiving_territory_id"),
         "parent": (RESOURCE, "parent_id"),
     }
     await resolve_refs(conn, columns, refs)

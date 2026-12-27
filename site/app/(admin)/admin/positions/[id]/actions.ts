@@ -41,6 +41,24 @@ export async function setPositionTerritoryAction(
   });
 }
 
+/** Set the state or organisation a diplomat is accredited to, or none on an empty pick. */
+export async function setPositionReceivingAction(
+  form: FormData,
+): Promise<ActionResult> {
+  const receiving = formText(form, 'value');
+  return attempt(async () => {
+    await writePosition(
+      formId(form),
+      {
+        receiving_territory: receiving
+          ? { namespace: 'ep', key: receiving }
+          : null,
+      },
+      formText(form, 'note'),
+    );
+  });
+}
+
 /** Put a position in the picked body, or in none on an empty pick. */
 export async function setPositionBodyAction(
   form: FormData,

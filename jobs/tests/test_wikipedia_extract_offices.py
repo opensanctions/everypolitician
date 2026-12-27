@@ -63,6 +63,7 @@ def position(pk: int, label: str, code: str | None = None) -> Row:
         "label": label,
         "position_type_code": code,
         "territory_id": 1,
+        "receiving_territory_id": None,
         "body_id": None,
         "status": "active",
         "dissolution_date": None,

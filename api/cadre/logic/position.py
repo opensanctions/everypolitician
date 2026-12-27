@@ -148,6 +148,7 @@ async def write_position(
     columns = data.given(creating=existing_id is None)
     refs = {
         "territory": (territory_table.name, "territory_id"),
+        "receiving_territory": (territory_table.name, "receiving_territory_id"),
         "body": (body_table.name, "body_id"),
     }
     await resolve_refs(conn, columns, refs)

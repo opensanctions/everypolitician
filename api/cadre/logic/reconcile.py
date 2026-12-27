@@ -428,7 +428,8 @@ async def index_position(conn: AsyncConnection, position_id: int) -> None:
         "B": named.others,
         "C": await record_keys(conn, resource, position_id),
         "D": await label_of(conn, body_table, body_id)
-        + await label_of(conn, position_type_table, type_code),
+        + await label_of(conn, position_type_table, type_code)
+        + await label_of(conn, territory_table, row["receiving_territory_id"]),
     }
     adjacent: list[str] = []
     if body_id is not None:
@@ -465,6 +466,7 @@ async def index_body(conn: AsyncConnection, body_id: int) -> None:
         "C": await record_keys(conn, resource, body_id),
         "D": await label_of(conn, body_table, parent_id)
         + await label_of(conn, body_type_table, type_code)
+        + await label_of(conn, territory_table, row["receiving_territory_id"])
         + [label for _, label in held],
     }
     adjacent = [adjacent_ref(position_table.name, id) for id, _ in held]
@@ -910,9 +912,11 @@ def stale_positions() -> Select[int]:
     position, index = position_table, INDEXES[position_table.name]
     body = body_table.alias("body")
     position_type = position_type_table.alias("position_type")
+    receiving = territory_table.alias("receiving")
     joined = (
         index_join(position)
         .outerjoin(body, body.c.id == position.c.body_id)
+        .outerjoin(receiving, receiving.c.id == position.c.receiving_territory_id)
         .outerjoin(position_type, position_type.c.code == position.c.position_type_code)
     )
     return (
@@ -924,6 +928,7 @@ def stale_positions() -> Select[int]:
                 position,
                 body.c.changed_at > index.c.indexed_at,
                 position_type.c.changed_at > index.c.indexed_at,
+                receiving.c.changed_at > index.c.indexed_at,
             ),
         )
     )
@@ -933,9 +938,11 @@ def stale_bodies() -> Select[int]:
     body, position, index = body_table, position_table, INDEXES[body_table.name]
     parent = body_table.alias("parent")
     body_type = body_type_table.alias("body_type")
+    receiving = territory_table.alias("receiving")
     joined = (
         index_join(body)
         .outerjoin(parent, parent.c.id == body.c.parent_id)
+        .outerjoin(receiving, receiving.c.id == body.c.receiving_territory_id)
         .outerjoin(body_type, body_type.c.code == body.c.body_type_code)
     )
     position_changed = (
@@ -956,6 +963,7 @@ def stale_bodies() -> Select[int]:
                 body,
                 parent.c.changed_at > index.c.indexed_at,
                 body_type.c.changed_at > index.c.indexed_at,
+                receiving.c.changed_at > index.c.indexed_at,
                 position_changed,
             ),
         )

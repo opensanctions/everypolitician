@@ -723,7 +723,7 @@ bodies:
     examples: [CDU, Labour Party, Chinese Communist Party]
   - code: diplomatic_mission
     label: Diplomatic mission
-    description: An embassy, high commission, permanent mission or consular post; its territory is the sending state, its seat the host.
+    description: An embassy, high commission, permanent mission or consular post; its territory is the sending state, its receiving territory the state or organisation it is accredited to.
     topics: [role.diplo]
     examples: [French Embassy in Berlin, Permanent Mission of Brazil to the UN]
   - code: io

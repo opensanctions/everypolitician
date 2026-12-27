@@ -214,6 +214,7 @@ def test_offices(caplog: pytest.LogCaptureFixture) -> None:
         elif "/positions/" in path and key in ("Q203", "Q206", "Q209"):
             row.update(
                 territory_id=401,
+                receiving_territory_id=None,
                 position_type_code="legislature.member",
                 dissolution_date=None,
                 expected_size=10,
@@ -355,6 +356,7 @@ def test_refresh_tenures(caplog: pytest.LogCaptureFixture) -> None:
                         "label": "Minister",
                         "status": "active",
                         "territory_id": 123,
+                        "receiving_territory_id": None,
                         "position_type_code": None,
                         "body_id": None,
                         "dissolution_date": None,

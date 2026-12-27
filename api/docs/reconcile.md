@@ -62,9 +62,9 @@ Index
   how many rows there are. The two make a word rare or common, and the words are the
   vocabulary that misspellings are looked up in.
 - The neighbours: a person's positions, through its live tenures whatever their
-  status; a position's body and type; a body's parent, type and positions; a
-  territory's parent. Holders are not a position's neighbours: a position may have
-  thousands. A type has none: what is aligned to it enters as examples.
+  status; a position's body and type; a body's parent, type and positions; the
+  receiving territory of either; a territory's parent. Holders are not a position's
+  neighbours: a position may have thousands. A type has none: what is aligned to it enters as examples.
 - A person's territories are those of the positions it holds. A position's and a
   body's is its own; a territory's is itself; a type has none.
 - A person's row also holds the countries they are of: those their `nationality` and

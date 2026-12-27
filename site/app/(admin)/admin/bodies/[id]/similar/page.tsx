@@ -134,8 +134,8 @@ async function BodyMerge({
       territories: [
         kept.territory_id,
         gone.territory_id,
-        kept.seat_id,
-        gone.seat_id,
+        kept.receiving_territory_id,
+        gone.receiving_territory_id,
       ],
       bodies: [kept.parent_id, gone.parent_id],
     }),
@@ -167,8 +167,11 @@ async function BodyMerge({
           values={[territory(kept.territory_id), territory(gone.territory_id)]}
         />
         <CompareRow
-          label="Seat"
-          values={[territory(kept.seat_id), territory(gone.seat_id)]}
+          label="Accredited to"
+          values={[
+            territory(kept.receiving_territory_id),
+            territory(gone.receiving_territory_id),
+          ]}
         />
         <CompareRow label="Part of" values={[parent(kept), parent(gone)]} />
         <CompareRow label="Status" values={[[kept.status], [gone.status]]} />
@@ -199,8 +202,8 @@ async function BodyMerge({
       <p className="mb-0">
         The records of {gone.label} move to {kept.label}, its facts follow, and
         its positions and sub-bodies become {kept.label}&apos;s. Its type,
-        territory, seat, parent and size are kept where set, and filled from the
-        other where not.
+        territory, accreditation, parent and size are kept where set, and filled
+        from the other where not.
       </p>
     </MergeDialog>
   );

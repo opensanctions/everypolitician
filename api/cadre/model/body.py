@@ -22,7 +22,9 @@ body_table = Table(
     Column(
         "territory_id", Integer, ForeignKey("territory.id"), nullable=False, index=True
     ),
-    Column("seat_id", Integer, ForeignKey("territory.id")),
+    # The state or organisation a diplomatic mission is accredited to; its territory
+    # is the sending state.
+    Column("receiving_territory_id", Integer, ForeignKey("territory.id"), index=True),
     Column("parent_id", Integer, ForeignKey("body.id"), index=True),
     Column("label", Text, nullable=False),
     Column("status", Text, nullable=False),
@@ -42,7 +44,7 @@ class Body(BaseModel):
     id: int
     body_type_code: str | None
     territory_id: int
-    seat_id: int | None
+    receiving_territory_id: int | None
     parent_id: int | None
     label: str
     status: Status

@@ -741,8 +741,14 @@ async def test_sweep_refreshes_neighbours(
     """Each step is its own transaction, as each request is: a row only trails a
     neighbour written after it."""
     await conn.commit()
-    await write_body(conn, "wikidata", "Q100", BodyWrite(label="Stadtrat"), op)
+    receiving = ref("rigour", "at")
+    body = BodyWrite(label="Stadtrat", receiving_territory=receiving)
+    await write_body(conn, "wikidata", "Q100", body, op)
+    premier_write = PositionWrite(receiving_territory=receiving)
+    await write_position(conn, "wikidata", "Q2", premier_write, op)
     await conn.commit()
+    austria = TerritoryWrite(label="Republik Österreich")
+    await write_territory(conn, "rigour", "at", austria, op)
     await write_position(
         conn, "wikidata", "Q1", PositionWrite(label="Bundeskanzler"), op
     )
@@ -760,7 +766,9 @@ async def test_sweep_refreshes_neighbours(
     mayor = await index_row(conn, "position", (await position_id(conn, "Q3")))
     assert mayor is not None and "stadtrat" in mayor.lexemes
     premier = await index_row(conn, "position", (await position_id(conn, "Q2")))
-    assert premier is not None and "regierungschef" in premier.lexemes
+    assert premier is not None
+    assert {"regierungschef", "osterreich"} <= premier.lexemes
+    assert premier.territory_ids == [await territory_id(conn, "rigour", "de-by")]
     head_type = await index_row(conn, "position_type", "government.head")
     assert head_type is not None
     assert {"bundeskanzler", "minister", "president", "bavaria"} <= head_type.lexemes
@@ -770,7 +778,7 @@ async def test_sweep_refreshes_neighbours(
         conn, "body", ((await get_body_by_key(conn, "wikidata", "Q100")).id)
     )
     assert council is not None
-    assert {"parliament", "treasurer"} <= council.lexemes
+    assert {"parliament", "treasurer", "osterreich"} <= council.lexemes
     assert f"position:{await position_id(conn, 'Q4')}" in council.adjacent
     munich = await index_row(
         conn, "territory", (await territory_id(conn, "wikidata", "Q1726"))

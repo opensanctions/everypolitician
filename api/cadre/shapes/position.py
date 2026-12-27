@@ -35,10 +35,18 @@ class PositionWrite(ResourceWrite):
         default=None,
         description=(
             "The territory that entrusts the function, independent of the body's: "
-            "most positions have no body, and some, diplomats, sit in a body "
-            "elsewhere. A write that leaves it empty takes the body's territory; a "
-            "create with neither is refused. The `country` and `subnationalArea` "
-            "facts are derived from it and cannot be written."
+            "most positions have no body. A diplomat's is the sending state. A write "
+            "that leaves it empty takes the body's territory; a create with neither "
+            "is refused. The `country` and `subnationalArea` facts are derived from "
+            "it and cannot be written."
+        ),
+    )
+    receiving_territory: RecordRef | None = Field(
+        default=None,
+        description=(
+            "The state or organisation a diplomat is accredited to; null for every "
+            "other position. Accreditations to two states are two positions. Never "
+            "taken from the body, whose own can differ."
         ),
     )
     body: RecordRef | None = Field(

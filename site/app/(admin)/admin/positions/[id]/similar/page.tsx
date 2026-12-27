@@ -135,7 +135,12 @@ async function PositionMerge({
   const [facts, labels, keptHolders, goneHolders] = await Promise.all([
     listComparedFacts('position', kept.facts, gone.facts),
     labelsFor({
-      territories: [kept.territory_id, gone.territory_id],
+      territories: [
+        kept.territory_id,
+        gone.territory_id,
+        kept.receiving_territory_id,
+        gone.receiving_territory_id,
+      ],
       bodies: [kept.body_id, gone.body_id],
     }),
     countAll('/tenures', { position: kept.id }),
@@ -143,8 +148,8 @@ async function PositionMerge({
   ]);
   const one = (value: string | number | null) =>
     value === null ? [] : [String(value)];
-  const territory = (p: PositionDetail) =>
-    one(labels.territories.get(p.territory_id)?.label ?? null);
+  const territory = (id: number | null) =>
+    one(id === null ? null : (labels.territories.get(id)?.label ?? null));
   const body = (p: PositionDetail) =>
     one(
       p.body_id === null ? null : (labels.bodies.get(p.body_id)?.label ?? null),
@@ -165,7 +170,14 @@ async function PositionMerge({
         />
         <CompareRow
           label="Territory"
-          values={[territory(kept), territory(gone)]}
+          values={[territory(kept.territory_id), territory(gone.territory_id)]}
+        />
+        <CompareRow
+          label="Accredited to"
+          values={[
+            territory(kept.receiving_territory_id),
+            territory(gone.receiving_territory_id),
+          ]}
         />
         <CompareRow label="Body" values={[body(kept), body(gone)]} />
         <CompareRow label="Status" values={[[kept.status], [gone.status]]} />
@@ -192,8 +204,8 @@ async function PositionMerge({
       </Compare>
       <p className="mb-0">
         The records of {gone.label} move to {kept.label}, and their facts and
-        tenures follow. Its type, territory, body and size are kept where set,
-        and filled from the other where not.
+        tenures follow. Its type, territory, accreditation, body and size are
+        kept where set, and filled from the other where not.
       </p>
     </MergeDialog>
   );

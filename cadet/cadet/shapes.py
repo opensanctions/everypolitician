@@ -304,15 +304,16 @@ class PersonDetail(Person):
 class Body(Shape):
     """An institution positions sit in: a parliament, a ministry, a company.
 
-    `territory_id` is the jurisdiction and `seat_id` where the body sits, when that
-    differs; `parent_id` the body this one is part of. `body_type_code` is null until
-    the body is aligned to a type.
+    `territory_id` is the jurisdiction, for a diplomatic mission the sending state,
+    and `receiving_territory_id` the state or organisation a mission is accredited to;
+    `parent_id` the body this one is part of. `body_type_code` is null until the body
+    is aligned to a type.
     """
 
     id: int
     body_type_code: str | None
     territory_id: int
-    seat_id: int | None
+    receiving_territory_id: int | None
     parent_id: int | None
     label: str
     status: Status
@@ -332,13 +333,15 @@ class Position(Shape):
     """An office people hold, the unit of exposure.
 
     `territory_id` is the territory that entrusts the function, independent of the
-    body's (a diplomat sits in a body abroad). `position_type_code` is null until
-    the position is aligned to a type; exposure derives from the alignment.
+    body's: for a diplomat the sending state. `receiving_territory_id` is the state or
+    organisation a diplomat is accredited to. `position_type_code` is null until the
+    position is aligned to a type; exposure derives from the alignment.
     """
 
     id: int
     position_type_code: str | None
     territory_id: int
+    receiving_territory_id: int | None
     body_id: int | None
     label: str
     status: Status

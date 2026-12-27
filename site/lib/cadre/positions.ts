@@ -155,7 +155,10 @@ export function createPosition(
  */
 export function writePosition(
   id: number,
-  change: Pick<PositionWrite, 'position_type_code' | 'territory' | 'body'>,
+  change: Pick<
+    PositionWrite,
+    'position_type_code' | 'territory' | 'receiving_territory' | 'body'
+  >,
   note?: string,
 ): Promise<PositionDetail> {
   const body: Partial<PositionWrite> = {

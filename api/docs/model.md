@@ -38,18 +38,20 @@ The candidate types are in `data/types.yml`, the regimes and rules in `data/regi
 
 - **body**: an organisation positions sit in, state or not. Its territory is the
   jurisdiction, a party's or a church's subnational organisation being a body of its
-  own in its territory; its seat is where it sits; its parent is the body it is part
-  of, a committee's legislature. Its dissolution date is picked from its
-  `dissolutionDate` facts. Once the date has passed the body is `dissolved`; a date
-  still to come changes nothing until `cadre reprocess` finds the day arrived.
+  own in its territory; its parent is the body it is part of, a committee's
+  legislature. A diplomatic mission also has a receiving territory (`diplo.md`). Its
+  dissolution date is picked from its `dissolutionDate` facts. Once the date has passed
+  the body is `dissolved`; a date still to come changes nothing until `cadre reprocess`
+  finds the day arrived.
   `historical` outranks `dissolved`, and retiring the fact returns the status to
   `active`. The date also ends the tenures of the body's own positions
   (`tenures.md`).
 - **term**: one legislative period on a body's calendar. Its dates can bound
   open tenures for exposure (`terms.md`).
 - **position**: its territory is the one that entrusts the function, always set and
-  independent of the body's, since most positions have no body and some (diplomats)
-  sit in a body elsewhere; a write that gives none takes the body's. Its FtM
+  independent of the body's, since most positions have no body; a write that gives
+  none takes the body's. A diplomat's is the sending state, beside a receiving
+  territory (`diplo.md`). Its FtM
   `country` and `subnationalArea` are derived from it (`facts.md`). A position whose territory, or any territory above it, is
   `historical` is historical whatever the write says. Otherwise its status follows
   its own picked dissolution date as a body's does, and is as written when it has
@@ -82,5 +84,3 @@ The candidate types are in `data/types.yml`, the regimes and rules in `data/regi
 - A status of `dissolved` written with no dissolution date stands as written, and
   only a status the date set returns to `active` when the date goes. Whether the
   status should follow the date alone.
-- Diplomats may need a second territory on position: the state they are sent to,
-  beside the state that entrusts them.

@@ -31,11 +31,17 @@ class BodyWrite(ResourceWrite):
         default=None,
         description=(
             "The jurisdiction, for state and non-state bodies alike: a party's or a "
-            "church's subnational organisation is a body of its own in its territory."
+            "church's subnational organisation is a body of its own in its territory. "
+            "A diplomatic mission's is the sending state."
         ),
     )
-    seat: RecordRef | None = Field(
-        default=None, description="Where the body sits, when that differs."
+    receiving_territory: RecordRef | None = Field(
+        default=None,
+        description=(
+            "The state or organisation a diplomatic mission is accredited to, not "
+            "where it sits: an embassy to the Holy See in Rome has the Holy See. The "
+            "main one when there are several; null for every other body."
+        ),
     )
     parent: RecordRef | None = Field(
         default=None,

@@ -120,7 +120,7 @@ The design is written down in `docs/`, each document listing what is decided and
 is still open:
 
 - why and what: `background.md`, `spec.md`
-- the model: `model.md`, `identity.md`, `facts.md`, `tenures.md`
+- the model: `model.md`, `identity.md`, `facts.md`, `tenures.md`, `diplo.md`
 - on top: `exposure.md`, `removal.md`, `reconcile.md`
 - the export and its trail: `export.md`, `audit_log.md`
 - how it is built: `logic.md`, `api.md`, `security.md`, `stack.md`, `ui.md`, `jobs.md`

@@ -2,7 +2,10 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
-import { deletePositionAction } from '@/app/(admin)/admin/positions/[id]/actions';
+import {
+  deletePositionAction,
+  setPositionReceivingAction,
+} from '@/app/(admin)/admin/positions/[id]/actions';
 import BodyLink from '@/components/admin/BodyLink';
 import DeleteButton from '@/components/admin/DeleteButton';
 import DetailTabs from '@/components/admin/DetailTabs';
@@ -15,6 +18,7 @@ import PositionBodyEdit from '@/components/admin/PositionBodyEdit';
 import PositionTerritoryEdit from '@/components/admin/PositionTerritoryEdit';
 import PositionTypeEdit from '@/components/admin/PositionTypeEdit';
 import PositionTypeName from '@/components/admin/PositionTypeName';
+import ReceivingTerritoryEdit from '@/components/admin/ReceivingTerritoryEdit';
 import Refused from '@/components/admin/Refused';
 import Stamp from '@/components/admin/Stamp';
 import StatusText from '@/components/admin/StatusText';
@@ -54,9 +58,12 @@ export default async function PositionLayout({ params, children }: Props) {
   if (String(position.id) !== id) redirect(positionHref(position.id));
 
   const me = await getMe();
-  const [territory, body, types, holders, pages, exposure, history] =
+  const [territory, receiving, body, types, holders, pages, exposure, history] =
     await Promise.all([
       getTerritory(position.territory_id),
+      position.receiving_territory_id === null
+        ? null
+        : getTerritory(position.receiving_territory_id),
       position.body_id === null ? null : getBody(position.body_id),
       listPositionTypes(),
       countAll('/tenures', { position: position.id }),
@@ -119,6 +126,22 @@ export default async function PositionLayout({ params, children }: Props) {
                 <PositionTerritoryEdit
                   positionId={position.id}
                   current={territory.id}
+                />
+              )}
+            </span>
+          </Field>
+          <Field label="Accredited to">
+            <span className="d-inline-flex align-items-center gap-1">
+              {receiving ? (
+                <TerritoryLink territory={receiving} />
+              ) : (
+                <Missing>none</Missing>
+              )}
+              {editable && (
+                <ReceivingTerritoryEdit
+                  id={position.id}
+                  current={position.receiving_territory_id}
+                  action={setPositionReceivingAction}
                 />
               )}
             </span>

@@ -18,10 +18,13 @@ position_table = Table(
     Column("id", Integer, primary_key=True),
     # Null until the position is aligned to a type.
     Column("position_type_code", Text, ForeignKey("position_type.code"), index=True),
-    # Independent of the body's territory: a diplomat sits in a body abroad.
+    # The territory that entrusts the function, a diplomat's sending state.
     Column(
         "territory_id", Integer, ForeignKey("territory.id"), nullable=False, index=True
     ),
+    # The state or organisation a diplomat is accredited to. Independent of the
+    # body's: one embassy can hold the ambassadors to several states.
+    Column("receiving_territory_id", Integer, ForeignKey("territory.id"), index=True),
     Column("body_id", Integer, ForeignKey("body.id"), index=True),
     Column("label", Text, nullable=False),
     Column("status", Text, nullable=False),
@@ -41,6 +44,7 @@ class Position(BaseModel):
     id: int
     position_type_code: str | None
     territory_id: int
+    receiving_territory_id: int | None
     body_id: int | None
     label: str
     status: Status

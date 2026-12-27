@@ -162,10 +162,14 @@ async def test_alignment_survives_a_partial_write(
     ("data", "loc"),
     [
         (position("X", "xx"), ("body", "territory")),
+        (
+            position("X", receiving_territory=ref("rigour", "xx")),
+            ("body", "receiving_territory"),
+        ),
         (position("X", body=ref("wikidata", "Q999")), ("body", "body")),
         (position("X", position_type_code="nothing"), ("body", "position_type_code")),
     ],
-    ids=["territory", "body", "position type"],
+    ids=["territory", "receiving territory", "body", "position type"],
 )
 @pytest.mark.asyncio
 async def test_unknown_references_are_not_found(
@@ -526,6 +530,29 @@ async def test_territory_is_taken_from_the_body_when_missing(
     nulled = PositionWrite(territory=None)
     taken, _ = await write_position(conn, "wikidata", "Q9", nulled, op)
     assert taken.territory_id == (await get_territory_by_key(conn, "rigour", "de")).id
+
+
+@pytest.mark.asyncio
+async def test_the_receiving_territory_is_the_diplomats_own_and_derives_nothing(
+    conn: AsyncConnection, places: None, account: Account, op: Operation
+) -> None:
+    fr = await get_territory_by_key(conn, "rigour", "fr")
+    embassy = BodyWrite(
+        label="Embassy in Paris",
+        territory=ref("rigour", "de"),
+        receiving_territory=ref("rigour", "fr"),
+    )
+    await write_body(conn, "wikidata", "Q20", embassy, op)
+    data = PositionWrite(label="Ambassador", body=ref("wikidata", "Q20"))
+    written, _ = await write_position(conn, "wikidata", "Q9", data, op)
+    assert written.receiving_territory_id is None
+    data = PositionWrite(receiving_territory=ref("rigour", "fr"))
+    written, _ = await write_position(conn, "wikidata", "Q9", data, op)
+    assert written.receiving_territory_id == fr.id
+    facts = await facts_of(conn, "position", written.id)
+    assert [str(f.value) for f in facts["country"]] == ["de"]
+    listed, _ = await list_positions(conn, 10, 0, territories=[fr.id])
+    assert listed == []
 
 
 @pytest.mark.parametrize(

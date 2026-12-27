@@ -110,7 +110,10 @@ export async function searchBodies(q: string, limit = 20): Promise<BodyHit[]> {
  */
 export function writeBody(
   id: number,
-  change: Pick<BodyWrite, 'body_type_code' | 'territory' | 'parent'>,
+  change: Pick<
+    BodyWrite,
+    'body_type_code' | 'territory' | 'receiving_territory' | 'parent'
+  >,
   note?: string,
 ): Promise<BodyDetail> {
   const body: Partial<BodyWrite> = {

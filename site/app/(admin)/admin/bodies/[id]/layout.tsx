@@ -2,7 +2,10 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
-import { deleteBodyAction } from '@/app/(admin)/admin/bodies/[id]/actions';
+import {
+  deleteBodyAction,
+  setBodyReceivingAction,
+} from '@/app/(admin)/admin/bodies/[id]/actions';
 import BodyLink from '@/components/admin/BodyLink';
 import BodyParentEdit from '@/components/admin/BodyParentEdit';
 import BodyTerritoryEdit from '@/components/admin/BodyTerritoryEdit';
@@ -15,6 +18,7 @@ import Missing from '@/components/admin/Missing';
 import Num from '@/components/admin/Num';
 import PartialDate from '@/components/admin/PartialDate';
 import Picked from '@/components/admin/Picked';
+import ReceivingTerritoryEdit from '@/components/admin/ReceivingTerritoryEdit';
 import Refused from '@/components/admin/Refused';
 import Stamp from '@/components/admin/Stamp';
 import StatusText from '@/components/admin/StatusText';
@@ -53,10 +57,12 @@ export default async function BodyLayout({ params, children }: Props) {
   if (String(body.id) !== id) redirect(bodyHref(body.id));
 
   const me = await getMe();
-  const [territory, seat, parent, types, positions, terms, history] =
+  const [territory, receiving, parent, types, positions, terms, history] =
     await Promise.all([
       getTerritory(body.territory_id),
-      body.seat_id === null ? null : getTerritory(body.seat_id),
+      body.receiving_territory_id === null
+        ? null
+        : getTerritory(body.receiving_territory_id),
       body.parent_id === null ? null : getBody(body.parent_id),
       listBodyTypes(),
       countAll('/positions', { body: body.id }),
@@ -109,6 +115,22 @@ export default async function BodyLayout({ params, children }: Props) {
               )}
             </span>
           </Field>
+          <Field label="Accredited to">
+            <span className="d-inline-flex align-items-center gap-1">
+              {receiving ? (
+                <TerritoryLink territory={receiving} />
+              ) : (
+                <Missing>none</Missing>
+              )}
+              {editable && (
+                <ReceivingTerritoryEdit
+                  id={body.id}
+                  current={body.receiving_territory_id}
+                  action={setBodyReceivingAction}
+                />
+              )}
+            </span>
+          </Field>
           <Field label="Part of">
             <span className="d-inline-flex align-items-center gap-1">
               {parent ? (
@@ -120,13 +142,6 @@ export default async function BodyLayout({ params, children }: Props) {
                 <BodyParentEdit bodyId={body.id} current={body.parent_id} />
               )}
             </span>
-          </Field>
-          <Field label="Seat">
-            {seat ? (
-              <TerritoryLink territory={seat} />
-            ) : (
-              <Missing>none</Missing>
-            )}
           </Field>
           <Field label="Status">
             <StatusText status={body.status} />

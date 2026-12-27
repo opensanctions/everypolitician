@@ -39,6 +39,7 @@ Where each part is specified:
 - records, writes by key, merging: `identity.md`
 - facts, their lineage and rank, and the columns picked from them: `facts.md`
 - tenures and succession: `tenures.md`
+- embassies and diplomats, between two territories: `diplo.md`
 - candidate lookup: `reconcile.md`
 - which positions expose a person, and for how long: `exposure.md`, `removal.md`
 - the FollowTheMoney statement export: `export.md`

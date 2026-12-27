@@ -35,6 +35,24 @@ export async function setBodyTerritoryAction(
   });
 }
 
+/** Set the state or organisation a mission is accredited to, or none on an empty pick. */
+export async function setBodyReceivingAction(
+  form: FormData,
+): Promise<ActionResult> {
+  const receiving = formText(form, 'value');
+  return attempt(async () => {
+    await writeBody(
+      formId(form),
+      {
+        receiving_territory: receiving
+          ? { namespace: 'ep', key: receiving }
+          : null,
+      },
+      formText(form, 'note'),
+    );
+  });
+}
+
 /** Make a body part of the picked one, or top level on an empty pick. */
 export async function setBodyParentAction(
   form: FormData,

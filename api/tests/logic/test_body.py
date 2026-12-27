@@ -82,7 +82,7 @@ async def test_write_creates_then_updates_by_key(
     )
     assert is_new
     assert created.territory_id == de.id
-    assert created.seat_id is None and created.parent_id is None
+    assert created.receiving_territory_id is None and created.parent_id is None
     assert created.status == Status.active
     read = await read_body(conn, created)
     assert {(r.namespace, r.key) for r in read.records} == {
@@ -93,12 +93,17 @@ async def test_write_creates_then_updates_by_key(
         conn,
         "ep",
         str(created.id),
-        body("Deutsche Bundesbank", seat=ref("rigour", "fr"), expected_size=6),
+        body(
+            "Deutsche Bundesbank",
+            receiving_territory=ref("rigour", "fr"),
+            expected_size=6,
+        ),
         op,
     )
     assert not is_new and updated.id == created.id
     assert updated.label == "Deutsche Bundesbank"
-    assert updated.seat_id == fr.id and updated.expected_size == 6
+    assert updated.territory_id == de.id
+    assert updated.receiving_territory_id == fr.id and updated.expected_size == 6
     assert updated.body_type_code == "central_bank"
     assert await get_body(conn, created.id) == updated
     assert await get_body_by_key(conn, "wikidata", "Q1") == updated
@@ -108,11 +113,14 @@ async def test_write_creates_then_updates_by_key(
     ("data", "loc"),
     [
         (body("X", "xx"), ("body", "territory")),
-        (body("X", seat=ref("rigour", "xx")), ("body", "seat")),
+        (
+            body("X", receiving_territory=ref("rigour", "xx")),
+            ("body", "receiving_territory"),
+        ),
         (body("X", parent=ref("wikidata", "Q999")), ("body", "parent")),
         (body("X", body_type_code="nothing"), ("body", "body_type_code")),
     ],
-    ids=["territory", "seat", "parent", "body type"],
+    ids=["territory", "receiving territory", "parent", "body type"],
 )
 @pytest.mark.asyncio
 async def test_unknown_references_are_not_found(

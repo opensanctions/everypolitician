@@ -1659,8 +1659,8 @@ export interface components {
       body_type_code: string | null;
       /** Territory Id */
       territory_id: number;
-      /** Seat Id */
-      seat_id: number | null;
+      /** Receiving Territory Id */
+      receiving_territory_id: number | null;
       /** Parent Id */
       parent_id: number | null;
       /** Label */
@@ -1703,8 +1703,8 @@ export interface components {
       body_type_code: string | null;
       /** Territory Id */
       territory_id: number;
-      /** Seat Id */
-      seat_id: number | null;
+      /** Receiving Territory Id */
+      receiving_territory_id: number | null;
       /** Parent Id */
       parent_id: number | null;
       /** Label */
@@ -1742,8 +1742,8 @@ export interface components {
       body_type_code: string | null;
       /** Territory Id */
       territory_id: number;
-      /** Seat Id */
-      seat_id: number | null;
+      /** Receiving Territory Id */
+      receiving_territory_id: number | null;
       /** Parent Id */
       parent_id: number | null;
       /** Label */
@@ -1897,10 +1897,10 @@ export interface components {
        * @example central_bank
        */
       body_type_code?: string | null;
-      /** @description The jurisdiction, for state and non-state bodies alike: a party's or a church's subnational organisation is a body of its own in its territory. */
+      /** @description The jurisdiction, for state and non-state bodies alike: a party's or a church's subnational organisation is a body of its own in its territory. A diplomatic mission's is the sending state. */
       territory?: components['schemas']['RecordRef'] | null;
-      /** @description Where the body sits, when that differs. */
-      seat?: components['schemas']['RecordRef'] | null;
+      /** @description The state or organisation a diplomatic mission is accredited to, not where it sits: an embassy to the Holy See in Rome has the Holy See. The main one when there are several; null for every other body. */
+      receiving_territory?: components['schemas']['RecordRef'] | null;
       /** @description The body this one is part of: a committee's legislature, a party's national organisation. */
       parent?: components['schemas']['RecordRef'] | null;
       /**
@@ -2604,6 +2604,8 @@ export interface components {
       position_type_code: string | null;
       /** Territory Id */
       territory_id: number;
+      /** Receiving Territory Id */
+      receiving_territory_id: number | null;
       /** Body Id */
       body_id: number | null;
       /** Label */
@@ -2676,6 +2678,8 @@ export interface components {
       position_type_code: string | null;
       /** Territory Id */
       territory_id: number;
+      /** Receiving Territory Id */
+      receiving_territory_id: number | null;
       /** Body Id */
       body_id: number | null;
       /** Label */
@@ -2789,6 +2793,8 @@ export interface components {
       position_type_code: string | null;
       /** Territory Id */
       territory_id: number;
+      /** Receiving Territory Id */
+      receiving_territory_id: number | null;
       /** Body Id */
       body_id: number | null;
       /** Label */
@@ -2973,8 +2979,10 @@ export interface components {
        * @example government.minister
        */
       position_type_code?: string | null;
-      /** @description The territory that entrusts the function, independent of the body's: most positions have no body, and some, diplomats, sit in a body elsewhere. A write that leaves it empty takes the body's territory; a create with neither is refused. The `country` and `subnationalArea` facts are derived from it and cannot be written. */
+      /** @description The territory that entrusts the function, independent of the body's: most positions have no body. A diplomat's is the sending state. A write that leaves it empty takes the body's territory; a create with neither is refused. The `country` and `subnationalArea` facts are derived from it and cannot be written. */
       territory?: components['schemas']['RecordRef'] | null;
+      /** @description The state or organisation a diplomat is accredited to; null for every other position. Accreditations to two states are two positions. Never taken from the body, whose own can differ. */
+      receiving_territory?: components['schemas']['RecordRef'] | null;
       /** @description The body the position sits in, if any. */
       body?: components['schemas']['RecordRef'] | null;
       /**
