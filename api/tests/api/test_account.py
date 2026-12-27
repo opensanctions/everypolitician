@@ -3,7 +3,7 @@ from typing import Any
 import pytest
 from httpx2 import AsyncClient
 
-from cadre.model import Account
+from cadre.model import Account, AccountKind
 from tests.conftest import ClientFactory, bearer
 
 ACCOUNTS = "/api/1/accounts"
@@ -64,6 +64,18 @@ async def test_a_created_job_holds_its_roles_and_signs_in_with_its_secret(
     assert (await client.get(TERRITORIES, headers=as_job)).status_code == 401
     as_rotated = bearer(rotated.json()["secret"])
     assert (await client.get(TERRITORIES, headers=as_rotated)).status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_only_a_user_replaces_their_own_secret(
+    client: AsyncClient, client_as: ClientFactory
+) -> None:
+    user = await client_as("data-editor", kind=AccountKind.user)
+    me = (await user.get("/api/1/me")).json()
+    refused = await client.post(f"{ACCOUNTS}/{me['id']}/_rotate")
+    assert refused.status_code == 403, refused.text
+    assert (await user.get("/api/1/me")).status_code == 200
+    assert (await user.post("/api/1/me/_rotate")).status_code == 200
 
 
 @pytest.mark.asyncio

@@ -1473,7 +1473,10 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Replace an account's secret */
+    /**
+     * Replace a job account's secret
+     * @description A new secret for a job, shown only this once; the old one stops working. Refused for a user, whose secret acts as them: only they replace it, at `/me/_rotate`.
+     */
     post: operations['rotate_secret_api_1_accounts__account_id___rotate_post'];
     delete?: never;
     options?: never;

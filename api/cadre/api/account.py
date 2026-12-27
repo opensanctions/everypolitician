@@ -6,7 +6,7 @@ from cadre.api.params import NOTE, LimitQuery, OffsetQuery, OperationDep
 from cadre.auth import AccountDep, require_account, requires
 from cadre.authz import Action, Resource
 from cadre.db import ConnDep
-from cadre.exc import NotFound
+from cadre.exc import Forbidden, NotFound
 from cadre.logic import account as logic
 from cadre.logic.operation import commit
 from cadre.model import Account, AccountKind
@@ -122,12 +122,24 @@ async def update_account(
 
 @router.post(
     "/{account_id}/_rotate",
-    summary="Replace an account's secret",
+    summary="Replace a job account's secret",
+    description=(
+        "A new secret for a job, shown only this once; the old one stops working. "
+        "Refused for a user, whose secret acts as them: only they replace it, at "
+        "`/me/_rotate`."
+    ),
     dependencies=[ACCOUNT_WRITE, NOTE],
 )
 async def rotate_secret(
     conn: ConnDep, op: OperationDep, account_id: int
 ) -> AccountSecret:
+    account = await logic.get_account(conn, account_id)
+    if account is None:
+        raise NotFound(f"No account with id {account_id}")
+    if account.kind == AccountKind.user:
+        raise Forbidden(
+            f"Account {account_id} is a user, who alone replaces its secret"
+        )
     secret = await logic.rotate_secret(conn, account_id)
     op.touch(Resource.account, account_id)
     await commit(conn, op)

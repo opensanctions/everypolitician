@@ -300,10 +300,10 @@ ROWS: list[Any] = [
     (
         "POST",
         "/accounts/{account_id}/_rotate",
-        {"account_id": ("account", "self")},
+        {"account_id": ("account", "new")},
         None,
-        [("account", "self")],
-        [],
+        [("account", "new")],
+        [("POST", "/accounts", {"name": "job"})],
     ),
     ("POST", "/me/_rotate", {}, None, [("account", "self")], []),
 ]

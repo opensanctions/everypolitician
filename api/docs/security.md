@@ -56,7 +56,8 @@ Authorization
 Account management
 
 - Admin manages accounts through the API, and those calls leave audit events like any
-  other write. Any account reads every account's id and name, so that the authors of
+  other write. Admin replaces a job's secret but never a user's, which would let
+  admin act as that user: a user's secret is replaced only by them, at `/me/_rotate`. Any account reads every account's id and name, so that the authors of
   facts and changes show by name; the rest of an account, its email and roles, is
   admin's. Operators have the same through the CLI.
 - No change may leave the API without an enabled admin, or nobody could manage accounts.
