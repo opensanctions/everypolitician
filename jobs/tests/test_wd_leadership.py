@@ -15,8 +15,7 @@ from pepkit.wikidata.tenures import Body, Research, compare
 
 from jobs import wd_io, wd_party
 from jobs.wd_io_screen import candidates
-from tests.test_wd_person import Row, entity, link, term, when
-from tests.test_wd_soe import company, country
+from tests.factories import Row, company, country, entity, link, term, when
 
 PARTY = vocabulary("party")
 LEADER = PARTY.roles.generic["Q1553195"]

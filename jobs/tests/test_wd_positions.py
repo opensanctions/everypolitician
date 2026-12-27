@@ -18,8 +18,7 @@ from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from jobs.wd_positions import SOURCE, body_target, body_territory, run
-from tests.test_wd_person import Row, claim, entity, link
-from tests.test_wd_soe import BASE, territory
+from tests.factories import BASE, Row, claim, entity, link, territory
 
 ORG = {"P159": [link("Q64")]}
 ITEMS = {

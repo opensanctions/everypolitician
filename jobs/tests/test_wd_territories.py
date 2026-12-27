@@ -24,7 +24,7 @@ from jobs.wd_territories.inventory import (
 )
 from jobs.wd_territories.publish import TEST_URL, publish, verify, writable
 from jobs.wd_territories.spec import COUNTRIES, Loader, Spec, load
-from tests.test_wd_person import claim, entity, label, link, when
+from tests.factories import claim, entity, label, link, when
 
 
 def test_country_rules(

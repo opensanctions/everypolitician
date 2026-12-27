@@ -1,5 +1,4 @@
 import json
-from typing import Any
 
 import pytest
 from cadet import CadreClient
@@ -10,51 +9,7 @@ from pepkit.wikidata.diplomacy import Diplomacy
 
 from jobs.wd_person import ORIGIN, person_facts, publish
 from jobs.wd_person.positions import collect
-
-Row = dict[str, Any]
-
-
-def label(value: str, language: str = "en") -> Row:
-    return {"value": value, "language": language}
-
-
-def claim(value: Row, rank: str = "normal", **limits: Row) -> Row:
-    return {
-        "mainsnak": {"datavalue": {"value": value}},
-        "rank": rank,
-        "qualifiers": {prop: [row["mainsnak"]] for prop, row in limits.items()},
-    }
-
-
-def link(qid: str, rank: str = "normal", **limits: Row) -> Row:
-    return claim({"id": qid}, rank, **limits)
-
-
-def cited(statement: Row, *urls: str) -> Row:
-    references = [{"snaks": {"P854": [{"datavalue": {"value": url}}]}} for url in urls]
-    return {**statement, "references": references}
-
-
-def when(day: str, precision: int = 11) -> Row:
-    return claim(
-        {
-            "time": f"+{day}T00:00:00Z",
-            "precision": precision,
-            "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
-        }
-    )
-
-
-def entity(qid: str, name: str, **claims: list[Row]) -> Row:
-    return {
-        "id": qid,
-        "lastrevid": 1234,
-        "labels": {"en": label(name)},
-        "aliases": {},
-        "claims": claims,
-        "descriptions": {},
-        "sitelinks": {},
-    }
+from tests.factories import Row, cited, claim, entity, label, link, term, when
 
 
 def test_refresh_by_record_and_author() -> None:
@@ -114,10 +69,6 @@ def test_refresh_by_record_and_author() -> None:
         facts["name"][0]["value"] = "Alex Jones"
         publish(client, item, facts)
         assert deleted == [8, 6, 1]
-
-
-def term(key: str, qid: str, rank: str = "normal", **qualifiers: Row) -> Row:
-    return {"id": f"Q100${key}", **link(qid, rank, **qualifiers)}
 
 
 def test_offices(caplog: pytest.LogCaptureFixture) -> None:

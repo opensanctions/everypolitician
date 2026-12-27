@@ -13,7 +13,7 @@ from httpx2 import MockTransport, Request, Response
 from pepkit.wikidata import Item
 
 from jobs.wd_holders import expired, run, select
-from tests.test_wd_person import Row, claim, entity, link, when
+from tests.factories import Row, claim, entity, link, when
 
 TODAY = date(2026, 12, 27)
 HUMAN = [link("Q5")]

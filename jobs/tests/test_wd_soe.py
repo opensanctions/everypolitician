@@ -6,7 +6,7 @@ from io import StringIO
 from typing import Any
 
 import pytest
-from cadet import CadreClient, Territory
+from cadet import CadreClient
 from httpx2 import Client, MockTransport, Request, Response
 from pepkit import Cache
 from pepkit.cadre.publish import Publisher, prepare
@@ -17,57 +17,19 @@ from pepkit.wikidata.tenures import Body, collect
 
 from jobs.wd_soe.__main__ import run
 from jobs.wd_soe.discover import MUNICIPAL, SOE, Country, ownership, typed
-from tests.test_wd_person import Row, cited, claim, entity, link, term, when
-
-NOW = "2026-03-01T00:00:00Z"
-TIMES = {"created_at": NOW, "updated_at": NOW}
-BASE: Row = {
-    **TIMES,
-    "changed_at": NOW,
-    "label": "X",
-    "status": "active",
-    "records": [],
-    "dissolution_date": None,
-    "expected_size": None,
-}
-
-
-def territory(qid: str, pk: int, parent: int | None = None) -> Territory:
-    return Territory.model_validate(
-        {
-            **{
-                k: v
-                for k, v in BASE.items()
-                if k not in ("dissolution_date", "expected_size")
-            },
-            "id": pk,
-            "level": "national" if not parent else "municipal",
-            "code": None,
-            "is_country": not parent,
-            "parent_id": parent,
-            "population": None,
-            "records": [{**TIMES, "namespace": "wikidata", "key": qid}],
-        }
-    )
-
-
-def country() -> Country:
-    return Country.from_territories(
-        "Q183",
-        [territory("Q183", 1), territory("Q9", 2, 1), territory("Q7", 3)],
-        {
-            SOE: {SOE},
-            "Q800": {SOE},
-            MUNICIPAL: {MUNICIPAL},
-            "Q835400": {"Q835400", SOE},
-        },
-        date(2026, 1, 1),
-    )
-
-
-def company(**claims: list[Row]) -> Item:
-    defaults = {"P31": [link(SOE)], "P17": [link("Q183")]}
-    return Item("Q100", entity("Q100", "Example", **(defaults | claims)))
+from tests.factories import (
+    BASE,
+    TIMES,
+    cited,
+    claim,
+    company,
+    country,
+    entity,
+    link,
+    term,
+    territory,
+    when,
+)
 
 
 def test_control() -> None:
