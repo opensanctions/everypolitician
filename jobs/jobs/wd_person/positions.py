@@ -22,7 +22,7 @@ from pepkit.cadre.publish import (
     namespace as statement_namespace,
 )
 from pepkit.cadre.terms import (
-    LINKS,
+    LINKED,
     POSITION_FACTS,
     TENURE_FACTS,
     TENURE_NAMESPACE,
@@ -119,9 +119,9 @@ def collect(
         return Body(item, key, reviewed.roles if reviewed else known.roles)
 
     research = (
-        from_person(wd, service, person, resolve, tuple(LINKS))
+        from_person(wd, service, person, resolve, LINKED)
         if service
-        else person_offices(wd, person, tuple(LINKS))
+        else person_offices(wd, person, LINKED)
     )
     result.research = research
     for claim, reason in research.skipped:
@@ -132,7 +132,7 @@ def collect(
     missing = {
         q
         for t in research.appointments()
-        for p in LINKS
+        for p in LINKED
         for q in t.claim.qualifier_qids(p)
     } - items.keys()
     if missing:

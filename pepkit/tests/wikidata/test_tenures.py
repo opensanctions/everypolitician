@@ -10,6 +10,7 @@ from pepkit.wikidata.tenures import (
     from_organisation,
     from_person,
     from_position,
+    read_holders,
 )
 from tests.wikidata.factories import item, link
 
@@ -186,3 +187,63 @@ def test_reviewed_envoy_is_scoped_to_issuer() -> None:
     collect(wd, service, {"Q10": issuer, "Q11": destination})
     assert issuer.offices[envoy].terms[0].key == "Q20-holder"
     assert not destination.offices
+
+
+def test_holders_of_many_offices_are_read_from_both_sides() -> None:
+    offices = [
+        item(
+            "Q20",
+            P1308=[
+                link("Q30", "Q20$holder"),
+                link("Q32", "Q20$company"),
+                link("Q31", "Q20$acting", P2868="Q4895105"),
+                link("Q31", "Q20$wrong") | {"rank": "deprecated"},
+                link("Q99", "Q20$other"),
+            ],
+        ),
+        Item("Q21", item("Q22").data),
+        item("Q23"),
+    ]
+    holders = [
+        item(
+            "Q30",
+            P31=[link("Q5")],
+            P39=[
+                link("Q20", "Q30$first"),
+                link("Q21", "Q30$redirect"),
+                link("Q22", "Q30$canonical"),
+                link("Q24", "Q30$elsewhere"),
+                link("Q20", ""),
+            ],
+        ),
+        item("Q31", P31=[link("Q5")]),
+        item("Q32", P31=[link("Q43229")]),
+    ]
+    result = read_holders(offices, holders)
+    found = {q: [t.key for t in p.terms] for q, p in result.standalone.items()}
+    assert found == {
+        "Q20": ["Q30-first", "Q20-holder", "Q20-acting"],
+        "Q22": ["Q30-redirect", "Q30-canonical"],
+        "Q23": [],
+    }
+    acting = [t.key for t in result.appointments() if t.capacity]
+    assert acting == ["Q20-acting"]
+
+
+def test_office_without_a_body_sends_stand_ins_to_review() -> None:
+    office = item(
+        "Q20",
+        P1308=[
+            link("Q30", "Q20$holder"),
+            link("Q30", "Q20$acting", P3831="Q4676846"),
+        ],
+    )
+    holder = item("Q30", P31=[link("Q5")])
+    wd, service = Mock(), Mock()
+    wd.fetch_items.side_effect = lambda keys: {
+        q: i for q, i in {"Q30": holder}.items() if q in keys
+    }
+    service.batches.return_value = []
+    result = from_position(wd, service, office, lambda _: None)
+    assert [t.key for t in result.appointments()] == ["Q20-holder"]
+    assert [reason for _, reason in result.skipped] == ["review acting appointment"]

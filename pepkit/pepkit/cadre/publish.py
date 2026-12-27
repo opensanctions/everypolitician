@@ -4,7 +4,14 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
-from cadet import CadreClient, NotFound, PositionDetail, RecordRef, Territory
+from cadet import (
+    CadreClient,
+    NotFound,
+    PositionDetail,
+    RecordRef,
+    TenureDetail,
+    Territory,
+)
 from followthemoney import model
 
 from pepkit.cadre.facts import ORIGIN, FactBuilder, Facts, write_record
@@ -248,7 +255,8 @@ def _prepare_position(
     return Write(ref, data, managed, origin, old.id if old else None)
 
 
-def _prepare_person(client: CadreClient, wd: WikidataClient, holder: Item) -> Write:
+def prepare_person(client: CadreClient, wd: WikidataClient, holder: Item) -> Write:
+    """Plan a holder's biography, refusing one who is no named human or is two people."""
     ref = wd_ref(holder.qid)
     others = aliases(holder)
     ids = {p.id for r in [ref, *others] if (p := lookup(client.get_person, r))}
@@ -262,6 +270,28 @@ def _prepare_person(client: CadreClient, wd: WikidataClient, holder: Item) -> Wr
     )
 
 
+def prepare_tenure(
+    client: CadreClient,
+    ref: RecordRef,
+    term: Appointment,
+    person: Write,
+    position: Write,
+    linked: dict[str, Item],
+    origin: str = ORIGIN,
+) -> tuple[Write, TenureDetail | None]:
+    """Plan the tenure for one appointment, with the one cadre holds under its key.
+
+    For any office, whether or not its body is known. A statement that has moved to
+    another person or position is refused, never reassigned.
+    """
+    old = lookup(client.get_tenure, ref)
+    if old and not same_ends(old, person.existing, position.existing):
+        raise Conflict(f"would reassign tenure {old.id}")
+    facts = tenure_facts(term.source, term.claim, linked, origin)
+    data = {"person": person.ref, "position": position.ref, "facts": facts}
+    return Write(ref, data, TENURE_FACTS, origin, old.id if old else None), old
+
+
 def prepare_term(
     client: CadreClient,
     job: Publisher,
@@ -273,11 +303,8 @@ def prepare_term(
 ) -> Write:
     """Plan the tenure for one appointment, flagging dates that contradict other sources."""
     ref = job.term_ref(term)
-    old = lookup(client.get_tenure, ref)
-    if old and not same_ends(old, person.existing, position.existing):
-        raise Conflict(f"would reassign tenure {old.id}")
     origin = job.source if ref.namespace == job.seat_namespace else ORIGIN
-    facts = tenure_facts(term.source, term.claim, linked, origin)
+    write, old = prepare_tenure(client, ref, term, person, position, linked, origin)
     if old:
         # A later correction can contradict another source on a folded tenure.
         # Inspect the underlying facts before cadre picks the aggregate dates.
@@ -293,14 +320,13 @@ def prepare_term(
                         f["value"].startswith(stored.value)
                         or stored.value.startswith(f["value"])
                     )
-                    for f in facts.get(prop, [])
+                    for f in write.data["facts"].get(prop, [])
                 ):
                     body.issue(
                         f"{term.key} {stored.key}",
                         f"conflicting {prop} inside tenure {old.id}",
                     )
-    data = {"person": person.ref, "position": position.ref, "facts": facts}
-    return Write(ref, data, TENURE_FACTS, origin, old.id if old else None)
+    return write
 
 
 def review_dates(body: Body, office: Position) -> None:
@@ -385,7 +411,7 @@ def prepare(
         for term in office.terms:
             q = term.holder.qid
             try:
-                person = plan.people.get(q) or _prepare_person(client, wd, term.holder)
+                person = plan.people.get(q) or prepare_person(client, wd, term.holder)
                 tenure = prepare_term(client, job, term, person, position, linked, body)
             except (Conflict, MissingLink) as exc:
                 body.issue(term.key, str(exc))

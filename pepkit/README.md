@@ -98,7 +98,8 @@ For a batch, `collect(wd, service, bodies)` accepts a mapping of QIDs to
 fresh bodies, populates their offices and returns a `Research` result.
 Inspect the leads and issues on each body as well as the result's leads
 and skipped claims. A person lookup only expands the subject's own terms.
-`comparisons(position)` describes pairs of source claims. The caller owns
+For many offices whose bodies are not known, find people with `holders_for` and pass
+offices and people to `read_holders`. `comparisons(position)` describes pairs of source claims. The caller owns
 publication policy and the destination determines tenure identity.
 
 Jobs using the same cache share per-host request pacing and Retry-After
@@ -153,8 +154,11 @@ across all jobs sharing the cache.
   `write_record` refreshes a record, retiring only this job's stale facts.
 * `pepkit.cadre.person` and `pepkit.cadre.terms` describe people, positions and
   tenures from their Wikidata items and statements.
+  A tenure also gets the dates of the legislative term, else the cabinet, that its
+  statement names, the date of the election, and the role of someone who stood in.
 * `pepkit.cadre.publish` plans a body with its positions, people and tenures
-  against what cadre holds, and `office_record` plans a standalone office. It files
+  against what cadre holds, and `office_record` plans a standalone office.
+  `prepare_person` and `prepare_tenure` plan one holder and one term of any office. It files
   diplomats under the state that sends them, which `pepkit.wikidata.diplomacy` tells from
   the one that receives them. A session loads that once, as `session.diplomacy`.
 * `pepkit.cadre.report` researches, plans and reports a set of bodies, publishing

@@ -15,7 +15,7 @@ from pepkit.cadre.evidence import write_evidence
 from pepkit.cadre.facts import Facts
 from pepkit.cadre.person import LINKS as BIO_LINKS
 from pepkit.cadre.publish import Conflict, Publication, Publisher, prepare
-from pepkit.cadre.terms import LINKS
+from pepkit.cadre.terms import LINKED
 from pepkit.wikidata import SparqlClient, WikidataClient, label
 from pepkit.wikidata.tenures import Body, collect
 
@@ -176,7 +176,7 @@ def publish_bodies(
     """Research, plan and report bodies, publishing them unless `dry_run`."""
     research = collect(wd, service, bodies)
     terms = [t for b in bodies.values() for o in b.offices.values() for t in o.terms]
-    keys = {q for t in terms for p in LINKS for q in t.claim.qualifier_qids(p)}
+    keys = {q for t in terms for p in LINKED for q in t.claim.qualifier_qids(p)}
     keys.update(q for t in terms for p in BIO_LINKS for q in t.holder.qids(p))
     linked = wd.fetch_items(sorted(keys))
     for body in bodies.values():

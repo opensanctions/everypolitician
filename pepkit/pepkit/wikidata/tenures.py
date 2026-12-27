@@ -1,7 +1,7 @@
 """Collect appointment statements without deciding cadre tenure identity."""
 
 from collections import defaultdict
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 from itertools import combinations
 
@@ -24,13 +24,21 @@ SEATS = ("P169", "P488", "P1037", "P3320", "P5052", "P3975")
 ROLE_QUALIFIERS = ("P39", "P2868")
 
 
+CAPACITIES = {
+    "Q4895105": "interim",
+    "Q3153784": "acting",
+    "Q4676846": "acting",
+    # The performing art, which editors pick by mistake.
+    "Q222749": "acting",
+}
+
+
 def capacity(claim: Claim) -> str:
-    for p in ("P2868", "P39", "P1480"):
+    """Tell whether someone only stood in, as "acting" or "interim", else nothing."""
+    for p in ("P2868", "P3831", "P39", "P1480", "P5102"):
         for q in claim.qualifier_qids(p):
-            if q == "Q4895105":
-                return "interim"
-            if q == "Q3153784":
-                return "acting"
+            if q in CAPACITIES:
+                return CAPACITIES[q]
     return ""
 
 
@@ -475,6 +483,48 @@ def from_person(
     return result
 
 
+def read_holders(offices: Iterable[Item], holders: Iterable[Item]) -> Research:
+    """Read when people held offices, from the statements on either side.
+
+    For many offices at once, whose bodies are not known: find the people with
+    `holders_for` and the offices' P1308, and pass their items in batches of any size.
+    Each office is in `standalone`, even if none of these people held it. Those who only
+    stood in are among its terms, and `capacity` tells them apart.
+    """
+    result = Research({})
+    known: dict[str, Position] = {}
+    for office in offices:
+        position = result.standalone.setdefault(
+            office.qid, Position(Role(office.qid, label(office)), office)
+        )
+        known[office.qid] = known[office.requested] = position
+    people = {
+        q: holder
+        for holder in holders
+        if "Q5" in links(holder, ("P31",))
+        for q in (holder.requested, holder.qid)
+    }
+    seen: set[str] = set()
+
+    def add(source: Item, claim: Claim, holder: Item, prop: str, pos: Position) -> None:
+        key = statement_key(claim)
+        if claim.rank == "deprecated" or not key or key in seen:
+            return
+        seen.add(key)
+        pos.terms.append(Appointment(source, claim, holder, key, prop, pos, {prop}))
+
+    for holder in {h.qid: h for h in people.values()}.values():
+        for claim in holder.claims("P39"):
+            if held := known.get(claim.qid or ""):
+                add(holder, claim, holder, "P39", held)
+    for position in result.standalone.values():
+        assert position.item
+        for claim in position.item.claims("P1308"):
+            if person := people.get(claim.qid or ""):
+                add(position.item, claim, person, "P1308", position)
+    return result
+
+
 def from_position(
     wd: WikidataClient, service: SparqlClient, item: Item, resolve: Resolver
 ) -> Research:
@@ -517,30 +567,16 @@ def from_position(
     if result.bodies:
         result.leads.append((item.qid, "competing bodies"))
         result.bodies.clear()
-    pos = Position(Role(item.qid, label(item)), item)
-    result.standalone[item.qid] = pos
     people = holders_for(wd, service, {item.qid, item.requested}) | links(
         item, ("P1308",)
     )
-    holders = wd.fetch_items(sorted(people))
-    for q, h in holders.items():
-        if "Q5" not in links(h, ("P31",)):
-            continue
-        for prop, source, targets in (
-            ("P39", h, {item.qid, item.requested}),
-            ("P1308", item, {q, h.qid}),
-        ):
-            for c in source.claims(prop):
-                if c.qid in targets and (marker := capacity(c)):
-                    result.skipped.append((c, f"review {marker} appointment"))
-                    continue
-                if (
-                    c.rank != "deprecated"
-                    and c.qid in targets
-                    and (key := statement_key(c))
-                    and all(t.key != key for t in pos.terms)
-                ):
-                    pos.terms.append(Appointment(source, c, h, key, prop, pos, {prop}))
+    found = read_holders([item], wd.fetch_items(sorted(people)).values())
+    for office in found.standalone.values():
+        for term in office.terms:
+            if marker := capacity(term.claim):
+                result.skipped.append((term.claim, f"review {marker} appointment"))
+        office.terms = [t for t in office.terms if not capacity(t.claim)]
+    result.standalone.update(found.standalone)
     return result
 
 
