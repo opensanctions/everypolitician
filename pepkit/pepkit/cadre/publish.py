@@ -1,6 +1,6 @@
 """Resolve a complete body against cadre before writing any part of it."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -19,6 +19,7 @@ from pepkit.cadre.terms import (
     vanished,
 )
 from pepkit.wikidata import Item, MissingLink, WikidataClient, label
+from pepkit.wikidata.diplomacy import Accreditation, Diplomacy
 from pepkit.wikidata.positions import Position
 from pepkit.wikidata.tenures import TIES, Appointment, Body, comparisons
 
@@ -414,30 +415,40 @@ class UnresolvedOffice(Exception):
     """A source ambiguity that affects only the terms of this office."""
 
 
-def _office_territory(
-    client: CadreClient, item: Item, known: dict[str, int | None]
-) -> RecordRef:
-    """Resolve an office's jurisdiction, else its country, to one cadre territory.
+def _territories(
+    client: CadreClient, qids: Iterable[str], known: dict[str, int | None]
+) -> tuple[dict[int, RecordRef], list[str]]:
+    """Resolve QIDs to distinct cadre territories, and name those cadre lacks.
 
     `known` memoises territory ids by QID across the offices of a run.
     """
-    # A missing local jurisdiction must not turn a municipal office into a national one.
-    prop = "P1001" if item.best("P1001") else "P17"
     refs: dict[int, RecordRef] = {}
-    for claim in item.best(prop):
-        qid = claim.qid
-        if qid is None:
-            raise UnresolvedOffice(f"unknown {prop} value")
+    lacking = []
+    for qid in qids:
         ref = client.ref("wikidata", qid)
         if qid not in known:
-            try:
-                known[qid] = client.get_territory(ref).id
-            except NotFound:
-                known[qid] = None
+            place = lookup(client.get_territory, ref)
+            known[qid] = place.id if place else None
         territory_id = known[qid]
         if territory_id is None:
-            raise UnresolvedOffice(f"unresolved {prop} territory {qid}")
-        refs.setdefault(territory_id, ref)
+            lacking.append(qid)
+        else:
+            refs.setdefault(territory_id, ref)
+    return refs, lacking
+
+
+def _office_territory(
+    client: CadreClient, item: Item, known: dict[str, int | None]
+) -> RecordRef:
+    """Resolve an office's jurisdiction, else its country, to one cadre territory."""
+    # A missing local jurisdiction must not turn a municipal office into a national one.
+    prop = "P1001" if item.best("P1001") else "P17"
+    qids = [claim.qid for claim in item.best(prop)]
+    if None in qids:
+        raise UnresolvedOffice(f"unknown {prop} value")
+    refs, lacking = _territories(client, filter(None, qids), known)
+    if lacking:
+        raise UnresolvedOffice(f"unresolved {prop} territory {lacking[0]}")
     if not refs:
         raise UnresolvedOffice("missing jurisdiction and country")
     if len(refs) > 1:
@@ -445,12 +456,41 @@ def _office_territory(
     return next(iter(refs.values()))
 
 
+def accredited(
+    client: CadreClient, sides: Accreditation, known: dict[str, int | None]
+) -> dict[str, RecordRef]:
+    """Return the territories to write for a diplomatic post or mission.
+
+    The sending state is required and has to be certain. A receiver cadre lacks, an
+    organisation or a former state, is left out, but a post accredited to several is
+    refused: it is as many positions, and none of them is the one Wikidata describes.
+    A place cadre lacks beside one it knows is a predecessor, as the Papal States are
+    of the Holy See, and no contradiction.
+    """
+    senders, _ = _territories(client, sorted(sides.senders), known)
+    if len(senders) != 1:
+        problem = "conflicting" if senders else "unknown"
+        raise UnresolvedOffice(f"{problem} sending state")
+    found = {"territory": next(iter(senders.values()))}
+    receivers, _ = _territories(client, sorted(sides.receivers), known)
+    if len(receivers) > 1:
+        raise UnresolvedOffice("accredited to several territories")
+    if receivers and not senders.keys() & receivers.keys():
+        found["receiving_territory"] = next(iter(receivers.values()))
+    return found
+
+
 def office_record(
-    client: CadreClient, item: Item, requested: set[str], known: dict[str, int | None]
+    client: CadreClient,
+    item: Item,
+    requested: set[str],
+    known: dict[str, int | None],
+    diplomacy: Diplomacy,
 ) -> tuple[dict[str, Any], int | None]:
     """Build the write for a standalone office and find the position it updates.
 
-    The territory is only set on create, so a refresh never moves a position.
+    The territories are only set on create, so a refresh never moves a position. A
+    diplomat's is the sending state, and one whose sender is not certain is refused.
     """
     ref = client.ref("wikidata", item.qid)
     aliases = [client.ref("wikidata", q) for q in sorted(requested - {item.qid})]
@@ -469,5 +509,9 @@ def office_record(
     if not ids:
         if not facts.get("name") and not facts.get("alias"):
             raise UnresolvedOffice("missing position name")
-        body["territory"] = _office_territory(client, item, known)
+        sides = diplomacy.of_office(item)
+        if sides:
+            body |= accredited(client, sides, known)
+        else:
+            body["territory"] = _office_territory(client, item, known)
     return body, next(iter(ids), None)

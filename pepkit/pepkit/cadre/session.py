@@ -11,6 +11,7 @@ from httpx2 import Client
 from pepkit.cache import Cache
 from pepkit.cadre.client import connect
 from pepkit.wikidata import SparqlClient, WikidataClient
+from pepkit.wikidata.diplomacy import Diplomacy, load_diplomacy
 
 
 @dataclass
@@ -25,6 +26,10 @@ class Session:
     @cached_property
     def territories(self) -> list[Territory]:
         return list(self.client.all_territories())
+
+    @cached_property
+    def diplomacy(self) -> Diplomacy:
+        return load_diplomacy(self.service, self.wd.max_age)
 
 
 @contextmanager

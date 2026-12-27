@@ -91,7 +91,11 @@ def main() -> None:
         if item is None or not (facts := person_facts(wd, item)):
             log.info("Skipped %s, no named human found", args.qid)
             return
-        offices = collect(client, wd, item, api.service) if args.positions else None
+        offices = (
+            collect(client, wd, item, api.diplomacy, api.service)
+            if args.positions
+            else None
+        )
         if not args.dry_run:
             publish(client, item, facts, offices)
         elif offices:

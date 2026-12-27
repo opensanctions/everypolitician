@@ -6,6 +6,7 @@ from cadet import CadreClient
 from httpx2 import Client, MockTransport, Request, Response
 from pepkit import Cache
 from pepkit.wikidata import Item, WikidataClient
+from pepkit.wikidata.diplomacy import Diplomacy
 
 from jobs.wd_person import ORIGIN, person_facts, publish
 from jobs.wd_person.positions import collect
@@ -230,7 +231,7 @@ def test_offices(caplog: pytest.LogCaptureFixture) -> None:
         CadreClient(transport=MockTransport(cadre)) as client,
     ):
         wd = WikidataClient(cache, http)
-        result = collect(client, wd, Item("Q99", person))
+        result = collect(client, wd, Item("Q99", person), Diplomacy())
         assert set(result.positions) == {"Q200", "Q202", "Q203"}
         assert result.existing_ids == {"Q203": 203}
         assert set(result.positions["Q203"]) == {"same_as", "facts"}
@@ -407,7 +408,7 @@ def test_refresh_tenures(caplog: pytest.LogCaptureFixture) -> None:
         cache.put_items({"Q200": entity("Q200", "Minister")})
         wd = WikidataClient(cache, http)
         facts = person_facts(wd, item)
-        offices = collect(client, wd, item)
+        offices = collect(client, wd, item, Diplomacy())
         publish(client, item, facts, offices)
         assert [path for path, _ in writes] == [
             "persons/r/wikidata/Q100",

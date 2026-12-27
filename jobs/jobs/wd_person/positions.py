@@ -31,6 +31,7 @@ from pepkit.cadre.terms import (
     vanished,
 )
 from pepkit.wikidata import Claim, Item, SparqlClient, WikidataClient
+from pepkit.wikidata.diplomacy import Diplomacy
 from pepkit.wikidata.positions import vocabulary
 from pepkit.wikidata.tenures import Body, Research, from_person, person_offices
 
@@ -85,6 +86,7 @@ def collect(
     client: CadreClient,
     wd: WikidataClient,
     person: Item,
+    diplomacy: Diplomacy,
     service: SparqlClient | None = None,
 ) -> Offices:
     """Only expand appointments on existing, classified cadre bodies."""
@@ -159,7 +161,7 @@ def collect(
             key=lambda i: i.revision,
         )
         try:
-            data, existing_id = office_record(client, item, requested, known)
+            data, existing_id = office_record(client, item, requested, known, diplomacy)
         except UnresolvedOffice as exc:
             result.skipped_positions.add(qid)
             research.leads.append((qid, str(exc)))

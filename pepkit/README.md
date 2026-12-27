@@ -154,7 +154,9 @@ across all jobs sharing the cache.
 * `pepkit.cadre.person` and `pepkit.cadre.terms` describe people, positions and
   tenures from their Wikidata items and statements.
 * `pepkit.cadre.publish` plans a body with its positions, people and tenures
-  against what cadre holds, and `office_record` plans a standalone office.
+  against what cadre holds, and `office_record` plans a standalone office. It files
+  diplomats under the state that sends them, which `pepkit.wikidata.diplomacy` tells from
+  the one that receives them. A session loads that once, as `session.diplomacy`.
 * `pepkit.cadre.report` researches, plans and reports a set of bodies, publishing
   them unless it is a dry run. `pepkit.cadre.evidence` writes the research reports.
 * `pepkit.cadre.territories` matches countries and their subdivisions to cadre
