@@ -13,7 +13,7 @@ from cadre.keys import NAMESPACE_EP
 from cadre.logic.coded import drop_index_row
 from cadre.logic.fact import fact_values, list_properties, record_join
 from cadre.logic.reconcile.text import fold, weigh
-from cadre.logic.record import person_record_join, position_record_join
+from cadre.logic.record import PERSON_END, POSITION_END
 from cadre.model import (
     INDEXES,
     PersonStatus,
@@ -151,8 +151,8 @@ async def positions_held(conn: AsyncConnection, person_id: int) -> list[Held]:
         select(position.c.id, position.c.label, position.c.territory_id)
         .distinct()
         .select_from(
-            tenure.join(persons, person_record_join(persons))
-            .join(positions, position_record_join(positions))
+            tenure.join(persons, PERSON_END.join(persons))
+            .join(positions, POSITION_END.join(positions))
             .join(position, position.c.id == positions.c.resource_id)
         )
         .where(

@@ -1,6 +1,7 @@
 """The rules read from a tenure's dates: which are one term, when it ended, its status."""
 
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
@@ -8,14 +9,11 @@ from rigour.dates import ended_before, prefix_interval, starts_after
 from rigour.langs import LangStr
 
 from cadre.logic import dates
-from cadre.model import Tenure, TenureStatus
+from cadre.model import Tenure, TenureDates, TenureStatus
 
-# The dates two tenures must agree on to describe one term.
-DATED = ("start_date", "end_date", "term_start", "term_end")
-# The columns that date a term's start, and its end: one source's start date agrees
-# with another's term start.
-STARTS = ("start_date", "term_start")
-ENDS_OF_TERM = ("end_date", "term_end")
+# The dates of one end of a tenure, its own and its term's: one source's start date
+# agrees with another's term start.
+Dated = Sequence[str | None]
 # Each date column, the Occupancy property it is picked from, and whether the earliest
 # or the latest of the most precise values wins.
 DATE_FACTS = {
@@ -33,7 +31,9 @@ def compatible_tenures(a: Tenure, b: Tenure) -> bool:
     Each date is compared with the same date of the other tenure only; the
     declaration date, a day the office was held, never contradicts.
     """
-    return all(dates.compatible(getattr(a, n), getattr(b, n)) for n in DATED)
+    x, y = a.dates, b.dates
+    pairs = zip(x.starts + x.ends, y.starts + y.ends, strict=True)
+    return all(dates.compatible(m, n) for m, n in pairs)
 
 
 def same_term(a: Tenure, b: Tenure) -> bool:
@@ -46,23 +46,22 @@ def same_term(a: Tenure, b: Tenure) -> bool:
     """
     if not compatible_tenures(a, b):
         return False
-    starts_agree = agree_at_month(a, b, STARTS)
-    ends_agree = agree_at_month(a, b, ENDS_OF_TERM)
-    starts_settled = starts_agree or undated_on_a_side(a, b, STARTS)
-    ends_settled = ends_agree or undated_on_a_side(a, b, ENDS_OF_TERM)
+    x, y = a.dates, b.dates
+    starts_agree = agree_at_month(x.starts, y.starts)
+    ends_agree = agree_at_month(x.ends, y.ends)
+    starts_settled = starts_agree or undated_on_a_side(x.starts, y.starts)
+    ends_settled = ends_agree or undated_on_a_side(x.ends, y.ends)
     return (starts_agree or ends_agree) and starts_settled and ends_settled
 
 
-def agree_at_month(a: Tenure, b: Tenure, columns: Sequence[str]) -> bool:
-    """Tell whether any of the columns on one tenure names the month of any on the other."""
-    return any(
-        dates.same_month(getattr(a, x), getattr(b, y)) for x in columns for y in columns
-    )
+def agree_at_month(a: Dated, b: Dated) -> bool:
+    """Tell whether any date of one tenure's end names the month of any of the other's."""
+    return any(dates.same_month(m, n) for m in a for n in b)
 
 
-def undated_on_a_side(a: Tenure, b: Tenure, columns: Sequence[str]) -> bool:
-    """Tell whether one of the tenures has none of the columns."""
-    return any(all(getattr(t, c) is None for c in columns) for t in (a, b))
+def undated_on_a_side(a: Dated, b: Dated) -> bool:
+    """Tell whether one of the tenures has no date for the end."""
+    return any(all(d is None for d in side) for side in (a, b))
 
 
 def sole_term_match(tenure: Tenure, group: Sequence[Tenure]) -> Tenure | None:
@@ -94,56 +93,62 @@ def foldable_pair(group: Sequence[Tenure]) -> tuple[Tenure, Tenure] | None:
     return None
 
 
+@dataclass(frozen=True)
+class TenureContext:
+    """What a tenure's dates are read against, beyond the tenure itself."""
+
+    # The holder's death date.
+    died: str | None = None
+    # The date the position or its own body was dissolved.
+    dissolved: str | None = None
+    # The end of each term of the position's body, by the month the term started in.
+    calendar: Mapping[str, str] = field(default_factory=dict)
+
+
 def pick_tenure_columns(
     facts: Mapping[str, Sequence[LangStr]],
     columns: Mapping[str, Any],
-    died: str | None,
-    dissolved: str | None,
-    calendar: Mapping[str, str],
+    context: TenureContext,
 ) -> dict[str, Any]:
     """Pick a tenure's date columns from its date facts, then `ended_on` and status.
 
-    Dates are always picked, so a date with no fact is null. `died` is the holder's
-    death date, `dissolved` the date the position or its own body was dissolved.
-    The calendar contributes only to `ended_on`, never to folding.
+    Dates are always picked, so a date with no fact is null. Bind `context` with
+    `functools.partial` to pass this as a `Pick`.
     """
     picked: dict[str, Any] = {
         column: choose(facts.get(prop, []))
         for column, (prop, choose) in DATE_FACTS.items()
     }
+    found = TenureDates(**picked)
     now = datetime.now(UTC)
-    picked["ended_on"] = tenure_ended_on(picked, now, died, calendar, dissolved)
+    picked["ended_on"] = tenure_ended_on(found, now, context)
     stored = TenureStatus(columns.get("status") or TenureStatus.unknown)
-    status = tenure_status_from_dates(picked, stored, now, died, dissolved)
-    picked["status"] = status.value
+    picked["status"] = tenure_status_from_dates(found, stored, now, context).value
     return picked
 
 
 def tenure_ended_on(
-    picked: Mapping[str, Any],
-    now: datetime,
-    died: str | None,
-    calendar: Mapping[str, str] | None = None,
-    dissolved: str | None = None,
+    found: TenureDates, now: datetime, context: TenureContext
 ) -> str | None:
-    """Derive the date a tenure counts as over from without changing the tenure's dates or status.
+    """Derive the date a tenure counts as over from, leaving its dates and status alone.
 
-    Only an undated end can use the legislative calendar. A later declaration
-    shows the holder was still in office. The holder's death and the dissolution
-    of the position or its body can shorten any of these ends.
+    Only an undated end can use the legislative calendar, which contributes here
+    and never to folding. A later declaration shows the holder was still in office.
+    The holder's death and the dissolution of the position or its body can shorten
+    any of these ends.
     """
-    candidate = picked["end_date"] or picked["term_end"]
+    candidate = found.end_date or found.term_end
     if candidate is None:
-        candidate = picked["declaration_date"]
-        start = picked.get("term_start") or picked.get("start_date")
-        inferred = calendar.get(start[:7]) if calendar and start else None
+        candidate = found.declaration_date
+        start = found.term_start or found.start_date
+        inferred = context.calendar.get(start[:7]) if start else None
         # A declaration within a partially dated term end cannot refine it.
         if inferred is not None and (
             candidate is None
             or prefix_interval(candidate).start < prefix_interval(inferred).end
         ):
             candidate = inferred
-    cuts = [d for d in (candidate, died, dissolved) if d is not None]
+    cuts = [d for d in (candidate, context.died, context.dissolved) if d is not None]
     candidate = dates.earliest(cuts)
     if candidate is None or not ended_before(candidate, now):
         return None
@@ -151,11 +156,7 @@ def tenure_ended_on(
 
 
 def tenure_status_from_dates(
-    picked: Mapping[str, Any],
-    stored: TenureStatus,
-    now: datetime,
-    died: str | None,
-    dissolved: str | None = None,
+    found: TenureDates, stored: TenureStatus, now: datetime, context: TenureContext
 ) -> TenureStatus:
     """Derive whether a tenure is current or ended from its dates, else keep `stored`.
 
@@ -165,9 +166,10 @@ def tenure_status_from_dates(
     or its body, ends the tenure whatever its dates say; either date still to come is
     ignored.
     """
-    start, end, term_end = picked["start_date"], picked["end_date"], picked["term_end"]
+    start, end, term_end = found.start_date, found.end_date, found.term_end
+    cuts = (context.died, context.dissolved)
     derived = TenureStatus.unknown
-    if any(d is not None and ended_before(d, now) for d in (died, dissolved)):
+    if any(d is not None and ended_before(d, now) for d in cuts):
         derived = TenureStatus.ended
     elif start is not None and starts_after(start, now):
         derived = TenureStatus.unknown

@@ -431,12 +431,14 @@ async def tenure_exposures(
     position end resolves to nothing is left out.
     """
     ends = await resolve_ends(conn, tenures)
-    position_ids = sorted({p for _, p in ends.values() if p is not None})
+    position_ids = sorted(
+        {e.position_id for e in ends.values() if e.position_id is not None}
+    )
     positions = await positions_by_id(conn, position_ids)
     exposures = await position_exposures(conn, list(positions.values()))
     answers: list[TenureExposure] = []
     for tenure in tenures:
-        position_id = ends[tenure.id][1]
+        position_id = ends[tenure.id].position_id
         if position_id is None or position_id not in positions:
             continue
         rules = await position_rules(conn, positions[position_id])

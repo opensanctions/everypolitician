@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
 
@@ -49,6 +50,32 @@ tenure_table = Table(
 )
 
 
+@dataclass(frozen=True)
+class TenureDates:
+    """The dates a tenure is read by, as partial ISO dates.
+
+    What the rules compare and derive from, apart from the row they came from, so
+    the dates picked for a write are read the same way as those stored.
+    """
+
+    start_date: str | None = None
+    end_date: str | None = None
+    term_start: str | None = None
+    term_end: str | None = None
+    # A day the office was held, which dates neither end.
+    declaration_date: str | None = None
+
+    @property
+    def starts(self) -> tuple[str | None, str | None]:
+        """The dates of the start: the tenure's own, then its term's."""
+        return (self.start_date, self.term_start)
+
+    @property
+    def ends(self) -> tuple[str | None, str | None]:
+        """The dates of the end: the tenure's own, then its term's."""
+        return (self.end_date, self.term_end)
+
+
 class Tenure(BaseModel):
     """One row of the tenure table: a person holding a position for one term."""
 
@@ -67,3 +94,13 @@ class Tenure(BaseModel):
     created_at: datetime
     updated_at: datetime
     changed_at: datetime
+
+    @property
+    def dates(self) -> TenureDates:
+        return TenureDates(
+            start_date=self.start_date,
+            end_date=self.end_date,
+            term_start=self.term_start,
+            term_end=self.term_end,
+            declaration_date=self.declaration_date,
+        )

@@ -25,6 +25,7 @@ from cadre.logic.tenure.read import (
 )
 from cadre.logic.tenure.rules import (
     DATE_FACTS,
+    TenureContext,
     compatible_tenures,
     same_term,
     tenure_ended_on,
@@ -42,6 +43,7 @@ from cadre.model import (
     Level,
     Rank,
     Tenure,
+    TenureDates,
     TenureStatus,
     record_table,
     tenure_table,
@@ -246,9 +248,9 @@ NOW = datetime(2026, 6, 1, tzinfo=UTC)
 def test_status_follows_dates_without_falling_back_to_unknown(
     picked: dict[str, str], stored: TenureStatus, status: TenureStatus
 ) -> None:
-    columns = {"start_date": None, "end_date": None, "term_end": None, **picked}
-    died, dissolved = picked.get("died"), picked.get("dissolved")
-    assert tenure_status_from_dates(columns, stored, NOW, died, dissolved) == status
+    context = TenureContext(picked.get("died"), picked.get("dissolved"))
+    found = TenureDates(**{k: v for k, v in picked.items() if k in DATE_FACTS})
+    assert tenure_status_from_dates(found, stored, NOW, context) == status
 
 
 @pytest.mark.parametrize(
@@ -291,9 +293,9 @@ def test_status_follows_dates_without_falling_back_to_unknown(
 def test_ended_on_is_the_first_set_end_unless_still_to_come(
     picked: dict[str, str], died: str | None, ended_on: str | None
 ) -> None:
-    columns = {"end_date": None, "term_end": None, "declaration_date": None, **picked}
-    dissolved = picked.get("dissolved")
-    assert tenure_ended_on(columns, NOW, died, dissolved=dissolved) == ended_on
+    context = TenureContext(died, picked.get("dissolved"))
+    found = TenureDates(**{k: v for k, v in picked.items() if k in DATE_FACTS})
+    assert tenure_ended_on(found, NOW, context) == ended_on
 
 
 @pytest.mark.parametrize(
@@ -760,4 +762,5 @@ def test_calendar_dates_only_open_ends_by_the_preferred_start_month(
     dates: dict[str, str], died: str | None, expected: str | None
 ) -> None:
     calendar = {"2017-10": "2021-10", "2018-01": "2021", "2025-01": "2099"}
-    assert tenure_ended_on(dated(**dates).model_dump(), NOW, died, calendar) == expected
+    context = TenureContext(died, calendar=calendar)
+    assert tenure_ended_on(TenureDates(**dates), NOW, context) == expected

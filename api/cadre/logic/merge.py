@@ -78,7 +78,7 @@ async def resolve_target(
         validate_record_key(ref.namespace, ref.key, loc=("body", "same_as", i))
     path = RecordRef(namespace=namespace, key=key)
     held = await resolve_records(conn, table.name, [path, *same_as])
-    if (namespace, key) not in held and namespace == NAMESPACE_EP:
+    if path not in held and namespace == NAMESPACE_EP:
         raise NotFound(f"No {noun(table)} with id {key}", loc=("path",))
     ids = sorted(set(held.values()))
     if not ids:

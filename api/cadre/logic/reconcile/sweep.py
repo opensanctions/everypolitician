@@ -28,7 +28,7 @@ from cadre.logic.reconcile.index import (
     index_position_type,
     index_territory,
 )
-from cadre.logic.record import person_record_join, position_record_join
+from cadre.logic.record import PERSON_END, POSITION_END
 from cadre.model import (
     INDEXES,
     body_table,
@@ -68,7 +68,7 @@ def stale_persons() -> Select[int]:
     index = INDEXES[person.name]
     persons = record_table.alias("persons")
     positions = record_table.alias("positions")
-    named = tenure.join(persons, person_record_join(persons))
+    named = tenure.join(persons, PERSON_END.join(persons))
     tenure_changed = (
         select(tenure.c.id)
         .select_from(named)
@@ -82,7 +82,7 @@ def stale_persons() -> Select[int]:
     position_changed = (
         select(tenure.c.id)
         .select_from(
-            named.join(positions, position_record_join(positions)).join(
+            named.join(positions, POSITION_END.join(positions)).join(
                 position, position.c.id == positions.c.resource_id
             )
         )

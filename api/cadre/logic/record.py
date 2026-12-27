@@ -9,7 +9,8 @@ The resource functions take the resource's table, whose name is the record's
 """
 
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
+from dataclasses import dataclass
 from typing import Any
 
 from sqlalchemy import (
@@ -37,13 +38,59 @@ from cadre.logic.operation import Operation
 from cadre.model import Record, person_table, position_table, record_table, tenure_table
 from cadre.shapes.common import ListSort, RecordRef, SortOrder
 
-# Column pairs that name a resource by one of its records, by the resource they name.
-# A delete is refused while one names a record of the resource, which would otherwise
+
+@dataclass(frozen=True, eq=False)
+class End:
+    """One end of a tenure: the resource it names, and the columns holding the record.
+
+    An end is a record, not an id, so that a merge which moves the record carries the
+    tenure along. No foreign key can see it; the queries that follow one are built
+    here.
+    """
+
+    # The field of a tenure write that names this end.
+    field: str
+    resource: Table
+    namespace: Column[str]
+    key: Column[str]
+
+    def names(self, records: Select[tuple[str, str]]) -> ColumnElement[bool]:
+        """Match the tenures whose end is one of the selected (namespace, key) pairs."""
+        return tuple_(self.namespace, self.key).in_(records)
+
+    def held_by(self, resource_ids: Collection[int]) -> ColumnElement[bool]:
+        """Match the tenures whose end names any record of the resources."""
+        records = record_columns(self.resource.name).where(
+            record_table.c.resource_id.in_(resource_ids)
+        )
+        return self.names(records)
+
+    def join(self, records: FromClause) -> ColumnElement[bool]:
+        """Join a tenure to the record its end names."""
+        return (
+            (records.c.resource == self.resource.name)
+            & (records.c.namespace == self.namespace)
+            & (records.c.key == self.key)
+        )
+
+
+PERSON_END = End(
+    "person",
+    person_table,
+    tenure_table.c.person_namespace,
+    tenure_table.c.person_key,
+)
+POSITION_END = End(
+    "position",
+    position_table,
+    tenure_table.c.position_namespace,
+    tenure_table.c.position_key,
+)
+ENDS = (PERSON_END, POSITION_END)
+# The ends that name a resource by one of its records, by the resource they name. A
+# delete is refused while one names a record of the resource, which would otherwise
 # leave the reference dangling.
-RECORD_REFERENCES: dict[str, list[tuple[Column[str], Column[str]]]] = {
-    "person": [(tenure_table.c.person_namespace, tenure_table.c.person_key)],
-    "position": [(tenure_table.c.position_namespace, tenure_table.c.position_key)],
-}
+RECORD_REFERENCES: dict[str, list[End]] = {end.resource.name: [end] for end in ENDS}
 
 
 async def get_record(
@@ -291,24 +338,6 @@ async def update_resource(
     return row
 
 
-def person_record_join(records: FromClause) -> ColumnElement[bool]:
-    """Join a tenure to the record naming its holder."""
-    return (
-        (records.c.resource == person_table.name)
-        & (records.c.namespace == tenure_table.c.person_namespace)
-        & (records.c.key == tenure_table.c.person_key)
-    )
-
-
-def position_record_join(records: FromClause) -> ColumnElement[bool]:
-    """Join a tenure to the record naming its position."""
-    return (
-        (records.c.resource == position_table.name)
-        & (records.c.namespace == tenure_table.c.position_namespace)
-        & (records.c.key == tenure_table.c.position_key)
-    )
-
-
 def record_columns(resource: str) -> Select[tuple[str, str]]:
     """Select the (namespace, key) of every record of one resource type."""
     return select(record_table.c.namespace, record_table.c.key).where(
@@ -318,7 +347,7 @@ def record_columns(resource: str) -> Select[tuple[str, str]]:
 
 async def resolve_records(
     conn: AsyncConnection, resource: str, refs: Sequence[RecordRef]
-) -> dict[tuple[str, str], int]:
+) -> dict[RecordRef, int]:
     """Map each of the records to the ID of the resource holding it, in one query.
 
     A record no resource holds is left out.
@@ -332,7 +361,10 @@ async def resolve_records(
         record_table.c.resource == resource,
         tuple_(record_table.c.namespace, record_table.c.key).in_(pairs),
     )
-    return {(r.namespace, r.key): r.resource_id for r in await conn.execute(stmt)}
+    return {
+        RecordRef(namespace=r.namespace, key=r.key): r.resource_id
+        for r in await conn.execute(stmt)
+    }
 
 
 async def check_unnamed(conn: AsyncConnection, table: Table, resource_id: int) -> None:
@@ -344,10 +376,10 @@ async def check_unnamed(conn: AsyncConnection, table: Table, resource_id: int) -
     own_records = record_columns(table.name).where(
         record_table.c.resource_id == resource_id
     )
-    for namespace, key in RECORD_REFERENCES.get(table.name, []):
-        stmt = select(namespace).where(tuple_(namespace, key).in_(own_records)).limit(1)
+    for end in RECORD_REFERENCES.get(table.name, []):
+        stmt = select(end.namespace).where(end.names(own_records)).limit(1)
         if await conn.scalar(stmt) is not None:
-            name = f"{namespace.table.name}.{namespace.name}/{key.name}"
+            name = f"{end.namespace.table.name}.{end.namespace.name}/{end.key.name}"
             msg = f"{noun(table).capitalize()} {resource_id!r} is named by {name}"
             raise InvalidWrite(msg)
 

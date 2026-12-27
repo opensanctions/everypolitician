@@ -6,7 +6,7 @@ from functools import partial
 from itertools import combinations
 from typing import Any
 
-from sqlalchemy import func, select, tuple_
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.exc import Conflict
@@ -16,14 +16,14 @@ from cadre.logic.merge import merge_by_refs, merge_resources, resolve_target
 from cadre.logic.operation import Operation
 from cadre.logic.reconcile.index import index_person
 from cadre.logic.record import (
+    ENDS,
+    POSITION_END,
     delete_resource,
     get_resource,
-    record_columns,
     resolve_ref,
     update_resource,
 )
 from cadre.logic.tenure.read import (
-    ENDS,
     death_dates_of,
     dissolution_dates_of,
     get_tenure,
@@ -31,9 +31,10 @@ from cadre.logic.tenure.read import (
     live_tenures_of_pair,
     pairs_with_several_tenures,
     resolve_ends,
-    tenure_date_inputs,
+    tenure_contexts,
 )
 from cadre.logic.tenure.rules import (
+    TenureContext,
     compatible_tenures,
     foldable_pair,
     mutual_term_match,
@@ -43,7 +44,7 @@ from cadre.logic.tenure.rules import (
 )
 from cadre.logic.term import position_calendars
 from cadre.logs import get_logger
-from cadre.model import Tenure, position_table, record_table, tenure_table
+from cadre.model import Tenure, position_table, tenure_table
 from cadre.shapes.common import RecordRef
 from cadre.shapes.tenure import TenureWrite
 
@@ -88,6 +89,7 @@ async def write_tenure(
     if position_id is not None:
         dissolved = (await dissolution_dates_of(conn, [position_id]))[position_id]
         calendar = (await position_calendars(conn, [position_id])).get(position_id, {})
+    context = TenureContext(died=died, dissolved=dissolved, calendar=calendar)
     row, created = await save_with_facts(
         conn,
         tenure_table,
@@ -98,9 +100,7 @@ async def write_tenure(
         data.same_as,
         data.facts,
         op,
-        pick=partial(
-            pick_tenure_columns, died=died, dissolved=dissolved, calendar=calendar
-        ),
+        pick=partial(pick_tenure_columns, context=context),
     )
     tenure = Tenure(**row)
     if created:
@@ -166,12 +166,13 @@ async def store_ends(conn: AsyncConnection, columns: dict[str, Any]) -> dict[str
     Return the resolved ids of the ends the write names.
     """
     resolved: dict[str, int] = {}
-    for field, (resource, namespace, key) in ENDS.items():
-        if field in columns:
-            ref: RecordRef = columns.pop(field)
-            resolved[field] = await resolve_ref(conn, resource, ref, ("body", field))
-            columns[namespace] = ref.namespace
-            columns[key] = ref.key
+    for end in ENDS:
+        if end.field in columns:
+            ref: RecordRef = columns.pop(end.field)
+            loc = ("body", end.field)
+            resolved[end.field] = await resolve_ref(conn, end.resource.name, ref, loc)
+            columns[end.namespace.name] = ref.namespace
+            columns[end.key.name] = ref.key
     return resolved
 
 
@@ -198,12 +199,9 @@ async def repick_tenures(conn: AsyncConnection, ids: Sequence[int]) -> None:
     """Recompute the picked columns of tenures whose facts changed outside a write."""
     stmt = select(tenure_table).where(tenure_table.c.id.in_(ids))
     tenures = [Tenure(**row._mapping) for row in await conn.execute(stmt)]
-    inputs = await tenure_date_inputs(conn, tenures)
+    contexts = await tenure_contexts(conn, tenures)
     for tenure in tenures:
-        died, dissolved, calendar = inputs[tenure.id]
-        pick = partial(
-            pick_tenure_columns, died=died, dissolved=dissolved, calendar=calendar
-        )
+        pick = partial(pick_tenure_columns, context=contexts[tenure.id])
         await repick(conn, tenure_table, [tenure.id], pick)
 
 
@@ -215,15 +213,11 @@ async def repick_tenures_of_positions(
     For a position whose dissolution date moved, since the `ended_on` and status
     of its tenures follow it.
     """
-    resource, namespace, key = ENDS["position"]
-    records = record_columns(resource).where(
-        record_table.c.resource_id.in_(position_ids)
-    )
     stmt = (
         select(tenure_table.c.id)
         .where(
             tenure_table.c.merged_into_id.is_(None),
-            tuple_(tenure_table.c[namespace], tenure_table.c[key]).in_(records),
+            POSITION_END.held_by(position_ids),
         )
         .order_by(tenure_table.c.id)
     )
@@ -264,18 +258,15 @@ async def refresh_tenures(conn: AsyncConnection, now: datetime) -> int:
         tenures = [Tenure(**row._mapping) for row in await conn.execute(stmt)]
         if not tenures:
             return changed
-        inputs = await tenure_date_inputs(conn, tenures)
+        contexts = await tenure_contexts(conn, tenures)
         for tenure in tenures:
-            picked = tenure.model_dump()
-            died, dissolved, calendar = inputs[tenure.id]
-            status = tenure_status_from_dates(
-                picked, tenure.status, now, died, dissolved
-            )
+            found, context = tenure.dates, contexts[tenure.id]
+            status = tenure_status_from_dates(found, tenure.status, now, context)
             values: dict[str, Any] = {
-                "ended_on": tenure_ended_on(picked, now, died, calendar, dissolved),
+                "ended_on": tenure_ended_on(found, now, context),
                 "status": status.value,
             }
-            if differs(picked, values):
+            if differs(tenure.model_dump(), values):
                 values["changed_at"] = func.now()
                 await update_resource(conn, tenure_table, tenure.id, values)
                 changed += 1
