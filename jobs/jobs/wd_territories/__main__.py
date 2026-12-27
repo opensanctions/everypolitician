@@ -141,28 +141,12 @@ def main() -> None:
         action="store_true",
         help="Skip existing territories except to fill missing population",
     )
-    parser.add_argument(
-        "--workers",
-        type=int,
-        default=6,
-        help="Concurrent writes within one kind (default 6)",
-    )
-    parser.add_argument(
-        "--rate",
-        type=float,
-        default=9,
-        help="Maximum cadre requests per second across workers (default 9)",
-    )
     parser.add_argument("--output", type=Path, help="Directory for one CSV per country")
     args = parser.parse_args()
     if bool(args.countries) == args.eu27:
         parser.error("Provide country codes or --eu27")
     if args.resume and not args.write:
         parser.error("--resume requires --write")
-    if not 1 <= args.workers <= 50 or not 0 < args.rate <= 100:
-        parser.error(
-            "Use 1–50 workers and a positive rate of at most 100 requests per second"
-        )
     if args.write and not writable(os.environ.get("CADRE_API_URL", "")):
         parser.error(f"--write requires CADRE_API_URL={TEST_URL} or a local http URL")
     codes = (
@@ -186,7 +170,7 @@ def main() -> None:
     logging.getLogger("httpx2").setLevel(logging.WARNING)
     with (
         Cache() as cache,
-        connect(cache=cache, interval=1 / args.rate, timeout=60) as client,
+        connect(timeout=60) as client,
         Client(timeout=75) as http,
     ):
         known = list(client.all_territories())
@@ -210,9 +194,7 @@ def main() -> None:
             else:
                 report(spec, rows, sys.stdout, header=i == 0)
             if args.write:
-                counts = publish(
-                    client, cache, spec, rows, workers=args.workers, resume=args.resume
-                )
+                counts = publish(client, cache, spec, rows, resume=args.resume)
                 print(spec.country, dict(counts), file=sys.stderr)
                 known = list(client.all_territories())
                 checked = verify(spec, rows, known)

@@ -200,36 +200,6 @@ def test_long_cooldown_does_not_extend_on_retry(
         assert calls == 2
 
 
-def test_paced_transport_replays_rate_limited_patch(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    from httpx2 import Client, MockTransport, Request, Response
-
-    from pepkit.requests import PacedTransport
-
-    now = 1000.0
-    calls: list[tuple[float, bytes]] = []
-
-    def advance(delay: float) -> None:
-        nonlocal now
-        now += delay
-
-    def serve(request: Request) -> Response:
-        calls.append((now, request.content))
-        if len(calls) == 1:
-            return Response(429, headers={"Retry-After": "45"})
-        return Response(201)
-
-    monkeypatch.setattr("pepkit.cache.time.time", lambda: now)
-    monkeypatch.setattr("pepkit.requests.time.sleep", advance)
-    with (
-        Cache("sqlite://") as cache,
-        Client(transport=PacedTransport(cache, 0.2, MockTransport(serve))) as http,
-    ):
-        assert http.patch("https://example.org", content=b"test").status_code == 201
-        assert calls == [(1000.0, b"test"), (1045.0, b"test")]
-
-
 def test_cooldown_after_reservation(
     database: None, monkeypatch: pytest.MonkeyPatch
 ) -> None:

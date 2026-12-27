@@ -40,7 +40,6 @@ log = logging.getLogger("jobs.wd_holders")
 YEARS_AFTER_DEATH = 5
 YEARS_AFTER_BIRTH = 120
 BATCH = 200
-WORKERS = 8
 UNASSESSED = (None, "unclassified")
 DATES = (
     "startDate",
@@ -288,7 +287,7 @@ def run(
         own = [list(fill_gaps(t, offices)) for t in terms.values()]
         linked = linked_items(wd, (t for held_terms in own for t in held_terms))
         handle = partial(import_person, client, wd, author, offices, linked, write)
-        for rows in parallel_map(handle, own, WORKERS):
+        for rows in parallel_map(handle, own):
             counts[f"persons {rows[0]['person_action']}"] += 1
             for row in rows:
                 counts[f"tenures {row['decision']}"] += 1

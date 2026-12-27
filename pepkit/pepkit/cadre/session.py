@@ -41,8 +41,7 @@ def session(refresh: bool) -> Iterator[Session]:
     """
     with (
         Cache() as cache,
-        # Not spaced out, but a server that is asked too much is given a pause.
-        connect(cache=cache, interval=0) as client,
+        connect() as client,
         Client(timeout=80) as http,
     ):
         wd = WikidataClient(cache, http, refresh=refresh)

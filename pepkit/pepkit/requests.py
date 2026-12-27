@@ -9,10 +9,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from httpx2 import (
-    BaseTransport,
     Client,
-    HTTPTransport,
-    Request,
     Response,
     TimeoutException,
     TransportError,
@@ -35,39 +32,6 @@ def retry_after(value: str) -> float:
         return max(0, parsedate_to_datetime(value).timestamp() - time.time())
     except (ValueError, OverflowError, TypeError):
         return 0
-
-
-class PacedTransport(BaseTransport):
-    """Share a host budget with other jobs using a synchronous API client."""
-
-    def __init__(
-        self, cache: Cache, interval: float, transport: BaseTransport | None = None
-    ) -> None:
-        self.cache = cache
-        self.interval = interval
-        self.transport = transport or HTTPTransport()
-
-    def close(self) -> None:
-        self.transport.close()
-
-    def handle_request(self, request: Request) -> Response:
-        host = request.url.host
-        for attempt in range(4):
-            self.cache.wait(host, self.interval)
-            response = self.transport.handle_request(request)
-            if response.status_code != 429:
-                return response
-            wait = retry_after(response.headers.get("Retry-After", "")) or 60
-            self.cache.defer(host, wait)
-            if (
-                attempt == 3
-                or wait > MAX_WAIT
-                or request.method not in ("GET", "PATCH")
-            ):
-                return response
-            response.close()
-            log.warning("%s rate limited, waiting %.1fs", host, wait)
-        raise AssertionError("unreachable")
 
 
 class _Later(RuntimeError):

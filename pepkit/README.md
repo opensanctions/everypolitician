@@ -143,8 +143,7 @@ from the `territory_base` and `regime_data` jobs.
 
 cadre serves concurrent requests, so a job with many writes that don't depend on
 each other can send them through `pepkit.parallel.parallel_map(fn, items)`, 20 at
-a time by default. `connect(cache=cache, interval=...)` paces a gentler run
-across all jobs sharing the cache.
+a time by default.
 
 * `pepkit.cadre.facts` builds a record's facts with their citations, and
   `write_record` refreshes a record, retiring only this job's stale facts.

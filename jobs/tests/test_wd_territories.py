@@ -99,8 +99,6 @@ def test_country_rules(
     for args, reason in [
         (["--write"], "requires CADRE_API_URL"),
         (["--resume"], "requires --write"),
-        (["--workers", "0"], "workers"),
-        (["--rate", "nan"], "rate"),
     ]:
         monkeypatch.setattr(sys, "argv", ["wd_territories", "mt", *args])
         with pytest.raises(SystemExit) as exc:
@@ -255,7 +253,7 @@ def test_current_hierarchy() -> None:
             update={"records": [root.records[0].model_copy(update={"key": "Q20"})]}
         )
         with CadreClient(TEST_URL, "test", transport=MockTransport(capture)) as client:
-            assert publish(client, cache, spec, rows, workers=2) == {
+            assert publish(client, cache, spec, rows) == {
                 "created": 2,
                 "updated": 1,
             }

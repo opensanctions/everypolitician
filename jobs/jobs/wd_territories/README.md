@@ -56,12 +56,8 @@ except to fill missing population. For a full refresh of names omit
 python -m jobs.wd_territories de fr --write --resume --output .cache/territories
 ```
 
-The job finishes each parent kind before publishing its children. The
-default six workers share a budget of nine cadre requests per second.
-Adjust concurrency with `--workers` and pacing with `--rate`. Other jobs
-sharing pepkit's host budget can reduce throughput. A 429 response defers
-further requests through the cache. Persistent errors stop the run and
-previously accepted writes remain in cadre.
+The job finishes each parent kind before publishing its children. Errors
+that persist stop the run, and previously accepted writes remain in cadre.
 
 The job checks returned facts and reads the hierarchy back after each
 country. Verification checks identity, level, status, population and parent.

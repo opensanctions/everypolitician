@@ -2,7 +2,6 @@
 
 import logging
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
 from itertools import batched, groupby
 from typing import Any
 from urllib.parse import urlsplit
@@ -12,6 +11,7 @@ from followthemoney import model
 from pepkit import Cache
 from pepkit.cadre.facts import FactBuilder
 from pepkit.cadre.records import by_qid
+from pepkit.parallel import parallel_map
 from pepkit.wikidata import Item
 
 from jobs.wd_territories.inventory import Unit
@@ -71,7 +71,6 @@ def publish(
     spec: Spec,
     rows: list[Unit],
     *,
-    workers: int = 1,
     resume: bool = False,
 ) -> Counter[str]:
     """Write a resolved inventory parent first, using the revisions just inspected."""
@@ -101,44 +100,43 @@ def publish(
         return "refined" if unit.refine else "updated"
 
     # Kinds are already in dependency order. A batch never includes its own parent.
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        for kind, group in groupby(current, key=lambda u: u.kind):
-            for batch in batched(group, 50):
-                pending = []
-                for u in batch:
-                    if u.parent not in ready:
-                        raise ValueError(f"Unverified parent {u.parent} for {u.qid}")
-                    if (
-                        resume
-                        and not u.refine
-                        and u.existing
-                        and (u.existing.population is not None or u.population is None)
-                    ):
-                        counts["present"] += 1
-                    else:
-                        pending.append(u)
-                items = cache.get_items(u.qid for u in pending) if pending else {}
-                jobs = []
-                for u in pending:
-                    raw = items.get(u.qid)
-                    if not raw or raw["lastrevid"] != u.revision or raw["id"] != u.qid:
-                        raise ValueError(f"Reinspect changed or missing item {u.qid}")
-                    data = payload(client, spec, u, Item(u.qid, raw), u.existing)
-                    if data:
-                        jobs.append((u, data))
-                    else:
-                        counts["unchanged"] += 1
-                counts.update(pool.map(write, jobs))
-                ready.update(u.qid for u in batch)
-                if counts.total() % 500 < len(batch):
-                    log.info(
-                        "%s %s %d/%d %s",
-                        spec.country,
-                        kind,
-                        counts.total(),
-                        len(current),
-                        dict(counts),
-                    )
+    for kind, group in groupby(current, key=lambda u: u.kind):
+        for batch in batched(group, 50):
+            pending = []
+            for u in batch:
+                if u.parent not in ready:
+                    raise ValueError(f"Unverified parent {u.parent} for {u.qid}")
+                if (
+                    resume
+                    and not u.refine
+                    and u.existing
+                    and (u.existing.population is not None or u.population is None)
+                ):
+                    counts["present"] += 1
+                else:
+                    pending.append(u)
+            items = cache.get_items(u.qid for u in pending) if pending else {}
+            jobs = []
+            for u in pending:
+                raw = items.get(u.qid)
+                if not raw or raw["lastrevid"] != u.revision or raw["id"] != u.qid:
+                    raise ValueError(f"Reinspect changed or missing item {u.qid}")
+                data = payload(client, spec, u, Item(u.qid, raw), u.existing)
+                if data:
+                    jobs.append((u, data))
+                else:
+                    counts["unchanged"] += 1
+            counts.update(parallel_map(write, jobs))
+            ready.update(u.qid for u in batch)
+            if counts.total() % 500 < len(batch):
+                log.info(
+                    "%s %s %d/%d %s",
+                    spec.country,
+                    kind,
+                    counts.total(),
+                    len(current),
+                    dict(counts),
+                )
     return counts
 
 
