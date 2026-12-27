@@ -421,9 +421,15 @@ class CadreClient:
         territory: int | list[int] | None = None,
         body_type: str | list[str] | None = None,
         parent: int | list[int] | None = None,
+        aligned: bool | None = None,
     ) -> Iterator[Body]:
-        """Iterate over bodies, by territory id, body type code or parent body id."""
-        params = filters(territory=territory, body_type=body_type, parent=parent)
+        """Iterate over bodies, by territory id, body type code or parent body id.
+
+        `aligned=False` is the queue of bodies without a type.
+        """
+        params = filters(
+            territory=territory, body_type=body_type, parent=parent, aligned=aligned
+        )
         for item in self.pages("bodies", params=params):
             yield Body.model_validate(item)
 

@@ -144,11 +144,12 @@ def test_list_filters_are_query_parameters(client: CadreClient, api: FakeApi) ->
     ended = [t.id for t in client.all_tenures(status=TenureStatus.ended)]
     assert ended == [1]
     assert api.requests[-1].url.params.get_list("status") == ["ended"]
-    list(client.all_positions(territory=1, aligned=False))
-    assert api.requests[-1].url.params.multi_items() >= [
-        ("territory", "1"),
-        ("aligned", "false"),
-    ]
+    for listing in (client.all_positions, client.all_bodies):
+        list(listing(territory=1, aligned=False))
+        assert api.requests[-1].url.params.multi_items() >= [
+            ("territory", "1"),
+            ("aligned", "false"),
+        ]
 
 
 def test_get_territory_addresses_by_id_code_or_record(

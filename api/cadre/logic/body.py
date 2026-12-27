@@ -55,6 +55,7 @@ async def list_bodies(
     territories: list[int] | None = None,
     body_types: list[str] | None = None,
     parents: list[int] | None = None,
+    aligned: bool | None = None,
     query: str | None = None,
     sort: ListSort | None = None,
     order: SortOrder = SortOrder.asc,
@@ -63,6 +64,7 @@ async def list_bodies(
     of the reconcile index.
 
     Several values of one filter widen the match; different filters narrow it.
+    `aligned` keeps the bodies that have a type, or with false those that do not.
     """
     conditions: list[ColumnElement[bool]] = []
     if territories:
@@ -71,6 +73,9 @@ async def list_bodies(
         conditions.append(body_table.c.body_type_code.in_(body_types))
     if parents:
         conditions.append(body_table.c.parent_id.in_(parents))
+    if aligned is not None:
+        type_code = body_table.c.body_type_code
+        conditions.append(type_code.is_not(None) if aligned else type_code.is_(None))
     if query and (found := search(body_table, query)) is not None:
         conditions.append(found)
     rows, total = await page_resources(

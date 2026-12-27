@@ -47,6 +47,9 @@ async def list_bodies(
     parent: Annotated[
         list[int] | None, Query(description="Part of any of these bodies, by id")
     ] = None,
+    aligned: Annotated[
+        bool | None, Query(description="With a body type, or without one")
+    ] = None,
     q: SearchQuery = None,
     sort: SortQuery = None,
     order: OrderQuery = SortOrder.asc,
@@ -58,6 +61,7 @@ async def list_bodies(
         territories=territory,
         body_types=body_type,
         parents=parent,
+        aligned=aligned,
         query=q,
         sort=sort,
         order=order,

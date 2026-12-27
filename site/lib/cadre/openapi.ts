@@ -4814,6 +4814,8 @@ export interface operations {
         body_type?: string[] | null;
         /** @description Part of any of these bodies, by id */
         parent?: number[] | null;
+        /** @description With a body type, or without one */
+        aligned?: boolean | null;
         /** @description Every word prefixes a word of what reconcile searches: names in every language, record keys and the labels of neighbours. It filters and does not rank. */
         q?: string | null;
         /** @description Ties fall back to label, A to Z, then id, since a job's bulk writes share one timestamp. In id order when absent. */
