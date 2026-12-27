@@ -73,17 +73,6 @@ def exported_facts(schema: Schema, facts: Sequence[Fact]) -> list[Fact]:
     ]
 
 
-def canonical_id(schema: Schema, cadre_id: str, facts: Sequence[Fact]) -> str:
-    """Return the QID of a resource with exactly one exported `wikidataId`, else its cadre ID.
-
-    Resources sharing a QID merge in zavod, with their cadre IDs as its referents.
-    """
-    qids = {
-        f.value for f in exported_facts(schema, facts) if f.property == "wikidataId"
-    }
-    return qids.pop() if len(qids) == 1 else cadre_id
-
-
 def longest(values: Sequence[str | None]) -> str | None:
     present = [v for v in values if v]
     return max(present, key=len) if present else None
@@ -92,7 +81,6 @@ def longest(values: Sequence[str | None]) -> str | None:
 def fact_statements(
     schema: Schema,
     cadre_id: str,
-    canonical: str,
     facts: Sequence[Fact],
     created_at: datetime,
     now: datetime,
@@ -111,7 +99,6 @@ def fact_statements(
         for prop, value, lang in claims:
             stmt = Statement(
                 entity_id=cadre_id,
-                canonical_id=canonical,
                 prop=prop,
                 schema=schema.name,
                 value=value,
@@ -137,7 +124,6 @@ def fact_statements(
 def generated(
     schema: Schema,
     cadre_id: str,
-    canonical: str,
     prop: str,
     values: Sequence[str],
     created_at: datetime,
@@ -147,7 +133,6 @@ def generated(
     return [
         Statement(
             entity_id=cadre_id,
-            canonical_id=canonical,
             prop=prop,
             schema=schema.name,
             value=value,
@@ -161,14 +146,13 @@ def generated(
 
 def person_statements(
     person: Person,
-    canonical: str,
     exposure: PersonExposure,
     facts: Sequence[Fact],
     now: datetime,
 ) -> list[Statement]:
     """Return a Person's statements: its facts, `role.pep`, its regimes and its label."""
     cadre_id = entity_id(person_table.name, person.id)
-    stmts = fact_statements(PERSON, cadre_id, canonical, facts, person.created_at, now)
+    stmts = fact_statements(PERSON, cadre_id, facts, person.created_at, now)
     names = {s.value for s in stmts if s.prop == "name"}
     regimes = [r.regime for r in exposure.regimes]
     for prop, values in [
@@ -179,9 +163,7 @@ def person_statements(
             [] if person.label is None or person.label in names else [person.label],
         ),
     ]:
-        stmts.extend(
-            generated(PERSON, cadre_id, canonical, prop, values, person.created_at, now)
-        )
+        stmts.extend(generated(PERSON, cadre_id, prop, values, person.created_at, now))
     return stmts
 
 
@@ -195,9 +177,7 @@ def occupancy_statements(
 ) -> list[Statement]:
     """Return an Occupancy's statements: its facts, its ends, status and live rules."""
     cadre_id = entity_id(tenure_table.name, tenure.id)
-    stmts = fact_statements(
-        OCCUPANCY, cadre_id, cadre_id, facts, tenure.created_at, now
-    )
+    stmts = fact_statements(OCCUPANCY, cadre_id, facts, tenure.created_at, now)
     rules = [w.rule for w in exposure.windows if w.state != WindowState.lapsed]
     for prop, values in [
         ("holder", [holder]),
@@ -206,16 +186,13 @@ def occupancy_statements(
         ("pepRuleId", rules),
     ]:
         stmts.extend(
-            generated(
-                OCCUPANCY, cadre_id, cadre_id, prop, values, tenure.created_at, now
-            )
+            generated(OCCUPANCY, cadre_id, prop, values, tenure.created_at, now)
         )
     return stmts
 
 
 def position_statements(
     position: Position,
-    canonical: str,
     exposure: TenureExposure,
     facts: Sequence[Fact],
     now: datetime,
@@ -223,22 +200,20 @@ def position_statements(
     """Return a Position's statements: its facts, topics, rules and label."""
     cadre_id = entity_id(position_table.name, position.id)
     created = position.created_at
-    stmts = fact_statements(POSITION, cadre_id, canonical, facts, created, now)
+    stmts = fact_statements(POSITION, cadre_id, facts, created, now)
     names = {s.value for s in stmts if s.prop == "name"}
     for prop, values in [
         ("topics", exposure.position.topics),
         ("pepRuleId", exposure.position.rules),
         ("name", [] if position.label in names else [position.label]),
     ]:
-        stmts.extend(
-            generated(POSITION, cadre_id, canonical, prop, values, created, now)
-        )
+        stmts.extend(generated(POSITION, cadre_id, prop, values, created, now))
     return stmts
 
 
-def remember(recent: OrderedDict[int, str], position_id: int, canonical: str) -> None:
-    """Note an emitted position and its canonical ID, forgetting the oldest beyond the limit."""
-    recent[position_id] = canonical
+def remember(recent: OrderedDict[int, None], position_id: int) -> None:
+    """Note an emitted position, forgetting the oldest beyond the limit."""
+    recent[position_id] = None
     if len(recent) > POSITION_MEMORY:
         recent.popitem(last=False)
 
@@ -266,7 +241,7 @@ async def exported_persons(
 async def export_batch(
     conn: AsyncConnection,
     persons: Sequence[Person],
-    recent: OrderedDict[int, str],
+    recent: OrderedDict[int, None],
     now: datetime,
 ) -> list[Statement]:
     """Return the statements of one batch of persons, their occupancies and positions."""
@@ -275,8 +250,8 @@ async def export_batch(
     position_ids = {e.position.position for e in tenures.values()}
     # Snapshot what is remembered now: a position evicted while the batch runs was
     # not loaded below, and still counts as emitted.
-    canonicals = {i: recent[i] for i in position_ids if i in recent}
-    new_ids = sorted(position_ids - canonicals.keys())
+    emitted = {i for i in position_ids if i in recent}
+    new_ids = sorted(position_ids - emitted)
     positions = await positions_by_id(conn, new_ids)
     person_facts = await live_facts_of(
         conn, person_table.name, [p.id for p, _, _ in kept]
@@ -286,23 +261,19 @@ async def export_batch(
     stmts: list[Statement] = []
     for person, exposure, own in kept:
         facts = person_facts.get(person.id, [])
-        holder = canonical_id(PERSON, entity_id(person_table.name, person.id), facts)
-        stmts.extend(person_statements(person, holder, exposure, facts, now))
+        holder = entity_id(person_table.name, person.id)
+        stmts.extend(person_statements(person, exposure, facts, now))
         for tenure in own:
             answer = tenures[tenure.id]
             position_id = answer.position.position
-            if position_id not in canonicals:
+            if position_id not in emitted:
                 position = positions[position_id]
                 facts = position_facts.get(position_id, [])
-                cadre_id = entity_id(position_table.name, position_id)
-                canonical = canonical_id(POSITION, cadre_id, facts)
-                stmts.extend(
-                    position_statements(position, canonical, answer, facts, now)
-                )
-                canonicals[position_id] = canonical
-                remember(recent, position_id, canonical)
+                stmts.extend(position_statements(position, answer, facts, now))
+                emitted.add(position_id)
+                remember(recent, position_id)
             facts = tenure_facts.get(tenure.id, [])
-            post = canonicals[position_id]
+            post = entity_id(position_table.name, position_id)
             stmts.extend(occupancy_statements(tenure, answer, holder, post, facts, now))
     return stmts
 
@@ -315,7 +286,7 @@ async def export_statements(
     Restricted and suppressed persons are never read; the rest are kept or skipped
     by their exposure on the day.
     """
-    recent: OrderedDict[int, str] = OrderedDict()
+    recent: OrderedDict[int, None] = OrderedDict()
     after = 0
     while persons := await undecided_persons(conn, after, EXPORT_BATCH):
         for statement in await export_batch(conn, persons, recent, now):

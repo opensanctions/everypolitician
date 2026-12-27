@@ -1,6 +1,6 @@
 ---
 description: The export — one person-centric CSV stream of FollowTheMoney statements that zavod reads; what goes in it, and the questions still open.
-date: 2026-12-13
+date: 2026-12-27
 tags: [export, statements, followthemoney, zavod, exposure, identity, facts]
 ---
 
@@ -40,12 +40,10 @@ Selection
 
 IDs
 
-- `entity_id` is always the cadre ID, `ep-<resource>-<id>`. `canonical_id` is the QID
-  of a person or position with exactly one live `wikidataId` fact, else the cadre ID.
-  An occupancy never takes a QID.
-- A QID is one person: resources sharing it merge in zavod, and their cadre IDs
-  become its referents.
-- Occupancy `holder` and `post` point at the canonical IDs of the person and position.
+- `entity_id` and `canonical_id` are always the cadre ID, `ep-<resource>-<id>`.
+- Occupancy `holder` and `post` point at the cadre IDs of the person and position.
+- The export never canonicalises on a QID: what a `wikidataId` identifies, and which
+  entities merge over one, is zavod's decision.
 
 Values
 
@@ -69,7 +67,7 @@ Generated statements
 - Position `country` and `subnationalArea` from its territory, `subnationalArea` only
   where it is finer than the country. These are the derived facts already held
   (`facts.md`).
-- `wikidataId` goes out as a statement as well as setting the canonical ID.
+- `wikidataId` goes out as a statement like any other fact.
 - `sourceUrl` from each fact's `source_url`, on that fact's entity.
 - `name` from the picked label, when no name fact carries that value.
 

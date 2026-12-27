@@ -9,7 +9,6 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.logic.export import (
     PERSON,
-    canonical_id,
     export_statements,
     fact_statements,
 )
@@ -69,30 +68,7 @@ def claims(stmts: list[Statement]) -> set[tuple[str, str, str | None]]:
 
 
 def statements(facts: list[Fact]) -> list[Statement]:
-    return fact_statements(PERSON, "ep-person-1", "ep-person-1", facts, CREATED, NOW)
-
-
-@pytest.mark.parametrize(
-    ("facts", "canonical"),
-    [
-        ([fact("wikidataId", "Q1")], "Q1"),
-        ([fact("wikidataId", "Q1"), fact("wikidataId", "Q1", id=2)], "Q1"),
-        ([fact("wikidataId", "Q1"), fact("wikidataId", "Q2", id=2)], "ep-person-1"),
-        (
-            [
-                fact("wikidataId", "Q1"),
-                fact("wikidataId", "Q2", id=2, rank=Rank.deprecated),
-            ],
-            "Q1",
-        ),
-        ([], "ep-person-1"),
-    ],
-    ids=["one", "one from two facts", "two", "one deprecated", "none"],
-)
-def test_the_canonical_id_is_a_single_wikidata_id(
-    facts: list[Fact], canonical: str
-) -> None:
-    assert canonical_id(PERSON, "ep-person-1", facts) == canonical
+    return fact_statements(PERSON, "ep-person-1", facts, CREATED, NOW)
 
 
 def test_a_deprecated_value_blocks_every_fact_with_it_whatever_its_lang() -> None:
@@ -259,8 +235,22 @@ async def test_an_exported_person_takes_every_live_tenure_and_its_position(
     occupancies = {s.entity_id for s in stmts if s.schema == "Occupancy"}
     assert len(occupancies) == 2
     posts = {s.value for s in stmts if s.prop == "post"}
-    positions = {s.canonical_id for s in stmts if s.schema == "Position"}
-    assert posts == positions == {"Q1", f"ep-position-{party.id}"}
+    positions = {s.entity_id for s in stmts if s.schema == "Position"}
+    assert len(positions) == 2
+    assert posts == positions >= {f"ep-position-{party.id}"}
+
+
+@pytest.mark.asyncio
+async def test_every_entity_goes_out_under_its_cadre_id_whatever_its_wikidata_id(
+    conn: AsyncConnection, minister: Person
+) -> None:
+    stmts = await export(conn, FORMER_ON)
+    assert all(s.canonical_id == s.entity_id for s in stmts)
+    assert all(s.entity_id.startswith("ep-") for s in stmts)
+    by_schema = {s.schema: s.entity_id for s in stmts}
+    assert by_schema["Person"] == f"ep-person-{minister.id}"
+    links = {s.prop: s.value for s in stmts if s.prop in ("holder", "post")}
+    assert links == {"holder": by_schema["Person"], "post": by_schema["Position"]}
 
 
 @pytest.mark.asyncio
@@ -271,8 +261,6 @@ async def test_the_export_generates_the_pep_statements(
     by_schema: dict[str, set[tuple[str, str]]] = {}
     for stmt in stmts:
         by_schema.setdefault(stmt.schema, set()).add((stmt.prop, stmt.value))
-    assert {s.canonical_id for s in stmts if s.schema == "Person"} == {"Q10"}
-    assert {s.canonical_id for s in stmts if s.schema == "Position"} == {"Q1"}
     assert {
         ("topics", "role.pep"),
         ("pepRegimeId", "A"),
@@ -281,8 +269,6 @@ async def test_the_export_generates_the_pep_statements(
     } <= by_schema["Person"]
     assert len([s for s in stmts if s.schema == "Person" and s.prop == "name"]) == 1
     assert {
-        ("holder", "Q10"),
-        ("post", "Q1"),
         ("status", "ended"),
         ("pepRuleId", "A-3"),
         ("endDate", "2020-05-03"),

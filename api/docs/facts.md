@@ -21,7 +21,7 @@ routes are in the OpenAPI document; `cadre/logic/fact.py` holds the rules.
   schema: Person, Position, Occupancy, Territory, and for bodies Organization with
   Company allowed as well, since bodies are not exported. External identifiers are not
   facts but records, except `wikidataId` on persons and positions, a fact the export
-  reads for the canonical ID (`export.md`).
+  passes on to zavod (`export.md`).
 - Facts are written inline with the resource and attach to the record the path
   addresses, never to `same_as`. The block only adds; removing a fact is a separate call
   on the fact routes, never a side effect of a resource write. Retiring sets
