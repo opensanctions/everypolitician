@@ -19,7 +19,8 @@ dependencies = [
     "psycopg[binary] >= 3.2, < 4.0",
     "pyyaml >= 6.0, < 7.0",
     "lxml >= 6.0, < 7.0",
-    "pydantic-ai-slim[anthropic] >= 2.65, < 3.0",
+    "pydantic-ai-slim[anthropic] >= 2.84, < 3.0",
+    "normality>=3.1,<4.0",
 ]
 
 [dependency-groups]

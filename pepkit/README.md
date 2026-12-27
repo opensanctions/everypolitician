@@ -104,6 +104,36 @@ publication policy and the destination determines tenure identity.
 Jobs using the same cache share per-host request pacing and Retry-After
 cooldowns. Query batches split on timeouts. Successful batches are reusable.
 
+## Matching and typing
+
+`pepkit.resolve` finds the bodies and positions that a source means in cadre, or plans to
+add them. Reach for it in any job that has names, or ids that cadre may not know yet. It
+settles the territory, then the body, then the position, and has a model decide where a
+search leaves a choice. Only certain matches are used: a double can be merged later, a wrong
+match can't be taken apart.
+
+```python
+from pepkit.resolve import BodyMention, OfficeMention, Resolver, Source
+
+source = Source("my-register", "my_job", "What only this source knows.")
+bank = BodyMention("Bank Ċentrali ta' Malta", territory="Malta")
+office = OfficeMention("Governor", body=bank, territory="Malta", url=url)
+plan = Resolver(client, llm, model, source).resolve([office])
+print(plan.of(office).status)  # found, new, none or open
+plan.write(client)
+```
+
+- `Mention.id` is the source's own identifier. Two identifiers are never one thing, and
+  nothing is matched that another entry of the source already has.
+- `Source(descriptive=True)` is for sources whose entries are records with a label of their
+  own, such as Wikidata. What cadre lacks is taken as it stands, without a type. Otherwise a
+  model names and types it, and drops what is no body.
+- `Plan.write` stores names. A job with more facts writes them itself from `plan.of`, with
+  `note` for the audit log.
+
+`Aligner` gives a type to what cadre already holds, choosing from every type. Align bodies
+before the positions in them.
+
 ## Publishing to cadre
 
 `pepkit.cadre` turns Wikidata research into cadre records and writes them

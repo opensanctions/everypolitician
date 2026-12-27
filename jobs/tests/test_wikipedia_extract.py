@@ -1,3 +1,4 @@
+import csv
 import datetime
 from collections.abc import Iterator
 from pathlib import Path
@@ -12,6 +13,7 @@ from pepkit.wikipedia import Article, Page, WikipediaClient
 from pydantic import ValidationError
 from yaml import safe_load
 
+from jobs.wikipedia_extract.__main__ import TENURES
 from jobs.wikipedia_extract.country import (
     COUNTRIES,
     CategoryEntry,
@@ -23,12 +25,14 @@ from jobs.wikipedia_extract.extract import (
     BodyType,
     Dated,
     Extraction,
+    Held,
     Name,
     Tenure,
     check_names,
     check_stated,
     check_tenures,
     is_past,
+    read_tenures,
 )
 from jobs.wikipedia_extract.seed import Candidate, seed, yields
 from jobs.wikipedia_extract.select import in_scope, sample
@@ -393,3 +397,21 @@ def test_an_office_in_an_eu_institution_belongs_to_the_union(
     (found,) = check_tenures([seat], ARTICLES, country, TODAY)
     assert found.value.territory == "European Union"
     assert found.value.constituency == expected
+
+
+def test_tenures_are_read_back_as_they_were_extracted(tmp_path: Path) -> None:
+    chair = tenure(Body(name="Fund", type="agency", territory=None))
+    chair = chair.model_copy(update={"quotes": ["One", "Two"]})
+    row = {
+        **chair.model_dump(exclude={"quotes", "body"}),
+        "key": "Q1",
+        "body": "Fund",
+        "body_type": "agency",
+        "quote": "One […] Two",
+        "url": "http://wiki",
+    }
+    with (tmp_path / "tenures.csv").open("w", encoding="utf-8", newline="") as fh:
+        out = csv.DictWriter(fh, TENURES)
+        out.writeheader()
+        out.writerows([row, {**row, "problem": "quote not found"}])
+    assert read_tenures(tmp_path / "tenures.csv") == [Held("Q1", chair, "http://wiki")]

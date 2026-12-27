@@ -41,44 +41,21 @@ parliament, `constituency` is the country, if the articles name it.
 
 ## Placing in cadre
 
-`place` reads `tenures.csv` and adds three reports next to it: `bodies.csv`, `offices.csv`
-and `placed.csv`, which has a row per usable tenure with the ids it would be written under.
+`place` reads `tenures.csv` and has [`pepkit.resolve`](../../../pepkit/README.md#matching-and-typing)
+find each body and position in cadre, or plan to add it. `--write` adds them. It writes no
+tenures. Three reports go next to its input: `bodies.csv` and `positions.csv`, with a row for
+each thing the names were sorted into, and `placed.csv`, with a row per tenure and the ids it
+would be written under. The `status` is one of:
 
-### Bodies
+* `found`: it is the one in cadre with that `id`.
+* `new`: cadre has nothing that is certainly the same. `likely` names possible doubles.
+* `none`: not a body, such as a one-off commission, an advisory board or a ministry that
+  cadre doesn't have. Its offices stand without a body.
+* `open`: no certain territory, or no answer from the model. Nothing is written.
 
-`body` in `tenures.csv` is the name as printed. A model sorts all names of the country into
-institutions, a row each in `bodies.csv`, with a `status`:
-
-* `match`: it is the cadre body in `body_id`.
-* `new`: cadre doesn't have it.
-* `check`: a person has to decide, for the reason in the `note`.
-* `not permanent`: a one-off commission, an advisory board or a unit of something else. It
-  gets no body, and its offices stand without one.
-
-`territory_id` is empty where the place is unknown to cadre or the name could mean several.
-International bodies go to cadre's `Global` territory.
-
-The names of a country are sorted in a single question, so a new name asks it again and can
-change how others are grouped. Read `bodies.csv` before using it.
-
-### Offices
-
-A model first gives every title a position type, reading cadre's whole catalogue: the search
-for types misses the right one for more than half of the titles. cadre's own positions
-without a type are typed too, for this run only. A second question per territory and
-institution then sorts the titles into offices and finds each among cadre's positions. The
-types are hints there and rule nothing out.
-
-A new position is acceptable but not good, so an office is made once however it is worded.
-Portfolios are the exception: one with another subject is another office. Offices of no
-interest for screening are kept, under types that no rule covers. In `offices.csv`:
-
-* `match`: it is the cadre position in `position_id`. `note` lists doubles found in cadre.
-* `mint`: cadre doesn't have it.
-* `check`: a person has to decide, for the reason in the `note`.
-
-`type` is a suggestion. In `placed.csv`, a new position only gets one of `high` confidence;
-the rest are for `position_alignment`.
+A ministry is never made up from an article, but one that `wd_positions` brought to cadre is
+found. A new thing only gets a type of `high` confidence. The rest is for
+`position_alignment`.
 
 `citizenship` and `country` are different claims. `citizenship` needs an article to say
 that the person is a citizen or national. "A Maltese politician", or an office in Malta,

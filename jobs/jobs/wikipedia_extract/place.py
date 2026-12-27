@@ -1,79 +1,55 @@
-"""Find the territories, bodies and positions in cadre that extracted tenures belong to."""
+"""Find the bodies and positions that extracted tenures belong to in cadre, or add them."""
 
 import argparse
 import csv
 import logging
 from collections import Counter
+from collections.abc import Iterable
 from pathlib import Path
+from typing import Any
 
 from pepkit import Cache
 from pepkit.cadre.client import connect
 from pepkit.llm import Inference
+from pepkit.resolve import BodyMention, Decision, OfficeMention, Plan, Resolver, Source
 
-from jobs.wikipedia_extract.bodies import (
-    Known,
-    Merged,
-    collect,
-    match,
-    matching,
-    merge,
-    merging,
-)
-from jobs.wikipedia_extract.catalogue import assign, typing
-from jobs.wikipedia_extract.country import load
+from jobs.wikipedia_extract.country import Country, load
 from jobs.wikipedia_extract.extract import DEFAULT_MODEL, JOINED, Held, read_tenures
-from jobs.wikipedia_extract.offices import (
-    Placed,
-    Positions,
-    place,
-    scopes,
-    sorting,
-    subjects,
-    titles,
-)
-from jobs.wikipedia_extract.places import Places, placement
 
 log = logging.getLogger("jobs.wikipedia_extract.place")
 
-BODIES = [
-    "institution",
-    "type",
+GUIDANCE = """
+The source is Wikipedia articles about the office holders of one country. Institutions are
+named in passing, often loosely.
+"""
+DECISIONS = [
+    "name",
     "territory",
-    "territory_id",
-    "status",
-    "body_id",
-    "body_label",
-    "tenures",
-    "names",
-    "reason",
-    "note",
-]
-OFFICES = [
-    "office",
-    "territory",
-    "institution",
+    "body",
     "type",
     "type_confidence",
     "status",
-    "position_id",
-    "position_label",
-    "tenures",
-    "titles",
+    "id",
+    "remembered",
     "confidence",
+    "tenures",
+    "mentions",
+    "names",
+    "likely",
     "reason",
     "note",
 ]
 PLACED = [
     "key",
     "title",
-    "office",
-    "territory_id",
-    "body_status",
-    "body_id",
-    "institution",
+    "position",
     "position_status",
     "position_id",
     "position_type",
+    "body",
+    "body_status",
+    "body_id",
+    "territory_id",
     "constituency",
     "start",
     "end",
@@ -84,85 +60,76 @@ PLACED = [
 ]
 
 
-def write_bodies(path: Path, merged: list[Merged]) -> None:
-    """Report the institutions, the most used ones first."""
+def source(country: Country) -> Source:
+    guidance = f"{GUIDANCE.strip()}\n\n{country.notes.strip()}"
+    return Source("wikipedia-extract", "wikipedia_extract", guidance)
 
-    def size(m: Merged) -> int:
-        return sum(mention.types.total() for mention in m.mentions)
 
+def mention(held: Held) -> OfficeMention:
+    """Pass on what an article says about an office. Its places belong to the person."""
+    t = held.tenure
+    said: dict[str, Any] = {"subject": held.key, "quotes": t.quotes, "url": held.url}
+    body = None
+    if t.body:
+        kind = f"Type, by the article's wording: {t.body.type}"
+        body = BodyMention(
+            t.body.name, territory=t.body.territory, details=[kind], **said
+        )
+    return OfficeMention(t.title, body=body, territory=t.territory, **said)
+
+
+def write_decisions(path: Path, decisions: Iterable[Decision]) -> None:
+    """Report what became of each body or position, the most used ones first."""
     with path.open("w", encoding="utf-8", newline="") as fh:
-        out = csv.DictWriter(fh, BODIES)
+        out = csv.DictWriter(fh, DECISIONS)
         out.writeheader()
-        for m in sorted(merged, key=lambda m: (-size(m), m.institution.name)):
+        for d in sorted(decisions, key=lambda d: (-d.size, d.text, d.wordings[0].key)):
+            scope, thing = d.wordings[0].scope, d.thing
+            territory = thing.territory if thing else scope.territory
             out.writerow(
                 {
-                    "institution": m.institution.name,
-                    "type": m.institution.type,
-                    "territory": m.territory.label if m.territory else None,
-                    "territory_id": m.territory.id if m.territory else None,
-                    "status": m.status,
-                    "body_id": m.match.id if m.match else None,
-                    "body_label": m.match.label if m.match else None,
-                    "tenures": size(m),
-                    "names": " | ".join(mention.name for mention in m.mentions),
-                    "reason": m.institution.reason,
-                    "note": m.note,
+                    "name": d.text,
+                    "territory": territory.label if territory else None,
+                    "body": scope.body.label if scope.body else scope.within,
+                    "type": d.type_guess or (thing.type_code if thing else None),
+                    "type_confidence": d.type_confidence,
+                    "status": d.status,
+                    "id": thing.id if thing else None,
+                    "remembered": d.remembered,
+                    "confidence": d.confidence,
+                    "tenures": d.size,
+                    "mentions": " | ".join(w.text for w in d.wordings),
+                    "names": " | ".join(f"{n.value} [{n.lang}]" for n in d.names),
+                    "likely": " | ".join(f"{t.id}: {t.label}" for t in d.likely),
+                    "reason": d.reason,
+                    "note": ". ".join(d.notes),
                 }
             )
 
 
-def write_offices(path: Path, placed: list[Placed]) -> None:
-    """Report the offices, the most used ones first."""
-    with path.open("w", encoding="utf-8", newline="") as fh:
-        out = csv.DictWriter(fh, OFFICES)
-        out.writeheader()
-        for p in placed:
-            out.writerow(
-                {
-                    "office": p.office.name,
-                    "territory": p.territory.label if p.territory else None,
-                    "institution": p.titles[0].within,
-                    "type": p.type_code,
-                    "type_confidence": p.type_confidence,
-                    "status": p.status,
-                    "position_id": p.match.id if p.match else None,
-                    "position_label": p.match.label if p.match else None,
-                    "tenures": p.size,
-                    "titles": " | ".join(t.title for t in p.titles),
-                    "confidence": p.office.confidence,
-                    "reason": p.office.reason,
-                    "note": p.note,
-                }
-            )
-
-
-def write_placed(path: Path, placed: list[Placed]) -> None:
-    """Report every tenure with where it goes, which is what an upload needs."""
-    rows: list[tuple[Held, Placed]] = [
-        (held, p) for p in placed for title in p.titles for held in title.tenures
-    ]
-    rows.sort(
-        key=lambda row: (row[0].key, row[0].tenure.start or "", row[1].office.name)
-    )
+def write_placed(
+    path: Path, tenures: list[Held], offices: list[OfficeMention], plan: Plan
+) -> None:
+    """Report every tenure with where it goes, which is what its upload needs."""
     with path.open("w", encoding="utf-8", newline="") as fh:
         out = csv.DictWriter(fh, PLACED)
         out.writeheader()
-        for held, p in rows:
-            body = p.body
-            # A new position is only given a type that is beyond doubt.
-            sure = p.type_code if p.type_confidence == "high" else None
+        for held, office in zip(tenures, offices, strict=True):
+            position = plan.of(office)
+            body = plan.of(office.body) if office.body else None
+            thing = position.thing
             out.writerow(
                 {
                     "key": held.key,
                     "title": held.tenure.title,
-                    "office": p.office.name,
-                    "territory_id": p.territory.id if p.territory else None,
+                    "position": position.text,
+                    "position_status": position.status,
+                    "position_id": thing.id if thing else None,
+                    "position_type": thing.type_code if thing else None,
+                    "body": body.text if body else None,
                     "body_status": body.status if body else None,
-                    "body_id": body.match.id if body and body.match else None,
-                    "institution": body.institution.name if body else None,
-                    "position_status": p.status,
-                    "position_id": p.match.id if p.match else None,
-                    "position_type": p.match.position_type_code if p.match else sure,
+                    "body_id": body.thing.id if body and body.thing else None,
+                    "territory_id": thing.territory.id if thing else None,
                     "quote": JOINED.join(held.tenure.quotes),
                     "url": held.url,
                     **held.tenure.model_dump(
@@ -181,38 +148,26 @@ def main() -> None:
         required=True,
         help="Directory of an extraction's reports; the new ones go there too",
     )
+    parser.add_argument("--write", action="store_true", help="Write to cadre")
     parser.add_argument("--model", default=DEFAULT_MODEL)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
     logging.getLogger("httpx2").setLevel(logging.WARNING)
     country = load(args.country)
-    held = read_tenures(args.input / "tenures.csv")
+    tenures = read_tenures(args.input / "tenures.csv")
+    offices = [mention(held) for held in tenures]
     with Cache() as cache, Inference(cache) as llm, connect() as cadre:
-        places = Places(cadre, country.code)
-        places.settle(llm, placement(args.model), held)
-        mentions = collect(held, places)
-        task = merging(args.model, cadre.all_body_types())
-        merged = merge(llm, task, country, mentions, places.everywhere)
-        match(llm, matching(args.model), Known(cadre), merged)
-        write_bodies(args.input / "bodies.csv", merged)
-
-        types = {t.code: t for t in cadre.all_position_types()}
-        typed = typing(args.model, types.values())
-        found = titles(held, places, merged)
-        kinds = assign(llm, typed, subjects(found), types)
-        for title in found:
-            title.typed = kinds.get(title.key)
-        positions = Positions(cadre)
-        groups = scopes(found)
-        positions.load(p for group in groups for p in positions.candidates(group))
-        positions.hints = assign(llm, typed, positions.subjects(groups), types)
-        placed = place(llm, sorting(args.model), country, positions, found)
-        write_offices(args.input / "offices.csv", placed)
-        write_placed(args.input / "placed.csv", placed)
-    counts = Counter(f"body: {m.status}" for m in merged)
-    for p in placed:
-        counts[f"office: {p.status}"] += 1
-        counts[f"tenure: {p.status}"] += p.size
+        home = cadre.get_territory(country.code)
+        plan = Resolver(cadre, llm, args.model, source(country)).resolve(offices, home)
+        if args.write:
+            plan.write(cadre)
+    write_decisions(args.input / "bodies.csv", plan.bodies)
+    write_decisions(args.input / "positions.csv", plan.positions)
+    write_placed(args.input / "placed.csv", tenures, offices, plan)
+    counts = Counter(f"body: {d.status}" for d in plan.bodies)
+    for decision in plan.positions:
+        counts[f"position: {decision.status}"] += 1
+        counts[f"tenure: {decision.status}"] += decision.size
     for kind, count in sorted(counts.items()):
         log.info("%5d %s", count, kind)
 
