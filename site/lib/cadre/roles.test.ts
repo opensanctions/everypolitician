@@ -6,9 +6,10 @@ describe('roles', () => {
   it.each([
     [['admin'], true, true, true],
     [['data-viewer'], true, false, false],
-    [['data-editor'], false, true, false],
+    [['data-editor'], true, true, false],
     [['data-viewer', 'data-editor'], true, true, false],
-    [['policy-editor'], false, false, true],
+    [['policy-editor'], true, false, true],
+    [['overlord'], false, false, false],
     [[], false, false, false],
   ])(
     '%j reads %s, edits data %s and policy %s',

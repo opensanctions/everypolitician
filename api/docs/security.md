@@ -41,12 +41,13 @@ Authorization
 - The roles:
   - `data-viewer`: reads every resource except accounts and the audit log;
   - `admin`: every permission;
-  - `policy-editor`: writes territories, regimes, rules, body types and position types;
-  - `data-editor`: writes persons, positions, bodies and tenures. No territories, coded
-    or not: a carve-out for the finer units was assumed, not needed.
-- The editor roles only write, so that reading stays one role to grant or withhold. A
-  job that reads, as every reconciling job does, holds `data-viewer` beside its editor
-  role.
+  - `policy-editor`: reads as `data-viewer`, and writes territories, regimes, rules,
+    body types and position types;
+  - `data-editor`: reads as `data-viewer`, and writes persons, positions, bodies and
+    tenures. No territories, coded or not: a carve-out for the finer units was
+    assumed, not needed.
+- Every role reads what `data-viewer` reads. A write answers with the resource it
+  wrote, so an editor that could not read would read through its writes.
 - Roles exist only in code (`cadre/authz.py`), with no roles table and nothing in
   settings. An account's permissions are the union of its roles', read on each request,
   so a change takes effect at once.
@@ -70,10 +71,6 @@ Roles
 
 - `include_deleted` shows retired facts to every reader. Revisit with removal
   (`removal.md`) and fact state.
-- The fact retire routes look facts up before checking an account's permission, so an
-  editor without `data-viewer` learns from 404 against 403 whether a fact id exists.
-  Every editor holds `data-viewer` today by convention, not by rule; if that changes,
-  these routes must deny before the lookup.
 
 Deployment
 

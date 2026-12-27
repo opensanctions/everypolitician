@@ -10,7 +10,8 @@ describe('AppBar', () => {
   it.each([
     [['admin'], ['People', 'Positions', 'Bodies', 'Territories', 'Accounts']],
     [['data-viewer'], ['People', 'Positions', 'Bodies', 'Territories']],
-    [['policy-editor'], []],
+    [['policy-editor'], ['People', 'Positions', 'Bodies', 'Territories']],
+    [[], []],
   ])('offers each section to the roles that read it (%s)', (roles, offered) => {
     render(<AppBar me={{ ...accounts[0], roles }} regimes={regimes} />);
     const nav = screen.getByRole('navigation', { name: 'Main' });

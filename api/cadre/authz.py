@@ -52,11 +52,14 @@ def grant(action: Action, *resources: Resource) -> frozenset[Permission]:
 # Resources only admin reads.
 CLOSED = frozenset({Resource.account, Resource.audit})
 
+# What every role reads: a write answers with the resource, so no role writes blind.
+READS = grant(Action.read, *(r for r in Resource if r not in CLOSED))
+
 ROLES: dict[str, frozenset[Permission]] = {
-    # The editor roles only write: a job that also reads holds this next to them.
-    DATA_VIEWER: grant(Action.read, *(r for r in Resource if r not in CLOSED)),
+    DATA_VIEWER: READS,
     ADMIN: frozenset((r, a) for r in Resource for a in Action),
-    "policy-editor": grant(
+    "policy-editor": READS
+    | grant(
         Action.write,
         Resource.territory,
         Resource.regime,
@@ -64,7 +67,8 @@ ROLES: dict[str, frozenset[Permission]] = {
         Resource.body_type,
         Resource.position_type,
     ),
-    "data-editor": grant(
+    "data-editor": READS
+    | grant(
         Action.write,
         Resource.person,
         Resource.position,

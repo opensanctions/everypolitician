@@ -82,7 +82,7 @@ async def test_terms_use_body_permissions(client_as: ClientFactory, terms: str) 
     assert (await reader.post(terms, json=TERM)).status_code == 403
     added = await editor.post(terms, json=TERM)
     assert added.status_code == 201
-    assert (await editor.get(terms)).status_code == 403
+    assert (await editor.get(terms)).json() == [added.json()]
     assert (await reader.get(terms)).json() == [added.json()]
     target = f"{terms}/{added.json()['id']}"
     assert (await reader.delete(target)).status_code == 403

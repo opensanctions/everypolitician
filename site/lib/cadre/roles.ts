@@ -2,15 +2,15 @@
 export const ROLES = [
   {
     code: 'data-viewer',
-    text: 'Reads every resource except accounts and the audit log. Jobs that reconcile need it beside their editor role.',
+    text: 'Reads every resource except accounts and the audit log. Every other role reads the same.',
   },
   {
     code: 'data-editor',
-    text: 'Writes persons, positions, bodies and tenures. No territories.',
+    text: 'Reads as data-viewer, and writes persons, positions, bodies and tenures. No territories.',
   },
   {
     code: 'policy-editor',
-    text: 'Writes territories, regimes, rules, body types and position types.',
+    text: 'Reads as data-viewer, and writes territories, regimes, rules, body types and position types.',
   },
   {
     code: 'admin',
@@ -28,9 +28,9 @@ export function isAdmin(account: { roles: string[] }): boolean {
   return account.roles.includes(ADMIN);
 }
 
-/** Whether an account reads cadre's data, as admin's views of it need. */
+/** Whether an account reads cadre's data, as admin's views of it need: every role does. */
 export function canRead(account: { roles: string[] }): boolean {
-  return account.roles.some((role) => role === ADMIN || role === DATA_VIEWER);
+  return account.roles.some((role) => ROLES.some(({ code }) => code === role));
 }
 
 /** Whether an account writes persons, positions, bodies and tenures, as admin's edit dialogs need. */

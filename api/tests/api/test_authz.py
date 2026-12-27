@@ -114,15 +114,12 @@ async def test_only_a_user_creates_without_a_key(
     assert response.status_code == status, response.text
 
 
-@pytest.mark.parametrize(
-    ("held", "status"),
-    [(["data-viewer"], 200), (["data-editor"], 403), (["policy-editor"], 403)],
-)
+@pytest.mark.parametrize("role", ["data-viewer", "data-editor", "policy-editor"])
 @pytest.mark.asyncio
-async def test_an_account_reads_only_with_data_viewer(
-    client: AsyncClient, client_as: ClientFactory, held: list[str], status: int
+async def test_every_role_reads_the_data(
+    client: AsyncClient, client_as: ClientFactory, role: str
 ) -> None:
     await client.patch(DE, json=GERMANY)
     for path in ("/api/1/territories", DE, f"{DE}/facts", "/api/1/regimes"):
-        response = await (await client_as(*held)).get(path)
-        assert response.status_code == status, f"{path}: {response.text}"
+        response = await (await client_as(role)).get(path)
+        assert response.status_code == 200, f"{path}: {response.text}"
