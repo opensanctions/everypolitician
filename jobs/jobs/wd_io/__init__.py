@@ -53,9 +53,7 @@ def main() -> None:
     parser.add_argument("scopes", nargs="*", type=str.lower)
     parser.add_argument("--all", action="store_true", dest="all")
     parser.add_argument("--body", action="append", metavar="QID", default=[])
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--write", action="store_true", help="Publish to cadre")
-    mode.add_argument("--dry-run", action="store_true", help="Preview only (default)")
+    parser.add_argument("--write", action="store_true", help="Publish to cadre")
     parser.add_argument("--refresh", action="store_true")
     parser.add_argument("--output", type=Path, help="Directory for a CSV per scope")
     args = parser.parse_args()
@@ -82,6 +80,6 @@ def main() -> None:
                     bodies,
                     report,
                     api.author,
-                    not args.write,
+                    args.write,
                     require_holder=True,
                 )

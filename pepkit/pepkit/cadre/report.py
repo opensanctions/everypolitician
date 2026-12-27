@@ -95,9 +95,9 @@ class Report:
             ]
         )
 
-    def records(self, body: Body, plan: Publication, dry_run: bool) -> None:
+    def records(self, body: Body, plan: Publication, write: bool) -> None:
         item = body.item
-        decision = "planned" if dry_run else "published"
+        decision = "published" if write else "planned"
         self.row(
             "body",
             item.qid,
@@ -158,12 +158,12 @@ def publish_bodies(
     bodies: dict[str, Body],
     report: Report,
     author: int,
-    dry_run: bool,
+    write: bool,
     review: Callable[[Body], None] | None = None,
     *,
     require_holder: bool = False,
 ) -> None:
-    """Research, plan and report bodies, publishing them unless `dry_run`."""
+    """Research, plan and report bodies, publishing them if `write`."""
     collect(wd, service, bodies)
     terms = [t for b in bodies.values() for o in b.offices.values() for t in o.terms]
     keys = {q for t in terms for p in LINKED for q in t.claim.qualifier_qids(p)}
@@ -181,9 +181,9 @@ def publish_bodies(
         except Conflict as exc:
             body.issue(body.item.revision_url, str(exc))
         else:
-            if not dry_run:
+            if write:
                 plan.publish(client, author)
-            report.records(body, plan, dry_run)
+            report.records(body, plan, write)
         for evidence, reason in body.issues:
             report.row("review", body.item.qid, reason, evidence, name=label(body.item))
     log.info("%s: %s", report.code, dict(report.counts))

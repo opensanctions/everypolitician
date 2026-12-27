@@ -81,7 +81,7 @@ def test_empty_party_is_reported_only() -> None:
         {"Q100": body},
         report,
         1,
-        False,
+        True,
         require_holder=True,
     )
     assert report.counts == {"review": 1}

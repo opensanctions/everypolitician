@@ -55,7 +55,7 @@ def run(
     candidates: set[str],
     report: Report,
     author: int,
-    dry_run: bool,
+    write: bool,
     *,
     ownership_only: bool = False,
     focused: bool = False,
@@ -125,7 +125,7 @@ def run(
         bodies,
         report,
         author,
-        dry_run,
+        write,
         lambda body: review_dates(country, body),
     )
 
@@ -140,11 +140,7 @@ def main() -> None:
         metavar="QID",
         help="Limit a single country to selected enterprises and skip the ownership queue",
     )
-    parser.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="Report proposed changes without writing to cadre",
-    )
+    parser.add_argument("--write", action="store_true", help="Publish to cadre")
     parser.add_argument(
         "--ownership-report",
         action="store_true",
@@ -159,6 +155,8 @@ def main() -> None:
         parser.error(
             "--body requires one country and cannot be used with --ownership-report"
         )
+    if args.write and args.ownership_report:
+        parser.error("--ownership-report never writes to cadre")
     if not os.environ.get("CADRE_API_TOKEN"):
         parser.error("CADRE_API_TOKEN is required to inspect cadre")
     logging.basicConfig(level=logging.INFO)
@@ -194,7 +192,7 @@ def main() -> None:
                     enterprises,
                     report,
                     api.author,
-                    args.dry_run,
+                    args.write,
                     ownership_only=args.ownership_report,
                     focused=bool(args.body),
                 )

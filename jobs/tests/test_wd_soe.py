@@ -216,13 +216,13 @@ def test_presentation_and_publication(monkeypatch: pytest.MonkeyPatch) -> None:
             {"Q100", "Q110"},
             Report("de", queue),
             1,
-            False,
+            True,
             ownership_only=True,
         )
         assert "ownership only" in queue.getvalue()
         assert "published" not in queue.getvalue()
         assert not writes
-        for dry in (True, False):
+        for write in (False, True):
             stream = StringIO()
             run(
                 client,
@@ -233,7 +233,7 @@ def test_presentation_and_publication(monkeypatch: pytest.MonkeyPatch) -> None:
                 {"Q100", "Q110"},
                 Report("de", stream),
                 1,
-                dry,
+                write,
             )
             assert "ownership only" in stream.getvalue()
             assert "Q201$unresolved,unknown or conflicting role" in stream.getvalue()
@@ -242,7 +242,7 @@ def test_presentation_and_publication(monkeypatch: pytest.MonkeyPatch) -> None:
                 "possible duplicate" in stream.getvalue()
                 and "ambiguous P39" in stream.getvalue()
             )
-            if dry:
+            if not write:
                 assert not writes
     assert len(writes) == 9
     assert writes["bodies/r/wikidata/Q110"]["body_type_code"] == "soe"
@@ -413,7 +413,7 @@ def test_ownership_outage_keeps_typed_bodies(monkeypatch: pytest.MonkeyPatch) ->
             {"Q100"},
             report,
             1,
-            True,
+            False,
         )
         assert report.counts == {"incomplete": 1, "body": 1}
         assert "ownership discovery failed" in stream.getvalue()
@@ -427,7 +427,7 @@ def test_ownership_outage_keeps_typed_bodies(monkeypatch: pytest.MonkeyPatch) ->
             {"Q100"},
             queue,
             1,
-            False,
+            True,
             ownership_only=True,
         )
         assert queue.counts == {"review": 1}
