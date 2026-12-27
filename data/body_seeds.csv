@@ -69,6 +69,34 @@ Q59210898,agency,Prefecture of Territoire de Belfort
 Q358834,agency,Foreign and Commonwealth Office
 Q25336639,agency,Ministry of Defence of Czechoslovakia
 Q138835089,agency,"Directorate of Synchronization of Regional Government Affairs II, Directorate General of Regional Development, Ministry of Home Affairs"
+Q957008,agency,Ministry of Social Security and Labour of Lithuania
+Q1191238,agency,"Ministry of Health, Labour and Welfare"
+Q1937023,agency,"Ministry of Labor, Health and Social Affairs of North Rhine-Westphalia"
+Q3315346,agency,"Ministry of Labour, Health and Solidarity"
+Q4294767,agency,Ministry of Labour and Social Solidarity
+Q30917252,agency,Ministry of Tourism of the Dominican Republic
+Q7427133,agency,Ministry of Tourism
+Q10369291,agency,Secretary of Tourism of the State of Bahia
+Q16009335,agency,Ministry of Sports
+Q6589497,agency,Ministry of Sport and Youth
+Q3909179,agency,Directorate General of Taxes of Indonesia
+Q130464696,agency,Barabai Primary Tax Office
+Q4579704,agency,Swedish Customs
+Q668916,agency,Federal Chancellery of Austria
+Q1791790,agency,Staatskanzlei Sachsen-Anhalt
+Q2325079,agency,Staatsministerium Baden-Württemberg
+Q11212881,agency,Secretariat of Cabinet of Ministers (Ukraine)
+Q28804179,agency,Västerbotten County Administrative Board
+Q20104998,agency,Consejería de Hacienda y Modelo Económico de la Generalidad Valenciana
+Q22680987,agency,Ministry of Health of the Government of Catalonia
+Q141807039,agency,"Mato Grosso State Secretariat of Science, Technology and Innovation"
+Q2624171,agency,Ministry of Emergency Situations
+Q186984,agency,Secretariat of Environment and Natural Resources
+Q12656773,agency,State Digital Solutions Agency of Lithuania
+Q3029494,agency,direction des Affaires civiles et du Sceau
+Q28125623,agency,Direction Générale du Travail
+Q39628,agency,Bibliothèque et Archives nationales du Québec
+Q3438398,agency,North Carolina Department of Transportation
 Q56013,armed_forces,German Air Force
 Q2071948,armed_forces,Finnish Navy
 Q1304002,armed_forces,Indonesian Air Force
@@ -85,6 +113,14 @@ Q478481,security_service,National Intelligence Organization
 Q184560,security_service,Secret Intelligence Service
 Q1331110,security_service,Swedish Security Service
 Q12287922,security_service,National Security Service
+Q1329608,security_service,State Security Committee of the Republic of Belarus
+Q1139213,security_service,Metropolitan Police
+Q138832678,security_service,Social Order Development Subdirectorate of Ditbintibmas Korbinmas Baharkam Polri
+Q485566,security_service,National Intelligence Service
+Q16638809,security_service,National Gendarmerie (Madagascar)
+Q1664804,security_service,Royal Malaysia Police
+Q3175066,security_service,Norwegian Police Security Service
+Q328473,security_service,New York City Police Department
 Q846655,soe,Israel Railways
 Q13013017,soe,Provincial Electricity Authority
 Q1032001,soe,Canada Post
@@ -109,8 +145,11 @@ Q12378450,diplomatic_mission,Embassy of Russia in Tallinn
 Q116057097,diplomatic_mission,embassy of China in Skopje
 Q140770676,diplomatic_mission,Permanent Mission of the Republic of Poland to the United Nations Office in Rome
 Q136304600,diplomatic_mission,"Permanent Mission of Malaysia to the United Nations, New York"
+Q73402151,diplomatic_mission,Consulate General of France in Dubai
+Q1797841,diplomatic_mission,Permanent Representation of Germany to the European Union
+Q5253609,diplomatic_mission,Delegation of the European Union to the United States
+Q80801769,diplomatic_mission,"High Commission of South Africa, Canberra"
 Q7184,io,NATO
-Q2671637,io,United Nations Department of Economic and Social Affairs
 Q320863,io,World Bank Group
 Q47423,io,United Nations General Assembly
 Q160805,io,United Nations Interim Force in Lebanon
@@ -152,11 +191,17 @@ Q781365,public_media,Australian Broadcasting Corporation
 Q6456761,public_media,Radio Televisión Madrid
 Q2429494,public_media,Television of Catalonia
 Q1674127,public_media,Islamic Republic of Iran Broadcasting
+Q215363,public_media,Sveriges Television
+Q341134,public_media,Česká televize
+Q691047,public_media,Saarländischer Rundfunk
+Q9531,public_media,BBC
 Q1164646,union,Confederation of Progressive Trade Unions of Turkey
 Q1125638,union,General Confederation of Labour (France)
 Q1125068,union,Italian General Confederation of Labour
 Q11914913,union,Workers' Commissions of Catalonia
 Q3508321,union,Syndicat français des artistes-interprètes
+Q833196,union,Unión General de Trabajadores
+Q16781948,union,SAG-AFTRA
 Q106916609,ngo,Cyber-Complex Foundation
 Q466524,ngo,American Psychiatric Association
 Q849740,ngo,The Scout Association
@@ -165,3 +210,4 @@ Q343974,ngo,Human Rights Association
 Q908277,ngo,Red Cross Society of China
 Q51768,ngo,Society of Women Engineers
 Q1417172,ngo,Royal Asiatic Society of Great Britain and Ireland
+Q26796319,royal_household,Monarchy of Sweden
