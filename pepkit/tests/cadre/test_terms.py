@@ -1,6 +1,6 @@
 import pytest
 
-from pepkit.cadre.publish import wd_ref
+from pepkit.cadre.records import wd_ref
 from pepkit.cadre.terms import position_facts, tenure_facts
 from pepkit.wikidata import Claim, Item
 from tests.cadre.factories import Row, cited, claim, entity, label, link, when

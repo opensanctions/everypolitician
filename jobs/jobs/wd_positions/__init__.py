@@ -4,10 +4,8 @@ import argparse
 import csv
 import logging
 import os
-import sys
 from collections import Counter
 from collections.abc import Callable, Iterable
-from contextlib import nullcontext
 from dataclasses import dataclass
 from datetime import timedelta
 from pathlib import Path
@@ -19,12 +17,11 @@ from pepkit.cadre.publish import (
     BODY_FACTS,
     UnresolvedOffice,
     accredited,
-    aliases,
     body_facts,
-    lookup,
     office_record,
-    wd_ref,
 )
+from pepkit.cadre.records import aliases, by_qid, lookup, wd_ref
+from pepkit.cadre.report import csv_stream
 from pepkit.cadre.session import session
 from pepkit.cadre.terms import POSITION_FACTS
 from pepkit.cadre.territories import KINGDOMS, country_root
@@ -103,16 +100,6 @@ def discover(service: SparqlClient, country: str, max_age: timedelta) -> list[st
 }}"""
     qids = {row["item"].qid for row in service.select(query, max_age)}
     return sorted(qids, key=lambda q: int(q[1:]))
-
-
-def imported(client: CadreClient) -> set[str]:
-    """Return the QIDs cadre already holds a position for."""
-    return {
-        r.key
-        for position in client.all_positions()
-        for r in position.records
-        if r.namespace == "wikidata"
-    }
 
 
 def organisation(item: Item) -> bool:
@@ -456,7 +443,7 @@ def main() -> None:
     with session(args.refresh) as api, Inference(api.service.cache) as llm:
         dump = SparqlClient(api.service.cache, api.service.http, QLEVER)
         discovered = discover(dump, root, api.wd.max_age)
-        known = imported(api.client)
+        known = set(by_qid(api.client.all_positions()))
         qids = pending(discovered, known, args.refresh)[: args.limit]
         log.info(
             "%s: %d positions on Wikidata, %d in cadre, %d to process",
@@ -465,11 +452,7 @@ def main() -> None:
             len(known & set(discovered)),
             len(qids),
         )
-        with (
-            args.output.open("w", encoding="utf-8", newline="")
-            if args.output
-            else nullcontext(sys.stdout)
-        ) as stream:
+        with csv_stream(args.output) as stream:
             counts = run(
                 api.client,
                 api.wd,

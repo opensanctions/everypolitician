@@ -1,6 +1,5 @@
 """Choose whom to read about, and in which articles."""
 
-import datetime
 from collections.abc import Iterable
 from zlib import crc32
 
@@ -14,20 +13,6 @@ from jobs.wikipedia_extract.seed import Candidate
 MAX_YEARS_PAST = 50
 # Without a death date: someone born earlier would have held office beyond the age of 90.
 MAX_AGE = MAX_YEARS_PAST + 90
-
-
-def in_scope(item: Item, today: datetime.date) -> bool:
-    """Tell whether someone may have held office in the period, going by their item.
-
-    Contradictory dates count by the latest, and someone without dates is in scope: the
-    articles may tell.
-    """
-    for prop, years in (("P570", MAX_YEARS_PAST), ("P569", MAX_AGE)):
-        times = [c.time for c in item.claims(prop) if c.rank != "deprecated"]
-        known = [int(t[:4]) for t in times if t and t[:4].isdigit()]
-        if known and len(known) == len(times) and max(known) < today.year - years:
-            return False
-    return True
 
 
 def sample(people: Iterable[Candidate], limit: int) -> list[Candidate]:

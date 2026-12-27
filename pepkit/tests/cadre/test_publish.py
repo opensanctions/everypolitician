@@ -3,7 +3,8 @@ from unittest.mock import Mock
 import pytest
 from cadet import NotFound, RecordRef
 
-from pepkit.cadre.publish import UnresolvedOffice, office_record, wd_ref
+from pepkit.cadre.publish import UnresolvedOffice, office_record
+from pepkit.cadre.records import wd_ref
 from pepkit.wikidata import Item
 from pepkit.wikidata.diplomacy import Diplomacy
 from tests.cadre.factories import Row, entity, link

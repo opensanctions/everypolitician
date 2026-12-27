@@ -1,12 +1,11 @@
 """Resolve a complete body against cadre before writing any part of it."""
 
-from collections.abc import Callable, Iterable
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
 from cadet import (
     CadreClient,
-    NotFound,
     PositionDetail,
     RecordRef,
     TenureDetail,
@@ -15,8 +14,10 @@ from cadet import (
 from followthemoney import model
 
 from pepkit.cadre.facts import ORIGIN, FactBuilder, Facts, write_record
-from pepkit.cadre.person import MANAGED, person_facts
+from pepkit.cadre.person import LINKS, MANAGED, person_facts
+from pepkit.cadre.records import aliases, lookup, wd_ref
 from pepkit.cadre.terms import (
+    LINKED,
     POSITION_FACTS,
     TENURE_FACTS,
     TENURE_NAMESPACE,
@@ -67,24 +68,6 @@ BODY_FACTS = {
     "website",
     "incorporationDate",
 }
-
-
-def wd_ref(key: str) -> RecordRef:
-    """Refer to a cadre record by its Wikidata QID."""
-    return RecordRef(namespace="wikidata", key=key)
-
-
-def aliases(item: Item) -> list[RecordRef]:
-    """Refer to the QID a source supplied when Wikidata has since merged it."""
-    return [wd_ref(item.requested)] if item.requested != item.qid else []
-
-
-def lookup[T](get: Callable[[RecordRef], T], ref: RecordRef) -> T | None:
-    """Read a cadre record, or None when cadre does not hold it."""
-    try:
-        return get(ref)
-    except NotFound:
-        return None
 
 
 class Conflict(Exception):
@@ -329,6 +312,18 @@ def prepare_term(
     return write
 
 
+def linked_items(wd: WikidataClient, terms: Iterable[Appointment]) -> dict[str, Item]:
+    """Fetch what terms and their holders' biographies link to, in one go.
+
+    `prepare` and `prepare_tenure` need the items. The biographies find theirs in the
+    cache, where each would otherwise send a request of its own.
+    """
+    terms = list(terms)
+    keys = {q for t in terms for p in LINKED for q in t.claim.qualifier_qids(p)}
+    keys.update(q for t in terms for p in LINKS for q in t.holder.qids(p))
+    return wd.fetch_items(sorted(keys))
+
+
 def review_dates(body: Body, office: Position) -> None:
     """Flag terms of an office that may duplicate or contradict each other."""
     for a, b, reason in comparisons(office):
@@ -517,19 +512,14 @@ def office_record(
     diplomat's is the sending state, and one whose sender is not certain is refused.
     """
     ref = client.ref("wikidata", item.qid)
-    aliases = [client.ref("wikidata", q) for q in sorted(requested - {item.qid})]
-    ids = set()
-    for key in [ref, *aliases]:
-        try:
-            ids.add(client.get_position(key).id)
-        except NotFound:
-            pass
+    others = [client.ref("wikidata", q) for q in sorted(requested - {item.qid})]
+    ids = {p.id for r in [ref, *others] if (p := lookup(client.get_position, r))}
     if len(ids) > 1:
         raise UnresolvedOffice(
             f"redirect would merge different positions at {item.qid}"
         )
-    facts = position_facts(item, aliases)
-    body: dict[str, Any] = {"facts": facts, "same_as": aliases}
+    facts = position_facts(item, others)
+    body: dict[str, Any] = {"facts": facts, "same_as": others}
     if not ids:
         if not facts.get("name") and not facts.get("alias"):
             raise UnresolvedOffice("missing position name")

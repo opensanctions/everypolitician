@@ -4,10 +4,8 @@ import argparse
 import csv
 import logging
 import os
-import sys
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator
-from contextlib import nullcontext
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from functools import partial
@@ -17,21 +15,22 @@ from typing import Any, TextIO
 
 from cadet import CadreClient, CadreError, Position
 from pepkit.cadre.facts import ORIGIN, Facts
-from pepkit.cadre.person import LINKS as BIOGRAPHY
 from pepkit.cadre.publish import (
     Conflict,
     Write,
+    linked_items,
     namespace,
     prepare_person,
     prepare_tenure,
-    wd_ref,
 )
+from pepkit.cadre.records import by_qid, wd_ref
+from pepkit.cadre.report import csv_stream
 from pepkit.cadre.session import session
-from pepkit.cadre.terms import LINKED
 from pepkit.cadre.territories import areas_for, country_root
 from pepkit.parallel import parallel_map
-from pepkit.wikidata import Claim, Item, MissingLink, SparqlClient, WikidataClient
+from pepkit.wikidata import Item, MissingLink, SparqlClient, WikidataClient
 from pepkit.wikidata import label as label_of
+from pepkit.wikidata.people import long_gone
 from pepkit.wikidata.positions import generic_positions
 from pepkit.wikidata.tenures import Appointment, holders_for, read_holders
 
@@ -40,8 +39,6 @@ log = logging.getLogger("jobs.wd_holders")
 # cadre keeps no details of people who died, or were born, longer ago than this.
 YEARS_AFTER_DEATH = 5
 YEARS_AFTER_BIRTH = 120
-# How many years a date less precise than a year can reach past the one it names.
-SPANS = {8: 10, 7: 100, 6: 1000}
 BATCH = 200
 WORKERS = 8
 UNASSESSED = (None, "unclassified")
@@ -83,9 +80,7 @@ def select(client: CadreClient, areas: set[int]) -> list[Position]:
     holders are not worth importing before that.
     """
     here = [
-        p
-        for p in client.all_positions()
-        if p.territory_id in areas and any(r.namespace == "wikidata" for r in p.records)
+        p for p in client.all_positions() if p.territory_id in areas and by_qid([p])
     ]
     typed = [p for p in here if p.position_type_code not in UNASSESSED]
     scoped = parallel_map(lambda p: client.position_exposure(p.id).in_scope, typed)
@@ -116,11 +111,7 @@ class Offices:
 
 def load_offices(wd: WikidataClient, positions: Iterable[Position]) -> Offices:
     """Read the items of positions, leaving out what doesn't name a single office."""
-    owners: dict[str, Position] = {}
-    for position in positions:
-        for record in position.records:
-            if record.namespace == "wikidata":
-                owners[record.key] = position
+    owners = by_qid(positions)
     found = Offices()
     ambiguous = set()
     for qid, item in wd.fetch_items(sorted(owners)).items():
@@ -137,34 +128,6 @@ def load_offices(wd: WikidataClient, positions: Iterable[Position]) -> Offices:
             log.warning("Skipped %s: its item stands for several positions", qid)
             del found.items[qid]
     return found
-
-
-def _last_day(claim: Claim) -> date | None:
-    """Return the last day a date can mean, however vague it is or old its calendar."""
-    if claim.date:
-        return claim.date.last_day
-    value = claim.value
-    if not isinstance(value, dict) or not isinstance(raw := value.get("time"), str):
-        return None
-    if raw.startswith("-"):
-        return date.min
-    year = int(raw[1:].partition("-")[0]) + SPANS.get(value.get("precision", 0), 0)
-    return date(min(max(year, 1), 9999), 12, 31)
-
-
-def expired(item: Item, today: date) -> bool:
-    """Tell whether cadre would delete what it is told about this person.
-
-    Of contradictory dates, the latest counts.
-    """
-    for prop, years in (("P570", YEARS_AFTER_DEATH), ("P569", YEARS_AFTER_BIRTH)):
-        days = [d for c in item.best(prop) if (d := _last_day(c))]
-        if days:
-            last = max(days)
-            # The 29th of February counts as the 28th.
-            day = min(today.day, 28) if today.month == 2 else today.day
-            return last <= today.replace(year=today.year - years, day=day)
-    return False
 
 
 def fill_gaps(terms: Iterable[Appointment], offices: Offices) -> Iterator[Appointment]:
@@ -303,7 +266,16 @@ def run(
     canonical = {i.qid: q for q, i in offices.items.items()}
     for batch in batched(people, BATCH):
         found = wd.fetch_items(batch)
-        holders = [h for h in found.values() if not expired(h, today)]
+        holders = [
+            h
+            for h in found.values()
+            if not long_gone(
+                h,
+                today,
+                after_death=YEARS_AFTER_DEATH,
+                after_birth=YEARS_AFTER_BIRTH,
+            )
+        ]
         counts["holders too long ago"] += len(found) - len(holders)
         held = {q for h in holders for c in h.claims("P39") if (q := c.qid) in keys}
         held |= {o for h in holders for o in named.get(h.requested, ())}
@@ -314,21 +286,7 @@ def run(
             for term in position.terms:
                 terms[term.holder.qid].append(term)
         own = [list(fill_gaps(t, offices)) for t in terms.values()]
-        linked = wd.fetch_items(
-            sorted(
-                {
-                    q
-                    for held_terms in own
-                    for t in held_terms
-                    for p in LINKED
-                    for q in t.claim.qualifier_qids(p)
-                }
-            )
-        )
-        # One request for all, as each biography would otherwise ask for its own.
-        wd.fetch_items(
-            sorted({q for h in holders for p in BIOGRAPHY for q in h.qids(p)})
-        )
+        linked = linked_items(wd, (t for held_terms in own for t in held_terms))
         handle = partial(import_person, client, wd, author, offices, linked, write)
         for rows in parallel_map(handle, own, WORKERS):
             counts[f"persons {rows[0]['person_action']}"] += 1
@@ -356,11 +314,7 @@ def main() -> None:
     with session(args.refresh) as api:
         areas = {t.id for t in areas_for(root, api.territories).values()}
         positions = select(api.client, areas)[: args.limit]
-        with (
-            args.output.open("w", encoding="utf-8", newline="")
-            if args.output
-            else nullcontext(sys.stdout)
-        ) as stream:
+        with csv_stream(args.output) as stream:
             counts = run(
                 api.client,
                 api.wd,

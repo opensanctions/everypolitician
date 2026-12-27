@@ -5,7 +5,7 @@ import pytest
 from followthemoney import model
 
 from pepkit.cadre.facts import ORIGIN, FactBuilder, write_record
-from pepkit.cadre.publish import wd_ref
+from pepkit.cadre.records import wd_ref
 from pepkit.wikidata import Item
 from tests.cadre.factories import entity
 

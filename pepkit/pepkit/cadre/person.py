@@ -7,6 +7,7 @@ from rigour.territories import get_territory_by_qid
 
 from pepkit.cadre.facts import FactBuilder, Facts
 from pepkit.wikidata import Item, MissingLink, WikidataClient
+from pepkit.wikidata.people import is_human
 from pepkit.wikidata.place import birthplace
 
 log = logging.getLogger(__name__)
@@ -27,7 +28,7 @@ MANAGED = {
 
 def person_facts(wd: WikidataClient, item: Item) -> Facts:
     """Collect a complete source snapshot before any changes reach cadre."""
-    if not any(c.qid == "Q5" and c.rank != "deprecated" for c in item.claims("P31")):
+    if not is_human(item):
         return {}
 
     person = FactBuilder(model["Person"], item)

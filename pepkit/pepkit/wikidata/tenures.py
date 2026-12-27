@@ -8,12 +8,12 @@ from itertools import combinations
 from pepkit.wikidata.client import WikidataClient
 from pepkit.wikidata.lang import label
 from pepkit.wikidata.model import Claim, Item, statement_key
+from pepkit.wikidata.people import is_human
 from pepkit.wikidata.positions import (
     Position,
     Role,
     Roles,
     dedicated,
-    links,
 )
 from pepkit.wikidata.sparql import SparqlClient
 
@@ -80,9 +80,7 @@ class Body:
             self.issue(claim.statement_id or "", "unknown or conflicting role")
         elif not key:
             self.issue(source.qid, "missing or invalid statement GUID")
-        elif not holder or not any(
-            c.qid == "Q5" and c.rank != "deprecated" for c in holder.claims("P31")
-        ):
+        elif not holder or not is_human(holder):
             self.issue(key, "missing or non-human holder")
         elif role not in self.ambiguous:
             office = self.offices.setdefault(role, Position(role))
@@ -270,7 +268,7 @@ def read_holders(offices: Iterable[Item], holders: Iterable[Item]) -> list[Posit
     people = {
         q: holder
         for holder in holders
-        if "Q5" in links(holder, ("P31",))
+        if is_human(holder)
         for q in (holder.requested, holder.qid)
     }
     seen: set[str] = set()

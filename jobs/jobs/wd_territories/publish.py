@@ -11,6 +11,7 @@ from cadet import CadreClient, Territory
 from followthemoney import model
 from pepkit import Cache
 from pepkit.cadre.facts import FactBuilder
+from pepkit.cadre.records import by_qid
 from pepkit.wikidata import Item
 
 from jobs.wd_territories.inventory import Unit
@@ -143,7 +144,7 @@ def publish(
 
 def verify(spec: Spec, rows: list[Unit], known: list[Territory]) -> int:
     """Check that the published hierarchy matches the resolved inventory in cadre."""
-    index = {r.key: t for t in known for r in t.records if r.namespace == "wikidata"}
+    index = by_qid(known)
     seen: set[int] = set()
     errors = []
     for row in rows:

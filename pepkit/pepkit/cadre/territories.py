@@ -5,6 +5,8 @@ from collections.abc import Iterable
 from cadet import Territory
 from rigour.territories import get_territory
 
+from pepkit.cadre.records import by_qid
+
 EU27 = [
     "at",
     "be",
@@ -52,9 +54,7 @@ def country_root(code: str) -> str:
 def areas_for(root: str, territories: Iterable[Territory]) -> dict[str, Territory]:
     """Map the QIDs of a country and its active cadre subdivisions to territories."""
     by_id = {t.id: t for t in territories if t.status.value == "active"}
-    places = {
-        r.key: t for t in by_id.values() for r in t.records if r.namespace == "wikidata"
-    }
+    places = by_qid(by_id.values())
     if root not in places:
         raise ValueError(f"Missing country {root} in cadre, load territory_base")
     ids = {places[root].id}

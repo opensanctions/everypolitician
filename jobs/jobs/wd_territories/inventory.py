@@ -7,6 +7,7 @@ from datetime import date
 from itertools import batched
 
 from cadet import Territory
+from pepkit.cadre.records import by_qid
 from pepkit.wikidata import Item, SparqlClient, WikidataClient, languages
 from rigour.territories import get_territories
 
@@ -304,7 +305,7 @@ def resolve(
     spec: Spec, graph: dict[str, Unit], known: Iterable[Territory]
 ) -> list[Unit]:
     """Resolve one primary tree, withholding children of unresolved jurisdictions."""
-    existing = {r.key: t for t in known for r in t.records if r.namespace == "wikidata"}
+    existing = by_qid(known)
     root = spec.root
     if root not in existing:
         raise ValueError(f"Load territory_base for {spec.country} before inspection")
@@ -413,7 +414,7 @@ def outside_inventory(
     roots: list[int] = []
     for t in known:
         children[t.parent_id].append(t)
-        if any(r.namespace == "wikidata" and r.key == spec.root for r in t.records):
+        if spec.root in by_qid([t]):
             roots.append(t.id)
     seen = {u.qid for u in rows}
     absent: list[Territory] = []
@@ -422,7 +423,7 @@ def outside_inventory(
             roots.append(t.id)
             if t.code or t.status.value != "active":
                 continue
-            keys = {r.key for r in t.records if r.namespace == "wikidata"}
+            keys = by_qid([t]).keys()
             if keys and keys.isdisjoint(seen):
                 absent.append(t)
     return absent

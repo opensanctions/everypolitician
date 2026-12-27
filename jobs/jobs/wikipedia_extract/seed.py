@@ -5,11 +5,11 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 from pepkit.wikidata import WikidataClient
+from pepkit.wikidata.people import is_human
 from pepkit.wikipedia import Page, WikipediaClient
 
 from jobs.wikipedia_extract.country import CategoryEntry, Country, Entry
 
-HUMAN = "Q5"
 BRACKETS = re.compile(r"\s*[(（][^()（）]*[)）]")
 
 
@@ -72,7 +72,7 @@ def seed(
     for entry, found in pages:
         for page in found:
             item = items.get(page.qid) if page.qid else None
-            if item is not None and HUMAN not in item.qids("P31"):
+            if item is not None and not is_human(item):
                 continue
             # Items that were merged come back under the one that remains.
             new = Candidate(item.qid if item else None, [page])

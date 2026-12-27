@@ -12,8 +12,8 @@ from cadet import CadreClient, Position
 from httpx2 import MockTransport, Request, Response
 from pepkit.wikidata import Item
 
-from jobs.wd_holders import expired, run, select
-from tests.factories import Row, claim, entity, link, when
+from jobs.wd_holders import run, select
+from tests.factories import Row, entity, link, when
 
 TODAY = date(2026, 12, 27)
 HUMAN = [link("Q5")]
@@ -138,37 +138,6 @@ def test_only_typed_positions_in_scope_are_selected() -> None:
     client.all_positions.return_value = [Position.model_validate(r) for r in rows]
     client.position_exposure.side_effect = lambda i: Mock(in_scope=i != 4)
     assert [p.id for p in select(client, {1})] == [1]
-
-
-@pytest.mark.parametrize(
-    ("claims", "expected"),
-    [
-        ({"P570": [when("2021-12-27")]}, True),
-        ({"P570": [when("2021-12-28")]}, False),
-        ({"P570": [when("2021-01-01", 9)]}, False),
-        ({"P570": [when("1990-01-01"), when("2025-01-01")]}, False),
-        ({"P569": [when("1906-12-27")]}, True),
-        ({"P569": [when("1906-12-28")]}, False),
-        ({"P569": [when("1800-01-01")], "P570": [when("2025-01-01")]}, False),
-        ({"P570": [claim({"time": "+1590-00-00T00:00:00Z", "precision": 7})]}, True),
-        ({}, False),
-    ],
-    ids=[
-        "died-five-years-ago",
-        "died-a-day-later",
-        "died-in-a-year-not-five-years-over",
-        "latest-of-two-deaths",
-        "born-120-years-ago",
-        "born-a-day-later",
-        "a-known-death-counts-before-birth",
-        "died-in-a-past-century",
-        "no-dates",
-    ],
-)
-def test_people_cadre_would_delete_are_left_out(
-    claims: dict[str, list[Row]], expected: bool
-) -> None:
-    assert expired(Item("Q1", entity("Q1", "Someone", **claims)), TODAY) is expected
 
 
 def test_holders_are_written_with_their_terms(

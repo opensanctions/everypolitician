@@ -5,16 +5,14 @@ import logging
 import sys
 from collections import Counter
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager, nullcontext
+from contextlib import contextmanager
 from pathlib import Path
 from typing import TextIO
 
 from cadet import CadreClient
 
 from pepkit.cadre.facts import Facts
-from pepkit.cadre.person import LINKS as BIO_LINKS
-from pepkit.cadre.publish import Conflict, Publication, Publisher, prepare
-from pepkit.cadre.terms import LINKED
+from pepkit.cadre.publish import Conflict, Publication, Publisher, linked_items, prepare
 from pepkit.wikidata import SparqlClient, WikidataClient, label
 from pepkit.wikidata.tenures import Body, collect
 
@@ -165,10 +163,8 @@ def publish_bodies(
 ) -> None:
     """Research, plan and report bodies, publishing them if `write`."""
     collect(wd, service, bodies)
-    terms = [t for b in bodies.values() for o in b.offices.values() for t in o.terms]
-    keys = {q for t in terms for p in LINKED for q in t.claim.qualifier_qids(p)}
-    keys.update(q for t in terms for p in BIO_LINKS for q in t.holder.qids(p))
-    linked = wd.fetch_items(sorted(keys))
+    offices = [o for b in bodies.values() for o in b.offices.values()]
+    linked = linked_items(wd, (t for o in offices for t in o.terms))
     for body in bodies.values():
         if review:
             review(body)
@@ -190,6 +186,16 @@ def publish_bodies(
 
 
 @contextmanager
+def csv_stream(path: Path | None) -> Iterator[TextIO]:
+    """Open a file to write CSV to, or stdout when the user named none."""
+    if path is None:
+        yield sys.stdout
+        return
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        yield stream
+
+
+@contextmanager
 def csv_report(
     output: Path | None, code: str, index: int, column: str = "body"
 ) -> Iterator[Report]:
@@ -197,11 +203,7 @@ def csv_report(
 
     On stdout only the first scope (`index` 0) writes the header.
     """
-    with (
-        (output / f"{code}.csv").open("w", encoding="utf-8", newline="")
-        if output
-        else nullcontext(sys.stdout)
-    ) as stream:
+    with csv_stream(output / f"{code}.csv" if output else None) as stream:
         yield Report(
             code,
             stream,

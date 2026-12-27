@@ -13,6 +13,7 @@ from httpx2 import Client
 from pepkit import Cache
 from pepkit.llm import Failure, Inference
 from pepkit.wikidata import WikidataClient
+from pepkit.wikidata.people import long_gone
 from pepkit.wikipedia import Article, WikipediaClient
 
 from jobs.wikipedia_extract.country import CategoryEntry, Country, load
@@ -31,7 +32,7 @@ from jobs.wikipedia_extract.extract import (
     is_past,
 )
 from jobs.wikipedia_extract.seed import Candidate, Yield, plain_name, seed, yields
-from jobs.wikipedia_extract.select import in_scope, read_articles, sample
+from jobs.wikipedia_extract.select import MAX_AGE, MAX_YEARS_PAST, read_articles, sample
 
 log = logging.getLogger("jobs.wikipedia_extract")
 
@@ -241,7 +242,15 @@ def main() -> None:
         write_seeds(args.output / "seeds.csv", yields(country, wiki, people))
         write_people(args.output / "people.csv", people)
         items = wd.fetch_items({p.qid for p in people if p.qid})
-        current = [p for p in people if not p.qid or in_scope(items[p.qid], today)]
+        # Without an item, or dates on it, the articles may tell.
+        current = [
+            p
+            for p in people
+            if not p.qid
+            or not long_gone(
+                items[p.qid], today, after_death=MAX_YEARS_PAST, after_birth=MAX_AGE
+            )
+        ]
         log.info(
             "%s: %d people, %d of them in scope; see %s",
             country.code,

@@ -8,7 +8,7 @@ import pytest
 from httpx2 import Client, MockTransport, Request, Response
 from pepkit import Cache
 from pepkit.refdata import refdata_path
-from pepkit.wikidata import Item, WikidataClient
+from pepkit.wikidata import WikidataClient
 from pepkit.wikipedia import Article, Page, WikipediaClient
 from pydantic import ValidationError
 from yaml import safe_load
@@ -35,7 +35,7 @@ from jobs.wikipedia_extract.extract import (
     read_tenures,
 )
 from jobs.wikipedia_extract.seed import Candidate, seed, yields
-from jobs.wikipedia_extract.select import in_scope, sample
+from jobs.wikipedia_extract.select import sample
 
 TODAY = datetime.date(2026, 1, 1)
 SWEEP = [
@@ -239,50 +239,6 @@ def test_tenure_needs_quoted_dates_in_order(
     )
     (found,) = check_tenures([held], ARTICLES, country, TODAY)
     assert found.problem == problem
-
-
-def dated(prop: str, *years: int | None) -> dict[str, Any]:
-    rows = []
-    for year in years:
-        snak: dict[str, Any] = {"snaktype": "somevalue", "property": prop}
-        if year is not None:
-            value = {
-                "time": f"+{year}-00-00T00:00:00Z",
-                "precision": 9,
-                "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
-            }
-            datavalue = {"type": "time", "value": value}
-            snak |= {"snaktype": "value", "datavalue": datavalue}
-        rows.append({"id": f"Q1${year}", "rank": "normal", "mainsnak": snak})
-    return {prop: rows}
-
-
-@pytest.mark.parametrize(
-    "claims, kept",
-    [
-        ({}, True),
-        (dated("P570", 1980), True),
-        (dated("P570", 1970), False),
-        (dated("P570", 1970, 2024), True),
-        (dated("P570", None), True),
-        (dated("P569", 1880), False),
-        (dated("P569", 1930), True),
-    ],
-    ids=[
-        "undated",
-        "died-in-the-period",
-        "long-dead",
-        "disputed-death",
-        "died-unknown-when",
-        "too-old",
-        "living",
-    ],
-)
-def test_people_past_relevance_are_out_of_scope(
-    claims: dict[str, Any], kept: bool
-) -> None:
-    person = Item("Q1", {"id": "Q1", "claims": claims})
-    assert in_scope(person, TODAY) == kept
 
 
 def test_sample_draws_on_every_entry_and_grows_with_the_limit() -> None:

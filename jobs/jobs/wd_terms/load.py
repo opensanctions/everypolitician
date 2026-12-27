@@ -13,6 +13,7 @@ from collections import Counter
 
 from cadet import CadreClient, Conflict, InvalidWrite
 from pepkit.cadre.client import connect
+from pepkit.cadre.records import by_qid
 from pepkit.parallel import parallel_map
 from pepkit.refdata import refdata_path
 
@@ -39,19 +40,14 @@ def add(client: CadreClient, body: int, row: dict[str, str]) -> str:
 
 
 def load(client: CadreClient, write: bool) -> None:
-    cadre = {
-        r.key: body.id
-        for body in client.all_bodies()
-        for r in body.records
-        if r.namespace == "wikidata"
-    }
+    bodies = by_qid(client.all_bodies())
     with refdata_path("terms.csv").open(encoding="utf-8") as f:
         reader = csv.DictReader(f)
         rows = list(reader)
         columns = [*(reader.fieldnames or []), "cadre_body", "status"]
     for row in rows:
-        body = cadre.get(row["body_qid"])
-        row["cadre_body"] = str(body or "")
+        body = bodies.get(row["body_qid"])
+        row["cadre_body"] = str(body.id) if body else ""
         row["status"] = "add" if body else "no-body"
     if write:
         todo = [r for r in rows if r["cadre_body"]]
