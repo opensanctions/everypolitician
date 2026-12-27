@@ -43,6 +43,9 @@ tags: [stack, python, fastapi, postgres, auth, config, architecture, deployment]
   its own that depends on cadet; each job is a `jobs.<name>` package, run as
   `python -m jobs.<name>`, talking to the API over HTTP through cadet and never to the
   database.
+- **pepkit.** `pepkit/`, the library the jobs are built from: publishing to cadre
+  through cadet, Wikidata and SPARQL research, LLM calls, a cache. A library, not a
+  framework: each job owns its `main()`.
 - **Rolling releases.** Production software, unversioned: no version bumps or tags.
 - **Deployments.** Cloud Run behind the EP load balancer, with one Cloud SQL Postgres
   for both deployments. Access to the API is cadre's own auth, not network placement,

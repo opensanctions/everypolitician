@@ -1,7 +1,7 @@
 ---
-description: Removal — what cadre may hold about a person, the five states that say so, and the deletion that follows when it may hold only a skeleton.
+description: Removal — what cadre may hold about a person and why, the five states that say so, the deletion that follows when it may hold only a skeleton, and what happens to the data beyond cadre.
 date: 2026-12-20
-tags: [removal, data-protection, gdpr, scope, person, exposure, status, tenure]
+tags: [removal, retention, data-protection, gdpr, scope, person, exposure, export, status, tenure]
 ---
 
 # Removal
@@ -19,7 +19,9 @@ Principles
 
 - The details of dead people are thrown away.
 - The details of suppressed people are thrown away.
-- Data about everybody else who holds or held a covered office is kept.
+- Data about everybody else who holds or held a covered office is kept, for life.
+  Some regimes never lapse, so a holder who left decades ago is still a PEP under
+  them.
 - A person who is out of scope but keeps coming up from sources is held as a
   skeleton, so they are recognised and not assessed again.
 
@@ -112,8 +114,7 @@ Decisions
 - Only admin sets or lifts a decision; jobs never do.
 - `person` stores the state and nothing else about a decision. Who decided, when
   and why is the decision's audit event, its note the reason (`audit_log.md`).
-  The note carries no personal data, so that scrubbing the person's events keeps
-  the record of the decision.
+  The note carries no personal data.
 - A merge involving a restricted or suppressed person is refused: it would move
   records, and the facts on them, into or out of a person a human has decided
   about.
@@ -137,7 +138,7 @@ Restriction
 - The sweep skips a restricted person: restriction can exist to stop the data
   being erased.
 - Tenures naming a restricted person stay readable to every caller, with the
-  person's record key and the tenure's dates. This may be revisited.
+  person's record key and the tenure's dates.
 
 Tenures and continuity
 
@@ -153,26 +154,14 @@ Reconcile
 - Every person with a label is in the reconcile index unless they are removed or
   suppressed: active, pending and restricted persons are.
 
+Beyond cadre
+
+- A job's cache is a working copy that expires, never a second store.
+- When cadre removes or suppresses a person it stops exporting them. What a
+  consumer does with the exports it already holds is the consumer's.
+
 ## To build
 
+- The list of accepted person properties, checked at the write.
 - A new tenure that would expose a suppressed person flags them for
   re-assessment; they stay suppressed until a human lifts the decision.
-
-## Open
-
-Scope
-
-- Whether there is a limit on how long the holder of a position not yet assessed
-  is kept, or the size of that backlog is watched instead.
-
-Skeleton
-
-- Whether a removed person who was never in scope keeps their life dates, or
-  they are kept only where the death and age rules need them.
-
-Audit log
-
-- What removal does to the audit log events that touched the person
-  (`audit_log.md`). One candidate: null each event's request body, which carries
-  the personal data, while the event itself stays, so who changed what remains
-  visible.

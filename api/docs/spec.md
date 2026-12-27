@@ -43,6 +43,7 @@ Where each part is specified:
 - candidate lookup: `reconcile.md`
 - which positions expose a person, and for how long: `exposure.md`, `removal.md`
 - the FollowTheMoney statement export: `export.md`
+- what quality the data aims at, and the imperfections it lives with: `quality.md`
 
 ## zavod
 

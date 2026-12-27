@@ -10,9 +10,9 @@ A job is any program that writes to the API: a crawler, an LLM loop, a one-off s
 with a human in it. Jobs hold the rules of their own task and none of the integrity
 rules, which live in the API (see the principle in `spec.md`). The examples below are
 real programs that exist today, grouped by what they do. Several are zavod crawlers;
-how they reach the API is open in `spec.md`. Four jobs are built, in `jobs/`:
-`territory_base`, `regime_data`, `mysociety_ep` and `mysociety_ep_qids`; each module's docstring
-says what it writes and how it runs.
+how they reach the API is open in `spec.md`. The jobs that are built
+are the packages in `jobs/jobs/`, written with pepkit; each one's README or module
+docstring says what it writes and how it runs.
 
 ## Jobs that bring facts in
 
@@ -48,3 +48,11 @@ says what it writes and how it runs.
 - **Agentic sessions.** Model bodies, including state-owned enterprises scattered across
   small PDFs on government sites, as well as regimes, rules, position types and body
   types.
+
+## Open
+
+Job policy is undecided as a whole.
+
+- Whether jobs run in zavod: all of them, some, or none.
+- Whether there are productized and non-productized jobs, and what tells them apart.
+- What becomes of the facts and records of a job that is retired.

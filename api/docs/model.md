@@ -81,6 +81,8 @@ The candidate types are in `data/types.yml`, the regimes and rules in `data/regi
 
 ## Open
 
+- `historical` marks what ceased before the data's temporal scope. Where that scope
+  starts.
 - A status of `dissolved` written with no dissolution date stands as written, and
   only a status the date set returns to `active` when the date goes. Whether the
   status should follow the date alone.

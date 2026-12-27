@@ -59,6 +59,11 @@ API contract
 - What catches drift between cadre and the site's checked-in types
   (`npm run cadre-types`), as cadet's drift test does for jobs.
 
+Public pages
+
+- Which persons the public pages show. The leaning: only those with current exposure,
+  with a summary of their historical data.
+
 Scope
 
 - Which screens follow. Candidates are a position's successors and pages, the

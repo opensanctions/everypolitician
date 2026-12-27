@@ -67,11 +67,6 @@ Account management
 
 ## Open
 
-Roles
-
-- `include_deleted` shows retired facts to every reader. Revisit with removal
-  (`removal.md`) and fact state.
-
 Deployment
 
 - Rate limiting: both deployments are on public hostnames.

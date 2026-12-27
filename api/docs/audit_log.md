@@ -48,8 +48,7 @@ History
 
 - A resource's history is the events that touched it, newest first, read at
   `/<resource>/{id}/history` or, for a coded resource, `/{code}/history`. Every event
-  that touched a resource can be found from that resource, which removal depends on
-  (`removal.md`).
+  that touched a resource can be found from that resource.
 - Histories are not combined across a merge. A tombstone's history stays readable at its
   own id. The merge event appears in both the survivor's and the loser's history, and
   that event is the link between them.

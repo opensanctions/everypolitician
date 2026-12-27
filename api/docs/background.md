@@ -86,4 +86,5 @@ the Wikidata community picks facts it wants to promote.
 
 Some scope is deferred on feasibility, not excluded: companies controlled by regional or
 local government, and research into family and associate networks beyond what sources
-name. No analyst team is the standing constraint, not a phase.
+name. Relatives and close associates are a goal for a later version; the model holds no
+relations between persons yet. No analyst team is the standing constraint, not a phase.
