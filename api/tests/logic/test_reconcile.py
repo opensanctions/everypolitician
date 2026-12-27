@@ -601,6 +601,14 @@ async def test_a_query_needs_names_or_like(conn: AsyncConnection, world: None) -
 
 
 @pytest.mark.asyncio
+async def test_names_in_a_script_the_index_lacks_match_nothing(
+    conn: AsyncConnection, world: None
+) -> None:
+    found = await reconcile(conn, "person", ["立法院秘書長"], limit=10, offset=0)
+    assert found == ([], 0)
+
+
+@pytest.mark.asyncio
 async def test_merge_drops_the_loser_and_reindexes_the_survivor(
     conn: AsyncConnection,
     world: None,

@@ -716,7 +716,8 @@ async def reconcile(
     word must start one of the row's; they then count alike, and a label that starts
     as the search does goes first. A given territory set is a hard filter that rows
     without territories pass. Neighbours in `adjacent` boost the rank. `like` adds a
-    row's own names and neighbours to the query and leaves it out.
+    row's own names and neighbours to the query and leaves it out. Names in a script
+    that folds to nothing match nothing.
     """
     index = INDEXES[resource]
     words = [word for name in names for word in fold(name)]
@@ -728,6 +729,8 @@ async def reconcile(
         words += own_words
         refs += own_refs
         conditions.append(index.c.key != like)
+    if not words and any(name.strip() for name in names):
+        return [], 0
     if not words:
         msg = "Nothing to search for: give names, or a resource to find the likes of"
         raise InvalidWrite(msg, loc=("body", "names"))
