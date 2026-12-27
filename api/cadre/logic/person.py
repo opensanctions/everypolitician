@@ -99,7 +99,7 @@ async def list_persons(
         conditions.append(person_table.c.status.in_(statuses))
     if territories:
         below = await expand_territories(conn, territories, TerritoryScope.below)
-        conditions.append(in_territories(person_table, below))
+        conditions.append(in_territories(below))
     rows, total = await page_resources(
         conn,
         person_table,

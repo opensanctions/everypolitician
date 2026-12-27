@@ -44,9 +44,10 @@ DuckDB blocking index, so there is nothing to reuse directly.
 Index
 
 - Each resource has an index table of its own, `person_index` to `body_type_index`,
-  all of one shape and ranked by one recipe. A live resource has one row: its words as
-  a weighted tsvector, its own territory ids, its neighbours as `resource:id` strings,
-  and when it was indexed. The row goes with its resource, by foreign key.
+  all ranked by one recipe. A live resource has one row: its words as a weighted
+  tsvector, its neighbours as `resource:id` strings, and when it was indexed. All but
+  the types also hold their own territory ids, and a person their countries. The row
+  goes with its resource, by foreign key.
 - The index is a table beside the resource rather than columns on it: a refresh would
   otherwise rewrite the resource's row, and a sweep's batch would hold up writes to it.
 - A word stands in a row once, under the strongest weight it has there. The resource's

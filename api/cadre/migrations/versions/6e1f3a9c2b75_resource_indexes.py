@@ -18,6 +18,13 @@ depends_on: str | Sequence[str] | None = None
 
 BY_ID = ("person", "position", "body", "territory")
 BY_CODE = ("position_type", "body_type")
+# The territory columns of each resource that has any.
+SCOPES = {
+    "person": ("territory_ids", "country_ids"),
+    "position": ("territory_ids",),
+    "body": ("territory_ids",),
+    "territory": ("territory_ids",),
+}
 INTEGERS = postgresql.ARRAY(sa.Integer())
 TEXTS = postgresql.ARRAY(sa.Text())
 NOW = sa.func.now()
@@ -32,8 +39,10 @@ def upgrade() -> None:
             name,
             sa.Column("key", key, autoincrement=False, nullable=False),
             sa.Column("words", postgresql.TSVECTOR(), nullable=False),
-            sa.Column("territory_ids", INTEGERS, nullable=False),
-            sa.Column("country_ids", INTEGERS, server_default="{}", nullable=False),
+            *(
+                sa.Column(scope, INTEGERS, nullable=False)
+                for scope in SCOPES.get(resource, ())
+            ),
             sa.Column("adjacent", TEXTS, nullable=False),
             sa.Column(
                 "indexed_at",
@@ -63,10 +72,11 @@ def upgrade() -> None:
     for resource in (*BY_ID, *BY_CODE):
         address = "id" if resource in BY_ID else "code"
         old = "key::integer" if resource in BY_ID else "key"
+        scopes = "".join(f"{scope}, " for scope in SCOPES.get(resource, ()))
         op.execute(
             f"INSERT INTO {resource}_index "
-            "(key, words, territory_ids, country_ids, adjacent, indexed_at) "
-            f"SELECT {old}, text, territory_ids, country_ids, adjacent, 'epoch' "
+            f"(key, words, {scopes}adjacent, indexed_at) "
+            f"SELECT {old}, text, {scopes}adjacent, 'epoch' "
             f"FROM reconcile WHERE resource = '{resource}' "
             f"AND {old} IN (SELECT {address} FROM {resource})"
         )

@@ -78,9 +78,9 @@ class Row:
     def __init__(
         self,
         lexemes: list[str],
-        territory_ids: list[int],
-        country_ids: list[int],
         adjacent: list[str],
+        territory_ids: list[int] | None = None,
+        country_ids: list[int] | None = None,
     ):
         self.lexemes = set(lexemes)
         self.territory_ids = territory_ids
@@ -92,9 +92,12 @@ async def index_row(conn: AsyncConnection, resource: str, key: int | str) -> Row
     table = INDEXES[resource]
     stmt = select(
         func.tsvector_to_array(table.c.words),
-        table.c.territory_ids,
-        table.c.country_ids,
         table.c.adjacent,
+        *(
+            table.c[name]
+            for name in ("territory_ids", "country_ids")
+            if name in table.c
+        ),
     ).where(table.c.key == key)
     row = (await conn.execute(stmt)).one_or_none()
     return None if row is None else Row(*row)
@@ -316,7 +319,7 @@ async def test_write_indexes_the_resource_inline(
     row = await index_row(conn, "body_type", "legislature")
     assert row is not None
     assert row.lexemes == {"legislature"}
-    assert row.territory_ids == [] and row.adjacent == []
+    assert row.adjacent == []
     row = await index_row(conn, "position_type", "government.head")
     assert row is not None
     assert {"government", "head", "of", "bundestag"} <= row.lexemes

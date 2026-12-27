@@ -155,23 +155,23 @@ def search(table: Table, text: str) -> ColumnElement[bool] | None:
     )
 
 
-def in_territories(table: Table, territory_ids: Collection[int]) -> ColumnElement[bool]:
-    """Build a list filter keeping the resources indexed with any of these territories.
+def in_territories(territory_ids: Collection[int]) -> ColumnElement[bool]:
+    """Build a list filter keeping the persons indexed with any of these territories.
 
-    For a list's territory filter on resources with no territory column of their own:
-    a person's index row holds the territories of the positions they held, and the
+    For the person list, since a person has no territory column of their own:
+    their index row holds the territories of the positions they held, and the
     countries they are of, so a filter on Germany finds a German holding office in
     Brussels. Unlike a reconcile query, a row without territories never passes. The
     caller widens the territories along the hierarchy first. Tenure writes refresh
     their holder's row; a position moved to another territory reaches its holders'
     rows with the sweep.
     """
-    index = INDEXES[table.name]
+    index = INDEXES[person_table.name]
     wanted = sorted(set(territory_ids))
     return (
         select(index.c.key)
         .where(
-            index.c.key == table.c.id,
+            index.c.key == person_table.c.id,
             or_(
                 index.c.territory_ids.overlap(wanted),
                 index.c.country_ids.overlap(wanted),
@@ -198,28 +198,24 @@ async def upsert_row(
     resource: str,
     key: int | str,
     words: Mapping[str, str],
-    territory_ids: Collection[int] = (),
     adjacent: Collection[str] = (),
-    country_ids: Collection[int] = (),
+    **scopes: Collection[int],
 ) -> None:
+    """Write an index row; `scopes` are the territory columns the resource has."""
     index = INDEXES[resource]
     # Spelt out rather than parsed from text, so that a word's places say what we
     # mean them to. A folded word is letters and digits and needs no quoting.
     vector = " ".join(f"{word}:{places}" for word, places in words.items())
-    stmt = insert(index).values(
-        key=key,
-        words=cast(cast(vector, Text), TSVECTOR),
-        territory_ids=sorted(set(territory_ids)),
-        country_ids=sorted(set(country_ids)),
-        adjacent=sorted(set(adjacent)),
-    )
+    values: dict[str, Any] = {
+        "words": cast(cast(vector, Text), TSVECTOR),
+        "adjacent": sorted(set(adjacent)),
+        **{name: sorted(set(ids)) for name, ids in scopes.items()},
+    }
+    stmt = insert(index).values(key=key, **values)
     stmt = stmt.on_conflict_do_update(
         index_elements=[index.c.key],
         set_={
-            "words": stmt.excluded.words,
-            "territory_ids": stmt.excluded.territory_ids,
-            "country_ids": stmt.excluded.country_ids,
-            "adjacent": stmt.excluded.adjacent,
+            **{name: stmt.excluded[name] for name in values},
             "indexed_at": func.now(),
         },
     )
@@ -366,9 +362,9 @@ async def index_person(conn: AsyncConnection, person_id: int) -> None:
         resource,
         person_id,
         weigh(parts),
-        [h.territory_id for h in held],
         adjacent,
-        await territories_of_codes(conn, codes),
+        territory_ids=[h.territory_id for h in held],
+        country_ids=await territories_of_codes(conn, codes),
     )
 
 
@@ -446,7 +442,12 @@ async def index_position(conn: AsyncConnection, position_id: int) -> None:
     if type_code is not None:
         adjacent.append(adjacent_ref(position_type_table.name, type_code))
     await upsert_row(
-        conn, resource, position_id, weigh(parts), [row["territory_id"]], adjacent
+        conn,
+        resource,
+        position_id,
+        weigh(parts),
+        adjacent,
+        territory_ids=[row["territory_id"]],
     )
 
 
@@ -478,7 +479,12 @@ async def index_body(conn: AsyncConnection, body_id: int) -> None:
     if type_code is not None:
         adjacent.append(adjacent_ref(body_type_table.name, type_code))
     await upsert_row(
-        conn, resource, body_id, weigh(parts), [row["territory_id"]], adjacent
+        conn,
+        resource,
+        body_id,
+        weigh(parts),
+        adjacent,
+        territory_ids=[row["territory_id"]],
     )
 
 
@@ -503,7 +509,12 @@ async def index_territory(conn: AsyncConnection, territory_id: int) -> None:
     if parent_id is not None:
         adjacent.append(adjacent_ref(resource, parent_id))
     await upsert_row(
-        conn, resource, territory_id, weigh(parts), [territory_id], adjacent
+        conn,
+        resource,
+        territory_id,
+        weigh(parts),
+        adjacent,
+        territory_ids=[territory_id],
     )
 
 
