@@ -1,7 +1,6 @@
 """The reconcile index: what a candidate lookup searches, and the lookup itself.
 
-Each resource has an index table of its own, all of one shape, and one recipe ranks
-them all. A row holds the words of its resource, each once under the weight of the
+Each resource has an index table of its own, and one recipe ranks them all. A row holds the words of its resource, each once under the weight of the
 strongest place it was found: a name, another name, a record key or a neighbour's
 label. A query's words count by how rare they are among the resource's rows, so that
 in "Mayor of Laon" it is "Laon" that decides. The resources differ only in where their
@@ -13,13 +12,13 @@ is folded here, the same way on both sides, so Postgres only ever sees lower-cas
 ASCII words.
 """
 
+import math
 import re
 from collections import Counter, defaultdict
 from collections.abc import Awaitable, Callable, Collection, Mapping, Sequence
 from string import ascii_lowercase
 from typing import Any, NamedTuple
 
-from followthemoney import model
 from followthemoney.types import registry
 from rigour.text.normalize import Normalize, normalize
 from rigour.text.scripts import is_latin
@@ -49,7 +48,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from cadre.exc import InvalidWrite, NotFound
 from cadre.keys import NAMESPACE_EP
 from cadre.logic.coded import drop_index_row, noun
-from cadre.logic.fact import SCHEMATA, fact_values, record_join
+from cadre.logic.fact import fact_values, list_properties, record_join
 from cadre.logic.record import person_record_join, position_record_join
 from cadre.model import (
     INDEXES,
@@ -277,14 +276,9 @@ def name_values(resource: str, facts: Mapping[str, Sequence[str]]) -> Names:
     """
     names: list[str] = []
     others: list[str] = []
-    for prop, found in facts.items():
-        for schema_name in SCHEMATA[resource]:
-            schema = model.get(schema_name)
-            if schema is None or prop not in schema.properties:
-                continue
-            if schema.properties[prop].type == registry.name:
-                (names if prop == "name" else others).extend(str(v) for v in found)
-            break
+    for prop in name_properties(resource):
+        found = facts.get(prop, [])
+        (names if prop == "name" else others).extend(str(v) for v in found)
     return Names(names, others)
 
 
@@ -574,14 +568,8 @@ async def words_of_aligned(
 
 def name_properties(resource: str) -> list[str]:
     """List the properties of a resource that hold a name of it."""
-    return sorted(
-        {
-            prop.name
-            for name in SCHEMATA[resource]
-            for prop in model[name].properties.values()
-            if prop.type == registry.name
-        }
-    )
+    found = list_properties(resource)
+    return [prop.name for prop in found if prop.type == registry.name]
 
 
 async def index_body_type(conn: AsyncConnection, code: str) -> None:
@@ -658,15 +646,23 @@ async def weigh_terms(
 async def counted(
     conn: AsyncConnection, resource: str, words: Collection[str]
 ) -> dict[str, Term]:
-    """Return those of the words that some row of the resource uses."""
+    """Return those of the words that some row of the resource uses.
+
+    A word that every row uses has a rarity of about 0.
+    """
     if not words:
         return {}
     table = word_table
-    stmt = select(table.c.word, table.c.uses, table.c.rarity).where(
+    stmt = select(table.c.word, table.c.uses).where(
         table.c.resource == resource,
-        table.c.word == any_(cast(sorted(words), ARRAY(Text))),
+        table.c.word == any_(cast(["", *words], ARRAY(Text))),
     )
-    return {row.word: Term(*row) for row in await conn.execute(stmt)}
+    uses = {row.word: row.uses for row in await conn.execute(stmt)}
+    size = uses.pop("", 0)
+    return {
+        word: Term(word, n, math.log(1 + (size - n + 0.5) / (n + 0.5)))
+        for word, n in uses.items()
+    }
 
 
 def rarest(terms: Sequence[Term]) -> list[str]:
@@ -1052,24 +1048,23 @@ async def reindex_stale(conn: AsyncConnection) -> int:
 
 
 async def count_words(conn: AsyncConnection) -> None:
-    """Count anew how many rows use each word, and how rare that makes it.
+    """Count anew how many rows each index has, and how many of them use each word.
 
     Reads every index, which takes seconds, so it belongs to the sweep and not to a
     write. Only the words whose count moved are written.
     """
     word = word_table
     for resource, index in INDEXES.items():
-        size = await conn.scalar(select(func.count()).select_from(index)) or 0
         counted = text(
-            f"SELECT word, ndoc FROM ts_stat('SELECT words FROM {index.name}')"
+            f"SELECT word, ndoc FROM ts_stat('SELECT words FROM {index.name}') "
+            f"UNION ALL SELECT '', count(*) FROM {index.name}"
         )
         found = counted.columns(word=Text, ndoc=Integer).cte("found")
-        rarity = func.ln(1 + (size - found.c.ndoc + 0.5) / (found.c.ndoc + 0.5))
-        rows = select(literal(resource), found.c.word, found.c.ndoc, rarity)
-        stmt = insert(word).from_select(["resource", "word", "uses", "rarity"], rows)
+        rows = select(literal(resource), found.c.word, found.c.ndoc)
+        stmt = insert(word).from_select(["resource", "word", "uses"], rows)
         stmt = stmt.on_conflict_do_update(
             index_elements=[word.c.resource, word.c.word],
-            set_={"uses": stmt.excluded.uses, "rarity": stmt.excluded.rarity},
+            set_={"uses": stmt.excluded.uses},
             where=word.c.uses != stmt.excluded.uses,
         )
         await conn.execute(stmt)

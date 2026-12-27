@@ -64,7 +64,6 @@ def upgrade() -> None:
         sa.Column("resource", sa.Text(), nullable=False),
         sa.Column("word", sa.Text(), nullable=False),
         sa.Column("uses", sa.Integer(), nullable=False),
-        sa.Column("rarity", sa.REAL(), nullable=False),
         sa.PrimaryKeyConstraint("resource", "word", name=op.f("pk_word")),
     )
     # The old rows keep searches answered until the next reprocess, which takes each

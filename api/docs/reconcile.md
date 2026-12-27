@@ -58,8 +58,9 @@ Index
   own texts and every name, in every language, of what is aligned to it. This is the
   only way in which types differ. A word is placed as often as examples use it, up to
   twenty times, and a type keeps its 5000 most used words.
-- `word` counts how many rows of each resource use each word. It makes a word rare or
-  common, and it is the vocabulary that misspellings are looked up in.
+- `word` counts how many rows of each resource use each word, and under the empty word
+  how many rows there are. The two make a word rare or common, and the words are the
+  vocabulary that misspellings are looked up in.
 - The neighbours: a person's positions, through its live tenures whatever their
   status; a position's body and type; a body's parent, type and positions; a
   territory's parent. Holders are not a position's neighbours: a position may have

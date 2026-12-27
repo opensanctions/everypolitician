@@ -1,6 +1,5 @@
 from typing import Any
 
-import sqlalchemy as sa
 from sqlalchemy import Column, DateTime, ForeignKey, Index, Integer, Table, Text, func
 from sqlalchemy.dialects.postgresql import ARRAY, TSVECTOR
 
@@ -73,7 +72,8 @@ INDEXES = {
 }
 
 # How many rows of a resource's index use each word: what makes a word rare, and the
-# list of the words there are. Recounted by the sweep, so a new word is missing until
+# list of the words there are. The empty word stands for the number of rows in the
+# index, which no text folds to. Recounted by the sweep, so a new word is missing until
 # then.
 word_table = Table(
     "word",
@@ -81,6 +81,4 @@ word_table = Table(
     Column("resource", Text, primary_key=True),
     Column("word", Text, primary_key=True),
     Column("uses", Integer, nullable=False),
-    # How much a match on the word counts: 0 for one that every row uses.
-    Column("rarity", sa.REAL, nullable=False),
 )
