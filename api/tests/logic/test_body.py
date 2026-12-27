@@ -217,7 +217,14 @@ async def test_list_filters_by_territory_type_parent_alignment_and_search(
     if parents is not None:
         parent_ids = [(await get_body_by_key(conn, "wikidata", p)).id for p in parents]
     results, total = await list_bodies(
-        conn, 10, 0, territory_ids, body_types, parent_ids, aligned, query
+        conn,
+        10,
+        0,
+        territories=territory_ids,
+        body_types=body_types,
+        parents=parent_ids,
+        aligned=aligned,
+        query=query,
     )
     keys = [(await get_body_by_key(conn, "wikidata", k)).id for k in expected]
     assert [b.id for b in results] == keys

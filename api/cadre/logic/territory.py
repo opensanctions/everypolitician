@@ -85,6 +85,7 @@ async def list_territories(
     conn: AsyncConnection,
     limit: int,
     offset: int,
+    *,
     levels: list[Level] | None = None,
     parents: list[int] | None = None,
     query: str | None = None,

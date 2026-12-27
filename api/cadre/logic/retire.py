@@ -61,7 +61,7 @@ async def refuse_decided(conn: AsyncConnection, person_ids: set[int]) -> None:
         return
     decided = await decided_person(conn, sorted(person_ids))
     if decided is not None:
-        msg = f"Person {decided[0]} is {decided[1]} and keeps their facts"
+        msg = f"Person {decided.id} is {decided.status} and keeps their facts"
         raise InvalidWrite(msg, loc=("path",))
 
 

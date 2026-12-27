@@ -55,6 +55,7 @@ async def list_bodies(
     conn: AsyncConnection,
     limit: int,
     offset: int,
+    *,
     territories: list[int] | None = None,
     body_types: list[str] | None = None,
     parents: list[int] | None = None,

@@ -21,7 +21,7 @@ from rigour.time import datetime_iso
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.logic import dates
-from cadre.logic.exposure import person_exposures, positions_by_id
+from cadre.logic.exposure import ExposedPerson, person_exposures, positions_by_id
 from cadre.logic.fact import live_facts_of
 from cadre.logic.person import undecided_persons
 from cadre.model import (
@@ -220,7 +220,7 @@ def remember(recent: OrderedDict[int, None], position_id: int) -> None:
 
 async def exported_persons(
     conn: AsyncConnection, persons: Sequence[Person], now: datetime
-) -> list[tuple[Person, PersonExposure, list[Tenure]]]:
+) -> list[ExposedPerson]:
     """Pick the persons of a batch the export keeps, with their exposure and tenures.
 
     A person is kept while a window of theirs holds under some regime, which no
@@ -231,11 +231,7 @@ async def exported_persons(
     end resolves to nothing.
     """
     batch = await person_exposures(conn, persons, now.date())
-    return [
-        (person, exposure, tenures)
-        for person, exposure, tenures in batch
-        if exposure.regimes
-    ]
+    return [exposed for exposed in batch if exposed.exposure.regimes]
 
 
 async def export_batch(
@@ -246,7 +242,7 @@ async def export_batch(
 ) -> list[Statement]:
     """Return the statements of one batch of persons, their occupancies and positions."""
     kept = await exported_persons(conn, persons, now)
-    tenures = {e.tenure: e for _, exposure, _ in kept for e in exposure.tenures}
+    tenures = {e.tenure: e for exposed in kept for e in exposed.exposure.tenures}
     position_ids = {e.position.position for e in tenures.values()}
     # Snapshot what is remembered now: a position evicted while the batch runs was
     # not loaded below, and still counts as emitted.
@@ -254,7 +250,7 @@ async def export_batch(
     new_ids = sorted(position_ids - emitted)
     positions = await positions_by_id(conn, new_ids)
     person_facts = await live_facts_of(
-        conn, person_table.name, [p.id for p, _, _ in kept]
+        conn, person_table.name, [k.person.id for k in kept]
     )
     tenure_facts = await live_facts_of(conn, tenure_table.name, sorted(tenures))
     position_facts = await live_facts_of(conn, position_table.name, new_ids)

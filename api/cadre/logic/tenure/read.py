@@ -65,6 +65,7 @@ async def list_tenures(
     conn: AsyncConnection,
     limit: int,
     offset: int,
+    *,
     persons: list[int] | None = None,
     positions: list[int] | None = None,
     statuses: list[TenureStatus] | None = None,

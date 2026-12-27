@@ -84,6 +84,7 @@ async def list_positions(
     conn: AsyncConnection,
     limit: int,
     offset: int,
+    *,
     territories: list[int] | None = None,
     bodies: list[int] | None = None,
     position_types: list[str] | None = None,

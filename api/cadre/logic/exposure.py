@@ -12,6 +12,7 @@ parts take rows and a day and no connection.
 
 from collections.abc import Sequence
 from datetime import UTC, date, datetime, time, timedelta
+from typing import NamedTuple
 
 from rigour.dates import prefix_interval, starts_after
 from sqlalchemy import select
@@ -463,9 +464,18 @@ async def tenure_exposure(
     return answers[0] if answers else None
 
 
+class ExposedPerson(NamedTuple):
+    """A person with their exposure on a day and the tenures it was folded from."""
+
+    person: Person
+    exposure: PersonExposure
+    # The person's live tenures whose position end resolves.
+    tenures: list[Tenure]
+
+
 async def person_exposures(
     conn: AsyncConnection, persons: Sequence[Person], as_of: date
-) -> list[tuple[Person, PersonExposure, list[Tenure]]]:
+) -> list[ExposedPerson]:
     """Return each person with their exposure and resolved tenures, in input order."""
     held = await live_tenures_of_persons(conn, [p.id for p in persons])
     tenures = [t for ts in held.values() for t in ts]
@@ -474,7 +484,7 @@ async def person_exposures(
     for person in persons:
         own = [t for t in held.get(person.id, []) if t.id in answered]
         exposure = fold_person(person, [answered[t.id] for t in own], as_of)
-        results.append((person, exposure, own))
+        results.append(ExposedPerson(person, exposure, own))
     return results
 
 

@@ -74,6 +74,7 @@ async def list_persons(
     conn: AsyncConnection,
     limit: int,
     offset: int,
+    *,
     withhold_restricted: bool = False,
     query: str | None = None,
     statuses: list[PersonStatus] | None = None,
@@ -218,21 +219,19 @@ async def delete_person(conn: AsyncConnection, person_id: int, op: Operation) ->
     """
     decided = await decided_person(conn, [person_id])
     if decided is not None:
-        msg = f"Person {person_id} is {decided[1]} and is not deleted"
+        msg = f"Person {person_id} is {decided.status} and is not deleted"
         raise InvalidWrite(msg, loc=("path",))
     await delete_resource(conn, person_table, person_id, op)
 
 
-async def decided_person(
-    conn: AsyncConnection, ids: Sequence[int]
-) -> tuple[int, str] | None:
-    """Return the first of the persons that is restricted or suppressed, and its status.
+async def decided_person(conn: AsyncConnection, ids: Sequence[int]) -> Person | None:
+    """Return the first of the persons that is restricted or suppressed, if any.
 
     A human has decided about such a person's data, so changes that would erase it or
     move it between persons wait until the decision is lifted.
     """
     stmt = (
-        select(person_table.c.id, person_table.c.status)
+        select(person_table)
         .where(
             person_table.c.id.in_(ids),
             person_table.c.status.in_([s.value for s in DECIDED]),
@@ -241,14 +240,14 @@ async def decided_person(
         .limit(1)
     )
     row = (await conn.execute(stmt)).first()
-    return None if row is None else (row.id, row.status)
+    return None if row is None else Person(**row._mapping)
 
 
 async def check_undecided(conn: AsyncConnection, ids: Sequence[int]) -> None:
     """Refuse a merge that involves a restricted or suppressed person."""
     decided = await decided_person(conn, ids)
     if decided is not None:
-        raise Conflict(f"Person {decided[0]} is {decided[1]} and is not merged")
+        raise Conflict(f"Person {decided.id} is {decided.status} and is not merged")
 
 
 async def merge_persons(

@@ -654,7 +654,9 @@ async def test_list_filters_by_person_position_and_status(
     position_ids = None
     if positions is not None:
         position_ids = [await position_id(conn, p) for p in positions]
-    results, total = await list_tenures(conn, 10, 0, person_ids, position_ids, statuses)
+    results, total = await list_tenures(
+        conn, 10, 0, persons=person_ids, positions=position_ids, statuses=statuses
+    )
     ids = [(await get_tenure_by_key(conn, "test", k)).id for k in expected]
     assert [t.id for t in results] == ids
     assert total == len(expected)
