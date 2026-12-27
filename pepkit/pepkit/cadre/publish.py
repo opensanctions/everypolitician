@@ -367,8 +367,6 @@ def prepare(
     job: Publisher,
     body: Body,
     linked: dict[str, Item],
-    *,
-    partial: bool = False,
 ) -> Publication:
     """Plan a body with its positions, people and tenures without writing anything."""
     record = _prepare_body(client, job, body)
@@ -389,7 +387,7 @@ def prepare(
             {"P1308"},
         ),
     ]
-    for namespace, items, props in [] if partial else sources:
+    for namespace, items, props in sources:
         keys = {r.key for p in known for r in p.records if r.namespace == namespace}
         if namespace != job.seat_namespace:
             # A vanished P39 may be the only way we ever discovered its holder.

@@ -1,7 +1,7 @@
 """Collect appointment statements without deciding cadre tenure identity."""
 
 from collections import defaultdict
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from itertools import combinations
 
@@ -9,18 +9,15 @@ from pepkit.wikidata.client import WikidataClient
 from pepkit.wikidata.lang import label
 from pepkit.wikidata.model import Claim, Item, statement_key
 from pepkit.wikidata.positions import (
-    SCOPE,
     Position,
     Role,
     Roles,
     dedicated,
-    generic_positions,
     links,
 )
 from pepkit.wikidata.sparql import SparqlClient, Value
 
 TIES = ("P108", "P463", "P1416", "P102")
-SEATS = ("P169", "P488", "P1037", "P3320", "P5052", "P3975")
 ROLE_QUALIFIERS = ("P39", "P2868")
 
 
@@ -217,38 +214,25 @@ def collect(
     wd: WikidataClient,
     service: SparqlClient,
     bodies: dict[str, Body],
-    *,
-    person: Item | None = None,
-    resolved: dict[str, tuple[Body, Role]] | None = None,
 ) -> Research:
     """Discover candidates in batches and check each claim on its owner."""
     result = Research(bodies)
     if not bodies:
         return result
-    offices = dedicated(wd, service, bodies) if resolved is None else resolved
+    offices = dedicated(wd, service, bodies)
     selectors = {p for b in bodies.values() for p in b.roles.qualifiers} | {"P642"}
-    people = (
-        set()
-        if person
-        else scoped_people(wd, service, bodies) | holders_for(wd, service, set(offices))
-    )
+    people = scoped_people(wd, service, bodies)
+    people |= holders_for(wd, service, set(offices))
     seats = [
         (b, p, b.item, c, b.roles.qualify(role, c))
         for b in bodies.values()
         for p, role in b.roles.seats.items()
-        if resolved is None
-        or any(
-            role == r or r in b.roles.refinements.get(role, {}).values()
-            for _, r in resolved.values()
-        )
         for c in b.item.claims(p)
         if c.rank != "deprecated"
     ]
     for b in bodies.values():
         for position in b.offices.values():
             if position.item:
-                if resolved is not None and position.item.qid not in resolved:
-                    continue
                 for c in position.item.claims("P1308"):
                     if c.rank != "deprecated":
                         refined = b.roles.qualify(position.role, c)
@@ -261,17 +245,10 @@ def collect(
                                 refined if refined == position.role else None,
                             )
                         )
-    if person:
-        holders = {person.requested: person, person.qid: person}
-    else:
-        people.update(c.qid for _, _, _, c, _ in seats if c.qid)
-        holders = wd.fetch_items(sorted(people))
+    people.update(c.qid for _, _, _, c, _ in seats if c.qid)
+    holders = wd.fetch_items(sorted(people))
     result.items.update(holders)
     for body, prop, source, c, seat_role in seats:
-        if person and c.qid not in holders:
-            if c.qid:
-                body.leads.append((c.qid, "other holder via " + prop))
-            continue
         body.add(seat_role, source, c, holders.get(c.qid or ""), prop=prop)
     for holder in {i.qid: i for i in holders.values()}.values():
         ties_to(holder, bodies, offices)
@@ -330,159 +307,6 @@ def read_p39(
         )
 
 
-def from_organisation(
-    wd: WikidataClient, service: SparqlClient, body: Body
-) -> Research:
-    return collect(wd, service, {body.item.qid: body})
-
-
-Resolver = Callable[[Item], Body | None]
-
-
-def person_offices(
-    wd: WikidataClient, person: Item, qualifiers: tuple[str, ...] = ()
-) -> Research:
-    """Load P39 targets and linked qualifiers once, including redirect aliases."""
-    result = Research({})
-    claims = {}
-    targets = set()
-    for c in person.claims("P39"):
-        if c.rank == "deprecated":
-            continue
-        key = statement_key(c)
-        if not key:
-            result.skipped.append((c, "invalid or missing statement ID"))
-        elif not c.qid:
-            result.skipped.append((c, "no position QID"))
-        elif marker := capacity(c):
-            result.skipped.append((c, f"review {marker} appointment"))
-        elif c.qid in generic_positions():
-            result.skipped.append((c, "generic position"))
-        else:
-            claims[key] = c
-            targets.add(c.qid)
-            targets.update(q for p in qualifiers for q in c.qualifier_qids(p))
-    result.items = wd.fetch_items(sorted(targets))
-    for key, c in claims.items():
-        item = result.items.get(c.qid or "")
-        if not item:
-            result.skipped.append((c, "missing position item"))
-        elif item.qid in generic_positions():
-            result.skipped.append((c, f"redirect to generic position {item.qid}"))
-        else:
-            pos = result.standalone.setdefault(
-                item.qid, Position(Role(item.qid, label(item)), item)
-            )
-            pos.terms.append(
-                Appointment(person, c, person, key, "P39", pos, {"P39.office"})
-            )
-    return result
-
-
-def reverse_subject(
-    wd: WikidataClient, service: SparqlClient, person: Item
-) -> tuple[set[str], set[str]]:
-    branches = " UNION ".join(f"{{ ?source p:{p}/ps:{p} ?person }}" for p in SEATS)
-    rows = service.batches(
-        {person.requested, person.qid},
-        lambda values: (
-            f"""SELECT DISTINCT ?source ?office WHERE {{
-       VALUES ?person {{ {values} }}
-       {{ {branches} }} UNION {{ ?office p:P1308/ps:P1308 ?person }}
-    }}"""
-        ),
-        wd.max_age,
-    )
-    return (
-        {r["source"].qid for r in rows if "source" in r},
-        {r["office"].qid for r in rows if "office" in r},
-    )
-
-
-def from_person(
-    wd: WikidataClient,
-    service: SparqlClient,
-    person: Item,
-    resolve: Resolver,
-    qualifiers: tuple[str, ...] = (),
-) -> Research:
-    """Expand only the requested person's appointments. Queue other holders."""
-    result = person_offices(wd, person, qualifiers)
-    orgs, offices = reverse_subject(wd, service, person)
-    orgs.update(links(person, TIES))
-    orgs.update(
-        q
-        for c in person.claims("P39")
-        if c.rank != "deprecated"
-        for p in ("P108", "P2389", "P642", "P102")
-        for q in c.qualifier_qids(p)
-    )
-    offices.update(result.standalone)
-    items = wd.fetch_items(sorted(offices))
-    for item in {v.qid: v for v in items.values()}.values():
-        orgs.update(links(item, SCOPE))
-        if item.qid in generic_positions():
-            continue
-        for c in item.claims("P1308"):
-            if c.rank == "deprecated":
-                continue
-            if c.qid not in {person.requested, person.qid}:
-                if c.qid:
-                    result.leads.append((c.qid, "other holder of " + item.qid))
-                continue
-            if marker := capacity(c):
-                result.skipped.append((c, f"review {marker} appointment"))
-                continue
-            if key := statement_key(c):
-                pos = result.standalone.setdefault(
-                    item.qid, Position(Role(item.qid, label(item)), item)
-                )
-                pos.terms.append(
-                    Appointment(item, c, person, key, "P1308", pos, {"P1308"})
-                )
-    for row in service.batches(
-        offices,
-        lambda v: (
-            f"SELECT DISTINCT ?body WHERE {{ VALUES ?office {{ {v} }} ?body p:P2388/ps:P2388 ?office }}"
-        ),
-        wd.max_age,
-    ):
-        orgs.add(row["body"].qid)
-    for q, item in wd.fetch_items(sorted(orgs)).items():
-        body = resolve(item)
-        if body:
-            result.bodies[item.qid] = body
-        else:
-            result.leads.append((q, "check body eligibility"))
-            for prop in SEATS:
-                for claim in item.claims(prop):
-                    if claim.rank != "deprecated" and claim.qid in {
-                        person.requested,
-                        person.qid,
-                    }:
-                        result.leads.append(
-                            (
-                                statement_key(claim) or q,
-                                f"{prop} on unclassified body {q}",
-                            )
-                        )
-    scoped = collect(wd, service, result.bodies, person=person)
-    for b in scoped.bodies.values():
-        b.offices = {r: o for r, o in b.offices.items() if o.terms}
-        for pos in b.offices.values():
-            if pos.item:
-                result.standalone.pop(pos.item.qid, None)
-    accepted = {t.key for t in scoped.appointments()}
-    for key, pos in list(result.standalone.items()):
-        pos.terms = [t for t in pos.terms if t.key not in accepted]
-        if not pos.terms:
-            del result.standalone[key]
-    result.skipped = [
-        (c, reason) for c, reason in result.skipped if statement_key(c) not in accepted
-    ]
-    return result
-
-
 def read_holders(offices: Iterable[Item], holders: Iterable[Item]) -> Research:
     """Read when people held offices, from the statements on either side.
 
@@ -522,61 +346,6 @@ def read_holders(offices: Iterable[Item], holders: Iterable[Item]) -> Research:
         for claim in position.item.claims("P1308"):
             if person := people.get(claim.qid or ""):
                 add(position.item, claim, person, "P1308", position)
-    return result
-
-
-def from_position(
-    wd: WikidataClient, service: SparqlClient, item: Item, resolve: Resolver
-) -> Research:
-    """Check all holders of one dedicated office, including inverse links."""
-    result = Research({})
-    if item.qid in generic_positions() or item.requested in generic_positions():
-        result.leads.append((item.qid, "generic position"))
-        return result
-    targets = links(item, SCOPE)
-    for row in service.batches(
-        {item.qid, item.requested},
-        lambda v: (
-            f"SELECT DISTINCT ?body WHERE {{ VALUES ?office {{ {v} }} ?body p:P2388/ps:P2388 ?office }}"
-        ),
-        wd.max_age,
-    ):
-        targets.add(row["body"].qid)
-    resolved = {}
-    for org in wd.fetch_items(sorted(targets)).values():
-        body = resolve(org)
-        if not body:
-            continue
-        mapping = dedicated(wd, service, {org.qid: body})
-        if item.qid in mapping:
-            result.bodies[org.qid] = body
-            resolved = {
-                q: match
-                for q, match in mapping.items()
-                if match[1] == mapping[item.qid][1]
-            }
-        else:
-            result.leads.append((org.qid, "unconfirmed office scope"))
-    if len(result.bodies) == 1:
-        collect(wd, service, result.bodies, resolved=resolved)
-        for b in result.bodies.values():
-            b.offices = {
-                r: o for r, o in b.offices.items() if o.item and o.item.qid == item.qid
-            }
-        return result
-    if result.bodies:
-        result.leads.append((item.qid, "competing bodies"))
-        result.bodies.clear()
-    people = holders_for(wd, service, {item.qid, item.requested}) | links(
-        item, ("P1308",)
-    )
-    found = read_holders([item], wd.fetch_items(sorted(people)).values())
-    for office in found.standalone.values():
-        for term in office.terms:
-            if marker := capacity(term.claim):
-                result.skipped.append((term.claim, f"review {marker} appointment"))
-        office.terms = [t for t in office.terms if not capacity(t.claim)]
-    result.standalone.update(found.standalone)
     return result
 
 

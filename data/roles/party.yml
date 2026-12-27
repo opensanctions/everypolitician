@@ -1,4 +1,4 @@
-# Leadership roles of political parties, for wd_party and wd_person.
+# Leadership roles of political parties, for wd_party.
 
 alignments:
   leader: party.head

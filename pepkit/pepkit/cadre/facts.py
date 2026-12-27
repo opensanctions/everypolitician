@@ -11,6 +11,9 @@ from rigour.langs import MULTI_LANG, PREFERRED_LANG, PREFERRED_LANGS
 
 from pepkit.wikidata import Item, languages
 
+# What cadre stores as the origin of facts from Wikidata, whichever job sent them. It is
+# the name of a job that no longer exists: with another value, `write_record` would no
+# longer retire the facts already stored under this one.
 ORIGIN = "wd_person"
 Facts = dict[str, list[dict[str, Any]]]
 

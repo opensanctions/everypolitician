@@ -7,9 +7,6 @@ from pepkit.wikidata.positions import Role, Roles
 from pepkit.wikidata.tenures import (
     Body,
     collect,
-    from_organisation,
-    from_person,
-    from_position,
     read_holders,
 )
 from tests.wikidata.factories import item, link
@@ -61,56 +58,15 @@ def test_party_qualifier_requires_an_office() -> None:
     assert "pq:P102" in service.batches.call_args_list[1].args[1]("wd:Q1")
 
 
-def test_three_entry_points_preserve_statement_owners() -> None:
+def test_statements_of_body_office_and_person_reach_one_position() -> None:
     organisation = item(
         "Q10",
         P2388=[link("Q20")],
         P488=[link("Q30", "Q10$chair"), link("Q31", "Q10$other")],
     )
-    office = item("Q20", P2389=[link("Q10")], P1308=[link("Q30", "Q20$holder")])
-    person = item(
-        "Q30",
-        P31=[link("Q5")],
-        P39=[link("Q20", "Q30$term")],
-        P108=[link("Q10", "Q30$employment", P2868="Q50")],
-        P463=[link("Q10", "Q30$member")],
-    )
-    items = {
-        "Q10": organisation,
-        "Q20": office,
-        "Q30": person,
-        "Q31": item("Q31", P31=[link("Q5")]),
-    }
-    wd = Mock()
-    wd.fetch_items.side_effect = lambda keys: {q: items[q] for q in keys if q in items}
-    service = Mock()
-    service.batches.return_value = []
-    roles = Roles({"P488": HEAD}, {"Q50": HEAD}, offices={"Q20": HEAD})
-
-    def resolve(org: Item) -> Body:
-        return Body(org, "un", roles)
-
-    by_body = from_organisation(wd, service, resolve(organisation))
-    by_person = from_person(wd, service, person, resolve)
-    by_office = from_position(wd, service, office, resolve)
-    for result in (by_body, by_person, by_office):
-        found = [t.key for t in result.appointments() if t.holder.qid == "Q30"]
-        assert sorted(found) == [
-            "Q10-chair",
-            "Q20-holder",
-            "Q30-employment",
-            "Q30-term",
-        ]
-        assert ("Q30-member", "unqualified P463") in result.bodies["Q10"].leads
-    assert {t.holder.qid for t in by_person.appointments()} == {"Q30"}
-    assert ("Q31", "other holder via P488") in by_person.bodies["Q10"].leads
-    assert {t.holder.qid for t in by_body.appointments()} == {"Q30", "Q31"}
-
-
-def test_only_reverse_paths_and_role_conflicts() -> None:
-    org = item("Q10", P2388=[link("Q20")])
     office = item(
         "Q20",
+        P2389=[link("Q10")],
         P1308=[
             link("Q30", "Q20$holder"),
             link("Q31", "Q20$deprecated") | {"rank": "deprecated"},
@@ -119,30 +75,37 @@ def test_only_reverse_paths_and_role_conflicts() -> None:
     person = item(
         "Q30",
         P31=[link("Q5")],
+        P39=[link("Q20", "Q30$term")],
         P108=[
+            link("Q10", "Q30$employment", P2868="Q50"),
+            link("Q10", "Q30$position", P39="Q50"),
             link("Q10", "Q30$bad", P39="Q50", P2868="Q51"),
-            link("Q10", "Q30$other", P39="Q50"),
         ],
-        P102=[link("Q10", "Q30$member")],
+        P463=[link("Q10", "Q30$member")],
     )
-    wd = Mock()
-    docs = {"Q10": org, "Q20": office, "Q30": person}
-    wd.fetch_items.side_effect = lambda keys: {q: docs[q] for q in keys}
-    service = Mock()
-    service.batches.side_effect = [
-        [{"office": Mock(qid="Q20")}],
-        [{"body": Mock(qid="Q10")}],
-        [],
+    items = {
+        "Q20": office,
+        "Q30": person,
+        "Q31": item("Q31", P31=[link("Q5")]),
+    }
+    wd, service = Mock(), Mock()
+    wd.fetch_items.side_effect = lambda keys: {q: items[q] for q in keys if q in items}
+    service.batches.return_value = []
+    generic = {"Q50": HEAD, "Q51": Role("other", "Other")}
+    roles = Roles({"P488": HEAD}, generic, offices={"Q20": HEAD})
+    body = Body(organisation, "un", roles)
+    collect(wd, service, {"Q10": body})
+    (position,) = body.offices.values()
+    assert position.item == office
+    assert sorted((t.holder.qid, t.key) for t in position.terms) == [
+        ("Q30", "Q10-chair"),
+        ("Q30", "Q20-holder"),
+        ("Q30", "Q30-employment"),
+        ("Q30", "Q30-position"),
+        ("Q30", "Q30-term"),
+        ("Q31", "Q10-other"),
     ]
-    roles = Roles(
-        {}, {"Q50": HEAD, "Q51": Role("other", "Other")}, offices={"Q20": HEAD}
-    )
-    result = from_person(wd, service, person, lambda i: Body(i, "eu", roles))
-    assert {t.key for t in result.appointments()} == {"Q20-holder", "Q30-other"}
-    assert ("Q30-bad", "ambiguous or unknown role on P108") in result.bodies[
-        "Q10"
-    ].issues
-    assert not result.standalone
+    assert body.issues == [("Q30-bad", "ambiguous or unknown role on P108")]
 
 
 def test_repeated_discovery_and_temporary_roles() -> None:
@@ -228,22 +191,3 @@ def test_holders_of_many_offices_are_read_from_both_sides() -> None:
     }
     acting = [t.key for t in result.appointments() if t.capacity]
     assert acting == ["Q20-acting"]
-
-
-def test_office_without_a_body_sends_stand_ins_to_review() -> None:
-    office = item(
-        "Q20",
-        P1308=[
-            link("Q30", "Q20$holder"),
-            link("Q30", "Q20$acting", P3831="Q4676846"),
-        ],
-    )
-    holder = item("Q30", P31=[link("Q5")])
-    wd, service = Mock(), Mock()
-    wd.fetch_items.side_effect = lambda keys: {
-        q: i for q, i in {"Q30": holder}.items() if q in keys
-    }
-    service.batches.return_value = []
-    result = from_position(wd, service, office, lambda _: None)
-    assert [t.key for t in result.appointments()] == ["Q20-holder"]
-    assert [reason for _, reason in result.skipped] == ["review acting appointment"]

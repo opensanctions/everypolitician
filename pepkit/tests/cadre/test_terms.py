@@ -1,8 +1,9 @@
 import pytest
 
-from pepkit.cadre.terms import tenure_facts
+from pepkit.cadre.publish import wd_ref
+from pepkit.cadre.terms import position_facts, tenure_facts
 from pepkit.wikidata import Claim, Item
-from tests.cadre.factories import Row, cited, entity, link, when
+from tests.cadre.factories import Row, cited, claim, entity, label, link, when
 
 SOURCE = "https://example.org/terms"
 
@@ -137,3 +138,70 @@ def test_period_cites_the_term() -> None:
     )
     assert facts["periodStart"][0]["source_url"] == SOURCE
     assert facts["periodEnd"][0]["source_url"] == item.revision_url
+
+
+def test_office_is_described_with_its_citations() -> None:
+    office = entity(
+        "Q200",
+        "Mayor of Example",
+        P571=[cited(when("1900-00-00", 9), SOURCE)],
+        P576=[when("2012-01-01")],
+        P1342=[claim({"amount": "+2"}), claim({"amount": "+1"}, "preferred")],
+    )
+    office["aliases"]["en"] = [label("Example mayor")]
+    office["descriptions"] = {
+        "en": label(" "),
+        "de": label("Bürgermeister der Stadt", "de"),
+        "fr": label("maire de la ville", "fr"),
+    }
+    item = Item("Q200", office)
+    facts = position_facts(item, [wd_ref("Q201")])
+    assert {k: [f["value"] for f in v] for k, v in facts.items()} == {
+        "name": ["Mayor of Example"],
+        "alias": ["Example mayor"],
+        "description": ["maire de la ville"],
+        "wikidataId": ["Q200", "Q201"],
+        "inceptionDate": ["1900"],
+        "dissolutionDate": ["2012-01-01"],
+        "numberOfSeats": ["1"],
+    }
+    assert facts["wikidataId"][1]["rank"] == "deprecated"
+    assert facts["inceptionDate"][0]["source_url"] == SOURCE
+    assert facts["name"][0]["source_url"] == item.revision_url
+
+
+def test_term_is_described_and_cites_its_statement() -> None:
+    group = entity("Q301", "")
+    group["labels"] = {
+        "fr": label("Groupe bleu", "fr"),
+        "mul": label("Blue group", "mul"),
+    }
+    linked = {
+        "Q300": Item("Q300", entity("Q300", "South")),
+        "Q301": Item("Q301", group),
+    }
+    qualifiers = {
+        "P580": when("1998-06-00", 10),
+        "P582": when("2002-05-04"),
+        "P768": link("Q300"),
+        "P4100": link("Q301"),
+    }
+    statement = cited(link("Q2", "normal", **qualifiers), SOURCE)
+    source = Item("Q1", entity("Q1", "Alex Smith"))
+    facts = tenure_facts(source, Claim(statement), linked)
+    assert {k: [(f["value"], f["lang"]) for f in v] for k, v in facts.items()} == {
+        "startDate": [("1998-06", None)],
+        "endDate": [("2002-05-04", None)],
+        "constituency": [("South", "eng")],
+        "politicalGroup": [("Blue group", "mul")],
+    }
+    assert {f["source_url"] for v in facts.values() for f in v} == {SOURCE}
+
+
+@pytest.mark.parametrize("urls", [(SOURCE,), ()], ids=["cited", "uncited"])
+def test_term_that_says_nothing_keeps_its_source(urls: tuple[str, ...]) -> None:
+    source = Item("Q1", entity("Q1", "Alex Smith"))
+    facts = tenure_facts(source, Claim(cited(link("Q2"), *urls)), {})
+    expected = urls[0] if urls else source.revision_url
+    assert [f["value"] for f in facts.pop("sourceUrl")] == [expected]
+    assert not facts
