@@ -1,16 +1,13 @@
 """Reading tenures, what their ends resolve to, and the dates they are read against."""
 
 from collections.abc import Sequence
+from itertools import combinations
 from typing import Any, NamedTuple
 
-from sqlalchemy import (
-    ColumnElement,
-    func,
-    nulls_last,
-    select,
-)
+from sqlalchemy import ColumnElement, func, nulls_last, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from cadre.exc import Conflict
 from cadre.logic import dates
 from cadre.logic.fact import facts_of
 from cadre.logic.record import (
@@ -18,14 +15,12 @@ from cadre.logic.record import (
     POSITION_END,
     End,
     directed,
-    get_resource,
-    get_resource_by_key,
-    page_resources,
     record_columns,
     records_for,
     resolve_records,
 )
-from cadre.logic.tenure.rules import TenureContext
+from cadre.logic.resource import Resource
+from cadre.logic.tenure.rules import TenureContext, compatible_tenures
 from cadre.logic.term import position_calendars
 from cadre.model import (
     PersonStatus,
@@ -53,12 +48,28 @@ class TenureEnds(NamedTuple):
     position_id: int | None
 
 
+async def check_merge(conn: AsyncConnection, ids: Sequence[int]) -> None:
+    """Refuse to merge tenures of different ends, or with contradicting dates."""
+    stmt = select(tenure_table).where(tenure_table.c.id.in_(ids))
+    tenures = [Tenure(**row._mapping) for row in await conn.execute(stmt)]
+    ends = await resolve_ends(conn, tenures)
+    if len(set(ends.values())) > 1:
+        raise Conflict("The tenures name different persons or positions")
+    for a, b in combinations(tenures, 2):
+        if not compatible_tenures(a, b):
+            msg = f"Tenure {a.id} and tenure {b.id} have contradicting dates"
+            raise Conflict(msg)
+
+
+TENURES = Resource(tenure_table, Tenure, check_before=check_merge)
+
+
 async def get_tenure(conn: AsyncConnection, tenure_id: int) -> Tenure:
-    return Tenure(**await get_resource(conn, tenure_table, tenure_id))
+    return await TENURES.get(conn, tenure_id)
 
 
 async def get_tenure_by_key(conn: AsyncConnection, namespace: str, key: str) -> Tenure:
-    return Tenure(**await get_resource_by_key(conn, tenure_table, namespace, key))
+    return await TENURES.get_by_key(conn, namespace, key)
 
 
 async def list_tenures(
@@ -95,8 +106,9 @@ async def list_tenures(
         )
         conditions.append(PERSON_END.names(records))
     clauses = None if sort is None else tenure_order(sort, order)
-    rows, total = await page_resources(conn, table, conditions, limit, offset, clauses)
-    return [Tenure(**row) for row in rows], total
+    return await TENURES.page(
+        conn, conditions, limit=limit, offset=offset, order=clauses
+    )
 
 
 def tenure_order(

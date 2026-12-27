@@ -267,6 +267,7 @@ async def page_resources(
     conn: AsyncConnection,
     table: Table,
     conditions: Sequence[ColumnElement[bool]],
+    *,
     limit: int,
     offset: int,
     order: Sequence[ColumnElement[Any]] | None = None,

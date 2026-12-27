@@ -12,23 +12,19 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.exc import Conflict, InvalidWrite
 from cadre.logic import coded, dates
-from cadre.logic.fact import facts_of, repick, save_with_facts
-from cadre.logic.merge import merge_by_refs, resolve_target
+from cadre.logic.fact import facts_of
 from cadre.logic.operation import Operation
 from cadre.logic.reconcile.index import index_body
 from cadre.logic.reconcile.query import reconcile_rows, search
 from cadre.logic.record import (
     Saved,
     WriteTarget,
-    delete_resource,
-    get_resource,
-    get_resource_by_key,
-    page_resources,
     records_for,
     resolve_ref,
     resolve_refs,
     sort_order,
 )
+from cadre.logic.resource import Resource
 from cadre.logic.tenure.write import repick_tenures_of_body
 from cadre.logic.term import check_calendar_merge
 from cadre.logic.territory import expand_territories
@@ -43,12 +39,27 @@ RESOURCE = body_table.name
 SWEEP_BATCH = 100
 
 
+async def check_merge(conn: AsyncConnection, ids: Sequence[int]) -> None:
+    """Refuse to merge a body with one above it, such as a committee with its chamber.
+
+    Repointing the loser's children would put the survivor below itself.
+    """
+    await check_calendar_merge(conn, ids)
+    for body_id in ids:
+        above = await bodies_above(conn, body_id) & set(ids)
+        if above:
+            raise Conflict(f"Body {min(above)} is above body {body_id}")
+
+
+BODIES = Resource(body_table, Body, check_before=check_merge)
+
+
 async def get_body(conn: AsyncConnection, body_id: int) -> Body:
-    return Body(**await get_resource(conn, body_table, body_id))
+    return await BODIES.get(conn, body_id)
 
 
 async def get_body_by_key(conn: AsyncConnection, namespace: str, key: str) -> Body:
-    return Body(**await get_resource_by_key(conn, body_table, namespace, key))
+    return await BODIES.get_by_key(conn, namespace, key)
 
 
 async def list_bodies(
@@ -82,10 +93,13 @@ async def list_bodies(
         conditions.append(type_code.is_not(None) if aligned else type_code.is_(None))
     if query and (found := search(body_table, query)) is not None:
         conditions.append(found)
-    rows, total = await page_resources(
-        conn, body_table, conditions, limit, offset, sort_order(body_table, sort, order)
+    return await BODIES.page(
+        conn,
+        conditions,
+        limit=limit,
+        offset=offset,
+        order=sort_order(body_table, sort, order),
     )
-    return [Body(**row) for row in rows], total
 
 
 async def write_body(
@@ -104,9 +118,7 @@ async def write_body(
     own positions.
     """
     target = WriteTarget.of(namespace, key, data.same_as)
-    existing_id, merged = await resolve_target(
-        conn, body_table, target, op, check_before=check_merge
-    )
+    existing_id, merged = await BODIES.resolve(conn, target, op)
     stored = None if existing_id is None else await get_body(conn, existing_id)
     columns = data.given(creating=existing_id is None)
     refs = {
@@ -118,9 +130,8 @@ async def write_body(
     if existing_id is not None and columns.get("parent_id") is not None:
         await check_parent_not_below(conn, existing_id, columns["parent_id"])
     await coded.check_codes(conn, columns, {"body_type_code": body_type_table})
-    row, created = await save_with_facts(
+    body, created = await BODIES.save(
         conn,
-        body_table,
         existing_id,
         columns,
         target,
@@ -128,7 +139,6 @@ async def write_body(
         op,
         pick=partial(pick_body_columns, now=datetime.now(UTC)),
     )
-    body = Body(**row)
     moved = stored is not None and stored.dissolution_date != body.dissolution_date
     if merged or moved:
         await repick_tenures_of_body(conn, body.id)
@@ -185,7 +195,7 @@ async def refresh_body(conn: AsyncConnection, body_id: int) -> None:
     """
     stored = await get_body(conn, body_id)
     pick = partial(pick_body_columns, now=datetime.now(UTC))
-    await repick(conn, body_table, [body_id], pick)
+    await BODIES.repick(conn, [body_id], pick)
     await index_body(conn, body_id)
     if (await get_body(conn, body_id)).dissolution_date != stored.dissolution_date:
         await repick_tenures_of_body(conn, body_id)
@@ -213,7 +223,7 @@ async def refresh_body_statuses(conn: AsyncConnection, now: datetime) -> int:
         ids = list((await conn.scalars(stmt)).all())
         if not ids:
             return changed
-        changed += await repick(conn, body_table, ids, pick)
+        changed += await BODIES.repick(conn, ids, pick)
         await conn.commit()
         after = ids[-1]
 
@@ -246,7 +256,7 @@ async def read_body(conn: AsyncConnection, body: Body) -> BodyDetail:
 
 async def delete_body(conn: AsyncConnection, body_id: int, op: Operation) -> None:
     """Delete a body and its records, unless something still refers to it."""
-    await delete_resource(conn, body_table, body_id, op)
+    await BODIES.delete(conn, body_id, op)
 
 
 async def merge_bodies(
@@ -257,22 +267,10 @@ async def merge_bodies(
     The survivor's columns are repicked from the facts the losers brought, and the
     tenures of its positions follow its dissolution date.
     """
-    survivor = await merge_by_refs(conn, body_table, refs, op, check_before=check_merge)
+    survivor = await BODIES.merge_refs(conn, refs, op)
     await refresh_body(conn, survivor)
     await repick_tenures_of_body(conn, survivor)
-    return Body(**await get_resource(conn, body_table, survivor))
-
-
-async def check_merge(conn: AsyncConnection, ids: Sequence[int]) -> None:
-    """Refuse to merge a body with one above it, such as a committee with its chamber.
-
-    Repointing the loser's children would put the survivor below itself.
-    """
-    await check_calendar_merge(conn, ids)
-    for body_id in ids:
-        above = await bodies_above(conn, body_id) & set(ids)
-        if above:
-            raise Conflict(f"Body {min(above)} is above body {body_id}")
+    return await BODIES.get(conn, survivor)
 
 
 async def bodies_above(conn: AsyncConnection, body_id: int) -> set[int]:

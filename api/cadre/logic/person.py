@@ -9,33 +9,17 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.exc import Conflict, InvalidWrite
 from cadre.logic import dates
-from cadre.logic.fact import facts_of, repick, save_with_facts
-from cadre.logic.merge import merge_by_refs, resolve_target
+from cadre.logic.fact import facts_of
 from cadre.logic.operation import Operation
 from cadre.logic.reconcile.index import countries_of_persons, index_person
 from cadre.logic.reconcile.query import in_territories, reconcile_rows, search
-from cadre.logic.record import (
-    Saved,
-    WriteTarget,
-    delete_resource,
-    get_resource,
-    get_resource_by_key,
-    page_resources,
-    records_for,
-    resolve_ref,
-    sort_order,
-)
+from cadre.logic.record import Saved, WriteTarget, records_for, resolve_ref, sort_order
+from cadre.logic.resource import Resource
 from cadre.logic.tenure.read import live_tenure_ids_of_person
 from cadre.logic.tenure.write import repick_tenures
 from cadre.logic.territory import expand_territories
 from cadre.logic.text import pick_label
-from cadre.model import (
-    DECIDED,
-    REMOVED,
-    Person,
-    PersonStatus,
-    person_table,
-)
+from cadre.model import DECIDED, REMOVED, Person, PersonStatus, person_table
 from cadre.shapes.common import ListSort, RecordRef, SortOrder
 from cadre.shapes.person import PersonDetail, PersonHit, PersonRead, PersonWrite
 from cadre.shapes.reconcile import ReconcileQuery, TerritoryScope
@@ -45,12 +29,22 @@ RESOURCE = person_table.name
 SWEEP_BATCH = 100
 
 
+async def check_undecided(conn: AsyncConnection, ids: Sequence[int]) -> None:
+    """Refuse a merge that involves a restricted or suppressed person."""
+    decided = await decided_person(conn, ids)
+    if decided is not None:
+        raise Conflict(f"Person {decided.id} is {decided.status} and is not merged")
+
+
+PERSONS = Resource(person_table, Person, check_before=check_undecided)
+
+
 async def get_person(conn: AsyncConnection, person_id: int) -> Person:
-    return Person(**await get_resource(conn, person_table, person_id))
+    return await PERSONS.get(conn, person_id)
 
 
 async def get_person_by_key(conn: AsyncConnection, namespace: str, key: str) -> Person:
-    return Person(**await get_resource_by_key(conn, person_table, namespace, key))
+    return await PERSONS.get_by_key(conn, namespace, key)
 
 
 async def undecided_persons(
@@ -99,15 +93,13 @@ async def list_persons(
     if territories:
         below = await expand_territories(conn, territories, TerritoryScope.below)
         conditions.append(in_territories(below))
-    rows, total = await page_resources(
+    return await PERSONS.page(
         conn,
-        person_table,
         conditions,
-        limit,
-        offset,
-        sort_order(person_table, sort, order),
+        limit=limit,
+        offset=offset,
+        order=sort_order(person_table, sort, order),
     )
-    return [Person(**row) for row in rows], total
 
 
 async def write_person(
@@ -126,21 +118,14 @@ async def write_person(
     takes no writes.
     """
     target = WriteTarget.of(namespace, key, data.same_as)
-    existing_id, merged = await resolve_target(
-        conn,
-        person_table,
-        target,
-        op,
-        check_before=check_undecided,
-    )
+    existing_id, merged = await PERSONS.resolve(conn, target, op)
     stored = None if existing_id is None else await get_person(conn, existing_id)
     if stored is not None and stored.status == PersonStatus.suppressed:
         msg = f"Person {stored.id} is suppressed and takes no writes"
         raise InvalidWrite(msg, loc=("path",))
     columns = data.given(creating=existing_id is None)
-    row, created = await save_with_facts(
+    person, created = await PERSONS.save(
         conn,
-        person_table,
         existing_id,
         columns,
         target,
@@ -148,7 +133,6 @@ async def write_person(
         op,
         pick=pick_person_columns,
     )
-    person = Person(**row)
     # A merge fills the survivor's death from a loser before `stored` is read, so
     # the dates agree while the loser's tenures are still picked against its life.
     if merged or stored is None or stored.death_date != person.death_date:
@@ -206,7 +190,7 @@ async def repick_persons(conn: AsyncConnection) -> None:
         ids = list((await conn.scalars(stmt)).all())
         if not ids:
             return
-        await repick(conn, person_table, ids, pick_person_columns)
+        await PERSONS.repick(conn, ids, pick_person_columns)
         await conn.commit()
         after = ids[-1]
 
@@ -221,7 +205,7 @@ async def delete_person(conn: AsyncConnection, person_id: int, op: Operation) ->
     if decided is not None:
         msg = f"Person {person_id} is {decided.status} and is not deleted"
         raise InvalidWrite(msg, loc=("path",))
-    await delete_resource(conn, person_table, person_id, op)
+    await PERSONS.delete(conn, person_id, op)
 
 
 async def decided_person(conn: AsyncConnection, ids: Sequence[int]) -> Person | None:
@@ -243,13 +227,6 @@ async def decided_person(conn: AsyncConnection, ids: Sequence[int]) -> Person | 
     return None if row is None else Person(**row._mapping)
 
 
-async def check_undecided(conn: AsyncConnection, ids: Sequence[int]) -> None:
-    """Refuse a merge that involves a restricted or suppressed person."""
-    decided = await decided_person(conn, ids)
-    if decided is not None:
-        raise Conflict(f"Person {decided.id} is {decided.status} and is not merged")
-
-
 async def merge_persons(
     conn: AsyncConnection, refs: Sequence[RecordRef], op: Operation
 ) -> Person:
@@ -258,11 +235,9 @@ async def merge_persons(
     The survivor's columns are repicked from the facts the losers brought, and its
     tenures follow a death date that moved.
     """
-    survivor = await merge_by_refs(
-        conn, person_table, refs, op, check_before=check_undecided
-    )
+    survivor = await PERSONS.merge_refs(conn, refs, op)
     await refresh_person(conn, survivor)
-    return Person(**await get_resource(conn, person_table, survivor))
+    return await PERSONS.get(conn, survivor)
 
 
 async def refresh_person(conn: AsyncConnection, person_id: int) -> None:
@@ -271,7 +246,7 @@ async def refresh_person(conn: AsyncConnection, person_id: int) -> None:
     For a merge, which brings the losers' facts, and for retiring facts. The live
     tenures are repicked too, since the death date may have moved.
     """
-    await repick(conn, person_table, [person_id], pick_person_columns)
+    await PERSONS.repick(conn, [person_id], pick_person_columns)
     await repick_tenures(conn, await live_tenure_ids_of_person(conn, person_id))
     await index_person(conn, person_id)
 

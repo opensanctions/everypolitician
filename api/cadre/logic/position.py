@@ -13,30 +13,20 @@ from cadre.exc import Conflict, InvalidWrite, NotFound
 from cadre.keys import NAMESPACE_EP
 from cadre.logic import coded
 from cadre.logic.body import pick_dissolution
-from cadre.logic.fact import (
-    Pick,
-    facts_of,
-    repick,
-    retire_derived_facts,
-    save_with_facts,
-)
-from cadre.logic.merge import merge_by_refs, resolve_target
+from cadre.logic.fact import Pick, facts_of, retire_derived_facts
 from cadre.logic.operation import Operation
 from cadre.logic.reconcile.index import index_position
 from cadre.logic.reconcile.query import reconcile_rows, search
 from cadre.logic.record import (
     Saved,
     WriteTarget,
-    delete_resource,
-    get_resource,
-    get_resource_by_key,
     mark_changed,
-    page_resources,
     records_for,
     resolve_ref,
     resolve_refs,
     sort_order,
 )
+from cadre.logic.resource import Resource
 from cadre.logic.tenure.write import repick_tenures_of_positions
 from cadre.logic.territory import (
     derive_position_facts,
@@ -70,14 +60,31 @@ RESOURCE = position_table.name
 SWEEP_BATCH = 100
 
 
+async def check_merge(conn: AsyncConnection, ids: Sequence[int]) -> None:
+    """Refuse to merge a position with its successor, a position distinct by rule."""
+    table = position_successor_table
+    stmt = (
+        select(table.c.predecessor_id, table.c.successor_id)
+        .where(table.c.predecessor_id.in_(ids), table.c.successor_id.in_(ids))
+        .limit(1)
+    )
+    link = (await conn.execute(stmt)).first()
+    if link is not None:
+        msg = f"Position {link.successor_id} succeeds position {link.predecessor_id}"
+        raise Conflict(msg)
+
+
+POSITIONS = Resource(position_table, Position, check_before=check_merge)
+
+
 async def get_position(conn: AsyncConnection, position_id: int) -> Position:
-    return Position(**await get_resource(conn, position_table, position_id))
+    return await POSITIONS.get(conn, position_id)
 
 
 async def get_position_by_key(
     conn: AsyncConnection, namespace: str, key: str
 ) -> Position:
-    return Position(**await get_resource_by_key(conn, position_table, namespace, key))
+    return await POSITIONS.get_by_key(conn, namespace, key)
 
 
 async def list_positions(
@@ -115,10 +122,13 @@ async def list_positions(
         conditions.append(table.c.status.in_(statuses))
     if query and (found := search(table, query)) is not None:
         conditions.append(found)
-    rows, total = await page_resources(
-        conn, table, conditions, limit, offset, sort_order(table, sort, order)
+    return await POSITIONS.page(
+        conn,
+        conditions,
+        limit=limit,
+        offset=offset,
+        order=sort_order(table, sort, order),
     )
-    return [Position(**row) for row in rows], total
 
 
 async def write_position(
@@ -140,13 +150,7 @@ async def write_position(
     is carried into the position's tenures.
     """
     target = WriteTarget.of(namespace, key, data.same_as)
-    existing_id, merged = await resolve_target(
-        conn,
-        position_table,
-        target,
-        op,
-        check_before=check_merge,
-    )
+    existing_id, merged = await POSITIONS.resolve(conn, target, op)
     stored = None if existing_id is None else await get_position(conn, existing_id)
     columns = data.given(creating=existing_id is None)
     refs = {
@@ -170,9 +174,8 @@ async def write_position(
         else columns.get("territory_id", stored.territory_id)
     )
     chain = await territory_chain(conn, territory_id)
-    row, created = await save_with_facts(
+    position, created = await POSITIONS.save(
         conn,
-        position_table,
         existing_id,
         columns,
         target,
@@ -184,7 +187,6 @@ async def write_position(
             now=datetime.now(UTC),
         ),
     )
-    position = Position(**row)
     if merged or (
         stored is not None and stored.dissolution_date != position.dissolution_date
     ):
@@ -208,7 +210,7 @@ async def refresh_position(conn: AsyncConnection, position_id: int) -> None:
     Its tenures are repicked too when its dissolution date moved.
     """
     stored = await get_position(conn, position_id)
-    await repick(conn, position_table, [position_id], await position_pick(conn, stored))
+    await POSITIONS.repick(conn, [position_id], await position_pick(conn, stored))
     await index_position(conn, position_id)
     position = await get_position(conn, position_id)
     if position.dissolution_date != stored.dissolution_date:
@@ -294,7 +296,7 @@ async def refresh_position_statuses(conn: AsyncConnection, now: datetime) -> int
             return changed
         for position in positions:
             pick = await position_pick(conn, position, now)
-            changed += await repick(conn, position_table, [position.id], pick)
+            changed += await POSITIONS.repick(conn, [position.id], pick)
         await conn.commit()
         after = positions[-1].id
 
@@ -331,7 +333,7 @@ async def delete_position(
     conn: AsyncConnection, position_id: int, op: Operation
 ) -> None:
     """Delete a position and its records, unless something still refers to it."""
-    await delete_resource(conn, position_table, position_id, op)
+    await POSITIONS.delete(conn, position_id, op)
 
 
 async def merge_positions(
@@ -342,9 +344,7 @@ async def merge_positions(
     The survivor's columns are repicked from the facts the losers brought, and its
     tenures follow its dissolution date.
     """
-    survivor = await merge_by_refs(
-        conn, position_table, refs, op, check_before=check_merge
-    )
+    survivor = await POSITIONS.merge_refs(conn, refs, op)
     await drop_merged_derived_facts(conn, survivor)
     await refresh_position(conn, survivor)
     await repick_tenures_of_positions(conn, [survivor])
@@ -450,17 +450,3 @@ async def delete_successor(
         raise NotFound(msg)
     await mark_changed(conn, position_table, [position_id, successor_id])
     op.touch(RESOURCE, position_id)
-
-
-async def check_merge(conn: AsyncConnection, ids: Sequence[int]) -> None:
-    """Refuse to merge a position with its successor, a position distinct by rule."""
-    table = position_successor_table
-    stmt = (
-        select(table.c.predecessor_id, table.c.successor_id)
-        .where(table.c.predecessor_id.in_(ids), table.c.successor_id.in_(ids))
-        .limit(1)
-    )
-    link = (await conn.execute(stmt)).first()
-    if link is not None:
-        msg = f"Position {link.successor_id} succeeds position {link.predecessor_id}"
-        raise Conflict(msg)

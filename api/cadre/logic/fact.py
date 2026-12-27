@@ -19,7 +19,6 @@ from followthemoney.types import registry
 from rigour.langs import LangStr
 from sqlalchemy import (
     ColumnElement,
-    RowMapping,
     Table,
     and_,
     delete,
@@ -33,18 +32,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.authz import Action, Authz, Resource
 from cadre.exc import InvalidWrite, NotFound
-from cadre.keys import NAMESPACE_EP
-from cadre.logic.coded import differs
-from cadre.logic.operation import Operation
-from cadre.logic.record import (
-    Saved,
-    WriteTarget,
-    get_record,
-    get_resource,
-    mark_changed,
-    save_resource,
-    update_resource,
-)
+from cadre.logic.record import get_record, mark_changed
 from cadre.model import (
     Fact,
     Rank,
@@ -260,54 +248,6 @@ async def add_facts(
 Pick = Callable[[Mapping[str, Sequence[LangStr]], Mapping[str, Any]], dict[str, Any]]
 
 
-async def save_with_facts(
-    conn: AsyncConnection,
-    table: Table,
-    existing_id: int | None,
-    columns: dict[str, Any],
-    target: WriteTarget,
-    facts: FactsWrite | None,
-    op: Operation,
-    pick: Pick | None = None,
-) -> Saved[RowMapping]:
-    """Save a resource as `save_resource` does, then add the write's facts.
-
-    The facts attach to the record the write addresses, or to the `ep` record of a
-    resource created without a key, and their author is the operation's account. With `pick`, the picked columns are computed first, from
-    the facts the resource will hold after the write, the claims this write
-    deprecates left out, and saved with the rest.
-    """
-    rows: list[FactRow] = []
-    if facts is not None:
-        rows = clean_facts(table.name, facts)
-    if pick is not None:
-        stored: Mapping[str, Any] = {}
-        values: dict[str, list[LangStr]] = defaultdict(list)
-        deprecated = {w.claim for w in rows if w.rank == Rank.deprecated}
-        if existing_id is not None:
-            stored = dict(await get_resource(conn, table, existing_id))
-            held = await fact_values(conn, table.name, existing_id)
-            for prop, found in held.items():
-                values[prop] = [v for v in found if (prop, v, v.lang) not in deprecated]
-        for written in rows:
-            if written.rank != Rank.deprecated:
-                value = LangStr(written.value, lang=written.lang)
-                values[written.prop].append(value)
-        columns = {**columns, **pick(values, {**stored, **columns})}
-    row, created, changed = await save_resource(
-        conn, table, existing_id, columns, target
-    )
-    if rows:
-        ref = target.ref or RecordRef(namespace=NAMESPACE_EP, key=str(row["id"]))
-        if await add_facts(conn, table.name, ref, rows, op.account.id):
-            await mark_changed(conn, table, [row["id"]])
-            row = await get_resource(conn, table, row["id"])
-            changed = True
-    if changed:
-        op.touch(table.name, row["id"])
-    return Saved(row, created)
-
-
 async def retire_derived_facts(
     conn: AsyncConnection,
     table: Table,
@@ -360,25 +300,6 @@ async def fact_values(
             if fact.rank != Rank.deprecated:
                 values[prop].append(LangStr(fact.value, lang=fact.lang))
     return values
-
-
-async def repick(
-    conn: AsyncConnection, table: Table, ids: Sequence[int], pick: Pick
-) -> int:
-    """Recompute the picked columns of resources whose facts changed outside a write.
-
-    A column that differs is updated and moves `changed_at`. Returns how many
-    resources changed.
-    """
-    changed = 0
-    for resource_id in ids:
-        stored = dict(await get_resource(conn, table, resource_id))
-        picked = pick(await fact_values(conn, table.name, resource_id), stored)
-        if differs(stored, picked):
-            values = {**picked, "changed_at": func.now()}
-            await update_resource(conn, table, resource_id, values)
-            changed += 1
-    return changed
 
 
 async def facts_of(conn: AsyncConnection, resource: str, resource_id: int) -> FactsRead:

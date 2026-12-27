@@ -1,17 +1,16 @@
-"""Merging resources of one type into one, and the write-time merge of `same_as`.
+"""Merging one resource into another of its type.
 
 The resource with the lowest id survives. The records of the others move to it, so
 their facts and the tenure ends that name them follow with no change; rows that name
 a loser by id are repointed; each loser becomes a tombstone pointing at the survivor.
-The judgement that two resources are one is a job's or a person's; the rules each
-resource module passes in only keep apart what a rule says is distinct, checked before
+The judgement that two resources are one is a job's or a person's; the rules a
+`Resource` carries only keep apart what a rule says is distinct, checked before
 anything moves and again on the survivor, in the transaction that a refusal rolls
 back. The operation behind a merge records the records it moved and the resources it
 tombstoned, for the call's audit event.
 """
 
-from collections.abc import Awaitable, Callable, Sequence
-from typing import Any, NamedTuple
+from typing import Any
 
 from sqlalchemy import (
     Column,
@@ -26,142 +25,16 @@ from sqlalchemy import (
 )
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from cadre.exc import InvalidWrite, NotFound
-from cadre.keys import NAMESPACE_EP, validate_record_key
-from cadre.logic.coded import noun, referring_columns
+from cadre.logic.coded import referring_columns
 from cadre.logic.operation import Operation
-from cadre.logic.record import (
-    WriteTarget,
-    mark_changed,
-    resolve_records,
-    resolve_ref,
-)
+from cadre.logic.record import mark_changed
 from cadre.logs import get_logger
 from cadre.model import record_table
-from cadre.shapes.common import RecordRef
 
 log = get_logger(__name__)
 
 # Columns a merge never copies from the loser.
 OWN = frozenset({"id", "merged_into_id", "created_at", "updated_at", "changed_at"})
-
-# A resource's rule, raising `Conflict` to refuse a merge: before anything moves, on the
-# ids sorted so the first is the survivor; after, on the survivor's id.
-CheckBefore = Callable[[AsyncConnection, Sequence[int]], Awaitable[None]]
-CheckAfter = Callable[[AsyncConnection, int], Awaitable[None]]
-NOTHING: frozenset[str] = frozenset()
-
-
-class Resolved(NamedTuple):
-    """The resource a write addresses, once its records are resolved."""
-
-    # None when no resource holds any of the records, so the write creates one.
-    id: int | None
-    # Whether resolving merged several resources, for a writer whose derived state
-    # the losers moved.
-    merged: bool
-
-
-async def resolve_target(
-    conn: AsyncConnection,
-    table: Table,
-    target: WriteTarget,
-    op: Operation,
-    *,
-    check_before: CheckBefore | None = None,
-    check_after: CheckAfter | None = None,
-    never_filled: frozenset[str] = NOTHING,
-) -> Resolved:
-    """Find the resource a write addresses, merging first if its records name several.
-
-    The path key and every `same_as` ref are resolved together: none held creates,
-    one resource is the target, several are merged first and the survivor is the
-    target. A key in the `ep` namespace is one of the application's own ids and must
-    already exist. Without a key the write creates a resource whose only record is
-    its `ep` record, so it may name no `same_as`.
-    """
-    path, same_as = target.ref, target.same_as
-    if path is None:
-        if same_as:
-            msg = "A write without a record key creates; it cannot name same_as"
-            raise InvalidWrite(msg, loc=("body", "same_as"))
-        return Resolved(None, False)
-    validate_record_key(path.namespace, path.key, loc=("path",))
-    for i, ref in enumerate(same_as):
-        validate_record_key(ref.namespace, ref.key, loc=("body", "same_as", i))
-    held = await resolve_records(conn, table.name, [path, *same_as])
-    if path not in held and path.namespace == NAMESPACE_EP:
-        raise NotFound(f"No {noun(table)} with id {path.key}", loc=("path",))
-    ids = sorted(set(held.values()))
-    if not ids:
-        return Resolved(None, False)
-    survivor = await merge_resources(
-        conn,
-        table,
-        ids,
-        op,
-        check_before=check_before,
-        check_after=check_after,
-        never_filled=never_filled,
-    )
-    return Resolved(survivor, len(ids) > 1)
-
-
-async def merge_by_refs(
-    conn: AsyncConnection,
-    table: Table,
-    refs: Sequence[RecordRef],
-    op: Operation,
-    *,
-    check_before: CheckBefore | None = None,
-    check_after: CheckAfter | None = None,
-    never_filled: frozenset[str] = NOTHING,
-) -> int:
-    """Merge the resources holding the records; returns the survivor's id."""
-    ids: list[int] = []
-    for i, ref in enumerate(refs):
-        loc = ("body", "records", i)
-        ids.append(await resolve_ref(conn, table.name, ref, loc))
-    survivor = await merge_resources(
-        conn,
-        table,
-        ids,
-        op,
-        check_before=check_before,
-        check_after=check_after,
-        never_filled=never_filled,
-    )
-    return survivor
-
-
-async def merge_resources(
-    conn: AsyncConnection,
-    table: Table,
-    ids: Sequence[int],
-    op: Operation | None,
-    *,
-    check_before: CheckBefore | None = None,
-    check_after: CheckAfter | None = None,
-    never_filled: frozenset[str] = NOTHING,
-) -> int:
-    """Merge the resources into the one with the lowest id; returns that id.
-
-    One id, or several naming one resource, is a no-op. A rule that keeps two of the
-    resources distinct, or that the merged survivor would break, refuses the whole
-    merge with `Conflict`. `never_filled` names the columns whose null is a value of
-    its own, which the loser never fills. Reprocessing merges without an operation.
-    """
-    distinct = sorted(set(ids))
-    survivor, losers = distinct[0], distinct[1:]
-    if not losers:
-        return survivor
-    if check_before is not None:
-        await check_before(conn, distinct)
-    for loser in losers:
-        await merge_into(conn, table, survivor, loser, never_filled, op)
-    if check_after is not None:
-        await check_after(conn, survivor)
-    return survivor
 
 
 async def merge_into(

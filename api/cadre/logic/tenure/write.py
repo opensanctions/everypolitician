@@ -3,16 +3,12 @@
 from collections.abc import Sequence
 from datetime import datetime
 from functools import partial
-from itertools import combinations
 from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from cadre.exc import Conflict
 from cadre.logic.coded import differs
-from cadre.logic.fact import repick, save_with_facts
-from cadre.logic.merge import merge_by_refs, merge_resources, resolve_target
 from cadre.logic.operation import Operation
 from cadre.logic.reconcile.index import index_person
 from cadre.logic.record import (
@@ -20,12 +16,11 @@ from cadre.logic.record import (
     POSITION_END,
     Saved,
     WriteTarget,
-    delete_resource,
-    get_resource,
     resolve_ref,
     update_resource,
 )
 from cadre.logic.tenure.read import (
+    TENURES,
     death_dates_of,
     dissolution_dates_of,
     get_tenure,
@@ -37,7 +32,6 @@ from cadre.logic.tenure.read import (
 )
 from cadre.logic.tenure.rules import (
     TenureContext,
-    compatible_tenures,
     foldable_pair,
     mutual_term_match,
     pick_tenure_columns,
@@ -71,9 +65,7 @@ async def write_tenure(
     tenure is what links them to their positions.
     """
     target = WriteTarget.of(namespace, key, data.same_as)
-    existing_id, _ = await resolve_target(
-        conn, tenure_table, target, op, check_before=check_merge
-    )
+    existing_id, _ = await TENURES.resolve(conn, target, op)
     holders: set[int] = set()
     person_id = position_id = None
     if existing_id is not None:
@@ -93,9 +85,8 @@ async def write_tenure(
         dissolved = (await dissolution_dates_of(conn, [position_id]))[position_id]
         calendar = (await position_calendars(conn, [position_id])).get(position_id, {})
     context = TenureContext(died=died, dissolved=dissolved, calendar=calendar)
-    row, created = await save_with_facts(
+    tenure, created = await TENURES.save(
         conn,
-        tenure_table,
         existing_id,
         columns,
         target,
@@ -103,7 +94,6 @@ async def write_tenure(
         op,
         pick=partial(pick_tenure_columns, context=context),
     )
-    tenure = Tenure(**row)
     if created:
         folded = await fold_tenure(conn, tenure, op)
         if folded is not None:
@@ -137,7 +127,7 @@ async def fold_pair(
     conn: AsyncConnection, a: Tenure, b: Tenure, op: Operation | None
 ) -> int:
     """Merge two tenures the strict rule says are one term; returns the survivor's id."""
-    survivor = await merge_resources(conn, tenure_table, [a.id, b.id], op)
+    survivor = await TENURES.merge(conn, [a.id, b.id], op)
     await repick_tenures(conn, [survivor])
     log.info("Folded tenures", survivor=survivor, loser=max(a.id, b.id))
     return survivor
@@ -180,7 +170,7 @@ async def store_ends(conn: AsyncConnection, columns: dict[str, Any]) -> dict[str
 async def delete_tenure(conn: AsyncConnection, tenure_id: int, op: Operation) -> None:
     """Delete a tenure and reindex the person it linked to a position."""
     holders = await holders_of(conn, tenure_id)
-    await delete_resource(conn, tenure_table, tenure_id, op)
+    await TENURES.delete(conn, tenure_id, op)
     for holder in sorted(holders):
         await index_person(conn, holder)
 
@@ -189,11 +179,9 @@ async def merge_tenures(
     conn: AsyncConnection, refs: Sequence[RecordRef], op: Operation
 ) -> Tenure:
     """Merge the tenures holding the records into one; returns the survivor."""
-    survivor = await merge_by_refs(
-        conn, tenure_table, refs, op, check_before=check_merge
-    )
+    survivor = await TENURES.merge_refs(conn, refs, op)
     await repick_tenures(conn, [survivor])
-    return Tenure(**await get_resource(conn, tenure_table, survivor))
+    return await TENURES.get(conn, survivor)
 
 
 async def repick_tenures(conn: AsyncConnection, ids: Sequence[int]) -> None:
@@ -203,7 +191,7 @@ async def repick_tenures(conn: AsyncConnection, ids: Sequence[int]) -> None:
     contexts = await tenure_contexts(conn, tenures)
     for tenure in tenures:
         pick = partial(pick_tenure_columns, context=contexts[tenure.id])
-        await repick(conn, tenure_table, [tenure.id], pick)
+        await TENURES.repick(conn, [tenure.id], pick)
 
 
 async def repick_tenures_of_positions(
@@ -273,16 +261,3 @@ async def refresh_tenures(conn: AsyncConnection, now: datetime) -> int:
                 changed += 1
         await conn.commit()
         after = tenures[-1].id
-
-
-async def check_merge(conn: AsyncConnection, ids: Sequence[int]) -> None:
-    """Refuse to merge tenures of different ends, or with contradicting dates."""
-    stmt = select(tenure_table).where(tenure_table.c.id.in_(ids))
-    tenures = [Tenure(**row._mapping) for row in await conn.execute(stmt)]
-    ends = await resolve_ends(conn, tenures)
-    if len(set(ends.values())) > 1:
-        raise Conflict("The tenures name different persons or positions")
-    for a, b in combinations(tenures, 2):
-        if not compatible_tenures(a, b):
-            msg = f"Tenure {a.id} and tenure {b.id} have contradicting dates"
-            raise Conflict(msg)

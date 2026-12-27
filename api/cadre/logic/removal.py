@@ -20,7 +20,7 @@ from cadre.logic.coded import drop_index_row
 from cadre.logic.exposure import person_exposure, person_exposures
 from cadre.logic.fact import purge_facts, record_join
 from cadre.logic.operation import Operation
-from cadre.logic.person import get_person, undecided_persons
+from cadre.logic.person import PERSONS, get_person, undecided_persons
 from cadre.logic.reconcile.index import index_person
 from cadre.logic.record import update_resource
 from cadre.model import (
@@ -73,7 +73,7 @@ async def settle(
     if all(getattr(person, column) == value for column, value in values.items()):
         return person
     values["changed_at"] = func.now()
-    return Person(**await update_resource(conn, person_table, person.id, values))
+    return await PERSONS.update(conn, person.id, values)
 
 
 async def persons_with_facts(
@@ -113,7 +113,7 @@ async def set_status(
     if person.status == status:
         return person
     values = {"status": status.value, "changed_at": func.now()}
-    return Person(**await update_resource(conn, person_table, person.id, values))
+    return await PERSONS.update(conn, person.id, values)
 
 
 async def refresh_person_statuses(

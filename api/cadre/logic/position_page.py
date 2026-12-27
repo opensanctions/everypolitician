@@ -9,12 +9,7 @@ from cadre.logic import coded
 from cadre.logic.operation import Operation
 from cadre.logic.position import get_position
 from cadre.logic.record import mark_changed, page_resources
-from cadre.model import (
-    PageStatus,
-    PositionPage,
-    position_page_table,
-    position_table,
-)
+from cadre.model import PageStatus, PositionPage, position_page_table, position_table
 from cadre.shapes.position_page import PositionPageCreate, PositionPageWrite
 
 
@@ -103,5 +98,7 @@ async def list_pages(
     conditions: list[ColumnElement[bool]] = []
     if statuses:
         conditions.append(table.c.status.in_([s.value for s in statuses]))
-    rows, total = await page_resources(conn, table, conditions, limit, offset)
+    rows, total = await page_resources(
+        conn, table, conditions, limit=limit, offset=offset
+    )
     return [PositionPage(**row) for row in rows], total

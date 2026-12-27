@@ -15,9 +15,10 @@ class RecordRef(BaseModel):
     """A reference to a resource by one of its records: a namespace and a key.
 
     Every reference in a request body is a record, never an id, so a job addresses
-    what it knows by the keys it holds. Frozen, so that a reference keys a mapping.
+    what it knows by the keys it holds.
     """
 
+    # Hashable, so that a reference keys a mapping.
     model_config = ConfigDict(frozen=True)
 
     namespace: str = Field(examples=["wikidata"])

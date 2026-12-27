@@ -17,7 +17,7 @@ from cadre.logic.person import decided_person, refresh_person
 from cadre.logic.position import refresh_position
 from cadre.logic.reconcile.index import index_territory
 from cadre.logic.tenure.write import repick_tenures
-from cadre.logic.territory import pick_territory_columns
+from cadre.logic.territory import TERRITORIES, pick_territory_columns
 from cadre.model import (
     body_table,
     person_table,
@@ -85,7 +85,7 @@ async def repick_changed(
     for person_id in sorted(changed.get(person_table.name, set())):
         await refresh_person(conn, person_id)
     territories = sorted(changed.get(territory_table.name, set()))
-    await fact.repick(conn, territory_table, territories, pick_territory_columns)
+    await TERRITORIES.repick(conn, territories, pick_territory_columns)
     for territory_id in territories:
         await index_territory(conn, territory_id)
     tenures = sorted(changed.get(tenure_table.name, set()))

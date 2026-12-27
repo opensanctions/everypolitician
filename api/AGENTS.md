@@ -1,9 +1,9 @@
 # cadre
 
 A stand-alone API for politically exposed person data, named for the cadres who fill
-positions. The code is layered: `cadre/api` (routers) calls `cadre/logic` (plain
-functions, where the integrity rules live) over `cadre/model` (SQLAlchemy Core tables),
-with `cadre/shapes` for the pydantic wire models. `docs/` holds the design documents.
+positions. The code is layered: `cadre/api` (routers) calls `cadre/logic` (functions,
+where the integrity rules live) over `cadre/model` (SQLAlchemy Core tables), with
+`cadre/shapes` for the pydantic wire models. `docs/` holds the design documents.
 Jobs live outside this directory, in `../jobs/`, and use only the API, through the
 `cadet` client in `../cadet/`; `../data/` holds the reference data (position and
 body types, regimes and their rules) that `regime_data` loads.
@@ -47,6 +47,17 @@ The documents in `docs/` are written in conversation. The conventions that have 
   a document in it: the documents are plans that move and get deleted on their own
   schedule. What a reader of the code needs, the why included, goes in the docstring.
 - **Types everywhere, strictly.** Every function is annotated; mypy runs strict.
+- **Values get types.** What crosses a function boundary as a tuple of more than one
+  meaning, a string-keyed dict with fixed keys, or a group of parameters that always
+  travel together becomes a small frozen dataclass or NamedTuple, defined in the
+  module that owns the concept. A column is read as an attribute, never by a name
+  held in a string.
+- **One generic class, no subclasses.** `Resource` in `cadre/logic/resource.py` holds
+  the steps every record-addressed resource shares; each resource's module declares
+  one instance. What differs between resources is an argument to the instance or a
+  function of the module, never an override.
+- **No type hierarchies.** No ORM or active-record rows, no base class for row
+  models, no per-resource service class, no protocol with one implementation.
 - **Jobs are not tested.** `../jobs/` is its own project: its `make check` lints and
   type-checks it, but the suite tests the API, never a job.
 - **`make check` is the gate.** Ruff, mypy strict and pytest; it passes before work is

@@ -16,25 +16,20 @@ from cadre.logic.fact import (
     facts_of,
     record_join,
     retire_derived_facts,
-    save_with_facts,
 )
-from cadre.logic.merge import merge_by_refs, resolve_target
 from cadre.logic.operation import Operation
 from cadre.logic.reconcile.index import index_territory
 from cadre.logic.reconcile.query import reconcile_rows, search
 from cadre.logic.record import (
     Saved,
     WriteTarget,
-    delete_resource,
-    get_resource,
-    get_resource_by_key,
     mark_changed,
-    page_resources,
     records_for,
     resolve_ref,
     resolve_refs,
     sort_order,
 )
+from cadre.logic.resource import Resource
 from cadre.logic.text import require_label
 from cadre.logic.world import bump_world
 from cadre.model import (
@@ -70,15 +65,55 @@ class HierarchyFault(NamedTuple):
     message: str
 
 
+async def check_merge(conn: AsyncConnection, ids: Sequence[int]) -> None:
+    """Refuse a merge with an ancestor, or one that would merge away rigour's own.
+
+    Repointing the loser's children would put the survivor below itself.
+    """
+    for territory_id in ids:
+        above = await territories_above(conn, territory_id) & set(ids)
+        if above:
+            msg = f"Territory {min(above)} is above territory {territory_id}"
+            raise Conflict(msg)
+    stmt = (
+        select(record_table.c.resource_id)
+        .where(
+            record_table.c.resource == RESOURCE,
+            record_table.c.namespace == NAMESPACE_RIGOUR,
+            record_table.c.resource_id.in_(ids[1:]),
+        )
+        .limit(1)
+    )
+    rigour = await conn.scalar(stmt)
+    if rigour is not None:
+        msg = f"Territory {rigour} is one of rigour's and is never merged away"
+        raise Conflict(msg)
+
+
+async def check_merged_survivor(conn: AsyncConnection, survivor: int) -> None:
+    """Refuse a merge whose survivor breaks a rule of the hierarchy."""
+    fault = await find_hierarchy_fault(conn, survivor)
+    if fault is not None:
+        raise Conflict(fault.message)
+
+
+TERRITORIES = Resource(
+    territory_table,
+    Territory,
+    check_before=check_merge,
+    check_after=check_merged_survivor,
+    never_filled=NULL_MEANS_ROOT,
+)
+
+
 async def get_territory(conn: AsyncConnection, territory_id: int) -> Territory:
-    return Territory(**await get_resource(conn, territory_table, territory_id))
+    return await TERRITORIES.get(conn, territory_id)
 
 
 async def get_territory_by_key(
     conn: AsyncConnection, namespace: str, key: str
 ) -> Territory:
-    row = await get_resource_by_key(conn, territory_table, namespace, key)
-    return Territory(**row)
+    return await TERRITORIES.get_by_key(conn, namespace, key)
 
 
 async def list_territories(
@@ -105,15 +140,13 @@ async def list_territories(
         conditions.append(territory_table.c.parent_id.in_(parents))
     if query and (found := search(territory_table, query)) is not None:
         conditions.append(found)
-    rows, total = await page_resources(
+    return await TERRITORIES.page(
         conn,
-        territory_table,
         conditions,
-        limit,
-        offset,
-        sort_order(territory_table, sort, order),
+        limit=limit,
+        offset=offset,
+        order=sort_order(territory_table, sort, order),
     )
-    return [Territory(**row) for row in rows], total
 
 
 async def write_territory(
@@ -132,15 +165,7 @@ async def write_territory(
     the operation's account authors.
     """
     target = WriteTarget.of(namespace, key, data.same_as)
-    existing_id, _ = await resolve_target(
-        conn,
-        territory_table,
-        target,
-        op,
-        check_before=check_merge,
-        check_after=check_merged_survivor,
-        never_filled=NULL_MEANS_ROOT,
-    )
+    existing_id, _ = await TERRITORIES.resolve(conn, target, op)
     stored = None if existing_id is None else await get_territory(conn, existing_id)
     columns = data.given(creating=existing_id is None)
     await resolve_refs(conn, columns, {"parent": (RESOURCE, "parent_id")})
@@ -148,9 +173,8 @@ async def write_territory(
         await check_parent_not_below(conn, existing_id, columns["parent_id"])
     if columns.get("code") is not None:
         await check_code_free(conn, columns["code"], existing_id)
-    row, created = await save_with_facts(
+    territory, created = await TERRITORIES.save(
         conn,
-        territory_table,
         existing_id,
         columns,
         target,
@@ -158,10 +182,9 @@ async def write_territory(
         op,
         pick=pick_territory_columns,
     )
-    fault = await find_hierarchy_fault(conn, row["id"])
+    fault = await find_hierarchy_fault(conn, territory.id)
     if fault is not None:
         raise InvalidWrite(fault.message, loc=("body", fault.field))
-    territory = Territory(**row)
     if stored is not None and chain_link(stored) != chain_link(territory):
         await derive_positions_below(conn, territory.id, op.account.id)
     await index_territory(conn, territory.id)
@@ -238,13 +261,6 @@ async def chain_ends_in_rigour(conn: AsyncConnection, territory_id: int) -> bool
     return any(get_rigour_territory(key) for key in await conn.scalars(stmt))
 
 
-async def check_merged_survivor(conn: AsyncConnection, survivor: int) -> None:
-    """Refuse a merge whose survivor breaks a rule of the hierarchy."""
-    fault = await find_hierarchy_fault(conn, survivor)
-    if fault is not None:
-        raise Conflict(fault.message)
-
-
 async def check_code_free(
     conn: AsyncConnection, code: str, territory_id: int | None
 ) -> None:
@@ -292,7 +308,7 @@ async def delete_territory(
     conn: AsyncConnection, territory_id: int, op: Operation
 ) -> None:
     """Delete a territory and its records, unless something still refers to it."""
-    await delete_resource(conn, territory_table, territory_id, op)
+    await TERRITORIES.delete(conn, territory_id, op)
     await bump_world(conn)
 
 
@@ -300,43 +316,10 @@ async def merge_territories(
     conn: AsyncConnection, refs: Sequence[RecordRef], op: Operation
 ) -> Territory:
     """Merge the territories holding the records into one; returns the survivor."""
-    survivor = await merge_by_refs(
-        conn,
-        territory_table,
-        refs,
-        op,
-        check_before=check_merge,
-        check_after=check_merged_survivor,
-        never_filled=NULL_MEANS_ROOT,
-    )
+    survivor = await TERRITORIES.merge_refs(conn, refs, op)
     await index_territory(conn, survivor)
     await bump_world(conn)
-    return Territory(**await get_resource(conn, territory_table, survivor))
-
-
-async def check_merge(conn: AsyncConnection, ids: Sequence[int]) -> None:
-    """Refuse a merge with an ancestor, or one that would merge away rigour's own.
-
-    Repointing the loser's children would put the survivor below itself.
-    """
-    for territory_id in ids:
-        above = await territories_above(conn, territory_id) & set(ids)
-        if above:
-            msg = f"Territory {min(above)} is above territory {territory_id}"
-            raise Conflict(msg)
-    stmt = (
-        select(record_table.c.resource_id)
-        .where(
-            record_table.c.resource == RESOURCE,
-            record_table.c.namespace == NAMESPACE_RIGOUR,
-            record_table.c.resource_id.in_(ids[1:]),
-        )
-        .limit(1)
-    )
-    rigour = await conn.scalar(stmt)
-    if rigour is not None:
-        msg = f"Territory {rigour} is one of rigour's and is never merged away"
-        raise Conflict(msg)
+    return await TERRITORIES.get(conn, survivor)
 
 
 async def territories_above(conn: AsyncConnection, territory_id: int) -> set[int]:
