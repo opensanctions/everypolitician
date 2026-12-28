@@ -20,9 +20,9 @@ class TenureWrite(ResourceWrite):
     """A tenure's ends and status; its dates are written as Occupancy facts.
 
     A write with a key no tenure holds creates one and folds it into the one live
-    tenure of the same person and position whose dates agree at month precision:
-    nobody starts or leaves one job twice in a month. A write to a known key never
-    folds.
+    tenure of the same person and position whose start and end both fit, if only to
+    the year, or whose start or end is in the same month while the other is missing.
+    A write to a known key never folds.
     """
 
     REQUIRED = frozenset({"person", "position"})

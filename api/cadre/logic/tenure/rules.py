@@ -39,19 +39,34 @@ def compatible_tenures(a: Tenure, b: Tenure) -> bool:
 def same_term(a: Tenure, b: Tenure) -> bool:
     """Tell whether two tenures of one pair are one term, strictly enough to fold unasked.
 
-    No same-named date may contradict. The starts or the ends agree at month
-    precision on both sides, since nobody starts or leaves one job twice in a month,
-    and the other pair agrees too or is missing on one side. A tenure without dates
-    is never anyone's term. Explicit merges only need `compatible_tenures`.
+    No same-named date may contradict. Then either both the starts and the ends fit, if
+    only to the year: of two terms that start in one year, the first also ends in it. Or
+    one of them agrees at month precision, since nobody starts or leaves one job twice in
+    a month, and the other is missing on one side. Only stated dates count, as an inferred
+    end can change after the fold. A tenure without dates is never anyone's term. Explicit
+    merges only need `compatible_tenures`.
     """
     if not compatible_tenures(a, b):
         return False
     x, y = a.dates, b.dates
+    if fit(x.starts, y.starts) and fit(x.ends, y.ends):
+        return True
     starts_agree = agree_at_month(x.starts, y.starts)
     ends_agree = agree_at_month(x.ends, y.ends)
-    starts_settled = starts_agree or undated_on_a_side(x.starts, y.starts)
-    ends_settled = ends_agree or undated_on_a_side(x.ends, y.ends)
-    return (starts_agree or ends_agree) and starts_settled and ends_settled
+    return (starts_agree and undated_on_a_side(x.ends, y.ends)) or (
+        ends_agree and undated_on_a_side(x.starts, y.starts)
+    )
+
+
+def fit(a: Dated, b: Dated) -> bool:
+    """Tell whether any date of one tenure's end fits any of the other's.
+
+    One is the coarser form of the other, or both name one month: a term and its
+    member can start some days apart.
+    """
+    return agree_at_month(a, b) or any(
+        m is not None and n is not None and dates.compatible(m, n) for m in a for n in b
+    )
 
 
 def agree_at_month(a: Dated, b: Dated) -> bool:

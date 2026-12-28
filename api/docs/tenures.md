@@ -1,5 +1,5 @@
 ---
-description: Tenures — one per term, identified by their ends and dates rather than by text, folded at write time and in reprocess under a strict month rule, with date columns and the end they count from picked from facts.
+description: Tenures — one per term, identified by their ends and dates rather than by text, folded at write time and in reprocess under a strict rule, with date columns and the end they count from picked from facts.
 date: 2026-12-20
 tags: [tenures, identity, merging, facts, succession, occupancy]
 ---
@@ -33,11 +33,18 @@ Identity
   `reconcile.md`. A candidate for a tenure is a live tenure whose person and position
   resolve to the same resources, compared on the resolved IDs and never on the stored
   keys.
-- Two tenures of one pair are one term when no same-named date contradicts, and their
-  starts or their ends agree at month precision on both sides: nobody starts or leaves
-  one job twice in a month. A start is the start date or the term start, an end the end
-  date or the term end, and either agrees across sources; a year-only value agrees with
-  nothing; the declaration date takes no part. A tenure without dates is never anyone's
+- Two tenures of one pair are one term when no same-named date contradicts, and one of
+  these holds:
+  - Their starts fit and their ends fit, if only to the year: 2018 fits 2018-04-08, and
+    a term start fits a start date in the same month. Of two terms that start in one
+    year, the first also ends in it, so this can only join terms that are short or too
+    vaguely dated to tell apart.
+  - Their starts or their ends name the same month, and the other is missing on one side:
+    nobody starts or leaves one job twice in a month.
+- A start is the start date or the term start, an end the end date or the term end, and
+  either agrees across sources. Only stated dates count. The declaration date and an
+  inferred end take no part: a death ends all open tenures of a person on one day, and a
+  calendar may be corrected after the fold. A tenure without dates is never anyone's
   term. Exposure does not depend on term fidelity, so a missed fold costs two
   Occupancies in the export and nothing else.
 - The rule is not transitive, so a tenure matching two others that contradict each

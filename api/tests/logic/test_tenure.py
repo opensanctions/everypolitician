@@ -513,6 +513,31 @@ def test_dates_are_compatible_unless_they_contradict(
         (
             {"start_date": "2021-12", "end_date": "2025"},
             {"start_date": "2021-12", "end_date": "2025-05"},
+            True,
+        ),
+        (
+            {"start_date": "2018", "end_date": "2020"},
+            {"start_date": "2018-04-26", "end_date": "2020-04-08"},
+            True,
+        ),
+        (
+            {"start_date": "2018", "end_date": "2018"},
+            {"start_date": "2018", "end_date": "2018"},
+            True,
+        ),
+        (
+            {"start_date": "2014", "end_date": "2018"},
+            {"term_start": "2014-01", "term_end": "2018-05"},
+            True,
+        ),
+        (
+            {"start_date": "2021-12-08", "end_date": "2025-05"},
+            {"term_start": "2021-12-01", "term_end": "2025-05"},
+            True,
+        ),
+        (
+            {"start_date": "2018-03", "end_date": "2018"},
+            {"start_date": "2018-07", "end_date": "2018"},
             False,
         ),
         (
@@ -533,14 +558,19 @@ def test_dates_are_compatible_unless_they_contradict(
         "end agrees, one start missing",
         "start date against term start",
         "same-named contradiction blocks a cross match",
-        "a year names no month",
-        "ends neither agree nor contradict",
+        "a year alone is not enough",
+        "same start and an end in the same year",
+        "years against days",
+        "years only, within one year",
+        "own dates against term dates, to the year",
+        "own dates against term dates, days apart",
+        "months of one year contradict",
         "ends contradict",
         "no dates",
         "declaration is free",
     ],
 )
-def test_same_term_needs_month_agreement_on_a_start_or_an_end(
+def test_same_term_needs_both_ends_to_fit_or_one_to_agree_at_the_month(
     a: dict[str, str], b: dict[str, str], same: bool
 ) -> None:
     assert same_term(dated(**a), dated(**b)) is same
