@@ -2,15 +2,17 @@
 
 Reads the Wikipedia articles about a country's office holders and extracts their offices
 and life facts, each with a quote. A second run works out which cadre territories, bodies
-and positions the offices belong to. Both write CSV reports and nothing to cadre yet.
+and positions the offices belong to. A third checks the tenures once more and writes them.
+All write CSV reports, and only touch cadre with `--write`.
 
 ```sh
 python -m jobs.wikipedia_extract mt --output /tmp/mt              # only list people
 python -m jobs.wikipedia_extract mt --output /tmp/mt --limit 20   # and read about 20
 python -m jobs.wikipedia_extract.place mt --input /tmp/mt         # find them in cadre
+python -m jobs.wikipedia_extract.publish mt --input /tmp/mt       # people and tenures
 ```
 
-Both need `ANTHROPIC_API_KEY`, and `place` needs `CADRE_API_URL` and `CADRE_API_TOKEN` with
+All need `ANTHROPIC_API_KEY`, and the last two need `CADRE_API_URL` and `CADRE_API_TOKEN` with
 a role that can read. They take `PEPKIT_DATABASE_URL` if the
 [cache](../../../pepkit/README.md) is shared. It sends the user agent in
 `FTM_USER_AGENT`. Articles and answers are cached: a repeated run asks only about people
@@ -56,6 +58,24 @@ would be written under. The `status` is one of:
 A ministry is never made up from an article, but one that `wd_positions` brought to cadre is
 found. A new thing only gets a type of `high` confidence. The rest is for
 `position_alignment`.
+
+## Publishing
+
+`publish` reads `placed.csv` and `facts.csv`, so `place --write` has to come first: only
+tenures whose position is in cadre can be written. A second, stronger model judges each one
+against the articles, and what it doesn't find supported is left out. `published.csv` has a
+row per tenure with the `decision` and `reason`.
+
+* People are recognised by their Wikidata item, and those without one are left out, as are
+  those who died over 5 years ago or were born over 120 years ago. Their biography comes
+  from the item, and the articles add what it lacks.
+* A tenure that agrees with one in cadre on the year of its start or end, and contradicts
+  neither, adds its evidence to that one. One that overlaps a tenure with other dates, or
+  agrees with several, is only reported.
+* Without dates, a tenure is written only if the articles call it current and cadre has no
+  other for the same person and position.
+
+Runs can be repeated. A tenure that vanishes from an article is left alone.
 
 `citizenship` and `country` are different claims. `citizenship` needs an article to say
 that the person is a citizen or national. "A Maltese politician", or an office in Malta,
