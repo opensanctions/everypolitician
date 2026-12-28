@@ -7,13 +7,26 @@ holders are screened. A wrong type is worse than none.
   type: a mayor and a prime minister are both `government.head`.
 * A code is `<body type>.<name>`; types without a dot belong to no body. Decide first what
   kind of body the position is in, then the role it has there.
-* A head leads the executive of a body. A chair presides over its board without running it.
-  A deputy is second to the head. A member sits in a collective body, a board member on a
-  governing board. Senior, middle and junior are ranks of officials.
+* A head leads a body. A deputy is second to the head. A member sits in a collective body, a
+  board member on a governing board. Senior, middle and junior are ranks of officials.
+* A chair has the chair type of the body, such as `soe.chair`, if there is one. The chair of an
+  agency or regulator is its head, unless the title, the description or the other positions of
+  the body show a separate chief executive, such as a CEO or director general: then the chair
+  is a board member. If nothing shows one, there is none.
 * The body is strong evidence, also for a bare title such as "Chairman". If title and body
   clearly contradict each other, follow the title. A body without a type has not been
   classified yet, which says nothing.
-* A committee, section or youth wing has the type of the body it is part of.
+* A committee, section or youth wing has the type of the body it is part of. Its officers don't
+  lead that body: every officer of a party's wing or section, and every party secretary below
+  the leadership, is `party.senior_official`. `party.board_member` needs a seat on the
+  governing body of the party itself. A regional or local branch is no section: its leader is
+  `party.head` or `party.chair`, as in a party of its own.
+* A seat on a body that only advises, or that was set up for a single task such as revising a
+  law, is `other_position`, for its chair too. Its name or description must show this, as
+  "advisory" and "consultative" do. Otherwise a public commission or board is a standing one,
+  and its members are `agency.board_member`.
+* `court` types are for the judiciary. An appeals board or tribunal outside it is an agency,
+  with a head and board members.
 * A minister leads a portfolio of the government, whatever body the position is filed in.
 * `agency.head` and `agency.deputy` lead the whole institution. `agency.senior_official` needs
   a top civil service office or grade, such as Permanent Secretary: "senior" or "director"

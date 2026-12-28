@@ -24,4 +24,6 @@ all, and describe it.
 * `type_confidence`: `high` if name and evidence state what it is and a single type fits.
   `medium` if it is an inference or two types are close. `low` for a guess. Rules for
   screening people depend on it, so anything below `high` is left for later.
+  Where a rule below settles the choice between two types, they aren't close, and following
+  the rule isn't an inference.
 * `reason`: a few words, naming the runner-up type if there is one.

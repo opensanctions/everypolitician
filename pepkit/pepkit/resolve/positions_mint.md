@@ -18,5 +18,6 @@ Justice" is clear, as every position has its territory. No person, dates, "forme
 * `type`: a code from the list, exactly, or null if none fits.
 * `type_confidence`: `high` if title, body and evidence state the function and a single type
   fits. `medium` if the kind of body is clear but the role is an inference, or two types are
-  close. `low` for a guess. A type below `high` is left out.
+  close. `low` for a guess. A type below `high` is left out. Where a rule below settles the
+  choice between two types, they aren't close, and following the rule isn't an inference.
 * `reason`: a few words, naming the runner-up type if there is one.

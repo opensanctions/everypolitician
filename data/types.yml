@@ -7,7 +7,8 @@
 # - Body type codes are snake_case by function; position type codes are
 #   <body_type>.<name>, bodyless types have no prefix.
 # - Role: head (executive lead), chair (presides over the board), deputy, member,
-#   board_member, senior, middle, junior.
+#   board_member, senior, middle, junior. An agency or regulator has no chair type: its
+#   chair is the head, or a board member where a chief executive runs it.
 # - A committee or commission is a body of its parent's type. The administration of a
 #   legislature or court is an agency body with that legislature or court as parent.
 # - A grade or rank is typed only when it names its body, as military ranks name their
@@ -61,12 +62,13 @@ positions:
     body_type_code: null
     role: member
     label: Other position
-    description: A reviewed position whose function is understood and falls outside all specific position types.
+    description: A reviewed position whose function is understood and falls outside all specific position types, including any seat on a body that only advises or was set up for a single task.
     topics: []
     examples:
       - Vice President of the Chamber of Engineers of Montenegro
       - Dormitory administrator at a vocational school
       - Physician at a private clinic
+      - Chair of a ministry's advisory council
   - code: unclassified
     body_type_code: null
     role: member
@@ -239,7 +241,7 @@ positions:
     body_type_code: regulator
     role: head
     label: Head of a regulator
-    description: Heads a financial or sector regulator.
+    description: Heads a financial or sector regulator, as its chief executive or, where it has no separate one, as its chair.
     topics: []
     examples: [Chair of the SEC, President of BaFin, Kansas Securities Commissioner]
   - code: regulator.deputy
@@ -253,7 +255,7 @@ positions:
     body_type_code: regulator
     role: board_member
     label: Member of a regulator's board
-    description: A member of the governing board or commission of a regulator.
+    description: A member of the governing board or commission of a regulator, including its chair where a separate chief executive runs it.
     topics: []
     examples: [member of the FCA Board, Commissioner of the Railroad Commission of Texas, NBTC commissioner]
 
@@ -262,7 +264,7 @@ positions:
     body_type_code: agency
     role: head
     label: Head of an agency
-    description: Leads a government department or public agency as a whole.
+    description: Leads a government department or public agency as a whole, as its chief executive or, where it has no separate one, as its chair.
     topics: []
     examples: [Director of the U.S. Geological Survey, Chief of Protocol of the French Republic, Oregon State Librarian, Director of the Public Safety Command Center 112 of Georgia]
   - code: agency.deputy
@@ -276,9 +278,9 @@ positions:
     body_type_code: agency
     role: board_member
     label: Member of an agency board
-    description: A member of the governing board of a public agency.
+    description: A member of a public agency's governing board, or of a standing public commission or tribunal, including the chair where a separate chief executive runs it.
     topics: []
-    examples: [Member of the Illinois State Board of Education]
+    examples: [Member of the Illinois State Board of Education, member of a refugee appeals board]
   - code: agency.senior_official
     body_type_code: agency
     role: senior
@@ -417,9 +419,9 @@ positions:
     body_type_code: party
     role: senior
     label: Senior party official
-    description: Runs a party's organisation below its leadership.
+    description: Runs a party's organisation below its leadership, as a party secretary or as an officer of one of its wings or sections.
     topics: []
-    examples: [Secretary-General of the Republican Turkish Party, party treasurer]
+    examples: [Secretary-General of the Republican Turkish Party, party treasurer, international secretary of a party, president of a party's youth wing]
   - code: party.deputy
     body_type_code: party
     role: deputy
@@ -431,7 +433,7 @@ positions:
     body_type_code: party
     role: board_member
     label: Member of a party governing body
-    description: A member of the governing body of a political party.
+    description: A member of the governing body of a political party as a whole, not of one of its wings or sections.
     topics: []
     examples: [member of a party executive committee, member of a politburo]
 
@@ -673,7 +675,7 @@ bodies:
     examples: [Bundestag, European Parliament, Landtag of Bavaria, city council]
   - code: court
     label: Court
-    description: Any court; apex and appeal are told apart by position type.
+    description: Any court of the judiciary; apex and appeal are told apart by position type.
     topics: [gov.judicial]
     examples: [Bundesverfassungsgericht, UK Supreme Court, US Court of Appeals]
   - code: prosecution
@@ -698,7 +700,7 @@ bodies:
     examples: [SEC, BaFin, NBTC, Texas Railroad Commission, CNIL]
   - code: agency
     label: Public agency
-    description: Departments and indirect administration; the residual type for state bodies.
+    description: Departments and indirect administration, standing public commissions, and appeals boards and tribunals outside the judiciary; the residual type for state bodies.
     topics: [gov.admin]
     examples: [U.S. Geological Survey, Oregon State Library, an Australian Commonwealth entity]
   - code: armed_forces

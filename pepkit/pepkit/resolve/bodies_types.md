@@ -8,5 +8,9 @@ wrong type is worse than none.
 * `agency` is what remains for bodies of the state that no other type describes, and `ngo` for
   those outside the state, such as a society or club. Worship and clergy make a body
   `religious`, members and a programme an `ngo`.
+* A public commission, council or board that no other type describes is an `agency`, whatever
+  its subject and even if it only advises.
+* A `court` belongs to the judiciary. An appeals board or tribunal outside it, such as one for
+  refugees, consumers or tenders, is an `agency`.
 * A committee, section or youth wing has the type of the body it is part of.
 * A company is `soe` only if there is a sign that the state owns or controls it.

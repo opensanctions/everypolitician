@@ -17,14 +17,23 @@ position's function, or none of them.
   in that body.
 - Roles:
   - head: leads the body's executive (prime minister, mayor, director-general, CEO).
-  - chair: presides over a board or assembly without running the organisation.
+  - chair: presides over a board or assembly without running the organisation. Agencies
+    and regulators have no chair type: their chair is the head, or a board member if the
+    context shows a separate chief executive.
   - deputy: stands in for or is second to the head (vice-president, deputy minister
     where the codebook has no more specific type).
   - member: a full member of a collective body, such as a legislature or a cabinet.
   - board_member: a member of a governing or supervisory board.
   - senior, middle, junior: rank in an official or officer hierarchy.
 - A committee or commission is a body of its parent's type: the chair of a
-  parliamentary committee is a legislature type.
+  parliamentary committee is a legislature type. Officers of a party's wing or section,
+  and party secretaries below the leadership, are `party.senior_official`. A regional or
+  local branch counts as a party of its own.
+- Any seat on a body whose name or context shows that it only advises, or was set up for
+  a single task, is `other_position`. Otherwise a public commission or board is an
+  `agency`, and its members are `agency.board_member`.
+- `court` types are for the judiciary. An appeals board or tribunal outside it is an
+  `agency`.
 - When the position sits in a body, the body's type is strong evidence. If it plainly
   contradicts the position's own name, follow the name and say so in the reason.
 - `agency` is the residual body type for state bodies and `ngo` for bodies outside the
@@ -63,7 +72,7 @@ position's function, or none of them.
 Confidence:
 
 - high: the names or context state the function, and exactly one candidate matches
-  both its body type and its role.
+  both its body type and its role, if need be by a rule above.
 - medium: the body type is clear, but the role or rank is an inference, or two
   candidates are close.
 - low: a guess.
