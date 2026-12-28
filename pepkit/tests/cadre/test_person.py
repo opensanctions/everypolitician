@@ -14,8 +14,9 @@ def test_biography() -> None:
         "Alex Smith",
         P31=[link("Q5")],
         P735=[
-            cited(link("Q101", P1545=claim("1")), profile),
-            link("Q105", P1545=claim("2")),
+            cited(link("Q101", P1545=claim("2")), profile),
+            link("Q105", P1545=claim("3")),
+            link("Q108", "deprecated", P1545=claim("1")),
         ],
         P734=[link("Q102")],
         P1950=[link("Q106")],

@@ -33,10 +33,17 @@ MANAGED = {
 }
 
 
-def _is_middle(claim: Claim) -> bool:
-    # Wikidata has no middle name: given names after the first carry an ordinal.
-    ordinals = [s.text for s in claim.qualifiers("P1545")]
-    return any(o is not None and o.isdecimal() and int(o) > 1 for o in ordinals)
+def _ordinal(claim: Claim) -> int | None:
+    texts = [s.text for s in claim.qualifiers("P1545")]
+    return next((int(t) for t in texts if t and t.isdecimal()), None)
+
+
+def _middle_names(item: Item) -> list[Claim]:
+    # Wikidata has no middle name: given names are numbered in order. The first of
+    # those kept is the first name, since the name someone goes by can be preferred
+    # over an earlier one.
+    given = [(o, c) for c in item.best("P735") if (o := _ordinal(c)) is not None]
+    return [c for o, c in given if o > min(o for o, _ in given)]
 
 
 def person_facts(wd: WikidataClient, item: Item) -> Facts:
@@ -72,6 +79,7 @@ def person_facts(wd: WikidataClient, item: Item) -> Facts:
     dates = person.facts.get("birthDate", [])
     birth = dates[0]["value"] if len(dates) == 1 else None
     linked = wd.fetch_items(key for prop in LINKS for key in item.qids(prop))
+    middle = _middle_names(item)
     for prop, field in LINKS.items():
         for claim in item.best(prop):
             if (key := claim.qid) is None:
@@ -84,7 +92,7 @@ def person_facts(wd: WikidataClient, item: Item) -> Facts:
                 person.labels(field, place.labels.items(), source)
                 if place.country:
                     person.add("birthCountry", place.country, source)
-            elif prop == "P735" and _is_middle(claim):
+            elif claim in middle:
                 person.labels("middleName", linked[key].labels, source)
             else:
                 person.labels(field, linked[key].labels, source)

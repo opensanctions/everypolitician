@@ -197,8 +197,8 @@ Wikidata's multilingual default (`mul`), then rigour's preferred languages.
 Remaining ties use Wikidata language tag order. Reimporting a record retires
 surplus translations from the same job and account on that record.
 
-Wikidata has no middle name. A given name whose series ordinal is above one
-is imported as a middle name. A second Spanish family name is a last name,
+Wikidata has no middle name. Given names are numbered in order: the first
+of those kept is the first name and the later ones are middle names. A second Spanish family name is a last name,
 and a patronym or matronym is a father's name.
 
 Only bodies with publishable terms enter the party and international imports. Both directions
