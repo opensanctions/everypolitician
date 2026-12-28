@@ -21,12 +21,12 @@ class Bodies(Step[MintedBody]):
     minted = MintedBody
 
     def search(self, wording: Wording) -> list[int]:
-        return self.world.search(
-            self.resource,
-            wording.names,
-            wording.scope.territory,
-            without=self._other(wording),
+        territory = wording.scope.territory
+        hits = self.world.search(
+            self.resource, wording.names, territory, without=self._other(wording)
         )
+        # Sources call a parliament by names that cadre may not have, in any language.
+        return hits + (self.world.legislatures(territory) if territory else [])
 
     @property
     def types(self) -> Mapping[str, BodyType]:

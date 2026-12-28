@@ -95,7 +95,15 @@ class Cadre:
                 ]
             )
         if len(path) == 1:
-            return page([])
+            query = request.url.params
+            rows = [
+                row
+                for row in self.rows[path[0]].values()
+                if query.get("body_type")
+                and row["body_type_code"] == query["body_type"]
+                and str(row["territory_id"]) == query["territory"]
+            ]
+            return page(rows)
         row = (
             self.find(path[0], path[2], path[3])
             if path[1] == "r"
@@ -612,6 +620,27 @@ def test_a_thing_is_searched_by_all_its_names(
     models.pick = always(group(1, candidate=10))
     plan = resolve(mention("Minister", aliases=["Ministru"], territory="Malta"))
     assert [d.status for d in [*plan.bodies, *plan.positions]] == ["found"]
+
+
+@pytest.mark.parametrize(
+    "kind, territory, status",
+    [("legislature", 1, "found"), ("legislature", 3, "new"), ("agency", 1, "new")],
+    ids=["its-own", "of-another-territory", "another-type"],
+)
+def test_a_legislature_is_a_candidate_under_any_name(
+    resolve: Resolve,
+    server: Cadre,
+    models: Models,
+    kind: str,
+    territory: int,
+    status: str,
+) -> None:
+    server.add("bodies", "Parliament", body_type_code=kind, territory_id=territory)
+    models.pick = lambda prompt: {
+        "groups": [group(1, candidate=10 if "* 10: Parliament" in prompt else None)]
+    }
+    (body,) = resolve(BodyMention("Kamra tad-Deputati", territory="Malta")).bodies
+    assert body.status == status
 
 
 def test_other_entries_of_the_source_do_not_crowd_out_what_may_match(

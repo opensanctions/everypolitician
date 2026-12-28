@@ -142,6 +142,9 @@ class Cadre:
             rows = [{**row, "score": 1.0} for row in rows]
             page = {"results": rows, "total": len(rows), "limit": 8, "offset": 0}
             return Response(200, json=page)
+        if path == "bodies":
+            empty = {"results": [], "total": 0, "limit": 50, "offset": 0}
+            return Response(200, json=empty)
         if self.held and path == f"positions/{self.held['id']}":
             return Response(200, json=self.held)
         return Response(404, json={"detail": path})

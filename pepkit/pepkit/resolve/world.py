@@ -26,6 +26,7 @@ from pepkit.resolve.evidence import Scope, Thing
 
 # cadre's code for what no territory holds.
 GLOBAL = "zz"
+LEGISLATURE = "legislature"
 HITS = 8
 # Hits to read where some may be left out.
 READ = 50
@@ -56,6 +57,7 @@ class World:
         self.client = client
         self._territories: dict[int, Territory] = {}
         self._things: dict[tuple[str, int], Thing] = {}
+        self._legislatures: dict[int, list[int]] = {}
         self._lock = Lock()
 
     @cached_property
@@ -188,6 +190,13 @@ class World:
             if without not in {r.namespace for r in hit.records}
         ]
         return hits[:HITS]
+
+    def legislatures(self, territory: Territory) -> list[int]:
+        """Return the ids of a territory's own legislatures, whatever their names."""
+        if territory.id not in self._legislatures:
+            found = self.client.all_bodies(territory.id, body_type=LEGISLATURE)
+            self._legislatures[territory.id] = [body.id for body in found]
+        return self._legislatures[territory.id]
 
     def list_types(self, resource: str) -> str:
         """Write every type of a resource, as the end of a prompt."""
