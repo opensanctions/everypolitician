@@ -6,13 +6,19 @@ from followthemoney import model
 from rigour.territories import get_territory_by_qid
 
 from pepkit.cadre.facts import FactBuilder, Facts
-from pepkit.wikidata import Item, MissingLink, WikidataClient
+from pepkit.wikidata import Claim, Item, MissingLink, WikidataClient
 from pepkit.wikidata.people import is_human
 from pepkit.wikidata.place import birthplace
 
 log = logging.getLogger(__name__)
 GENDERS = {"Q6581097": "male", "Q6581072": "female"}
-LINKS = {"P735": "firstName", "P734": "lastName", "P19": "birthPlace"}
+LINKS = {
+    "P735": "firstName",
+    "P734": "lastName",
+    "P1950": "lastName",
+    "P5056": "fatherName",
+    "P19": "birthPlace",
+}
 MANAGED = {
     "wikidataId",
     "name",
@@ -22,8 +28,15 @@ MANAGED = {
     "gender",
     "citizenship",
     "birthCountry",
+    "middleName",
     *LINKS.values(),
 }
+
+
+def _is_middle(claim: Claim) -> bool:
+    # Wikidata has no middle name: given names after the first carry an ordinal.
+    ordinals = [s.text for s in claim.qualifiers("P1545")]
+    return any(o is not None and o.isdecimal() and int(o) > 1 for o in ordinals)
 
 
 def person_facts(wd: WikidataClient, item: Item) -> Facts:
@@ -71,6 +84,8 @@ def person_facts(wd: WikidataClient, item: Item) -> Facts:
                 person.labels(field, place.labels.items(), source)
                 if place.country:
                     person.add("birthCountry", place.country, source)
+            elif prop == "P735" and _is_middle(claim):
+                person.labels("middleName", linked[key].labels, source)
             else:
                 person.labels(field, linked[key].labels, source)
     return person.facts

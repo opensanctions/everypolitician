@@ -88,15 +88,15 @@ class FactBuilder:
         values: Iterable[tuple[str, str]],
         source_url: str | None = None,
     ) -> None:
-        """Keep every name spelling, but only one translation per source claim."""
-        if self._is_name(prop):
+        """Keep every spelling of a full name, and one translation of anything else."""
+        field = self.schema.properties[prop]
+        if field.type == registry.name:
             for lang, value in languages(values):
                 self.add(prop, value, source_url, lang=lang)
             return
 
         # Sort the original tags so en wins over en-gb after normalization,
         # independently of the order in which the cache returned the labels.
-        field = self.schema.properties[prop]
         choices: dict[str, str] = {}
         for lang, value in languages(sorted(values)):
             if field.type.clean(value, format=field.format):

@@ -185,17 +185,21 @@ explicit tenure merges.
 
 ### Review and replay
 
-Wikidata imports keep distinct spellings of names, aliases and name parts.
+Wikidata imports keep distinct spellings of names and aliases.
 Within each property, compare spellings after FollowTheMoney cleaning. For
 an exact match keep only English (`eng`) if available, otherwise only the
 multilingual default (`mul`) if available. When neither exists, keep all
 supported language tags. A Russian name can still match a `mul` alias.
 
-For birthplaces, descriptions, constituencies and political groups,
+For name parts, birthplaces, descriptions, constituencies and political groups,
 each distinct source value gets one translation. English comes first, then
 Wikidata's multilingual default (`mul`), then rigour's preferred languages.
 Remaining ties use Wikidata language tag order. Reimporting a record retires
 surplus translations from the same job and account on that record.
+
+Wikidata has no middle name. A given name whose series ordinal is above one
+is imported as a middle name. A second Spanish family name is a last name,
+and a patronym or matronym is a father's name.
 
 Only bodies with publishable terms enter the party and international imports. Both directions
 of appointment evidence are retained, including historical terms. Cadre

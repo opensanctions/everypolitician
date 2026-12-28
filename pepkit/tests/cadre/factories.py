@@ -7,7 +7,7 @@ def label(value: str, language: str = "en") -> Row:
     return {"value": value, "language": language}
 
 
-def claim(value: Row, rank: str = "normal", **limits: Row) -> Row:
+def claim(value: Any, rank: str = "normal", **limits: Row) -> Row:
     return {
         "mainsnak": {"datavalue": {"value": value}},
         "rank": rank,
