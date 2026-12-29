@@ -19,9 +19,10 @@ a role that can read. They take `PEPKIT_DATABASE_URL` if the
 whose articles, notes, prompt or model changed.
 
 `--limit` takes people from each sweep entry in turn. Offices are collected
-for the last 50 years. People who by Wikidata died before then, or were born over 140
-years ago, are left out. So are those whose articles show as much, marked `out of scope`
-in `facts.csv`. A tenure that ended before then is marked `ended too long ago`.
+for the last 50 years, or from the year the country file gives as `since`. People who by
+Wikidata died before then, or were born over 90 years earlier, are left out. So are those
+whose articles show as much, marked `out of scope` in `facts.csv`. A tenure that ended
+before then is marked `ended too long ago`.
 
 * `seeds.csv` has a row per sweep entry. `only_here` counts the people no other entry
   leads to.
@@ -83,21 +84,9 @@ only makes a `country`. Most articles never state a citizenship.
 
 ## Country files
 
-`data/countries/<code>.yml` is written by hand, named by rigour territory code. It holds
-what neither cadre nor the code can know; `country.py` documents every key and refuses
-unknown ones.
+`data/countries/<code>.yml` says where to look for a country's office holders. To add or
+change one, follow [the rules for country files](data/countries/README.md).
 
-* `sweep`: the categories, and articles that link to office holders, to look in. Prefer
-  several narrow categories to one deep one. A `hint` says in words what being listed
-  there suggests. It is a lead to check, never evidence.
-* `ignore`: titles that are never an office, and people to leave out with the reason.
-* `notes`: how offices here differ from what a reader would expect.
-
-Positions are not listed here: cadre holds them, and missing ones are created there.
-
-Hints only show up in the reports: the model that reads the articles is not shown them,
-as they would suggest answers. `notes` are part of its prompt, so changing them asks about
-everyone again. The first of the `languages` is the default `lang` of a sweep entry.
-
-To add a country, write its `sweep`, run it, and adjust depths and `exclude` by
-`seeds.csv` until the entries bring in few people who held no office.
+An entry's `hint` only shows up in the reports. The model that reads the articles is not
+shown it, as it would suggest answers. `notes` are part of its prompt, so changing them
+asks about everyone again.

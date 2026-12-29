@@ -7,6 +7,15 @@
 languages: [en, mt]
 
 sweep:
+  # Everyone in politics
+  - category: Political office-holders in Malta
+    depth: 4
+  - category: Maltese politicians
+    depth: 4
+  - category: Politiċi Maltin
+    lang: mt
+    depth: 2 # by party
+
   # Head of state and government
   - category: Presidents of Malta
     depth: 0 # below: spouses, elections
@@ -58,15 +67,15 @@ sweep:
   - category: Mayors of places in Malta
     hint: mayor of a local council
 
-  # Parties and what the tiers miss
-  - category: Leaders of political parties in Malta
-    depth: 0
-  - category: 21st-century Maltese politicians
-  - category: Maltese politician stubs
-    depth: 0
-  - category: Politiċi Maltin
-    lang: mt
-    depth: 2 # by party
+expect:
+  Q1647394: Myriam Spiteri Debono, president
+  Q37860840: Robert Abela, prime minister
+  Q128214114: Glenn Micallef, European commissioner
+  Q64746179: Mark Chetcuti, chief justice
+  Q173958: Edward Scicluna, governor of the central bank
+  Q106601305: Vanessa Frazier, ambassador
+  Q1066032: Charles Scicluna, archbishop of Malta
+  Q96353748: Anton Teuma, bishop of Gozo
 
 notes: |
   Parliamentary secretaries are junior ministers. They belong to the government, and each
