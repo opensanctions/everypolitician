@@ -170,9 +170,14 @@ class Claim:
         return [Reference(row) for row in self.data.get("references", [])]
 
     @property
+    def reference_urls(self) -> list[str]:
+        """Return every web citation once, in Wikidata's reference order."""
+        return list(dict.fromkeys(url for ref in self.references for url in ref.urls))
+
+    @property
     def reference_url(self) -> str | None:
         """Return the first web citation in Wikidata's reference order."""
-        return next((url for ref in self.references for url in ref.urls), None)
+        return next(iter(self.reference_urls), None)
 
     def current(self, today: datetime.date) -> bool:
         """Exclude assertions with an elapsed end or a future start."""

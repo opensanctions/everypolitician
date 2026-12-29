@@ -12,7 +12,7 @@ from cadet import CadreClient, Position
 from httpx2 import MockTransport, Request, Response
 from pepkit.wikidata import Item
 
-from jobs.wd_holders import run, select
+from jobs.wd_holders import run
 from tests.factories import Row, entity, link, when
 
 TODAY = date(2026, 12, 27)
@@ -123,21 +123,6 @@ def import_holders(
         return {r["statement"]: r for r in csv.DictReader(StringIO(out.getvalue()))}
 
     return call
-
-
-def test_only_typed_positions_in_scope_are_selected() -> None:
-    rows = [
-        position(1, "government.minister"),
-        position(2, None),
-        position(3, "unclassified"),
-        position(4, "honour"),
-        position(5, "government.minister", territory=2),
-        {**position(6, "government.minister"), "records": [record("mt-1", "ep")]},
-    ]
-    client = Mock()
-    client.all_positions.return_value = [Position.model_validate(r) for r in rows]
-    client.position_exposure.side_effect = lambda i: Mock(in_scope=i != 4)
-    assert [p.id for p in select(client, {1})] == [1]
 
 
 def test_holders_are_written_with_their_terms(

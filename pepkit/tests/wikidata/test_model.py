@@ -32,6 +32,10 @@ def test_statement_evidence() -> None:
     assert list(claim.qualifier_qids("P768")) == ["Q123", "Q456"]
     assert list(claim.qualifier_qids("P4100")) == []
     assert claim.reference_url == "https://example.org/first#term"
+    assert claim.reference_urls == [
+        "https://example.org/first#term",
+        "http://example.org/second",
+    ]
     assert Claim({}).statement_id is None
     assert Claim({}).reference_url is None
 

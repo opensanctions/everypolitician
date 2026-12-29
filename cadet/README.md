@@ -22,8 +22,8 @@ with CadreClient() as client:
 The server is `CADRE_API_URL` (the public one when unset) and the token
 `CADRE_API_TOKEN`, the secret of a job account.
 
-Territories, regimes, rules, body types and position types have read methods. Writes,
-and everything else, are raw calls with paths relative to `/api/1`:
+Territories, regimes, rules, body types, position types and a position's pages have read
+methods. Writes, and everything else, are raw calls with paths relative to `/api/1`:
 
 ```python
 response = client.patch(

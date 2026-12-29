@@ -49,6 +49,7 @@ Each provider reads its API key from its usual variable, such as `ANTHROPIC_API_
 `WikipediaClient(cache, http).fetch_article("en", title)` in `pepkit.wikipedia` returns
 an `Article`, or `None` if the page doesn't exist. Its `text` keeps the headings, prose,
 infobox and succession boxes, but not infoboxes filled from Wikidata, and `revision_url` cites the revision that was read.
+`external_links` are the web addresses it lists for further reading, not those it cites.
 `category` and `links` list the articles in a category tree or linked from a list, with
 their Wikidata items.
 
@@ -159,6 +160,8 @@ a time by default.
 * `pepkit.cadre.report` researches, plans and reports a set of bodies, publishing
   them if the job was run with `--write`. `csv_stream` opens a report file, or stdout.
 * `pepkit.cadre.records` looks cadre's things up by QID.
+* `pepkit.cadre.offices` selects a country's typed, in-scope positions and reads their
+  items, for jobs that research the holders of what cadre already has.
 * `pepkit.cadre.territories` matches countries and their subdivisions to cadre
   territories.
 

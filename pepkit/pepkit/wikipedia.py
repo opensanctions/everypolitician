@@ -91,6 +91,16 @@ class Article:
         """The headings, prose, infobox and succession boxes, one item per line."""
         return to_text(self.html)
 
+    @cached_property
+    def external_links(self) -> list[str]:
+        """The web addresses the article lists for further reading, each once, in order.
+
+        Reach for it to find pages about the subject, such as its official site. What
+        the article cites for single claims is left out, as are the links in its prose
+        and in navigation and maintenance boxes.
+        """
+        return external_links(self.html)
+
 
 class WikipediaClient:
     """List and fetch articles through the cache, within the budget jobs share.
@@ -310,6 +320,26 @@ def to_text(html: str) -> str:
         if line or (lines and lines[-1]):
             lines.append(line)
     return "\n".join(lines).strip()
+
+
+def external_links(html: str) -> list[str]:
+    """List the web addresses in the lists of links of an article's Parsoid HTML.
+
+    Sections of external links are headed differently in every wiki, but all are
+    lists, so a link counts if it is in a list item outside the references.
+    """
+    root = lxml_html.fromstring(html)
+    urls: dict[str, None] = {}
+    for link in root.iter("a"):
+        url = (link.get("href") or "").strip()
+        if "mw:ExtLink" not in (link.get("rel") or "").split():
+            continue
+        if not url.lower().startswith(("http://", "https://")):
+            continue
+        above = list(link.iterancestors())
+        if any(e.tag == "li" for e in above) and not any(map(_is_noise, above)):
+            urls[url] = None
+    return list(urls)
 
 
 def _classes(element: HtmlElement) -> str:

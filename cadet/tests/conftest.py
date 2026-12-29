@@ -148,6 +148,18 @@ POSITIONS: list[dict[str, Any]] = [
         "records": [record("ep", "1"), record("mysociety-ep", "member-x")],
     }
 ]
+PAGES: list[dict[str, Any]] = [
+    {
+        "id": 1,
+        "position_id": 1,
+        "url": "https://www.bundestag.de/abgeordnete",
+        "status": "candidate",
+        "method": "wikidata P856",
+        "read_at": None,
+        "author": 1,
+        **RECORD,
+    }
+]
 TENURES: list[dict[str, Any]] = [
     {
         "id": 1,
@@ -201,6 +213,7 @@ SAMPLES: dict[str, dict[str, Any]] = {
     "BodyDetail": {**BODIES[0], "facts": {}},
     "Position": POSITIONS[0],
     "PositionDetail": {**POSITIONS[0], "facts": {}},
+    "PositionPage": PAGES[0],
     "Tenure": TENURES[0],
     "TenureDetail": {**TENURES[0], "facts": {}},
 }
@@ -278,6 +291,8 @@ class FakeApi:
             return page(BY_CODE[path], params)
         if path in BY_RECORD:
             return page(BY_RECORD[path], params)
+        if path in ("positions/1/pages", "positions/r/mysociety-ep/member-x/pages"):
+            return Response(200, json=PAGES)
         if match := re.fullmatch(r"([a-z-]+)/(\d+)", path):
             resource, id = match.group(1), int(match.group(2))
             if resource == "territories" and id in MERGED:

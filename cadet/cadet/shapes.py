@@ -357,6 +357,33 @@ class PositionDetail(Position):
     facts: FactsRead
 
 
+class PageStatus(StrEnum):
+    """Where a position page stands in the queue of pages to read for holders."""
+
+    candidate = "candidate"
+    attached = "attached"
+    rejected = "rejected"
+    broken = "broken"
+
+
+class PositionPage(Shape):
+    """A URL that may describe a position and its holders.
+
+    `method` says how the URL was found. A page that turned out not to describe the
+    position stays, as `rejected`, so it is not proposed again.
+    """
+
+    id: int
+    position_id: int
+    url: str
+    status: PageStatus
+    method: str | None
+    read_at: datetime | None
+    author: int | None
+    created_at: datetime
+    updated_at: datetime
+
+
 class Tenure(Shape):
     """One person holding one position for one term, the Occupancy of the export.
 

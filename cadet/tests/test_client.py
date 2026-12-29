@@ -11,6 +11,7 @@ from cadet import (
     InvalidWrite,
     Level,
     NotFound,
+    PageStatus,
     TenureStatus,
     TerritoryDetail,
     Unauthorized,
@@ -199,6 +200,14 @@ def test_main_resources_are_read_by_id_or_record(
     with pytest.raises(NotFound):
         read(99)
     assert next(item.id for item in getattr(client, f"all_{resource}")()) == 1
+
+
+def test_a_positions_pages_are_listed_by_id_or_record(client: CadreClient) -> None:
+    by_id = client.position_pages(1)
+    assert by_id == client.position_pages(client.ref("mysociety-ep", "member-x"))
+    assert [(p.url, p.status) for p in by_id] == [
+        ("https://www.bundestag.de/abgeordnete", PageStatus.candidate)
+    ]
 
 
 def test_reference_resources_are_read_by_code(client: CadreClient) -> None:

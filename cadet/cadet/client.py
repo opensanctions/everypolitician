@@ -28,6 +28,7 @@ from cadet.shapes import (
     PositionDetail,
     PositionExposure,
     PositionHit,
+    PositionPage,
     PositionType,
     PositionTypeHit,
     RecordRef,
@@ -453,6 +454,14 @@ class CadreClient:
         )
         for item in self.pages("positions", params=params):
             yield Position.model_validate(item)
+
+    def position_pages(self, ref: int | RecordRef) -> list[PositionPage]:
+        """List the pages of a position in every status, rejected ones included.
+
+        Read them before proposing a URL: the API refuses one the position has (409).
+        """
+        response = self.get(f"{resource_path('positions', ref)}/pages")
+        return [PositionPage.model_validate(item) for item in response.json()]
 
     def get_tenure(self, ref: int | RecordRef) -> TenureDetail:
         response = self.get(resource_path("tenures", ref))

@@ -12,7 +12,7 @@ from sqlalchemy import update
 
 from pepkit import Cache
 from pepkit.cache import wikipedia_article
-from pepkit.wikipedia import WikipediaClient, to_text
+from pepkit.wikipedia import WikipediaClient, external_links, to_text
 
 PAGE = """<!DOCTYPE html>
 <html about="//mt.wikipedia.org/wiki/Special:Redirect/revision/77"><head>
@@ -225,3 +225,26 @@ def infobox(params: str) -> str:
 )
 def test_text_keeps_what_describes_the_subject(html: str, text: str) -> None:
     assert to_text(f"<html><body>{html}</body></html>") == text
+
+
+def test_external_links_are_those_the_article_lists() -> None:
+    def link(url: str, rel: str = "mw:ExtLink nofollow") -> str:
+        return f"<a rel='{rel}' href='{url}'>x</a>"
+
+    html = (
+        "<p>Prose " + link("https://example.org/in-prose") + "</p>"
+        "<div class='navbox'><ul><li>"
+        + link("https://example.org/nav")
+        + "</li></ul></div>"
+        "<div class='reflist'><ol class='mw-references'><li>"
+        + link("https://example.org/cited")
+        + "</li></ol></div><ul><li>"
+        + link("https://example.org/official")
+        + link("https://example.org/official")
+        + link("./Other_article", "mw:WikiLink")
+        + link("//example.org/no-scheme")
+        + "</li></ul>"
+    )
+    assert external_links(f"<html><body>{html}</body></html>") == [
+        "https://example.org/official"
+    ]
