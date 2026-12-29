@@ -31,6 +31,7 @@ python -m jobs.position_alignment label src:key government.head  # record a verd
 python -m jobs.position_alignment label src:key none      # no candidate type fits
 python -m jobs.position_alignment eval                    # replay the verdicts
 python -m jobs.position_alignment align --limit 100       # dry run, CSV report
+python -m jobs.position_alignment align --territory lt    # one country, all levels
 python -m jobs.position_alignment align --write           # write high-confidence picks
 ```
 
@@ -49,6 +50,8 @@ python -m jobs.position_alignment align --write           # write high-confidenc
   model's accuracy on the positions whose type reconcile found, and how often it
   abstains on the no-fit verdicts. It also counts the verdicts whose positions are
   already aligned in cadre: their labels are in the type index, which inflates recall.
+- `--territory`, for `train` and `align`, takes a territory id or rigour code and covers
+  its active subdivisions too.
 - `align` writes only high-confidence picks, and only to positions that still have no
   type. The model, the prompt version and the reason are stored as the write's audit
   note. Reports go to `data/reports/`, with rows in the order the picks arrive.

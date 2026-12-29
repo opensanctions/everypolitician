@@ -15,7 +15,7 @@ from pepkit.llm import Answer, Inference
 from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
-from jobs.position_alignment.__main__ import run_align
+from jobs.position_alignment.__main__ import queue, run_align
 from jobs.position_alignment.context import Lookup, PositionContext
 from jobs.position_alignment.decide import (
     Case,
@@ -115,7 +115,10 @@ class Cadre:
     def __call__(self, request: Request) -> Response:
         path = request.url.path.removeprefix("/api/1/")
         if path == "positions":
+            wanted = request.url.params.get_list("territory")
             page = [{k: v for k, v in self.position.items() if k != "facts"}]
+            if wanted and str(self.position["territory_id"]) not in wanted:
+                page = []
             return Response(
                 200, json={"results": page, "total": 1, "limit": 1000, "offset": 0}
             )
@@ -261,6 +264,18 @@ def test_pick_is_one_of_the_candidates(cache: Cache) -> None:
         (answer,) = decide(llm, alignment(), lookup, [case])
     assert isinstance(answer, Answer)
     assert (answer.id, answer.output.code) == ("src:p7", "government.head")
+
+
+@pytest.mark.parametrize(
+    "territories, found",
+    [(None, 1), ({1}, 0), ({1, 2}, 1), (set(range(1, 500)), 1)],
+    ids=["everywhere", "elsewhere", "among-several", "among-very-many"],
+)
+def test_queue_holds_the_unaligned_positions_of_the_territories(
+    territories: set[int] | None, found: int
+) -> None:
+    with CadreClient(transport=MockTransport(Cadre([]))) as client:
+        assert len(list(queue(client, territories, set()))) == found
 
 
 @pytest.mark.parametrize(

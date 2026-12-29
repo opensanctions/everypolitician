@@ -7,12 +7,13 @@ import os
 import sys
 from collections.abc import Iterable, Iterator
 from datetime import UTC, datetime
-from itertools import islice
+from itertools import batched, islice
 from pathlib import Path
 from typing import TextIO
 
 from cadet import CadreClient, NotFound, Position
 from pepkit import Cache
+from pepkit.cadre.territories import with_subdivisions
 from pepkit.llm import Choice, Failure, Inference, Task
 
 from jobs.position_alignment.context import Lookup, PositionContext, parse_ref
@@ -38,17 +39,22 @@ from jobs.position_alignment.seed import PATHS, read_seeds, run_seed
 REPORTS = Path(__file__).with_name("data") / "reports"
 RECALL_AT = (1, 5)
 NONE = "none"
+TERRITORY_HELP = "Territory id or rigour code, its subdivisions included"
 
 log = logging.getLogger("jobs.position_alignment")
 
 
 def queue(
-    client: CadreClient, territory: int | None, skip: set[str]
+    client: CadreClient, territories: set[int] | None, skip: set[str]
 ) -> Iterator[Position]:
     """Yield the positions without a type, leaving out those already labelled."""
-    for position in client.all_positions(territory=territory, aligned=False):
-        if not {f"{r.namespace}:{r.key}" for r in position.records} & skip:
-            yield position
+    # A country can have too many territories for one query string.
+    batches = [None] if territories is None else batched(sorted(territories), 200)
+    for batch in batches:
+        ids = None if batch is None else list(batch)
+        for position in client.all_positions(territory=ids, aligned=False):
+            if not {f"{r.namespace}:{r.key}" for r in position.records} & skip:
+                yield position
 
 
 def gather(
@@ -66,14 +72,14 @@ def run_train(
     task: Task[Choice],
     k: int,
     limit: int,
-    territory: int | None,
+    territories: set[int] | None,
     gold: Path,
     out: TextIO,
 ) -> None:
     """Print the context, candidates and pick for unaligned positions not yet labelled."""
     lookup = Lookup(client)
     skip = {v.context.ref for v in read(gold)}
-    positions = islice(queue(client, territory, skip), limit)
+    positions = islice(queue(client, territories, skip), limit)
     cases = gather(client, lookup, positions, k)
     answers = {a.id: a for a in decide(llm, task, lookup, cases.values())}
     for ref, case in cases.items():
@@ -202,7 +208,7 @@ def run_align(
     task: Task[Choice],
     k: int,
     limit: int | None,
-    territory: int | None,
+    territories: set[int] | None,
     write: bool,
     out: TextIO,
 ) -> None:
@@ -215,7 +221,7 @@ def run_align(
     report.writeheader()
     # Writes take positions out of the unaligned listing and shift its pages, so the
     # queue is read in full before the first write.
-    positions = islice(queue(client, territory, set()), limit)
+    positions = islice(queue(client, territories, set()), limit)
     cases = gather(client, lookup, positions, k)
     for answer in decide(llm, task, lookup, cases.values()):
         case = cases[answer.id]
@@ -251,14 +257,14 @@ def main() -> None:
     modes = parser.add_subparsers(dest="mode", required=True)
     train = modes.add_parser("train", help="Print picks for unlabelled positions")
     train.add_argument("--limit", type=int, default=20)
-    train.add_argument("--territory", help="Territory id or rigour code")
+    train.add_argument("--territory", help=TERRITORY_HELP)
     label = modes.add_parser("label", help="Record the type a position should have")
     label.add_argument("ref", help="Record ref of the position, namespace:key")
     label.add_argument("code", help=f"Position type code, or {NONE}")
     modes.add_parser("eval", help="Replay the labelled positions")
     align = modes.add_parser("align", help="Align positions, a dry run by default")
     align.add_argument("--limit", type=int)
-    align.add_argument("--territory", help="Territory id or rigour code")
+    align.add_argument("--territory", help=TERRITORY_HELP)
     align.add_argument("--write", action="store_true", help="Write to cadre")
     align.add_argument("--output", type=Path, help="CSV report path")
     seed = modes.add_parser("seed", help="Align the seed positions and bodies")
@@ -282,15 +288,17 @@ def main() -> None:
                 print(f"{dry}{resource}: {dict(counts)}")
             return
         task = alignment(args.model)
-        territory = None
+        territories = None
         if getattr(args, "territory", None):
             ref = int(args.territory) if args.territory.isdigit() else args.territory
-            territory = client.get_territory(ref).id
+            root = client.get_territory(ref).id
+            active = (t for t in client.all_territories() if t.status == "active")
+            territories = with_subdivisions(root, active)
         k = args.candidates
         with Cache() as cache, Inference(cache) as llm:
             if args.mode == "train":
                 run_train(
-                    client, llm, task, k, args.limit, territory, args.gold, sys.stdout
+                    client, llm, task, k, args.limit, territories, args.gold, sys.stdout
                 )
             elif args.mode == "eval":
                 run_eval(client, llm, task, k, args.gold, sys.stdout)
@@ -300,7 +308,7 @@ def main() -> None:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 with path.open("w", encoding="utf-8", newline="") as fh:
                     run_align(
-                        client, llm, task, k, args.limit, territory, args.write, fh
+                        client, llm, task, k, args.limit, territories, args.write, fh
                     )
                 log.info("Report written to %s", path)
 
