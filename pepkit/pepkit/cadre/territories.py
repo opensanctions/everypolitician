@@ -51,15 +51,30 @@ def country_root(code: str) -> str:
     return COUNTRY_QIDS.get(code, country.qid)
 
 
+def with_subdivisions(root: int, territories: Iterable[Territory]) -> set[int]:
+    """Return the ids of a territory and everything below it, for a job's scope.
+
+    Pass only active territories to leave out dissolved units.
+    """
+    children: dict[int | None, list[int]] = {}
+    for t in territories:
+        children.setdefault(t.parent_id, []).append(t.id)
+    ids = {root}
+    queue = [root]
+    while queue:
+        found = [pk for pk in children.get(queue.pop(), []) if pk not in ids]
+        ids.update(found)
+        queue.extend(found)
+    return ids
+
+
 def areas_for(root: str, territories: Iterable[Territory]) -> dict[str, Territory]:
     """Map the QIDs of a country and its active cadre subdivisions to territories."""
     by_id = {t.id: t for t in territories if t.status.value == "active"}
     places = by_qid(by_id.values())
     if root not in places:
         raise ValueError(f"Missing country {root} in cadre, load territory_base")
-    ids = {places[root].id}
-    while children := {t.id for t in by_id.values() if t.parent_id in ids} - ids:
-        ids.update(children)
+    ids = with_subdivisions(places[root].id, by_id.values())
     return {k: t for k, t in places.items() if t.id in ids}
 
 
