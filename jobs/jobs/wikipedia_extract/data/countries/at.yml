@@ -1,8 +1,8 @@
 # Austria. German Wikipedia covers politicians back to the monarchy and files mayors by
 # municipality, in more than a thousand small categories, so a first listing is slow.
 #
-# No category holds the heads of regulators, agencies, state companies and intelligence
-# services, or the presidents of the Court of Audit.
+# No category holds the heads of regulators, agencies and state companies. Those of the Court
+# of Audit and the domestic intelligence service are only linked from its article.
 
 languages: [de, en]
 
@@ -47,6 +47,7 @@ sweep:
   - category: Austrian civil servants
     lang: en
     depth: 0
+  - article: Rechnungshof (Österreich)
 
   # Armed forces and police
   - category: General (Zweite Republik Österreich)
@@ -60,6 +61,7 @@ sweep:
     depth: 0
   - category: Austrian police officers
     lang: en
+  - article: Direktion Staatsschutz und Nachrichtendienst
 
   # Church
   - category: Roman Catholic bishops in Austria
@@ -96,6 +98,7 @@ ignore:
       - Militärperson (Erste Republik Österreich)
       - Absolvent der Diplomatischen Akademie Wien
     en:
+      - Wikipedia categories named after Austrian politicians
       - Judges from Austria-Hungary
       - Roman Catholic bishops in Austria-Hungary
       - 15th-century Roman Catholic bishops in Austria
