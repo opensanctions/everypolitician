@@ -154,16 +154,23 @@ class WikipediaClient:
         return article
 
     def category(
-        self, lang: str, name: str, depth: int = 0, exclude: Collection[str] = ()
+        self,
+        lang: str,
+        name: str,
+        depth: int = 0,
+        exclude: Collection[str] = (),
+        ignore: Collection[str] = (),
     ) -> list[Page]:
         """List the articles in a category and `depth` levels of its subcategories.
 
         `exclude` names subcategories to leave out with everything below them. Their
-        articles still count where another branch holds them too. Names go without the
-        `Category:` prefix. Expect more than people: lists and offices are filed too.
+        articles still count where another branch holds them too. `ignore` does the same
+        for a list shared by many categories, without a warning about names not found.
+        Names go without the `Category:` prefix. Expect more than people: lists and
+        offices are filed too.
         """
-        pruned = {_title(lang, n) for n in exclude}
-        unseen = set(pruned)
+        unseen = {_title(lang, n) for n in exclude}
+        pruned = unseen | {_title(lang, n) for n in ignore}
         level = [_title(lang, name)]
         seen = set(level)
         found: dict[int, Page] = {}

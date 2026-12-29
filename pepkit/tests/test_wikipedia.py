@@ -131,17 +131,32 @@ def serve_listing(request: Request) -> Response:
 
 
 @pytest.mark.parametrize(
-    "depth, exclude, found",
-    [(0, [], {1}), (1, [], {1, 2, 3, 4}), (2, ["Familja"], {1, 2, 3})],
-    ids=["own-pages", "one-level", "pruned-branch"],
+    "depth, exclude, ignore, found, warned",
+    [
+        (0, [], [], {1}, False),
+        (1, [], [], {1, 2, 3, 4}, False),
+        (2, ["Familja"], [], {1, 2, 3}, False),
+        (2, [], ["Familja", "Slaten"], {1, 2, 3}, False),
+        (2, ["Familja", "Slaten"], [], {1, 2, 3}, True),
+    ],
+    ids=["own-pages", "one-level", "excluded", "ignored", "excluded-but-not-below"],
 )
 def test_category_lists_the_articles_down_to_a_depth(
-    wiki: Wiki, cache: Cache, depth: int, exclude: list[str], found: set[int]
+    wiki: Wiki,
+    cache: Cache,
+    caplog: pytest.LogCaptureFixture,
+    depth: int,
+    exclude: list[str],
+    ignore: list[str],
+    found: set[int],
+    warned: bool,
 ) -> None:
     with Client(transport=MockTransport(serve_listing)) as http:
-        pages = WikipediaClient(cache, http).category("mt", "Ministri", depth, exclude)
+        client = WikipediaClient(cache, http)
+        pages = client.category("mt", "Ministri", depth, exclude, ignore)
     assert {p.page_id for p in pages} == found
     assert all(p.qid == f"Q{p.page_id}" for p in pages)
+    assert ("is not below" in caplog.text) == warned
 
 
 def test_links_are_listed_once_until_they_expire(wiki: Wiki, cache: Cache) -> None:
