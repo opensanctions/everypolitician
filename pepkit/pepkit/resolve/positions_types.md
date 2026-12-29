@@ -21,10 +21,17 @@ holders are screened. A wrong type is worse than none.
   the leadership, is `party.senior_official`. `party.board_member` needs a seat on the
   governing body of the party itself. A regional or local branch is no section: its leader is
   `party.head` or `party.chair`, as in a party of its own.
-* A seat on a body that only advises, or that was set up for a single task such as revising a
-  law, is `other_position`, for its chair too. Its name or description must show this, as
-  "advisory" and "consultative" do. Otherwise a public commission or board is a standing one,
-  and its members are `agency.board_member`.
+* A standing body that only advises is an `advisory_body`, whoever it advises: a head of state,
+  a parliament or a single ministry. Whoever presides over it is `advisory_body.head`, and
+  every other seat, a deputy's too, is `advisory_body.member`. Its name or description must
+  show that it only advises, as "advisory" and "consultative" do. Otherwise a public
+  commission or board decides or administers, and its members are `agency.board_member`.
+* A body is what it does, not what it is called. A council of state that judges is a `court`,
+  one that governs is the `government`, and a consultative assembly that votes on laws is a
+  `legislature`. A single adviser sits on no body: an adviser to a head of state or
+  government is `government.senior_staff`.
+* A seat on a body that was set up for a single task, such as revising a law, is
+  `other_position`, for its chair too.
 * `court` types are for the judiciary. An appeals board or tribunal outside it is an agency,
   with a head and board members.
 * A minister leads a portfolio of the government, whatever body the position is filed in.

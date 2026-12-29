@@ -56,7 +56,7 @@ Q100323650,General Secretary of the Mouvement Jeunes Communistes de France,Franc
 Q109374396,Member of House of Representatives of the Federation of Bosnia and Herzegovina,Federation of Bosnia and Herzegovina,,legislature.member,,
 Q107972803,Assistant Minister to the Prime Minister and Cabinet,Australia,Cabinet of Australia,government.deputy_minister,Australian assistant minister,
 Q105758218,Belgian Ambassador to Canada,Canada,"Embassy of Belgium, Ottawa",diplomatic_mission.head,,
-Q47067309,president of the Council for Statutory Guarantees of Catalonia,Catalonia,Council for Statutory Guarantees of Catalonia,agency.head,Consultative statutory body; could be court.president,
+Q47067309,president of the Council for Statutory Guarantees of Catalonia,Catalonia,Council for Statutory Guarantees of Catalonia,advisory_body.head,Consultative statutory body; could be court.president,
 Q117187421,وزير الأشغال العمومية,Lebanon,,government.minister,,
 Q7557782,Solicitor General of Sri Lanka,Sri Lanka,,prosecution.deputy,,
 Q112584475,ordförande i riksdagsutskott,Sweden,,legislature.office_holder,,

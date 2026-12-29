@@ -10,7 +10,7 @@ all, and describe it.
   parliament, court, regulator, agency, company, party, church, association. It stays true
   if it was later abolished or renamed. False for
   * a commission, committee or board set up for one task, reform, inquiry or event;
-  * a group that only advises, consults or coordinates between others;
+  * a group that only coordinates between others. A standing body that advises is a body;
   * a unit, office or committee inside a ministry or another body, and a government or
     ministry itself;
   * a name too vague to say what it is.

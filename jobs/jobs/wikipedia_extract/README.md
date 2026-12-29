@@ -51,8 +51,8 @@ would be written under. The `status` is one of:
 
 * `found`: it is the one in cadre with that `id`.
 * `new`: cadre has nothing that is certainly the same. `likely` names possible doubles.
-* `none`: not a body, such as a one-off commission, an advisory board or a ministry that
-  cadre doesn't have. Its offices stand without a body.
+* `none`: not a body, such as a one-off commission or a ministry that cadre doesn't
+  have. Its offices stand without a body.
 * `open`: no certain territory, or no answer from the model. Nothing is written.
 
 A ministry is never made up from an article, but one that `wd_positions` brought to cadre is

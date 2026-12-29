@@ -61,6 +61,7 @@ BodyType = Literal[
     "central_bank",
     "regulator",
     "agency",
+    "advisory_body",
     "armed_forces",
     "security_service",
     "soe",

@@ -126,7 +126,8 @@ broadcaster, party, diocese or international organisation.
   to. Do not make up a name: if the articles don't print one, `body` is null. A member of
   parliament always has a body: "Parliament", if no article prints a fuller name.
 * `type`: the closest type. `agency` is for state bodies that fit no other type, `ngo` for
-  non-state ones, `io` for organisations of states.
+  non-state ones, `io` for organisations of states. `advisory_body` is for a standing body
+  that only advises, such as a council of state or a ministry's advisory council.
 * `territory`: the area the institution is responsible for, which can differ from the
   tenure's.
 

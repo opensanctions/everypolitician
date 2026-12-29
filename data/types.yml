@@ -11,6 +11,8 @@
 #   chair is the head, or a board member where a chief executive runs it.
 # - A committee or commission is a body of its parent's type. The administration of a
 #   legislature or court is an agency body with that legislature or court as parent.
+# - A standing body that only advises is an advisory_body, whoever it advises. One set up
+#   for a single task is no body, and a seat on it is other_position.
 # - A grade or rank is typed only when it names its body, as military ranks name their
 #   service; a bare grade, rank or job title is not_a_position.
 # - An office held with cabinet rank is two positions: the office and the minister's
@@ -62,13 +64,13 @@ positions:
     body_type_code: null
     role: member
     label: Other position
-    description: A reviewed position whose function is understood and falls outside all specific position types, including any seat on a body that only advises or was set up for a single task.
+    description: A reviewed position whose function is understood and falls outside all specific position types, including any seat on a body that was set up for a single task.
     topics: []
     examples:
       - Vice President of the Chamber of Engineers of Montenegro
       - Dormitory administrator at a vocational school
       - Physician at a private clinic
-      - Chair of a ministry's advisory council
+      - Member of a commission to revise the penal code
   - code: unclassified
     body_type_code: null
     role: member
@@ -278,7 +280,7 @@ positions:
     body_type_code: agency
     role: board_member
     label: Member of an agency board
-    description: A member of a public agency's governing board, or of a standing public commission or tribunal, including the chair where a separate chief executive runs it.
+    description: A member of a public agency's governing board, or of a standing public commission or tribunal that decides or administers, including the chair where a separate chief executive runs it.
     topics: []
     examples: [Member of the Illinois State Board of Education, member of a refugee appeals board]
   - code: agency.senior_official
@@ -302,6 +304,22 @@ positions:
       - Personal Assistant to Permanent Secretary
       - case officer
       - clerk
+
+  # advisory_body
+  - code: advisory_body.head
+    body_type_code: advisory_body
+    role: head
+    label: Head of an advisory body
+    description: Presides over a standing body that only advises, as its president, chair or speaker.
+    topics: []
+    examples: [President of the Economic, Social and Environmental Council, Chairman of the Chinese People's Political Consultative Conference, chair of a ministry's advisory council]
+  - code: advisory_body.member
+    body_type_code: advisory_body
+    role: member
+    label: Member of an advisory body
+    description: Any other seat on a standing body that only advises, its deputy heads included.
+    topics: []
+    examples: [Member of the Council of State (Portugal), Privy Counsellor, member of a scientific advisory board to a ministry]
 
   # armed_forces
   - code: armed_forces.head
@@ -700,9 +718,14 @@ bodies:
     examples: [SEC, BaFin, NBTC, Texas Railroad Commission, CNIL]
   - code: agency
     label: Public agency
-    description: Departments and indirect administration, standing public commissions, and appeals boards and tribunals outside the judiciary; the residual type for state bodies.
+    description: Departments and indirect administration, standing public commissions that decide or administer, and appeals boards and tribunals outside the judiciary; the residual type for state bodies.
     topics: [gov.admin]
     examples: [U.S. Geological Survey, Oregon State Library, an Australian Commonwealth entity]
+  - code: advisory_body
+    label: Advisory body
+    description: A standing body that only advises a head of state, government, parliament, ministry or agency, and decides nothing itself.
+    topics: []
+    examples: [Council of State (Portugal), Privy Council of the United Kingdom, "Conseil économique, social et environnemental", Chinese People's Political Consultative Conference, a ministry's advisory council]
   - code: armed_forces
     label: Armed forces
     description: A country's armed forces or one of their services.

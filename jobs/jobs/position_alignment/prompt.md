@@ -29,9 +29,14 @@ position's function, or none of them.
   parliamentary committee is a legislature type. Officers of a party's wing or section,
   and party secretaries below the leadership, are `party.senior_official`. A regional or
   local branch counts as a party of its own.
-- Any seat on a body whose name or context shows that it only advises, or was set up for
-  a single task, is `other_position`. Otherwise a public commission or board is an
-  `agency`, and its members are `agency.board_member`.
+- A standing body whose name or context shows that it only advises is an `advisory_body`,
+  whoever it advises. Whoever presides over it is `advisory_body.head`, every other seat
+  `advisory_body.member`. Otherwise a public commission or board is an `agency`, and its
+  members are `agency.board_member`. A body is what it does: a council of state that
+  judges is a `court`, a consultative assembly that votes on laws a `legislature`.
+  A single adviser sits on no body, even if a council is named as theirs: an adviser to a
+  head of state or government is `government.senior_staff`.
+- Any seat on a body that was set up for a single task is `other_position`.
 - `court` types are for the judiciary. An appeals board or tribunal outside it is an
   `agency`.
 - When the position sits in a body, the body's type is strong evidence. If it plainly

@@ -8,8 +8,14 @@ wrong type is worse than none.
 * `agency` is what remains for bodies of the state that no other type describes, and `ngo` for
   those outside the state, such as a society or club. Worship and clergy make a body
   `religious`, members and a programme an `ngo`.
-* A public commission, council or board that no other type describes is an `agency`, whatever
-  its subject and even if it only advises.
+* A standing body that only advises is an `advisory_body`, whoever it advises: a head of state,
+  a parliament or a single ministry. Its name or description must show that it only advises,
+  as "advisory" and "consultative" do.
+* A body is what it does, not what it is called. A council of state that judges is a `court`,
+  one that governs is a `government`, and a consultative assembly that votes on laws is a
+  `legislature`.
+* Any other public commission, council or board that no type describes is an `agency`,
+  whatever its subject.
 * A `court` belongs to the judiciary. An appeals board or tribunal outside it, such as one for
   refugees, consumers or tenders, is an `agency`.
 * A committee, section or youth wing has the type of the body it is part of.
