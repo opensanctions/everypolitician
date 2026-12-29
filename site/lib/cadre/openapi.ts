@@ -1090,8 +1090,9 @@ export interface paths {
     /**
      * List the properties a resource's facts may use
      * @description List the properties a write may give facts of on the resource, by name, to any
-     *     account: its FollowTheMoney schema's, less relations and, unless `derived` is
-     *     set, the properties cadre derives. A fixed list, so it is not paged.
+     *     account: its FollowTheMoney schema's, less relations, the properties cadre refuses
+     *     and, unless `derived` is set, those it derives. A fixed list, so it is not
+     *     paged.
      */
     get: operations['list_properties_api_1_facts__properties_get'];
     put?: never;
@@ -3518,9 +3519,9 @@ export interface components {
      * @description A tenure's ends and status; its dates are written as Occupancy facts.
      *
      *     A write with a key no tenure holds creates one and folds it into the one live
-     *     tenure of the same person and position whose dates agree at month precision:
-     *     nobody starts or leaves one job twice in a month. A write to a known key never
-     *     folds.
+     *     tenure of the same person and position whose start and end both fit, if only to
+     *     the year, or whose start or end is in the same month while the other is missing.
+     *     A write to a known key never folds.
      */
     TenureWrite: {
       audit?: components['schemas']['AuditWrite'] | null;

@@ -64,6 +64,18 @@ TABLES: dict[str, Table] = {
 DERIVED: dict[str, dict[str, str]] = {
     position_table.name: {"country": "territory", "subnationalArea": "territory"},
 }
+# Properties no resource takes as a fact.
+REFUSED: frozenset[str] = frozenset(
+    {
+        # Computed from the regimes, rules and types, and stated by the export.
+        "pepRegimeId",
+        "pepRuleId",
+        "topics",
+        # Sensitive personal data that cadre does not hold.
+        "ethnicity",
+        "religion",
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -107,6 +119,8 @@ def get_property(resource: str, name: str) -> Property:
     if source is not None:
         msg = f"Property {name!r} of a {resource} is derived; set `{source}` instead"
         raise InvalidWrite(msg, loc=loc)
+    if name in REFUSED:
+        raise InvalidWrite(f"Property {name!r} is not accepted as a fact", loc=loc)
     for schema_name in SCHEMATA[resource]:
         schema = model.get(schema_name)
         prop = None if schema is None else schema.get(name)
@@ -127,7 +141,9 @@ def list_properties(resource: str, derived: bool = False) -> list[Property]:
     shows facts by their property's type rather than one that writes them.
     """
     found: dict[str, Property] = {}
-    excluded = {} if derived else DERIVED.get(resource, {})
+    excluded = set(REFUSED)
+    if not derived:
+        excluded.update(DERIVED.get(resource, {}))
     for schema_name in SCHEMATA[resource]:
         schema = model.get(schema_name)
         for prop in [] if schema is None else schema.properties.values():

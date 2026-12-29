@@ -22,6 +22,9 @@ routes are in the OpenAPI document; `cadre/logic/fact.py` holds the rules.
   Company allowed as well, since bodies are not exported. External identifiers are not
   facts but records, except `wikidataId` on persons and positions, a fact the export
   passes on to zavod (`export.md`).
+- Some properties are refused on every resource: `topics`, `pepRegimeId` and
+  `pepRuleId`, which the export computes from the policy side, and `ethnicity` and
+  `religion`, which cadre does not hold.
 - Facts are written inline with the resource and attach to the record the path
   addresses, never to `same_as`. The block only adds; removing a fact is a separate call
   on the fact routes, never a side effect of a resource write. Retiring sets

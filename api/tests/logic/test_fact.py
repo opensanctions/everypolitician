@@ -155,6 +155,13 @@ async def test_an_invalid_fact_rejects_the_write(
         ("person", "capital", False),
         ("tenure", "sourceUrl", True),
         ("tenure", "holder", False),
+        ("person", "topics", False),
+        ("person", "pepRegimeId", False),
+        ("person", "ethnicity", False),
+        ("person", "religion", False),
+        ("position", "topics", False),
+        ("position", "pepRuleId", False),
+        ("tenure", "pepRuleId", False),
     ],
 )
 def test_properties_are_checked_per_resource(

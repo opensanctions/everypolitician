@@ -47,8 +47,9 @@ async def list_properties(
     ] = False,
 ) -> list[FactProperty]:
     """List the properties a write may give facts of on the resource, by name, to any
-    account: its FollowTheMoney schema's, less relations and, unless `derived` is
-    set, the properties cadre derives. A fixed list, so it is not paged."""
+    account: its FollowTheMoney schema's, less relations, the properties cadre refuses
+    and, unless `derived` is set, those it derives. A fixed list, so it is not
+    paged."""
     return [
         FactProperty(name=p.name, label=p.label, type=p.type.name, format=p.format)
         for p in logic.list_properties(resource, derived)
