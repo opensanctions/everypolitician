@@ -35,15 +35,20 @@ from jobs.wikipedia_extract.extract import (
     read_tenures,
 )
 from jobs.wikipedia_extract.seed import Candidate, seed, yields
-from jobs.wikipedia_extract.select import sample
+from jobs.wikipedia_extract.select import first_year, missing, sample
 
 TODAY = datetime.date(2026, 1, 1)
 SWEEP = [
     {"category": "Ministers", "hint": "a minister"},
     {"article": "List of members"},
 ]
-# Page ids by listing. Page 4 has no item; 3 is a party and 5 is on the ignore list.
-LISTINGS = {"Category:Ministers": [1, 2, 3], "List of members": [2, 4, 5]}
+KINGS = 14
+# Page ids by listing, or the subcategory. Page 4 has no item; 3 is a party and 5 is on the ignore list.
+LISTINGS = {
+    "Category:Ministers": [1, 2, 3, KINGS],
+    "Category:Kings": [6],
+    "List of members": [2, 4, 5],
+}
 
 
 @pytest.fixture
@@ -59,7 +64,9 @@ def http(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Client]:
         pages = []
         for n in LISTINGS[params.get("gcmtitle") or params["titles"]]:
             page: dict[str, Any] = {"pageid": n, "ns": 0, "title": f"P{n}"}
-            if n != 4:
+            if n == KINGS:
+                page |= {"ns": 14, "title": "Category:Kings"}
+            elif n != 4:
                 page["pageprops"] = {"wikibase_item": f"Q{n}"}
             pages.append(page)
         return Response(200, json={"query": {"pages": pages}})
@@ -87,13 +94,15 @@ def test_seed_lists_each_person_once_with_what_led_to_them(http: Client) -> None
             "code": "mt",
             "languages": ["en"],
             "sweep": SWEEP,
-            "ignore": {"people": {"Q5": "a namesake"}},
+            "expect": {"Q1": "a minister", "Q9": "a judge"},
+            "ignore": {"people": {"Q5": "a namesake"}, "categories": {"en": ["Kings"]}},
         }
     )
     with Cache("sqlite://") as cache:
         wiki = WikipediaClient(cache, http)
         people = seed(country, wiki, WikidataClient(cache, http))
         rows = yields(country, wiki, people)
+    assert missing(country, people) == {"Q9": "a judge"}
     assert [(p.key, p.hints, len(p.entries)) for p in people] == [
         ("Q1", ["a minister"], 1),
         ("Q2", ["a minister"], 2),
@@ -120,12 +129,14 @@ def test_sweep_entries_default_to_the_first_language() -> None:
         {"sweep": [{"category": "Ministers", "dept": 1}]},
         {"languages": []},
         {"languages": ["en/../x"]},
+        {"expect": {"Q5": "a judge"}, "ignore": {"people": {"Q5": "a namesake"}}},
     ],
     ids=[
         "unknown-key",
         "unknown-entry-key",
         "no-language",
         "not-a-language",
+        "expected-and-ignored",
     ],
 )
 def test_country_file_refuses_mistakes(change: dict[str, Any]) -> None:
@@ -241,6 +252,16 @@ def test_tenure_needs_quoted_dates_in_order(
     assert found.problem == problem
 
 
+@pytest.mark.parametrize(
+    "since, first", [(None, 1976), (1990, 1990)], ids=["fifty-years-ago", "since"]
+)
+def test_offices_are_collected_from_a_first_year(since: int | None, first: int) -> None:
+    country = Country.model_validate(
+        {"code": "lt", "languages": ["en"], "sweep": SWEEP, "since": since}
+    )
+    assert first_year(country, TODAY) == first
+
+
 def test_sample_draws_on_every_entry_and_grows_with_the_limit() -> None:
     big, small = (CategoryEntry(category=c, lang="en") for c in ("Big", "Small"))
     people = [Candidate(f"Q{n}", [Page("en", "X", n, None)], [big]) for n in range(20)]
@@ -330,7 +351,7 @@ def test_people_their_articles_show_long_dead_are_past(
         country=[],
         tenures=[tenure],
     )
-    assert is_past(output, TODAY) == past
+    assert is_past(output, 1976) == past
 
 
 @pytest.mark.parametrize(

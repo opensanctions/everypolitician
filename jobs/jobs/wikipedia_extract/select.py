@@ -1,18 +1,53 @@
 """Choose whom to read about, and in which articles."""
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
+from datetime import date
 from zlib import crc32
 
 from pepkit.wikidata import Item
+from pepkit.wikidata.people import long_gone
 from pepkit.wikipedia import Article, WikipediaClient
 
 from jobs.wikipedia_extract.country import Country
 from jobs.wikipedia_extract.seed import Candidate
 
-# How far back offices are collected. Someone who died before then held none since.
+# How far back offices are collected, unless the country file says `since` when. Someone
+# who died before then held none since.
 MAX_YEARS_PAST = 50
-# Without a death date: someone born earlier would have held office beyond the age of 90.
-MAX_AGE = MAX_YEARS_PAST + 90
+# Without a death date: someone this old when the period begins held no office in it.
+MAX_AGE = 90
+
+
+def first_year(country: Country, today: date) -> int:
+    """Return the year from which a country's offices are collected."""
+    return country.since or today.year - MAX_YEARS_PAST
+
+
+def in_scope(
+    country: Country,
+    people: Iterable[Candidate],
+    items: Mapping[str, Item],
+    today: date,
+) -> list[Candidate]:
+    """Leave out those who by Wikidata lived too early to hold an office that counts.
+
+    Without an item, or dates on it, the articles may tell.
+    """
+    years = today.year - first_year(country, today)
+    return [
+        p
+        for p in people
+        if not p.qid
+        or not long_gone(
+            items[p.qid], today, after_death=years, after_birth=years + MAX_AGE
+        )
+    ]
+
+
+def missing(country: Country, people: Iterable[Candidate]) -> dict[str, str]:
+    """Return the expected people who are not among these."""
+    found = {p.qid for p in people}
+    return {qid: who for qid, who in country.expect.items() if qid not in found}
 
 
 def sample(people: Iterable[Candidate], limit: int) -> list[Candidate]:

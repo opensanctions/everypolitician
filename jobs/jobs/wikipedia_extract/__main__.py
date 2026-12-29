@@ -13,7 +13,6 @@ from httpx2 import Client
 from pepkit import Cache
 from pepkit.llm import Failure, Inference
 from pepkit.wikidata import WikidataClient
-from pepkit.wikidata.people import long_gone
 from pepkit.wikipedia import Article, WikipediaClient
 
 from jobs.wikipedia_extract.country import CategoryEntry, Country, load
@@ -32,7 +31,13 @@ from jobs.wikipedia_extract.extract import (
     is_past,
 )
 from jobs.wikipedia_extract.seed import Candidate, Yield, plain_name, seed, yields
-from jobs.wikipedia_extract.select import MAX_AGE, MAX_YEARS_PAST, read_articles, sample
+from jobs.wikipedia_extract.select import (
+    first_year,
+    in_scope,
+    missing,
+    read_articles,
+    sample,
+)
 
 log = logging.getLogger("jobs.wikipedia_extract")
 
@@ -131,7 +136,7 @@ class Reports:
         left_out = None
         if not output.is_person:
             left_out = "not a person"
-        elif is_past(output, self.today):
+        elif is_past(output, first_year(self.country, self.today)):
             left_out = "out of scope"
         if left_out:
             self.counts[left_out] += 1
@@ -242,15 +247,9 @@ def main() -> None:
         write_seeds(args.output / "seeds.csv", yields(country, wiki, people))
         write_people(args.output / "people.csv", people)
         items = wd.fetch_items({p.qid for p in people if p.qid})
-        # Without an item, or dates on it, the articles may tell.
-        current = [
-            p
-            for p in people
-            if not p.qid
-            or not long_gone(
-                items[p.qid], today, after_death=MAX_YEARS_PAST, after_birth=MAX_AGE
-            )
-        ]
+        current = in_scope(country, people, items, today)
+        for qid, who in missing(country, current).items():
+            log.warning("Expected but not found, or out of scope: %s, %s", qid, who)
         log.info(
             "%s: %d people, %d of them in scope; see %s",
             country.code,

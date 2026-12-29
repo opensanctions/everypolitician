@@ -53,9 +53,12 @@ class Yield:
     unlinked: int
 
 
-def read_entry(wiki: WikipediaClient, entry: Entry) -> list[Page]:
+def read_entry(wiki: WikipediaClient, country: Country, entry: Entry) -> list[Page]:
     if isinstance(entry, CategoryEntry):
-        return wiki.category(entry.lang, entry.category, entry.depth, entry.exclude)
+        ignored = country.ignore.categories.get(entry.lang, [])
+        return wiki.category(
+            entry.lang, entry.category, entry.depth, entry.exclude, ignored
+        )
     return wiki.links(entry.lang, entry.article)
 
 
@@ -66,7 +69,11 @@ def seed(
 
     Articles whose item is not a human are dropped. One without an item is kept.
     """
-    pages = [(entry, read_entry(wiki, entry)) for entry in country.sweep]
+    for lang, names in country.ignore.categories.items():
+        for name in names:
+            # Only for its warning about a category that is empty or missing.
+            wiki.category(lang, name)
+    pages = [(entry, read_entry(wiki, country, entry)) for entry in country.sweep]
     items = wd.fetch_items({p.qid for _, found in pages for p in found if p.qid})
     people: dict[str, Candidate] = {}
     for entry, found in pages:
@@ -98,7 +105,7 @@ def yields(
         result.append(
             Yield(
                 entry,
-                pages=len(read_entry(wiki, entry)),
+                pages=len(read_entry(wiki, country, entry)),
                 people=len(known),
                 only_here=sum(len(p.entries) == 1 for p in known),
                 unlinked=len(led) - len(known),

@@ -16,7 +16,7 @@ from pydantic_ai.settings import ModelSettings
 
 from jobs.wikipedia_extract.country import Country
 from jobs.wikipedia_extract.seed import Candidate, plain_name
-from jobs.wikipedia_extract.select import MAX_AGE, MAX_YEARS_PAST
+from jobs.wikipedia_extract.select import MAX_AGE, first_year
 
 DEFAULT_MODEL = "anthropic:claude-sonnet-5-6"
 PROMPT = Path(__file__).with_name("extract.md")
@@ -188,20 +188,20 @@ def extract(
     return llm.ask_all(task, questions)
 
 
-def is_past(output: Extraction, today: datetime.date) -> bool:
-    """Tell whether the articles show someone to be long dead.
+def is_past(output: Extraction, first: int) -> bool:
+    """Tell whether the articles show someone to have lived before the `first` year.
 
     Wikidata's dates miss some, above all the historical ones it holds in the Julian
     calendar. Someone without any dates is not past.
     """
     deaths = [int(d.value[:4]) for d in output.death_date]
-    if deaths and max(deaths) < today.year - MAX_YEARS_PAST:
+    if deaths and max(deaths) < first:
         return True
     dates = [d.value for d in output.birth_date]
     dates += [d for t in output.tenures for d in (t.start, t.end) if d]
     current = any(t.status == "current" for t in output.tenures)
     years = [int(d[:4]) for d in dates]
-    return bool(years) and not current and max(years) < today.year - MAX_AGE
+    return bool(years) and not current and max(years) < first - MAX_AGE
 
 
 def fold(text: str) -> str:
@@ -274,6 +274,7 @@ def check_tenures(
     articles often name the country that a member of parliament stands for.
     """
     ignored = {fold(t) for t in country.ignore.titles}
+    first = first_year(country, today)
     for t in tenures:
         if t.body and t.body.territory == UNION and t.territory != UNION:
             seat = t.constituency
@@ -295,7 +296,7 @@ def check_tenures(
             problem = "year not in quote"
         elif t.start and t.end and t.end < t.start[: len(t.end)]:
             problem = "ends before it starts"
-        elif t.end and int(t.end[:4]) < today.year - MAX_YEARS_PAST:
+        elif t.end and int(t.end[:4]) < first:
             problem = "ended too long ago"
         elif fold(t.title) in ignored:
             problem = "ignored title"

@@ -1,7 +1,7 @@
 """The file that says where a country's office holders are found."""
 
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from rigour.territories import get_territory
@@ -9,6 +9,7 @@ from yaml import safe_load
 
 COUNTRIES = Path(__file__).with_name("data") / "countries"
 
+Qid = Annotated[str, Field(pattern=r"^Q\d+$")]
 # The code in a Wikipedia edition's address, such as `en` or `mt`.
 Lang = Annotated[str, Field(pattern=r"^[a-z]{2,}(-[a-z]+)*$")]
 
@@ -55,10 +56,13 @@ type Entry = CategoryEntry | ArticleEntry
 class Ignore(Strict):
     """Known traps of this country's articles."""
 
+    # Subcategories to leave out with everything below them, by language, wherever the
+    # sweep meets them. An entry's `exclude` is for what is wrong only there.
+    categories: dict[Lang, list[str]] = {}
     # Titles that are never an office here.
     titles: list[str] = []
     # Why a person is left out, by QID.
-    people: dict[Annotated[str, Field(pattern=r"^Q\d+$")], str] = {}
+    people: dict[Qid, str] = {}
 
 
 class Country(Strict):
@@ -72,7 +76,13 @@ class Country(Strict):
     # The editions to read a person's articles in, in order of preference. Sweep entries
     # that name no `lang` are in the first.
     languages: list[Lang] = Field(min_length=1)
+    # Offices that ended before this year are left out, and people who died before it. By
+    # default that is 50 years ago; set it where the state or its regime is younger.
+    since: int | None = Field(default=None, ge=1900, le=2100)
     sweep: list[Entry] = Field(min_length=1)
+    # People the sweep has to find, by QID, with what each stands for. A run warns about
+    # those it misses, so that a renamed category does not go unnoticed.
+    expect: dict[Qid, str] = {}
     ignore: Ignore = Ignore()
     # Context for the models: how offices here differ from what they would expect.
     notes: str = ""
@@ -87,6 +97,12 @@ class Country(Strict):
                 ]
                 return {**data, "sweep": filled}
         return data
+
+    @model_validator(mode="after")
+    def _expect_nobody_ignored(self) -> Self:
+        if both := self.expect.keys() & self.ignore.people.keys():
+            raise ValueError(f"Both expected and ignored: {', '.join(sorted(both))}")
+        return self
 
 
 def load(code: str, root: Path = COUNTRIES) -> Country:
