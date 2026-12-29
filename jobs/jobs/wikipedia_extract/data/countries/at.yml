@@ -1,0 +1,123 @@
+# Austria. German Wikipedia covers politicians back to the monarchy and files mayors by
+# municipality, in more than a thousand small categories, so a first listing is slow.
+#
+# No category holds the heads of regulators, agencies, state companies and intelligence
+# services, or the presidents of the Court of Audit.
+
+languages: [de, en]
+
+sweep:
+  # Everyone in politics
+  - category: Politiker (Österreich)
+    depth: 4
+  - category: Political office-holders in Austria
+    lang: en
+    depth: 4
+  - category: Austrian politicians
+    lang: en
+    depth: 4
+  # Both link to other people too.
+  - article: Liste der Abgeordneten zum Österreichischen Nationalrat (XXVIII. Gesetzgebungsperiode)
+  - article: Bundesregierung Stocker
+
+  # Courts and prosecution
+  - category: Richter (Österreich)
+    depth: 2
+  - category: Austrian judges
+    lang: en
+    depth: 2
+  - category: Staatsanwalt (Österreich)
+    depth: 0
+
+  # Diplomats
+  - category: Diplomat (Republik Österreich)
+    depth: 2
+  - category: Österreichischer Botschafter
+    depth: 1 # by host country
+  - category: Ambassadors of Austria
+    lang: en
+    depth: 1
+
+  # Central bank and administration. `Beamter (Österreich)` has every rank and era.
+  - category: Person (Oesterreichische Nationalbank)
+  - category: Ministerialbeamter (Republik Österreich)
+  - category: Sektionschef (Österreich)
+    depth: 0
+    hint: head of a ministry's section
+  - category: Austrian civil servants
+    lang: en
+    depth: 0
+
+  # Armed forces and police
+  - category: General (Zweite Republik Österreich)
+    depth: 0
+  - category: Generalleutnant (Zweite Republik Österreich)
+    depth: 0
+  - category: Generalmajor (Zweite Republik Österreich)
+    depth: 0
+  - category: Befehlshaber (Zweite Republik Österreich)
+  - category: Polizist (Österreich)
+    depth: 0
+  - category: Austrian police officers
+    lang: en
+
+  # Church
+  - category: Roman Catholic bishops in Austria
+    lang: en
+    depth: 2
+
+  # International offices
+  - category: Austrian officials of the European Union
+    lang: en
+  - category: Austrian officials of the United Nations
+    lang: en
+
+expect:
+  Q78869: Alexander Van der Bellen, Federal President
+  Q1560091: Michael Ludwig, mayor and governor of Vienna
+  Q1085017: Christoph Grabenwarter, president of the Constitutional Court
+  Q27703596: Elisabeth Lovrek, president of the Supreme Court
+  Q24464024: Margit Kraker, president of the Court of Audit
+  Q22005045: Robert Holzmann, governor of the central bank until 2025
+  Q1745035: Rudolf Striedinger, Chief of the General Staff
+  Q30344786: Omar Haijawi-Pirchner, head of the domestic intelligence service
+  Q131850378: Josef Grünwidl, archbishop of Vienna
+
+ignore:
+  categories:
+    de:
+      - Politiker (Habsburgermonarchie vor 1804)
+      - Politiker (Kaisertum Österreich)
+      - Politiker (Cisleithanien)
+      - Politiker (Österreich der Zwischenkriegszeit)
+      - Politiker (Österreich im Nationalsozialismus)
+      - Kaiser (Österreich)
+      - Kandidat für das Amt des Bundespräsidenten (Österreich)
+      - Militärperson (Erste Republik Österreich)
+      - Absolvent der Diplomatischen Akademie Wien
+    en:
+      - Judges from Austria-Hungary
+      - Roman Catholic bishops in Austria-Hungary
+      - 15th-century Roman Catholic bishops in Austria
+      - 16th-century Roman Catholic bishops in Austria
+      - 17th-century Roman Catholic bishops in Austria
+      - 18th-century Roman Catholic bishops in Austria
+      - 19th-century Roman Catholic bishops in Austria
+
+notes: |
+  Parliament has two chambers: the National Council (Nationalrat) and the Federal Council
+  (Bundesrat), whose members the state parliaments elect. The Bundesrat is never a
+  government here.
+  A state secretary (Staatssekretär) is a junior minister and belongs to the government. The
+  head of a section in a ministry (Sektionschef) is a civil servant.
+  Each of the nine states (Land) has a parliament (Landtag) and a government
+  (Landesregierung) of a governor (Landeshauptmann, Landeshauptfrau), deputies and members
+  (Landesrat).
+  Vienna is a state and a municipality at once: its mayor is also the governor, its
+  municipal council (Gemeinderat) also the Landtag, and an executive city councillor
+  (amtsführender Stadtrat) also a member of the state government. A Bezirksvorsteher heads
+  one of its districts.
+  Elsewhere the head of a district (Bezirkshauptmann) is an appointed civil servant.
+  A Klubobmann leads a parliamentary group. An Obmann of a party is its leader, or that of
+  one of its branches.
+  Portfolios are cut anew with most governments. A renamed portfolio is a new position.

@@ -90,6 +90,8 @@ List five to ten people, each standing for a different part of the sweep: a judg
 ambassador, a general, a bishop, a mayor. A run warns if one is missing or out of scope,
 which shows that a category was renamed or a prune went too far. Prefer those who are only
 reached by one entry. The head of government is always found and proves little.
+Take the QID from the person's own article: a common name often leads to a disambiguation
+page.
 
 If someone here has no category, find an entry that leads to them, or choose another and
 note the gap in the comment at the top.
