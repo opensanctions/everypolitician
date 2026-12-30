@@ -20,7 +20,7 @@ export default function AppBar({
     <header className={styles.bar}>
       <Link href="/admin/" className={styles.brand}>
         <Image
-          src="https://assets.opensanctions.org/images/ep/logo-icon-color.png"
+          src="https://assets.opensanctions.org/images/ep/logo-icon-green.png"
           alt=""
           width={20}
           height={20}
