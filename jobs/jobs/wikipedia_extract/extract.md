@@ -100,6 +100,10 @@ For each tenure:
   acting.
 * `quotes`: as above.
 
+An ambassador accredited to several countries or organisations holds one office for each.
+Give an entry for each, with a title that names only that one, even where the article lists
+them in one sentence with the same dates.
+
 If two articles report the same period, give it once, from the more precise one. Report
 every office of a long career that belongs here, not only the highest.
 
