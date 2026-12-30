@@ -81,6 +81,8 @@ row per tenure with the `decision` and `reason`.
   agrees with several, is only reported.
 * Without dates, a tenure is written only if the articles call it current and cadre has no
   other for the same person and position.
+* A tenure that began over 7 years ago and has no end is left out, as cadre would take it
+  to go on. That holds even if the articles call it current, since many are out of date.
 
 Runs can be repeated. A tenure that vanishes from an article is left alone.
 

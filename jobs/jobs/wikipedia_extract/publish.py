@@ -41,6 +41,9 @@ NAMESPACE = "wikipedia-tenure"
 # cadre deletes the details of people beyond these.
 YEARS_DEAD = 5
 YEARS_OLD = 120
+# cadre takes a tenure without an end for one that goes on. Articles go out of date, so
+# not even one they call current is believed for longer than this.
+YEARS_OPEN = 7
 QUOTE_LENGTH = 200
 NOTE_LENGTH = 2000
 PERSON_FACTS = {
@@ -402,6 +405,13 @@ def is_gone(person: Person, today: datetime.date) -> bool:
     return bool(deaths) and max(deaths) < today.year - YEARS_DEAD
 
 
+def is_stale(term: Term, today: datetime.date) -> bool:
+    """Tell whether a term without an end began too long ago to still be going on."""
+    if term.end or not term.start:
+        return False
+    return _day(term.start, "") < f"{today.year - YEARS_OPEN}-{today:%m-%d}"
+
+
 def _read(path: Path) -> list[Row]:
     with path.open(encoding="utf-8", newline="") as fh:
         return list(csv.DictReader(fh))
@@ -486,6 +496,10 @@ def main() -> None:
         for person in people:
             if is_gone(person, today):
                 _refuse(person.terms, "died or was born too long ago")
+            _refuse(
+                [t for t in person.terms if is_stale(t, today)],
+                "no end, and began too long ago to be sure it goes on",
+            )
         verify(llm, task, country, people)
         author = client.get("me").json()["id"]
 

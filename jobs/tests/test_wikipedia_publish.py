@@ -1,11 +1,12 @@
 """What articles say about terms of office enters cadre beside what it holds."""
 
+import datetime
 from typing import Any
 
 import pytest
 from cadet import PositionDetail, Tenure
 
-from jobs.wikipedia_extract.publish import Term, person_facts, reconcile
+from jobs.wikipedia_extract.publish import Term, is_stale, person_facts, reconcile
 
 STAMP = "2026-01-01T00:00:00Z"
 STAMPS = {"created_at": STAMP, "updated_at": STAMP, "changed_at": STAMP}
@@ -93,6 +94,22 @@ def test_a_term_the_articles_give_twice_is_written_once(
 ) -> None:
     assert list(reconcile([loose, precise], [])) == [1]
     assert loose.decision == "skip"
+
+
+@pytest.mark.parametrize(
+    "new, stale",
+    [
+        (term("2012"), True),
+        (term("2012", status="unknown"), True),
+        (term("2012", status="current"), True),
+        (term("2012", "2015"), False),
+        (term(end="2015"), False),
+        (term("2019-06-29"), True),
+        (term("2019-06-30"), False),
+    ],
+)
+def test_an_old_term_without_an_end_is_not_believed(new: Term, stale: bool) -> None:
+    assert is_stale(new, datetime.date(2026, 6, 30)) == stale
 
 
 @pytest.mark.parametrize(
