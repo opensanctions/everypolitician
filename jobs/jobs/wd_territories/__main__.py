@@ -1,4 +1,4 @@
-"""Inspect Wikidata jurisdictions and optionally publish current units to cadre-test."""
+"""Inspect Wikidata jurisdictions and optionally publish current units to cadre."""
 
 import argparse
 import csv
@@ -16,7 +16,7 @@ from pepkit.cadre.territories import EU27
 from pepkit.wikidata import SparqlClient, WikidataClient
 
 from jobs.wd_territories.inventory import Unit, discover, outside_inventory, resolve
-from jobs.wd_territories.publish import TEST_URL, publish, verify, writable
+from jobs.wd_territories.publish import publish, verify
 from jobs.wd_territories.spec import COUNTRIES, Spec, load
 
 log = logging.getLogger(__name__)
@@ -135,7 +135,7 @@ def main() -> None:
         action="store_true",
         help="Bypass cached Wikidata items and SPARQL results",
     )
-    parser.add_argument("--write", action="store_true", help="Publish to cadre-test")
+    parser.add_argument("--write", action="store_true", help="Publish to cadre")
     parser.add_argument(
         "--resume",
         action="store_true",
@@ -147,8 +147,6 @@ def main() -> None:
         parser.error("Provide country codes or --eu27")
     if args.resume and not args.write:
         parser.error("--resume requires --write")
-    if args.write and not writable(os.environ.get("CADRE_API_URL", "")):
-        parser.error(f"--write requires CADRE_API_URL={TEST_URL} or a local http URL")
     codes = (
         EU27
         if args.eu27
