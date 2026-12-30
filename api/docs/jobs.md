@@ -1,18 +1,16 @@
 ---
 description: Examples of the job types that write to the PEP data API, grouped by what they do to the data.
-date: 2026-12-12
+date: 2026-12-30
 tags: [jobs, crawlers, llm, wikidata, alignment, reference-data]
 ---
 
 # Jobs
 
-A job is any program that writes to the API: a crawler, an LLM loop, a one-off script
-with a human in it. Jobs hold the rules of their own task and none of the integrity
-rules, which live in the API (see the principle in `spec.md`). The examples below are
-real programs that exist today, grouped by what they do. Several are zavod crawlers;
-how they reach the API is open in `spec.md`. The jobs that are built
-are the packages in `jobs/jobs/`, written with pepkit; each one's README or module
-docstring says what it writes and how it runs.
+A job is any program that writes to the API. The jobs that are built are the packages in
+`jobs/jobs/`, written with pepkit; each one's README or module docstring says what it
+writes and how it runs. The examples below are the kinds of job cadre is designed for,
+grouped by what they do. Several exist as zavod crawlers; how those reach the API is open
+in `export.md`.
 
 ## Jobs that bring facts in
 

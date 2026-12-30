@@ -1,6 +1,6 @@
 ---
 description: Technology and architecture decisions for the PEP data API — what is built, what is decided but not built, and what is open.
-date: 2026-12-13
+date: 2026-12-30
 tags: [stack, python, fastapi, postgres, auth, config, architecture, deployment]
 ---
 
@@ -31,26 +31,13 @@ tags: [stack, python, fastapi, postgres, auth, config, architecture, deployment]
   FastAPI runs a dependency's exit code after the response is sent. Every timestamp is
   set by the database, so the timestamps of one request agree. Alembic migrations are a
   separate step under an advisory lock, never run at startup.
-- **Authentication.** Accounts with roles, job secrets and IAP assertions, in
-  `security.md`.
-- **Audit log.** Every write route hands logic an operation, the caller and what the
-  call did, and commits through it, which writes the call's audit event
-  (`audit_log.md`).
-- **Client library.** `cadet/`, a standalone uv project in the repo: a synchronous
-  httpx2 client jobs use, tracking the API as built with no backward compatibility, and
-  a test in the main suite that fails when its shapes drift from the OpenAPI document.
-- **Jobs in the repo.** `jobs/` at the everypolitician repository root, a uv project of
-  its own that depends on cadet; each job is a `jobs.<name>` package, run as
-  `python -m jobs.<name>`, talking to the API over HTTP through cadet and never to the
-  database.
-- **pepkit.** `pepkit/`, the library the jobs are built from: publishing to cadre
-  through cadet, Wikidata and SPARQL research, LLM calls, a cache. A library, not a
-  framework: each job owns its `main()`.
+- **Client library.** `cadet/` is synchronous and tracks the API as built with no backward
+  compatibility; a test in the main suite fails when its shapes drift from the OpenAPI
+  document.
+- **pepkit is a library, not a framework.** Each job owns its `main()`.
 - **Rolling releases.** Production software, unversioned: no version bumps or tags.
-- **Deployments.** Cloud Run behind the EP load balancer, with one Cloud SQL Postgres
-  for both deployments. Access to the API is cadre's own auth, not network placement,
-  so jobs can run anywhere and choose their target. How it is deployed is in the
-  README.
+- **Access is cadre's own auth**, not network placement, so jobs can run anywhere and
+  choose their target.
 
 ## Decided, not built
 

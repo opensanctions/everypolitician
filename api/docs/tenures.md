@@ -1,6 +1,6 @@
 ---
 description: Tenures — one per term, identified by their ends and dates rather than by text, folded at write time and in reprocess under a strict rule, with date columns and the end they count from picked from facts.
-date: 2026-12-20
+date: 2026-12-30
 tags: [tenures, identity, merging, facts, succession, occupancy]
 ---
 
@@ -85,6 +85,10 @@ Succession
   its meaning.
 
 ## Open
+
+Overlap
+
+- Can tenures overlap?
 
 Folding
 

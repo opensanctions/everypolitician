@@ -11,8 +11,8 @@ automated scripts that write through one API. The API enforces the integrity rul
 the model and keeps every fact attributed to the source it came from.
 
 [everypolitician.org](https://everypolitician.org/) is the public face of the database.
-[OpenSanctions](https://www.opensanctions.org/) ingests a regular export of it, the
-`everypolitician` dataset, into its PEP data.
+A nightly export is to become the `everypolitician` dataset in the PEP data of
+[OpenSanctions](https://www.opensanctions.org/).
 
 ## Repository
 

@@ -1,41 +1,25 @@
 ---
-description: Why a PEP data application exists, where it sits between EveryPolitician's collection and OpenSanctions, and which business needs drive it. Not what it does.
-date: 2026-12-12
+description: The strategy behind cadre — the bet on automation, the floor and the deadline that set its scope, why zavod does not fit, and what is deferred.
+date: 2026-12-30
 tags: [pep, background, lifecycle, amlr, zavod]
 ---
 
 # Background
 
-## The problem
-
-Sanctions data is close to solved: governments publish consolidated, machine-readable
-lists designed to be crawled. PEP data is not. Whether someone is a politically exposed
-person is inferred from the office they hold, and office-holding is documented across
-thousands of fragmented sources: parliament sites, gazettes, governance pages, asset
-declarations, local government directories. No provider can claim completeness. The
-incumbents close the gap with analyst teams of several hundred people and methods they do
-not show.
+What cadre is and the problem it addresses are in the README. This document holds the
+strategy behind it.
 
 ## The bet
 
-No analyst team. The question this application explores is whether a large number of
-API-bound LLM processes can add up to the same analytical depth as an analyst team.
+Incumbent PEP data providers rely on analyst teams of several hundred people and methods
+they do not show, and no provider can claim completeness. We build no such team. The
+question this application explores is whether a large number of API-bound LLM processes
+can add up to the same analytical depth as an analyst team.
 
 The constraints that come with that bet: automation and official sources, every fact
 attributable to where it came from, and explicit statements of what is not covered.
 
-## Offices, not people
-
-The unit of work is the position, not the name. We track offices and who holds them,
-rather than collecting lists of people.
-
-## Regimes are the benchmark
-
-PEP status is decided against regimes: the EU AMLR, the FATF recommendations and national
-rulebooks, each mapped rule by rule onto position types and territories. That mapping does
-two things. It decides whether a position is exposed and under which clause. And it
-defines the positions a regime expects to exist in each territory, which makes coverage
-measurable: expected positions against positions with a known current holder.
+## The floor
 
 FATF plus our own methodology is the floor. We publish at least what it covers, whatever a
 national rule says. Other regimes are tags on top that say which rule makes a position
@@ -69,18 +53,12 @@ into four limits:
   declarations are done this way. What remains is a long tail of small sources gathered
   ad hoc.
 
-## Where it sits
+## Downstream
 
-The application is EveryPolitician's system of record for PEP data. Collection sits
-outside it and writes in through an API: Wikidata imports, parliament crawlers, position
-pages and tenure extraction, and agentic sessions that build reference data.
-
-Downstream, everypolitician.org is the application's public face, and OpenSanctions is a
-consumer. Its export becomes the source of the OpenSanctions `everypolitician` dataset,
-first in place of mySociety's legislators, then subsuming OpenSanctions' Wikidata PEP
-sources. zavod reads position classification and exposure from the application rather
-than deciding them itself. Contributions back to Wikidata become pull rather than push:
-the Wikidata community picks facts it wants to promote.
+The export becomes the source of the OpenSanctions `everypolitician` dataset, first in
+place of mySociety's legislators, then subsuming OpenSanctions' Wikidata PEP sources
+(`export.md`). Contributions back to Wikidata become pull rather than push: the Wikidata
+community picks facts it wants to promote.
 
 ## Phasing
 

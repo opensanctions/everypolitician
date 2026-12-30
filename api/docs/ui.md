@@ -1,6 +1,6 @@
 ---
 description: Decisions behind the admin UI — a section of the everypolitician.org site under /admin, behind Google IAP, calling the API as the signed-in user — and the questions still open.
-date: 2026-12-13
+date: 2026-12-30
 tags: [ui, admin, nextjs, everypolitician, auth, iap, deployment]
 ---
 
@@ -66,11 +66,10 @@ Public pages
 
 Scope
 
-- Which screens follow. Candidates are a position's successors and pages, the
-  position-page queue (`/position-pages?status=`), and a tenure's exposure and history.
+- Which screens follow. Candidates are a position's successors, the position-page queue
+  (`/position-pages?status=`), and a tenure's exposure and history.
 - Whether territories list "all below" a parent, and positions "and below" a
   territory, which needs a recursive scope on the lists.
-- Whether a fact's author shows by name, since reading accounts needs admin.
 - In which order the public page types move to this API, and the coverage each needs
   first.
 - Whether territories get a "New" dialog, which would ask for a parent and a level as

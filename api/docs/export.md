@@ -1,15 +1,16 @@
 ---
-description: The export — one person-centric CSV stream of FollowTheMoney statements that zavod reads; what goes in it, and the questions still open.
-date: 2026-12-27
+description: The export — one person-centric CSV stream of FollowTheMoney statements for zavod; what goes in it, how zavod comes to rely on cadre, and the questions still open.
+date: 2026-12-30
 tags: [export, statements, followthemoney, zavod, exposure, identity, facts]
 ---
 
 # Export
 
-The export is how cadre's data leaves it: zavod reads it as the OpenSanctions
-`everypolitician` dataset and publishes the PEP data customers screen against. Facts are statements at small scale (`facts.md`), so the
-export is a statement stream, and it carries the PEP decisions as the properties and
-topics customers already filter on: `role.pep`, `pepRegimeId`, `pepRuleId`.
+The export is how cadre's data leaves it: zavod is to read it as the OpenSanctions
+`everypolitician` dataset and publish the PEP data customers screen against. Facts are
+statements at small scale (`facts.md`), so the export is a statement stream, and it
+carries the PEP decisions as the properties and topics customers already filter on:
+`role.pep`, `pepRegimeId`, `pepRuleId`.
 
 ## Rules
 
@@ -71,3 +72,32 @@ Generated statements
 - `sourceUrl` from each fact's `source_url`, on that fact's entity.
 - `name` from the picked label, when no name fact carries that value.
 
+## zavod
+
+zavod is to take position classification and exposure from cadre rather than decide them
+itself. Today it holds a `position` table: crawlers call `categorise()` at crawl time
+and drop a position unless it is marked as PEP, the Wikidata shed and the
+`ann_pep_positions` analyzer read the same table, and humans edit the PEP flag and the
+scope and role topics on the positions page of the zavod UI.
+
+- Position classification becomes position alignment. Each position is aligned to a
+  position type, and the PEP flag and topics zavod stores today are derived from it
+  (`exposure.md`). zavod's stored position decisions are not imported.
+- The stored decision vocabulary stays the FollowTheMoney topics customers filter on,
+  which the export derives from position types.
+- Crawlers reach cadre through a framework that combines cadet with zavod's position
+  helpers (`zavod/stateful/positions.py`) and retires them.
+- zavod's positions page, then its `position` table, retire once the Wikidata shed and
+  the analyzer read from cadre's output.
+
+## Open
+
+zavod
+
+- Whether zavod reads classifications from a snapshot synced at a cadence, or looks them
+  up live.
+- How positions a crawler sees for the first time reach cadre: written by the crawler
+  through the framework, or pulled from zavod by a job.
+- Whether positions are seeded from zavod's table at all.
+- The framework's shape: what it keeps from cadet and from the position helpers, and
+  where it lives.
