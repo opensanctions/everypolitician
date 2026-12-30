@@ -22,6 +22,7 @@ from sqlalchemy import (
     Table,
     Text,
     create_engine,
+    delete,
     func,
     make_url,
     select,
@@ -105,6 +106,20 @@ llm_answer = Table(
         "usage", JSON().with_variant(postgresql.JSONB(), "postgresql"), nullable=False
     ),
     Column("answered_at", DateTime(timezone=True), nullable=False),
+)
+llm_pending = Table(
+    "llm_pending",
+    metadata,
+    # The same as in `llm_answer`, where the question moves once it is answered.
+    Column("digest", Text, primary_key=True),
+    Column("task", Text, nullable=False),
+    Column("model", Text, nullable=False),
+    # The provider's id, for looking a batch up. Resuming only needs the history.
+    Column("batch", Text, nullable=False),
+    Column(
+        "history", JSON().with_variant(postgresql.JSONB(), "postgresql"), nullable=False
+    ),
+    Column("submitted_at", DateTime(timezone=True), nullable=False),
 )
 
 
@@ -379,3 +394,34 @@ class Cache:
                 "answered_at": datetime.now(UTC),
             },
         )
+
+    def get_pending(self, digests: Iterable[str]) -> dict[str, RowMapping]:
+        """Return the `llm_pending` rows of the questions that wait in a batch."""
+        pending: dict[str, RowMapping] = {}
+        with self.engine.connect() as conn:
+            for chunk in batched(sorted(set(digests)), CHUNK):
+                stmt = select(llm_pending).where(llm_pending.c.digest.in_(chunk))
+                for row in conn.execute(stmt).mappings():
+                    pending[row["digest"]] = row
+        return pending
+
+    def put_pending(
+        self, digest: str, *, task: str, model: str, batch: str, history: Any
+    ) -> None:
+        """Store which batch will answer a question, and what is needed to resume it."""
+        self._put(
+            llm_pending,
+            {
+                "digest": digest,
+                "task": task,
+                "model": model,
+                "batch": batch,
+                "history": history,
+                "submitted_at": datetime.now(UTC),
+            },
+        )
+
+    def drop_pending(self, digest: str) -> None:
+        """Forget a question's batch, once it is answered or can't be any more."""
+        with self.engine.begin() as conn:
+            conn.execute(delete(llm_pending).where(llm_pending.c.digest == digest))

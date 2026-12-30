@@ -5,21 +5,28 @@ import hashlib
 import json
 import logging
 from collections import Counter
-from collections.abc import Callable, Collection, Iterable, Iterator
+from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 from datetime import timedelta
 from queue import SimpleQueue
 from threading import Lock, Thread
 from types import TracebackType
-from typing import Literal, Self
+from typing import Any, Literal, Self
 
 from pydantic import BaseModel, Field, ValidationError
-from pydantic_ai import Agent, ModelRetry, RunContext
-from pydantic_ai.exceptions import AgentRunError
+from pydantic_ai import Agent, ModelRetry, PendingModelResponse, RunContext
+from pydantic_ai.capabilities import BatchModelRequests
+from pydantic_ai.exceptions import (
+    AgentRunError,
+    ModelAuthenticationError,
+    ModelQuotaExceededError,
+)
+from pydantic_ai.messages import ModelMessage, ModelMessagesTypeAdapter, ModelResponse
 from pydantic_ai.models import Model, infer_model
 from pydantic_ai.settings import CacheConfig, ModelSettings, merge_model_settings
-from pydantic_ai.usage import RunUsage
 from pydantic_core import to_jsonable_python
+from sqlalchemy import RowMapping
 
 from pepkit.cache import Cache
 
@@ -28,6 +35,10 @@ CONCURRENCY = 20
 # How requests are sent, which doesn't shape an answer and so isn't part of its digest.
 # Only the instructions are worth caching at the provider: the prompts all differ.
 TRANSPORT = ModelSettings(max_retries=5, cache=CacheConfig(messages=False))
+# How long a batch that isn't full waits for more questions. They all come at once.
+BATCH_WAIT = timedelta(seconds=5)
+# These say that a batch couldn't be looked up, not that it holds no answer.
+ACCOUNT_ERRORS = (ModelAuthenticationError, ModelQuotaExceededError)
 
 # Says what is wrong with an answer, or None to accept it.
 type Check[T] = Callable[[T], str | None]
@@ -82,6 +93,21 @@ class Failure:
 
 
 @dataclass(frozen=True)
+class Pending(Failure):
+    """A question that waits in a batch. A later run collects the answer.
+
+    It is a failure so that a caller which can't wait treats it as having no answer.
+    """
+
+    batch: str
+
+
+# What came of asking: an answer with the tokens it cost, the id of the batch that will
+# bring one, or an error.
+type _Result[T] = tuple[T, dict[str, int]] | str | AgentRunError
+
+
+@dataclass(frozen=True)
 class _Group[T: BaseModel]:
     """The questions that share a digest, and so one answer."""
 
@@ -97,6 +123,11 @@ class Inference:
 
     Open one per run and share it between tasks. `model` stands in for the model of
     every task, which is how tests avoid a provider.
+
+    `batch` sends questions through the provider's batch API, at half the price. They
+    are yielded as `Pending`, and asking them again in a later run, with or without
+    `batch`, collects the answers. A batch can take up to a day. Use it for many
+    questions that no later step of the same run depends on.
     """
 
     def __init__(
@@ -105,8 +136,11 @@ class Inference:
         *,
         concurrency: int = CONCURRENCY,
         model: Model | None = None,
+        batch: bool = False,
     ) -> None:
         self.cache = cache
+        self._batch = batch
+        self._batching = BatchModelRequests(max_wait=BATCH_WAIT)
         self._override = model
         self._models: dict[str, Model] = {}
         self._concurrency = concurrency
@@ -168,6 +202,7 @@ class Inference:
 
         tokens: Counter[str] = Counter()
         cached = failed = 0
+        waiting: Counter[str] = Counter()
         for digest, row in self.cache.get_answers(groups, task.max_age).items():
             try:
                 output = task.output.model_validate(row["output"])
@@ -181,6 +216,12 @@ class Inference:
         if groups:
             log.info("%s: asking %s %d questions", task.name, model, len(groups))
         for digest, result in self._run(task, model, groups):
+            if isinstance(result, str):
+                waiting[result] += len(groups[digest].questions)
+                for question in groups[digest].questions:
+                    error = AgentRunError(f"Waiting for batch {result}")
+                    yield Pending(question.id, error, result)
+                continue
             if isinstance(result, AgentRunError):
                 failed += len(groups[digest].questions)
                 for question in groups[digest].questions:
@@ -194,31 +235,63 @@ class Inference:
         log.info(
             "%s: %d answered, %d from cache, %d failed; tokens: %s",
             task.name,
-            len(seen) - failed,
+            len(seen) - failed - waiting.total(),
             cached,
             failed,
             dict(tokens) or "none",
         )
+        if waiting:
+            log.info(
+                "%s: %d waiting in %d batches; run again to collect: %s",
+                task.name,
+                waiting.total(),
+                len(waiting),
+                ", ".join(sorted(waiting)),
+            )
 
     def _run[T: BaseModel](
         self, task: Task[T], model: str, groups: dict[str, _Group[T]]
-    ) -> Iterator[tuple[str, tuple[T, dict[str, int]] | AgentRunError]]:
+    ) -> Iterator[tuple[str, _Result[T]]]:
         """Ask one question per digest on the event loop, yielding in this thread."""
         if not groups:
             return
         agent = self._agent(task)
-        done: SimpleQueue[
-            tuple[str, tuple[T, dict[str, int]] | AgentRunError] | BaseException
-        ] = SimpleQueue()
+        pending = self.cache.get_pending(groups)
+        done: SimpleQueue[tuple[str, _Result[T]] | BaseException] = SimpleQueue()
 
         async def one(digest: str, group: _Group[T]) -> None:
-            async with self._gate:
+            row = pending.get(digest)
+            batched = self._batch or row is not None
+            # Questions for a batch must all be in flight together to share it.
+            async with nullcontext() if batched else self._gate:
                 try:
-                    run = await agent.run(group.questions[0].prompt, deps=group)
+                    run = await agent.run(
+                        None if row else group.questions[0].prompt,
+                        message_history=_history(row) if row else None,
+                        deps=group,
+                        capabilities=[self._batching] if batched else None,
+                    )
                 except AgentRunError as exc:
+                    if row and not isinstance(exc, ACCOUNT_ERRORS):
+                        await asyncio.to_thread(self.cache.drop_pending, digest)
                     done.put((digest, exc))
                     return
-                usage = _tokens(run.usage)
+                if isinstance(run.output, PendingModelResponse):
+                    batch = _batch_id(run.output.response)
+                    # A row stays as it was submitted, so that failed checks of its
+                    # batch don't add up over many runs until it is given up.
+                    if row is None or row["batch"] != batch:
+                        await asyncio.to_thread(
+                            self.cache.put_pending,
+                            digest,
+                            task=task.name,
+                            model=model,
+                            batch=batch,
+                            history=to_jsonable_python(run.all_messages()),
+                        )
+                    done.put((digest, batch))
+                    return
+                usage = _tokens(run.all_messages())
                 await asyncio.to_thread(
                     self.cache.put_answer,
                     digest,
@@ -227,6 +300,8 @@ class Inference:
                     output=run.output.model_dump(mode="json"),
                     usage=usage,
                 )
+                if row:
+                    await asyncio.to_thread(self.cache.drop_pending, digest)
                 done.put((digest, (run.output, usage)))
 
         async def every() -> None:
@@ -259,20 +334,26 @@ class Inference:
                 self._thread.start()
             return self._loop
 
-    def _agent[T: BaseModel](self, task: Task[T]) -> Agent[_Group[T], T]:
+    def _agent[T: BaseModel](
+        self, task: Task[T]
+    ) -> Agent[_Group[T], T | PendingModelResponse]:
         model = self._override or self._models.get(task.model)
         if model is None:
             model = self._models[task.model] = infer_model(task.model)
-        agent: Agent[_Group[T], T] = Agent(
+        agent: Agent[_Group[T], T | PendingModelResponse] = Agent(
             model,
-            output_type=task.output,
+            output_type=[task.output, PendingModelResponse],
             deps_type=_Group[T],
             instructions=task.instructions,
             model_settings=merge_model_settings(TRANSPORT, task.settings),
         )
 
         @agent.output_validator
-        def accept(ctx: RunContext[_Group[T]], output: T) -> T:
+        def accept(
+            ctx: RunContext[_Group[T]], output: T | PendingModelResponse
+        ) -> T | PendingModelResponse:
+            if isinstance(output, PendingModelResponse):
+                return output
             if (problem := ctx.deps.problem(output)) is not None:
                 raise ModelRetry(problem)
             return output
@@ -299,14 +380,25 @@ def _digest[T: BaseModel](task: Task[T], model: str, question: Question[T]) -> s
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
 
 
-def _tokens(usage: RunUsage) -> dict[str, int]:
-    # `input` counts all tokens sent, including those read from or written to a cache.
+def _history(row: RowMapping) -> list[ModelMessage]:
+    return ModelMessagesTypeAdapter.validate_python(row["history"])
+
+
+def _batch_id(response: ModelResponse) -> str:
+    details: Mapping[str, Any] = response.provider_details or {}
+    return str(details["batch"]["batch"]["id"])
+
+
+def _tokens(messages: Sequence[ModelMessage]) -> dict[str, int]:
+    # Summed over the messages, as an answer from a batch can take several runs. `input`
+    # counts all tokens sent, including those read from or written to a cache.
+    usages = [m.usage for m in messages if isinstance(m, ModelResponse)]
     counts = {
-        "requests": usage.requests,
-        "input": usage.input_tokens,
-        "output": usage.output_tokens,
-        "cache_read": usage.cache_read_tokens,
-        "cache_write": usage.cache_write_tokens,
+        "requests": len(usages),
+        "input": sum(u.input_tokens for u in usages),
+        "output": sum(u.output_tokens for u in usages),
+        "cache_read": sum(u.cache_read_tokens for u in usages),
+        "cache_write": sum(u.cache_write_tokens for u in usages),
     }
     return {kind: count for kind, count in counts.items() if count}
 

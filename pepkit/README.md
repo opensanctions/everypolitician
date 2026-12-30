@@ -38,6 +38,11 @@ with Cache() as cache, Inference(cache) as llm:
 * An answer is reused until its model, settings, instructions, output type or prompt
   changes. Set `max_age` on a task whose answer depends on anything else.
 * A question that fails is yielded as a `Failure` and asked again on the next run.
+* `Inference(cache, batch=True)` sends new questions through the provider's batch API, at
+  half the price. Each is yielded as `Pending`, a kind of `Failure`. The `llm_pending`
+  table of the cache holds which batch each one waits in, and a later run that asks it
+  again, with or without `batch`, collects the answer instead of paying twice. Most batches
+  end within an hour, and all within a day.
 * `pick_all` has a model choose one candidate or none from shortlists, for aligning or
   matching what cadre's reconcile found.
 * `task.note` names the model and prompt version for the audit note of a write.

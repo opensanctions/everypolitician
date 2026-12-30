@@ -8,7 +8,11 @@ from typing import Any
 
 import pytest
 from pydantic import BaseModel
-from pydantic_ai.exceptions import AgentRunError, ModelHTTPError
+from pydantic_ai.exceptions import (
+    AgentRunError,
+    ModelAuthenticationError,
+    ModelHTTPError,
+)
 from pydantic_ai.messages import (
     ModelMessage,
     ModelRequest,
@@ -16,6 +20,7 @@ from pydantic_ai.messages import (
     ToolCallPart,
     UserPromptPart,
 )
+from pydantic_ai.models.batch import Batch
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 from sqlalchemy import update
 
@@ -26,9 +31,11 @@ from pepkit.llm import (
     Choice,
     Failure,
     Inference,
+    Pending,
     Question,
     Shortlist,
     Task,
+    _digest,
     pick_all,
 )
 
@@ -193,3 +200,109 @@ def test_a_pick_is_a_listed_code_or_none(cache: Cache) -> None:
     found = {k: a.output.code for k, a in picks.items() if isinstance(a, Answer)}
     assert found == {"some": "b", "empty": None}
     assert provider.prompts == ["a or b", "a or b"]
+
+
+class BatchModel(FunctionModel):
+    """A model whose batches end when the test says so."""
+
+    ended = False
+    problem: ModelHTTPError | None = None
+
+    async def batch_status(self, batch: Batch) -> Batch:
+        if self.problem is not None:
+            raise self.problem
+        found = await super().batch_status(batch)
+        return found if self.ended else replace(found, status="in_progress")
+
+
+@pytest.fixture(autouse=True)
+def no_batch_wait(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("pepkit.llm.BATCH_WAIT", timedelta(milliseconds=50))
+
+
+@pytest.fixture
+def batches(provider: Provider) -> BatchModel:
+    return BatchModel(provider.respond)
+
+
+def ask(
+    cache: Cache, model: BatchModel, question: Question[Length], *, batch: bool = False
+) -> Answer[Length] | Failure:
+    """Ask in a run of its own."""
+    with Inference(cache, model=model, batch=batch) as llm:
+        (result,) = llm.ask_all(TASK, [question])
+    return result
+
+
+def test_questions_for_a_batch_share_it(cache: Cache, batches: BatchModel) -> None:
+    questions: list[Question[Length]] = [
+        Question(str(n), "x" * n) for n in range(1, 50)
+    ]
+    with Inference(cache, model=batches, batch=True, concurrency=2) as llm:
+        results = list(llm.ask_all(TASK, questions))
+    assert len({r.batch for r in results if isinstance(r, Pending)}) == 1
+    assert len(results) == len(questions)
+
+
+@pytest.mark.parametrize("batch", [True, False], ids=["batch", "live"])
+def test_a_later_run_collects_what_a_batch_answered(
+    cache: Cache, provider: Provider, batches: BatchModel, batch: bool
+) -> None:
+    question: Question[Length] = Question("a", "one")
+    first = ask(cache, batches, question, batch=True)
+    assert isinstance(first, Pending)
+    again = ask(cache, batches, question, batch=batch)
+    assert isinstance(again, Pending) and again.batch == first.batch
+    batches.ended = True
+    for cached in (False, True):
+        answer = ask(cache, batches, question, batch=batch)
+        assert isinstance(answer, Answer)
+        assert (answer.output.size, answer.cached) == (3, cached)
+        assert answer.usage["requests"] == 1
+    assert provider.prompts == ["one"]
+    assert not cache.get_pending([_digest(TASK, batches.model_name, question)])
+
+
+def test_a_batch_answer_that_fails_its_check_goes_into_another_batch(
+    cache: Cache,
+) -> None:
+    sizes = iter([1, 2])
+    batches = BatchModel(Provider(lambda prompt: {"size": next(sizes)}).respond)
+    batches.ended = True
+    question = Question[Length](
+        "a", "one", lambda out: None if out.size > 1 else "Too small."
+    )
+    first = ask(cache, batches, question, batch=True)
+    second = ask(cache, batches, question, batch=True)
+    assert isinstance(first, Pending) and isinstance(second, Pending)
+    assert first.batch != second.batch
+    answer = ask(cache, batches, question, batch=True)
+    assert isinstance(answer, Answer) and answer.output.size == 2
+    assert answer.usage["requests"] == 2
+
+
+@pytest.mark.parametrize(
+    ("status", "times", "asked"),
+    [(500, 5, 1), (401, 1, 1), (404, 1, 2)],
+    ids=["unreachable", "refused", "gone"],
+)
+def test_only_a_batch_that_is_gone_is_given_up(
+    cache: Cache,
+    provider: Provider,
+    batches: BatchModel,
+    status: int,
+    times: int,
+    asked: int,
+) -> None:
+    question: Question[Length] = Question("a", "one")
+    ask(cache, batches, question, batch=True)
+    category = ModelAuthenticationError if status == 401 else None
+    batches.problem = ModelHTTPError.for_category(
+        category, status_code=status, model_name="test"
+    )
+    for _ in range(times):
+        assert isinstance(ask(cache, batches, question), Failure)
+    batches.problem = None
+    batches.ended = True
+    assert isinstance(ask(cache, batches, question), Answer)
+    assert len(provider.prompts) == asked
