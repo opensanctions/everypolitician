@@ -112,7 +112,8 @@ cooldowns. Query batches split on timeouts. Successful batches are reusable.
 `pepkit.resolve` finds the bodies and positions that a source means in cadre, or plans to
 add them. Reach for it in any job that has names, or ids that cadre may not know yet. It
 settles the territory, then the body, then the position, and has a model decide where a
-search leaves a choice. Only certain matches are used: a double can be merged later, a wrong
+search leaves a choice. What seems new is searched for once more by the English name it is
+given, as cadre may not know the source's wording. Only certain matches are used: a double can be merged later, a wrong
 match can't be taken apart.
 
 ```python

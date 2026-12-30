@@ -71,6 +71,16 @@ class _Lane:
     added: dict[str, Decision] = field(default_factory=dict)
 
 
+@dataclass(eq=False)
+class _Fresh:
+    """Something that cadre lacks, as far as the first search and pick can tell."""
+
+    lane: _Lane
+    decision: Decision
+    # The things in cadre that the model has turned down for it.
+    refused: frozenset[int] = frozenset()
+
+
 class Step[M: Minted](ABC):
     """How one kind of thing is resolved. Bodies and positions fill in the rest."""
 
@@ -151,7 +161,7 @@ class Step[M: Minted](ABC):
                 continue
             if thing.id is not None and any(w.identified for w in decision.wordings):
                 claims.setdefault(thing.id, []).append(decision)
-        fresh: dict[str, tuple[_Lane, Decision]] = {}
+        fresh: dict[str, _Fresh] = {}
         for rivals in claims.values():
             if len(rivals) == 1:
                 continue
@@ -162,8 +172,10 @@ class Step[M: Minted](ABC):
                 decision.status = "new"
                 decision.notes.append("Another entry of the source matches the same")
                 wording = decision.wordings[0]
-                fresh[wording.key] = _Lane(wording.scope, iter(())), decision
-        self._mint(fresh)
+                lane = _Lane(wording.scope, iter(()))
+                fresh[wording.key] = _Fresh(lane, decision)
+        # A second look could bring such a match back.
+        self._mint(fresh, look_again=False)
 
     def _remember(self, wording: Wording) -> Thing | None:
         ref = RecordRef(namespace=self.source.namespace, key=wording.key)
@@ -183,7 +195,7 @@ class Step[M: Minted](ABC):
         asked: dict[str, tuple[_Lane, tuple[Wording, ...], dict[str, Thing]]] = {}
         questions = []
         done: list[Decision] = []
-        fresh: dict[str, tuple[_Lane, Decision]] = {}
+        fresh: dict[str, _Fresh] = {}
         for lane, chunk in turn:
             found = self.world.load(
                 self.resource, sorted({id for w in chunk for id in hits[w.key]})
@@ -197,7 +209,7 @@ class Step[M: Minted](ABC):
                         decision = Decision("new", [wording], confidence="high")
                         decision.reason = "Nothing in cadre could be the same"
                         done.append(decision)
-                        fresh[wording.key] = lane, decision
+                        fresh[wording.key] = _Fresh(lane, decision)
                     continue
             id = f"{self.world.heading(lane.scope)} #{chunk[0].key}"
             asked[id] = lane, chunk, offered
@@ -222,7 +234,8 @@ class Step[M: Minted](ABC):
                     continue
                 done.append(decision)
                 if decision.status == "new":
-                    fresh[decision.wordings[0].key] = lane, decision
+                    refused = frozenset(t.id for t in offered.values() if t.id)
+                    fresh[decision.wordings[0].key] = _Fresh(lane, decision, refused)
         self._mint(fresh)
         return done
 
@@ -291,36 +304,94 @@ class Step[M: Minted](ABC):
             decision.status = "found"
         return decision
 
-    def _mint(self, fresh: dict[str, tuple[_Lane, Decision]]) -> None:
+    def _mint(self, fresh: dict[str, _Fresh], look_again: bool = True) -> None:
         if not fresh:
             return
         if self.source.descriptive:
-            for lane, decision in fresh.values():
-                self._adopt(lane, decision)
+            for new in fresh.values():
+                self._adopt(new.lane, new.decision)
             return
         check = _typed(self.types.keys())
         questions = [
-            Question(key, self._mint_prompt(lane.scope, decision), check)
-            for key, (lane, decision) in fresh.items()
+            Question(key, self._mint_prompt(new.lane.scope, new.decision), check)
+            for key, new in fresh.items()
         ]
         minted: dict[str, M] = {}
         for answer in self.llm.ask_all(self.minting, questions):
             if isinstance(answer, Failure):
-                _, decision = fresh[answer.id]
+                decision = fresh[answer.id].decision
                 decision.status = "open"
                 decision.notes.append(f"The model gave no answer: {answer.error}")
             else:
                 minted[answer.id] = answer.output
-        # In the order asked, so that a repeated run numbers the new things alike.
-        for key, (lane, decision) in sorted(fresh.items()):
-            if key not in minted:
-                continue
-            output = minted[key]
+        for key, output in minted.items():
+            decision = fresh[key].decision
             decision.type_guess = output.type
             decision.type_confidence = output.type_confidence if output.type else None
             decision.by.append(self.minting.note)
-            self.settle(decision, lane.scope, output)
-            self._add(lane, decision)
+            self.settle(decision, fresh[key].lane.scope, output)
+        if look_again:
+            self._look_again(fresh)
+        # In the order asked, so that a repeated run numbers the new things alike.
+        for _, new in sorted(fresh.items()):
+            if new.decision.status == "new":
+                self._add(new.lane, new.decision)
+
+    def _look_again(self, fresh: dict[str, _Fresh]) -> None:
+        """Compare new things with those in cadre that have the name they were given.
+
+        cadre may know a thing in English only, where a search for the source's own
+        wording doesn't find it.
+        """
+        named = {
+            key: (new, thing)
+            for key, new in fresh.items()
+            if new.decision.status == "new" and (thing := new.decision.thing)
+        }
+        hits = parallel_map(lambda of: self._namesakes(*of), named.values())
+        asked: dict[str, dict[str, Thing]] = {}
+        questions = []
+        for (key, (new, _)), ids in zip(named.items(), hits, strict=True):
+            same = self._same_name(new.decision, ids)
+            _doubt(new.decision, [t for t in same if t.id in new.refused])
+            offered = {t.token: t for t in same if t.id not in new.refused}
+            if not offered:
+                continue
+            asked[key] = offered
+            wordings = new.decision.wordings
+            prompt = self._pick_prompt(new.lane.scope, wordings, offered.values())
+            questions.append(Question(key, prompt, _sorted_out(len(wordings), offered)))
+        for answer in self.llm.ask_all(self.picking, questions):
+            decision, offered = fresh[answer.id].decision, asked[answer.id]
+            if isinstance(answer, Failure):
+                decision.status, decision.thing = "open", None
+                decision.notes.append(f"The model gave no answer: {answer.error}")
+                continue
+            # An answer that splits the wordings again is no certain match.
+            group, *others = answer.output.groups
+            if others or group.candidate is None or group.confidence != "high":
+                _doubt(decision, offered.values())
+                continue
+            decision.status, decision.thing = "found", offered[group.candidate]
+            decision.confidence = group.confidence
+            decision.reason = group.reason
+            decision.type_guess = decision.type_confidence = None
+
+    def _namesakes(self, new: _Fresh, thing: Thing) -> list[int]:
+        """Search cadre by the name that something new was given."""
+        without = self._other(new.decision.wordings[0])
+        return self.world.search(
+            self.resource, [thing.label], thing.territory, without=without
+        )
+
+    def _same_name(self, decision: Decision, ids: Iterable[int]) -> list[Thing]:
+        assert decision.thing is not None
+        name = clean(decision.thing.label)
+        return [
+            thing
+            for thing in self.world.load(self.resource, ids)
+            if name in {clean(n) for n in [thing.label, *thing.names]}
+        ]
 
     def _adopt(self, lane: _Lane, decision: Decision) -> None:
         """Take something new as the source has it."""
@@ -371,6 +442,13 @@ class Step[M: Minted](ABC):
             lines += ["", "# Similar, but not certainly the same", ""]
             lines += [f"* {self.world.describe(t)}" for t in decision.likely]
         return "\n".join(lines)
+
+
+def _doubt(decision: Decision, things: Iterable[Thing]) -> None:
+    """Name things in cadre that something new may be a double of."""
+    if things := [t for t in things if t not in decision.likely]:
+        decision.likely += things
+        decision.notes.append("May be a double")
 
 
 def _evidence(wording: Wording) -> list[str]:

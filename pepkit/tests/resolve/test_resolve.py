@@ -335,6 +335,43 @@ def test_a_match_in_doubt_becomes_new_and_names_its_likely_double(
 
 
 @pytest.mark.parametrize(
+    "title, minted, sure, picks, status, likely",
+    [
+        ("Ministru", "Finance Minister", "high", 1, "found", []),
+        ("Ministru", "finance minister", "high", 1, "found", []),
+        ("Ministru", "Finance Minister", "medium", 1, "new", [10]),
+        ("Minister", "Finance Minister", None, 1, "new", [10]),
+        ("Ministru", "Deputy Finance Minister", "high", 0, "new", []),
+    ],
+    ids=["certain", "case", "doubt", "refused-before", "another-name"],
+)
+def test_something_new_is_compared_with_what_has_the_name_it_gets(
+    resolve: Resolve,
+    server: Cadre,
+    models: Models,
+    title: str,
+    minted: str,
+    sure: str | None,
+    picks: int,
+    status: str,
+    likely: list[int],
+) -> None:
+    server.add("positions", "Finance Minister")
+    models.mint = {"label": minted}
+    models.pick = lambda prompt: {
+        "groups": [
+            group(1, candidate=10, sure=sure)
+            if sure and "* 10: " in prompt
+            else group(1)
+        ]
+    }
+    (minister,) = resolve(OfficeMention(title, territory="Malta")).positions
+    assert (minister.status, [t.id for t in minister.likely]) == (status, likely)
+    assert minister.thing and minister.thing.id == (10 if status == "found" else None)
+    assert sum("* 10: " in p.split("# Candidates")[-1] for p in models.prompts) == picks
+
+
+@pytest.mark.parametrize(
     "place, minted, status, label",
     [
         ("Malta", {}, "new", "Malta"),
@@ -547,30 +584,35 @@ def test_a_key_that_moved_to_another_thing_is_not_written(
 
 
 @pytest.mark.parametrize(
-    "bodies, answer, records",
+    "label, bodies, answer, records",
     [
-        ((None, None), [group(1, 2, candidate=10)], []),
-        ((None, None), [group(1), group(2)], ["Q9"]),
-        (("Fund", "Treasury"), [group(1, candidate=10)], []),
+        ("Finance Minister", (None, None), [group(1, 2, candidate=10)], []),
+        ("Finance Minister", (None, None), [group(1), group(2)], ["Q9"]),
+        ("Finance Minister", ("Fund", "Treasury"), [group(1, candidate=10)], []),
+        ("Treasurer", (None, None), [group(1, candidate=10)], []),
     ],
-    ids=["grouped", "candidate-has-another", "matched-from-two-scopes"],
+    ids=[
+        "grouped",
+        "candidate-has-another",
+        "matched-from-two-scopes",
+        "matched-by-the-name-they-get",
+    ],
 )
 def test_two_identifiers_of_a_source_are_never_one_thing(
     resolve: Resolve,
     server: Cadre,
     models: Models,
+    label: str,
     bodies: tuple[str | None, str | None],
     answer: list[Row],
     records: list[str],
 ) -> None:
     held = [record("ep", "10"), *(record("test", key) for key in records)]
-    server.add("positions", "Finance Minister", records=held)
-
-    def pick(prompt: str) -> Row:
-        titles = "Minister" in mentions(prompt)[0]
-        return {"groups": answer} if titles else apart(prompt)
-
-    models.pick = pick
+    server.add("positions", label, records=held)
+    models.mint = {"label": label}
+    models.pick = lambda prompt: (
+        {"groups": answer} if f"* 10: {label}" in prompt else apart(prompt)
+    )
     given = [
         OfficeMention(
             title,
@@ -585,7 +627,7 @@ def test_two_identifiers_of_a_source_are_never_one_thing(
     plan = resolve(*given)
     assert [(d.status, d.size) for d in plan.positions] == [("new", 1), ("new", 1)]
     # A candidate that is out of the question isn't shown to the model at all.
-    offered = any("Finance Minister | type" in p for p in models.prompts)
+    offered = any(f"{label} | type" in p for p in models.prompts)
     assert offered == (not records)
 
 
