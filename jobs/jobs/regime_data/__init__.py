@@ -70,6 +70,8 @@ def read_data(client: CadreClient, path: Path) -> dict[str, dict[str, dict[str, 
     for regime_path in sorted((path / "regimes").glob("*.yml")):
         with open(regime_path) as fh:
             doc = yaml.safe_load(fh)
+        if doc is None:  # the whole file is commented out
+            continue
         regime = doc["regime"]
         code = regime.pop("code")
         issuer = regime.pop("issuer")
