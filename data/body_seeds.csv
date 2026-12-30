@@ -1,0 +1,223 @@
+qid,body_type,label
+Q5589303,government,Government of Puerto Rico
+Q25419476,government,Government of Mato Grosso
+Q5589203,government,Government of El Salvador
+Q3112564,government,Government of New South Wales
+Q5589338,government,Government of Vietnam
+Q567559,government,Council of Ministers of the GDR
+Q1356486,government,Vorarlberg state government
+Q578788,government,Government of the Community of Madrid
+Q3769850,government,Government of Veneto
+Q2128,government,Council of Ministers
+Q1574420,court,Supreme Court of Norway
+Q3538933,court,High Court of Justice of Andalusia
+Q8040393,court,Wyoming Supreme Court
+Q3739555,court,Turku Court of Appeal
+Q923292,court,Constitutional Court of Hungary
+Q124293238,court,Provincial Administrative Court in Warsaw
+Q1566394,court,Constitutional Court of Spain
+Q11907202,court,Province Court of Girona
+Q1142255,court,Supreme Court of Japan
+Q11991268,court,New York Court of Appeals
+Q2387440,prosecution,Public Prosecution Service of the Russian Federation
+Q282345,prosecution,Prosecutor's Office of Lithuania
+Q2894775,prosecution,Prosecution Ministry of Spain
+Q6017146,prosecution,Public Prosecutor's Office of Guatemala
+Q62108058,prosecution,Office of the Director of Public Prosecutions of Norway
+Q624031,prosecution,Supreme Prosecutors' Office of the Republic of Korea
+Q12040609,prosecution,Prosecutor General's Office of the Czech Republic
+Q138512417,prosecution,Kejaksaan Negeri Sleman
+Q1528231,prosecution,Office of the Attorney General of Switzerland
+Q69372570,audit_office,Contaduría Mayor de Cuentas
+Q1963911,audit_office,Supreme Audit Office
+Q12663236,audit_office,National Audit Office
+Q3421566,audit_office,National Audit Office of Norway
+Q56033,audit_office,Bundesrechnungshof
+Q7654775,audit_office,Swedish National Audit Office
+Q10876376,audit_office,National Audit Office
+Q2826588,audit_office,Supreme Audit Agency of the Republic of Indonesia
+Q2607787,central_bank,Central Bank of Cuba
+Q806700,central_bank,Bank of Greece
+Q2604318,central_bank,National Reserve Bank of Tonga
+Q806651,central_bank,Central Bank of Russia
+Q244411,central_bank,Bank of Israel
+Q1797646,central_bank,Central Bank of Ecuador
+Q685918,central_bank,National Bank of Belgium
+Q333101,central_bank,Bank of Japan
+Q25494062,regulator,Communications Regulatory Authority
+Q29109755,regulator,Office of the Data Protection Ombudsman
+Q5449671,regulator,Financial Supervisory Authority
+Q5449676,regulator,Financial Supervisory Commission
+Q953944,regulator,United States Securities and Exchange Commission
+Q15209927,regulator,Swedish Competition Authority
+Q56056980,regulator,Personal Data Protection Office
+Q2324405,regulator,National Energy Regulatory Council of Lithuania
+Q4294685,agency,Ministry of Agriculture
+Q7361911,agency,Ministry of Finance Malaysia
+Q17144287,agency,Ministry of Foreign Affairs and Worship of the Republic of Costa Rica
+Q6866842,agency,Ministry of Education of Ghana
+Q13072868,agency,Ministry of Defence
+Q4294382,agency,Ministry of Foreign Affairs and External Trade
+Q36839051,agency,Ministry of National Education
+Q3545658,agency,Department of Agrarian Reform
+Q6866768,agency,Ministry of Defence Production (Pakistan)
+Q4294694,agency,"Ministry of Agriculture, Food and Forestry"
+Q1155740,agency,Statistics Canada
+Q5260416,agency,"Department of National Parks, Wildlife and Plant Conservation"
+Q59210122,agency,Prefecture of Cher
+Q59210898,agency,Prefecture of Territoire de Belfort
+Q358834,agency,Foreign and Commonwealth Office
+Q25336639,agency,Ministry of Defence of Czechoslovakia
+Q138835089,agency,"Directorate of Synchronization of Regional Government Affairs II, Directorate General of Regional Development, Ministry of Home Affairs"
+Q957008,agency,Ministry of Social Security and Labour of Lithuania
+Q1191238,agency,"Ministry of Health, Labour and Welfare"
+Q1937023,agency,"Ministry of Labor, Health and Social Affairs of North Rhine-Westphalia"
+Q3315346,agency,"Ministry of Labour, Health and Solidarity"
+Q4294767,agency,Ministry of Labour and Social Solidarity
+Q30917252,agency,Ministry of Tourism of the Dominican Republic
+Q7427133,agency,Ministry of Tourism
+Q10369291,agency,Secretary of Tourism of the State of Bahia
+Q16009335,agency,Ministry of Sports
+Q6589497,agency,Ministry of Sport and Youth
+Q3909179,agency,Directorate General of Taxes of Indonesia
+Q130464696,agency,Barabai Primary Tax Office
+Q4579704,agency,Swedish Customs
+Q668916,agency,Federal Chancellery of Austria
+Q1791790,agency,Staatskanzlei Sachsen-Anhalt
+Q2325079,agency,Staatsministerium Baden-Württemberg
+Q11212881,agency,Secretariat of Cabinet of Ministers (Ukraine)
+Q28804179,agency,Västerbotten County Administrative Board
+Q20104998,agency,Consejería de Hacienda y Modelo Económico de la Generalidad Valenciana
+Q22680987,agency,Ministry of Health of the Government of Catalonia
+Q141807039,agency,"Mato Grosso State Secretariat of Science, Technology and Innovation"
+Q2624171,agency,Ministry of Emergency Situations
+Q186984,agency,Secretariat of Environment and Natural Resources
+Q12656773,agency,State Digital Solutions Agency of Lithuania
+Q3029494,agency,direction des Affaires civiles et du Sceau
+Q28125623,agency,Direction Générale du Travail
+Q39628,agency,Bibliothèque et Archives nationales du Québec
+Q3438398,agency,North Carolina Department of Transportation
+Q683120,advisory_body,Privy Council of the United Kingdom
+Q1787431,advisory_body,Privy Council of Thailand
+Q19215,advisory_body,Chinese People's Political Consultative Conference
+Q331024,advisory_body,European Economic and Social Committee
+Q2994344,advisory_body,"Economic, Social and Environmental Council"
+Q4272757,advisory_body,Presidential Advisory Council
+Q1137023,advisory_body,Council of Economic Advisers
+Q314008,advisory_body,German Council of Economic Experts
+Q1204738,advisory_body,German Ethics Council
+Q11880254,advisory_body,Scientific Advisory Board for Defence
+Q56013,armed_forces,German Air Force
+Q2071948,armed_forces,Finnish Navy
+Q1304002,armed_forces,Indonesian Air Force
+Q4855270,armed_forces,Bangladesh Army
+Q1546449,armed_forces,Hellenic Army
+Q2580398,armed_forces,Somali Armed Forces
+Q2083573,armed_forces,Royal Norwegian Navy
+Q25467763,armed_forces,Kodam XIII/Merdeka
+Q7074042,security_service,Oakland Police Department
+Q782740,security_service,Australian Security Intelligence Organisation
+Q4855364,security_service,Bangladesh Police
+Q3390724,security_service,Oslo Police District
+Q478481,security_service,National Intelligence Organization
+Q184560,security_service,Secret Intelligence Service
+Q1331110,security_service,Swedish Security Service
+Q12287922,security_service,National Security Service
+Q1329608,security_service,State Security Committee of the Republic of Belarus
+Q1139213,security_service,Metropolitan Police
+Q138832678,security_service,Social Order Development Subdirectorate of Ditbintibmas Korbinmas Baharkam Polri
+Q485566,security_service,National Intelligence Service
+Q16638809,security_service,National Gendarmerie (Madagascar)
+Q1664804,security_service,Royal Malaysia Police
+Q3175066,security_service,Norwegian Police Security Service
+Q328473,security_service,New York City Police Department
+Q846655,soe,Israel Railways
+Q13013017,soe,Provincial Electricity Authority
+Q1032001,soe,Canada Post
+Q384011,soe,Japanese National Railways
+Q2165702,soe,State Railway of Thailand
+Q3050569,soe,Electricity Generating Authority of Thailand
+Q864803,soe,Korean State Railway
+Q2067217,party,Democratic Party
+Q113554426,party,Libertarian Party
+Q826977,party,Progressive Conservative Party of Ontario
+Q606620,party,South Tyrolean People's Party
+Q1185837,party,Democratic Action Party
+Q851087,party,National Action Party
+Q6508526,party,National Party of Australia – NSW
+Q110843,party,Moderate Party
+Q10686004,diplomatic_mission,"Embassy of Sweden, Hanoi"
+Q5369975,diplomatic_mission,"Embassy of the United States, Wellington"
+Q59290139,diplomatic_mission,British Embassy Bogotá
+Q109326165,diplomatic_mission,embassy of Singapore in Russia
+Q105134092,diplomatic_mission,embassy of Spain in Nicaragua
+Q12378450,diplomatic_mission,Embassy of Russia in Tallinn
+Q116057097,diplomatic_mission,embassy of China in Skopje
+Q140770676,diplomatic_mission,Permanent Mission of the Republic of Poland to the United Nations Office in Rome
+Q136304600,diplomatic_mission,"Permanent Mission of Malaysia to the United Nations, New York"
+Q73402151,diplomatic_mission,Consulate General of France in Dubai
+Q1797841,diplomatic_mission,Permanent Representation of Germany to the European Union
+Q5253609,diplomatic_mission,Delegation of the European Union to the United States
+Q80801769,diplomatic_mission,"High Commission of South Africa, Canberra"
+Q7184,io,NATO
+Q320863,io,World Bank Group
+Q47423,io,United Nations General Assembly
+Q160805,io,United Nations Interim Force in Lebanon
+Q849362,sports,Vietnam Football Federation
+Q201897,sports,Italian Football Federation
+Q1045410,sports,Egyptian Olympic Committee
+Q1399978,sports,Spanish Basketball Federation
+Q244754,sports,Brazilian Football Confederation
+Q501511,sports,Swedish Sports Confederation
+Q1648635,sports,Romanian Olympic and Sports Committee
+Q3354755,sports,Norwegian Athletics Association
+Q167733,education,Barnard College
+Q214341,education,University of Amsterdam
+Q1134168,education,Toledo Infantry Academy
+Q1546437,education,Paris Dauphine University
+Q5625923,education,University of Gävle
+Q137503,education,University of Łódź
+Q49210,education,New York University
+Q1959842,education,NATO Defense College
+Q8183664,professional_body,Agrarian Chamber of the Czech Republic
+Q5914147,professional_body,Ilustre Colegio Oficial de Médicos de Madrid
+Q59767691,professional_body,Ilustre Colegio de la Abogacía de Girona
+Q5029765,professional_body,Canadian Bar Association
+Q7232614,professional_body,Portuguese Bar Association
+Q2170997,professional_body,Royal College of Physicians of Edinburgh
+Q2885547,professional_body,Paris Bar Association
+Q105152691,professional_body,Swiss Chamber of Watchmaking
+Q3028579,religious,Anglican Diocese of Lichfield
+Q124556364,religious,Roman Catholic Diocese of Lucera
+Q771902,religious,Philippine Independent Church
+Q1089788,religious,Church in Wales
+Q871032,religious,Diocese of Lapua
+Q1365283,religious,Archdiocese of Beijing
+Q104786722,religious,Roman Catholic Diocese of Santísima Asunción
+Q124448629,religious,Roman Catholic Diocese of Rottenburg
+Q190238,public_media,Norwegian Broadcasting Corporation
+Q54829,public_media,RTVE
+Q781365,public_media,Australian Broadcasting Corporation
+Q6456761,public_media,Radio Televisión Madrid
+Q2429494,public_media,Television of Catalonia
+Q1674127,public_media,Islamic Republic of Iran Broadcasting
+Q215363,public_media,Sveriges Television
+Q341134,public_media,Česká televize
+Q691047,public_media,Saarländischer Rundfunk
+Q9531,public_media,BBC
+Q1164646,union,Confederation of Progressive Trade Unions of Turkey
+Q1125638,union,General Confederation of Labour (France)
+Q1125068,union,Italian General Confederation of Labour
+Q11914913,union,Workers' Commissions of Catalonia
+Q3508321,union,Syndicat français des artistes-interprètes
+Q833196,union,Unión General de Trabajadores
+Q16781948,union,SAG-AFTRA
+Q106916609,ngo,Cyber-Complex Foundation
+Q466524,ngo,American Psychiatric Association
+Q849740,ngo,The Scout Association
+Q465584,ngo,American Library Association
+Q343974,ngo,Human Rights Association
+Q908277,ngo,Red Cross Society of China
+Q51768,ngo,Society of Women Engineers
+Q1417172,ngo,Royal Asiatic Society of Great Britain and Ireland
+Q26796319,royal_household,Monarchy of Sweden

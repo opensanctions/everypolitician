@@ -1,0 +1,10 @@
+@import './variables';
+
+.role {
+  margin: 0;
+
+  label {
+    display: flex;
+    flex-direction: column;
+  }
+}

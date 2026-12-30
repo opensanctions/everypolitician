@@ -1,0 +1,16 @@
+@import './variables';
+
+.picked {
+  display: inline-flex;
+  align-items: center;
+  margin-left: $sp-4;
+  font-size: $font-size-sm;
+  color: $fg-subtle;
+  cursor: help;
+  vertical-align: middle;
+
+  &:hover,
+  &:focus-visible {
+    color: $fg-muted;
+  }
+}

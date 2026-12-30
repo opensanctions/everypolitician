@@ -1,0 +1,38 @@
+[project]
+name = "everypolitician-jobs"
+version = "0.0.0"
+description = "Jobs that write politically exposed person data into cadre through its API."
+authors = [{ name = "OpenSanctions", email = "info@opensanctions.org" }]
+requires-python = ">=3.13"
+dependencies = [
+    "opensanctions-cadet",
+    "opensanctions-pepkit",
+    "followthemoney >= 4.12.0",
+    "normality >= 3.0, < 4.0",
+    "httpx2 >= 2.18, < 3.0",
+    "rigour >= 2.6.3",
+    "pyyaml >= 6.0, < 7.0",
+    "pydantic >= 2.13, < 3.0",
+]
+
+[dependency-groups]
+dev = [
+    "ruff",
+    "mypy >= 1.13, < 3.0",
+    "types-pyyaml",
+    "pytest >= 9.0, < 10.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+opensanctions-cadet = { path = "../cadet", editable = true }
+opensanctions-pepkit = { path = "../pepkit", editable = true }
+
+[tool.mypy]
+strict = true
+packages = ["jobs", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

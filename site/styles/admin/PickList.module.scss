@@ -1,0 +1,37 @@
+@import './variables';
+
+// Rows share one grid, so the code column is as wide as the longest code.
+.options {
+  @include table-frame;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  max-height: px-to-rem($menu-max-height);
+  overflow-y: auto;
+}
+
+.option {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  gap: $sp-12;
+  align-items: baseline;
+  padding: $sp-6 $sp-12;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+
+  & + & {
+    border-top: $border-width solid $border;
+  }
+
+  &:hover {
+    background: $bg-muted;
+    color: inherit;
+  }
+}
+
+.option.picked {
+  background: $bg-selected;
+}

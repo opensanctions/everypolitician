@@ -1,0 +1,55 @@
+@import './variables';
+
+.combobox {
+  position: relative;
+  min-width: 0;
+}
+
+.hint {
+  @include secondary-text;
+  @include text-truncate;
+  position: absolute;
+  top: 50%; // literal: centre on the field
+  right: $sp-8;
+  max-width: 50%; // literal: leave the field half its width for typing
+  transform: translateY(-50%); // literal: centre on the field
+  pointer-events: none;
+}
+
+.list {
+  position: absolute;
+  top: calc(100% + #{$sp-2}); // literal: just below the field
+  left: 0;
+  z-index: $zindex-dropdown;
+  min-width: 100%;
+  width: max-content;
+  max-width: px-to-rem($menu-width);
+  max-height: px-to-rem($combo-max-height);
+  overflow-y: auto;
+  margin: 0;
+  padding: $sp-4 0;
+  list-style: none;
+  background: $bg;
+  border: $border-width solid $border-strong;
+  border-radius: $radius-md;
+  box-shadow: $shadow-md;
+
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: $sp-12;
+    height: px-to-rem($row-compact);
+    padding: 0 $sp-8;
+    cursor: pointer;
+  }
+
+  .active {
+    background: $bg-selected;
+  }
+}
+
+.detail {
+  @include secondary-text;
+  @include text-truncate;
+  margin-left: auto;
+}

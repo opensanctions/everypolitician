@@ -1,0 +1,27 @@
+@import './variables';
+
+// Cyan is exposure: solid while a regime requires treatment, outlined while it only
+// permits it, grey once it no longer covers the tenure.
+.mark {
+  display: inline-block;
+  width: px-to-rem($exposure-mark-size);
+  height: px-to-rem($exposure-mark-size);
+  margin-right: $sp-4;
+  border: $border-width solid $info;
+  border-radius: $radius-xs;
+  background: $info;
+  vertical-align: middle;
+}
+
+.former {
+  background: $bg;
+}
+
+.lapsed {
+  border-color: $border-strong;
+  background: $bg-inset;
+}
+
+.group td {
+  border-top: $border-width solid $border-strong;
+}

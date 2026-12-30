@@ -1,0 +1,42 @@
+@import './variables';
+
+.compare {
+  display: grid;
+  grid-template-columns: px-to-rem($compare-key-width) 1fr 1fr;
+  border: $border-width solid $border;
+  border-radius: $radius-md;
+  overflow: hidden;
+
+  > * {
+    min-width: 0;
+    min-height: px-to-rem($row-compact);
+    padding: $sp-4 $sp-12;
+    border-top: $border-width solid $border;
+  }
+
+  > :not(.key) {
+    border-left: $border-width solid $border;
+  }
+}
+
+.head {
+  border-top: 0;
+  padding-block: $sp-8;
+  background: $bg-muted;
+}
+
+.caption {
+  font-weight: $weight-strong;
+}
+
+.key {
+  @include secondary-text;
+}
+
+.same {
+  background: $success-subtle;
+}
+
+.conflict {
+  background: $warning-subtle;
+}

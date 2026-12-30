@@ -1,0 +1,16 @@
+@import './variables';
+
+.list,
+.log {
+  @include admin-table;
+}
+
+.list {
+  th:first-child {
+    width: $primary-column;
+  }
+
+  td:first-child {
+    font-weight: $weight-strong;
+  }
+}

@@ -1,0 +1,144 @@
+# Lithuania. Lithuanian Wikipedia files its politicians by office and by municipality, and
+# has two to three times as many as the English one.
+#
+# No category holds the heads of agencies, regulators and state companies, the auditors
+# general, the police chiefs or the party leaders.
+
+languages: [lt, en]
+
+since: 1990 # independence restored on 11 March; offices of the Lithuanian SSR are left out
+
+sweep:
+  # Everyone in politics
+  - category: Political office-holders in Lithuania
+    lang: en
+    depth: 4
+  - category: Lithuanian politicians
+    lang: en
+    depth: 4
+  - category: Lietuvos politikai
+    depth: 4
+  - article: Fourteenth Seimas # links to other people too
+    lang: en
+
+  # Courts and prosecution
+  - category: Lietuvos teisėjai
+    depth: 2
+  - category: Lithuanian judges
+    lang: en
+    depth: 2
+  - category: Lietuvos prokurorai
+    depth: 2
+  - category: Lietuvos generaliniai prokurorai
+    depth: 0
+    hint: Prosecutor General
+
+  # Diplomats
+  - category: Lietuvos diplomatai # includes the ambassadors by host country
+    depth: 3
+  - category: Lithuanian diplomats
+    lang: en
+    depth: 2
+  - category: Ambassadors of Lithuania
+    lang: en
+    depth: 2
+
+  # Central bank and administration
+  - category: Lietuvos banko vadovai
+    depth: 0
+    hint: head of the Bank of Lithuania
+  - category: Chairmen of the Bank of Lithuania
+    lang: en
+    depth: 0
+    hint: Chairman of the Bank of Lithuania
+  - category: Lietuvos valstybės tarnautojai
+    exclude: [Lietuvos girininkai, Miškų urėdai] # foresters
+  - category: Lithuanian civil servants
+    lang: en
+  - category: Seimo kontrolieriai
+    depth: 0
+    hint: parliamentary ombudsman
+
+  # Armed forces, police and intelligence
+  - category: Lietuvos kariuomenės vadai
+    depth: 0
+    hint: Commander of the Armed Forces
+  - category: Lietuvos generolai
+  - category: Lithuanian generals
+    lang: en
+  - category: Lietuvos policininkai
+  - category: VSD vadovai
+    depth: 0
+    hint: head of the State Security Department
+
+  # Church
+  - category: Lietuvos vyskupai
+  - category: Roman Catholic bishops in Lithuania
+    lang: en
+    depth: 2
+
+expect:
+  Q12676337: Valdas Benkunskas, mayor of Vilnius
+  Q57663: Andrius Kubilius, European commissioner
+  Q1525152: Gintaras Goda, president of the Constitutional Court
+  Q104218467: Nida Grunskienė, Prosecutor General
+  Q9161884: Audra Plepytė, ambassador
+  Q109496885: Gediminas Šimkus, chairman of the central bank
+  Q25909922: Valdemaras Rupšys, Chief of Defence
+  Q19959968: Darius Jauniškis, head of the State Security Department
+  Q556421: Gintaras Grušas, archbishop of Vilnius
+
+ignore:
+  categories:
+    en:
+      - Grand chancellors of the Grand Duchy of Lithuania
+      - Monarchs of Lithuania
+      - Viceroys in Lithuania
+      - Politicians from the Polish–Lithuanian Commonwealth
+      - 18th-century Polish–Lithuanian politicians
+      - Roman Catholic bishops in the Polish–Lithuanian Commonwealth
+      - Members of the Council of Lithuania
+      - People's commissars and ministers of the Lithuanian Soviet Socialist Republic
+      - Heads of state of the Lithuanian Soviet Socialist Republic
+      - Candidates for President of Lithuania
+    lt:
+      - Lietuvos TSR politiniai veikėjai
+      - Lietuvos TSR ministrai
+      - Lietuvos TSR teisėjai
+      - Lietuvos Didžiosios Kunigaikštystės Seimų atstovai
+      - Didžiojo Vilniaus Seimo atstovai
+      - Vilniaus konferencijos dalyviai
+      - Liaudies seimo atstovai
+      - Vasario 16 akto signatarai
+      - Vyriausiojo Tribunolo teisėjai
+      - LDK katalikų vyskupai
+      - Lietuvos unitų vyskupai
+      - Tarpukario Lietuvos kariuomenės generolai
+      - Lietuvos Prezidentai 1918-1940 m.
+      - Kandidatai į LR prezidentus
+
+notes: |
+  The parliament is the Seimas. The one elected in 1990 was the Supreme Council, also called
+  the Reconstituent Seimas, and sat until 1992.
+  Vice-ministers (viceministras) are political appointees in a ministry. They belong to the
+  government.
+  Ministries were merged and renamed several times. A renamed portfolio is a new position.
+  The 60 municipalities (savivaldybė) are the only elected local tier. A city and the
+  district around it, such as Kaunas and Kaunas District, are often two municipalities with
+  a mayor and a council each. Mayors were elected by the council until 2015 and have been
+  elected directly since.
+  An elder (seniūnas) heads a part of a municipality and is an official, not a politician.
+  Counties (apskritis) had governors (viršininkas) appointed by the government until 2010.
+  An ambassador at large (ambasadorius ypatingiems pavedimams, pasiuntinys ypatingiems
+  pavedimams) is a rank in the foreign ministry and heads no mission. Leave it out.
+  Of prosecutors, only the Prosecutor General, the chief prosecutors (vyriausiasis
+  prokuroras) of a region or district, and their deputies hold a leading post. Leave out
+  assistants, investigators and prosecutors of a section or department.
+  Judges count at every level, as do the presidents of courts and their deputies. Leave out
+  the head of a court's division (skyriaus pirmininkas).
+  The Seimas of Sąjūdis and its council (Sąjūdžio Seimas, Seimo taryba) were organs of the
+  Sąjūdis movement, not the parliament.
+  Offices held before 11 March 1990 were those of the Lithuanian SSR or the Soviet Union,
+  not of today's Lithuania. Leave out those that ended before that day, also where the
+  article gives no dates but names a Soviet institution (LTSR, LSSR, TSRS). Keep an office
+  that went on after it.

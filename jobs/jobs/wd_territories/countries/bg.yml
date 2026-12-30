@@ -1,0 +1,37 @@
+country: bg
+
+# https://ec.europa.eu/eurostat/web/nuts/local-administrative-units
+# 28 oblasti, 265 municipalities and 35 rayoni: 24 in Sofia, six in Plovdiv
+# and five in Varna. Each oblast has a governor appointed by the Council of
+# Ministers. Rayoni elect their own mayors.
+# https://www.nsi.bg/file/35532/ATTD_RB_2025.pdf
+# 3,041 kmetstva on 2025-12-31, each with an elected kmet.
+# Planning regions are statistical.
+kinds:
+  oblast:
+    label: Oblast
+    level: regional
+    parents: [country]
+    classes:
+      Q209824: oblast of Bulgaria
+
+  municipality:
+    label: Obshtina
+    level: municipal
+    parents: [oblast]
+    classes:
+      Q1906268: municipality of Bulgaria
+
+  rayon:
+    label: Rayon
+    level: submunicipal
+    parents: [municipality]
+    classes:
+      Q7553685: municipal district of Bulgaria
+
+  kmetstvo:
+    label: Kmetstvo
+    level: submunicipal
+    parents: [municipality]
+    classes:
+      Q4224624: kmetstvo of Bulgaria

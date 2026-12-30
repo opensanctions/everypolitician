@@ -1,0 +1,28 @@
+@import './variables';
+
+.tabs {
+  display: flex;
+  gap: $sp-16;
+  padding: 0 $sp-16;
+  border-bottom: $border-width solid $border;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: $sp-6;
+  height: px-to-rem($bar-height);
+  border-bottom: $tab-underline solid transparent;
+  font-weight: $weight-medium;
+  color: $fg-muted;
+
+  &:hover {
+    color: $fg;
+    text-decoration: none;
+  }
+
+  &[aria-current='page'] {
+    border-bottom-color: $accent;
+    color: $accent;
+  }
+}

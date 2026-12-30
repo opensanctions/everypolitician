@@ -1,0 +1,35 @@
+country: nl
+# Rigour records the Kingdom. P17 of provinces and municipalities refers to
+# the constituent country.
+wikidata_country: Q55
+
+# https://www.cbs.nl/nl-nl/onze-diensten/methoden/classificaties/overig/gemeentelijke-indelingen-per-jaar
+# 12 provinces and 342 municipalities on 2026-01-01. Water boards elect
+# their own boards but overlap provinces and municipalities.
+# Amsterdam's eight stadsdelen, Weesp included, elect stadsdeelcommissies.
+kinds:
+  province:
+    label: Provincie
+    level: regional
+    parents: [country]
+    classes:
+      Q134390: province of the Netherlands
+
+  municipality:
+    label: Gemeente
+    level: municipal
+    # Many merged municipalities keep the class without an end date.
+    required_identifier: P382
+    parents: [province]
+    classes:
+      Q2039348: municipality of the Netherlands
+
+  stadsdeel:
+    label: Stadsdeel
+    level: submunicipal
+    parents: [municipality]
+    classes:
+      Q15079751: borough of Amsterdam
+
+exclude:
+  Q175120: Westpoort is a former stadsdeel without its own commission.

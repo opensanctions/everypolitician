@@ -1,0 +1,14 @@
+country: lt
+
+# https://vrm.lrv.lt/uploads/vrm/documents/files/peer-review-report-on-regional-development-in-lithuania-final-version-21_04_2020.pdf
+# The 60 municipalities form one self-government tier. Traverse counties.
+# P300 is an ISO subdivision code and does not match the Lithuanian LAU code.
+kinds:
+  municipality:
+    label: Savivaldybė
+    level: municipal
+    parents: [country]
+    classes:
+      Q17301072: district municipality of Lithuania
+      Q1363145: municipality of Lithuania
+      Q17166803: city municipality of Lithuania

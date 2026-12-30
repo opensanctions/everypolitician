@@ -1,0 +1,5 @@
+@import './variables';
+
+.frame {
+  @include table-frame;
+}

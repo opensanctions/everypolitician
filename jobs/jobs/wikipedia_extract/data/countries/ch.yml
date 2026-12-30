@@ -1,0 +1,149 @@
+# Switzerland. Coverage follows the language regions, so no edition stands in for another:
+# German Wikipedia has most, and French many cantonal politicians the others lack.
+#
+# No category holds the heads of federal offices, regulators, state companies and the
+# intelligence service. German has bishops only by diocese, and only English has the
+# National Bank's chairmen.
+
+languages: [de, fr, it, en]
+
+sweep:
+  # Everyone in politics
+  - category: Politiker (Schweiz)
+    depth: 4
+  - category: Personnalité politique suisse
+    lang: fr
+    depth: 4
+    exclude: [Politologue suisse, Militant suisse]
+  - category: Politici svizzeri
+    lang: it
+    depth: 3
+  - category: Political office-holders in Switzerland
+    lang: en
+    depth: 4
+  - category: Swiss politicians
+    lang: en
+    depth: 4
+  # Both link to other people too.
+  - article: Liste der Mitglieder des Schweizer Nationalrats in der 52. Legislaturperiode
+  - article: Liste der Mitglieder des Schweizer Ständerats in der 52. Legislaturperiode
+
+  # Courts and prosecution
+  - category: Richter (Schweiz)
+    depth: 2
+  - category: Juge suisse
+    lang: fr
+  - category: Magistrati svizzeri
+    lang: it
+    depth: 0
+  - category: Swiss judges
+    lang: en
+    depth: 2
+  - category: Staatsanwalt (Schweiz)
+  - category: Procureur suisse
+    lang: fr
+
+  # Diplomats
+  - category: Schweizer Diplomat
+    depth: 2 # ambassadors by host country
+  - category: Diplomate suisse
+    lang: fr
+    depth: 2
+  - category: Diplomatici svizzeri
+    lang: it
+  - category: Ambassadors of Switzerland
+    lang: en
+    depth: 1
+
+  # Central bank and administration
+  - category: Chairmen of the Board of Swiss National Bank
+    lang: en
+    depth: 0
+    hint: chairman of the National Bank
+  - category: Beamter (Schweiz)
+    depth: 1
+    exclude: [Forstbeamter (Schweiz), Stadtbaumeister (Winterthur)]
+  - category: Haut fonctionnaire suisse
+    lang: fr
+  - category: Swiss civil servants
+    lang: en
+
+  # Armed forces and police
+  - category: Korpskommandant (Schweiz)
+  - category: Swiss generals
+    lang: en
+    depth: 0
+  - category: Generali svizzeri
+    lang: it
+    depth: 0
+  - category: Swiss police officers
+    lang: en
+    depth: 0
+
+  # Church
+  - category: Bischof von Basel
+    depth: 0
+    hint: Bishop of Basel
+  - category: Bischof von Chur
+    depth: 0
+    hint: Bishop of Chur
+  - category: Évêque suisse
+    lang: fr
+  - category: Vescovi svizzeri
+    lang: it
+  - category: Roman Catholic bishops in Switzerland
+    lang: en
+    depth: 2
+
+  # International offices
+  - category: Swiss officials of the United Nations
+    lang: en
+
+expect:
+  Q115881: Karin Keller-Sutter, member of the Federal Council
+  Q121160: Guy Parmelin, member of the Federal Council
+  Q65129516: Viktor Rossi, Federal Chancellor
+  Q123363: Corine Mauch, mayor of Zurich
+  Q122432331: Yves Donzallaz, president of the Federal Supreme Court
+  Q108750231: Stefan Blättler, Attorney General
+  Q1866477: Livia Leu, ambassador and state secretary
+  Q67135643: Thomas Süssli, Chief of the Armed Forces
+  Q117352902: Martin Schlegel, chairman of the National Bank
+  Q109521529: Christian Dussey, head of the intelligence service
+  Q105502598: Joseph Maria Bonnemain, bishop of Chur
+
+ignore:
+  categories:
+    de:
+      - Politiker (Schweiz vor 1848)
+      - Person (Helvetik)
+      - Mitglied eines Kleinen Rates
+    fr:
+      - Député des départements français aujourd'hui en Suisse
+      - Personnalité politique suisse du XIXe siècle
+    en:
+      - Politicians from the Republic of Geneva
+      - Swiss reeves
+      - Swiss political candidates
+      - 17th-century Roman Catholic bishops in the Republic of Geneva
+      - 19th-century Roman Catholic bishops in Switzerland
+
+notes: |
+  The Federal Council (Bundesrat, Conseil fédéral, Consiglio federale) is the government: seven
+  members of equal rank, each heading a department. The President of the Confederation is one
+  of them, for a year at a time. The Federal Chancellor heads the government's staff and is
+  not a head of government.
+  Parliament, the Federal Assembly, has two chambers: the National Council (Nationalrat) and
+  the Council of States (Ständerat, Conseil des États).
+  Each of the 26 cantons has a government and a parliament. The government is called
+  Regierungsrat, Staatsrat, Conseil d'État, Consiglio di Stato, Regierung or Standeskommission.
+  The parliament is called Kantonsrat, Grosser Rat, Grand Conseil, Gran Consiglio or
+  Landrat. In some cantons the Landammann presides over the government for a year or two.
+  In a municipality, Gemeinderat and Stadtrat can each be the executive or the parliament. In
+  Zurich the Stadtrat is the executive and the Gemeinderat the parliament; in Bern it is the
+  reverse. Follow what the article says about the place.
+  The mayor is called Stadtpräsident, Gemeindepräsident, Gemeindeammann, syndic, maire,
+  président or sindaco.
+  A state secretary (Staatssekretär) is a senior official, not a member of the government.
+  The army has a general only in wartime. Its head has been the Chief of the Armed Forces
+  since 2004, and the Chief of the General Staff before.

@@ -1,0 +1,36 @@
+@import './variables';
+
+.search {
+  width: px-to-rem($search-width);
+}
+
+.count {
+  @include code-font($type-mono-sm-size);
+  color: $fg-subtle;
+}
+
+.off td {
+  color: $fg-subtle;
+}
+
+.actions {
+  width: px-to-rem($control-sm);
+  text-align: right;
+}
+
+.menu {
+  padding: 0 $sp-4;
+  color: $fg-muted;
+
+  &::after {
+    display: none;
+  }
+}
+
+.foot {
+  @include strip;
+  min-height: px-to-rem($row-compact);
+  border-top: $border-width solid $border;
+  background: $bg-muted;
+  @include secondary-text;
+}

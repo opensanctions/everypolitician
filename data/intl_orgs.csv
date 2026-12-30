@@ -1,0 +1,198 @@
+qid,scope,name
+Q1065,un,United Nations
+Q47423,un,United Nations General Assembly
+Q37470,un,United Nations Security Council
+Q220563,un,United Nations Secretariat
+Q170075,un,United Nations Economic and Social Council
+Q205650,un,United Nations Human Rights Council
+Q656812,un,Office of the High Commissioner for Human Rights
+Q132551,un,United Nations High Commissioner for Refugees
+Q846656,un,United Nations Relief and Works Agency
+Q1065854,un,UN Office for the Coordination of Humanitarian Affairs
+Q161718,un,United Nations Development Programme
+Q740308,un,UNICEF
+Q641576,un,UN Women
+Q2531088,un,United Nations Office for Project Services
+Q32874,un,UN Economic Commission for Latin America and the Caribbean
+Q3708827,un,United Nations Department of Global Communications
+Q135418656,un,UN Office for Digital and Emerging Technologies
+Q7888477,un,United Nations Office for West Africa and the Sahel
+Q160805,un,United Nations Interim Force in Lebanon
+Q2671637,un,UN Department of Economic and Social Affairs
+Q204344,un,World Food Programme
+Q636107,un,United Nations Office on Drugs and Crime
+Q7817,un,World Health Organization
+Q7809,un,UNESCO
+Q82151,un,Food and Agriculture Organization
+Q54129,un,International Labour Organization
+Q201054,un,International Maritime Organization
+Q376150,un,International Telecommunication Union
+Q170424,un,World Meteorological Organization
+Q177773,un,World Intellectual Property Organization
+Q689859,un,International Fund for Agricultural Development
+Q386120,un,United Nations Industrial Development Organization
+Q61923,un,UN Tourism
+Q7804,zz,International Monetary Fund
+Q320863,zz,World Bank Group
+Q7801,zz,International Court of Justice
+Q47488,zz,International Criminal Court
+Q122880,zz,European Court of Human Rights
+Q3001122,zz,Eastern Caribbean Supreme Court
+Q458,eu,European Union
+Q8889,eu,European Parliament
+Q10749015,eu,Bureau of the European Parliament
+Q8880,eu,European Commission
+Q1501921,eu,Secretariat-General of the European Commission
+Q2983826,eu,College of Commissioners
+Q8886,eu,European Council
+Q8896,eu,Council of the European Union
+Q2067116,eu,General Secretariat of the Council of the EU
+Q973809,eu,Foreign Affairs Council
+Q149964,eu,Eurogroup
+Q1518827,eu,European Court of Justice
+Q4951,eu,Court of Justice of the European Union
+Q8900,eu,European Court of Auditors
+Q8901,eu,European Central Bank
+Q657898,eu,European Systemic Risk Board
+Q220893,eu,European Ombudsman
+Q672941,eu,European External Action Service
+Q130417640,eu,Delegation of the European Union
+Q4398720,eu,Secretariat of the European Parliament
+Q205203,eu,European Committee of the Regions
+Q331024,eu,European Economic and Social Committee
+Q1134173,eu,European Defence Agency
+Q5413070,eu,European Public Prosecutor's Office
+Q516521,eu,European Food Safety Authority
+Q192247,eu,European Investment Bank
+Q1934935,eu,European Union Military Committee
+Q25352258,eu,Economic and Financial Committee
+Q135841125,eu,European Artificial Intelligence Office
+Q1501753,eu,Directorate-General for Environment
+Q5280593,eu,Directorate-General for Internal Market
+Q5280596,eu,Directorate-General for Digital Services
+Q5280604,eu,Directorate-General for Regional Policy
+Q596757,eu,Directorate-General for Health
+Q82664954,eu,Directorate-General for Defence Industry
+Q130146,eu,European Medicines Agency
+Q21786841,eu,European Border and Coast Guard Agency
+Q207203,eu,Europol
+Q276255,eu,European Union Aviation Safety Agency
+Q48798,eu,European Chemicals Agency
+Q632988,eu,European Environment Agency
+Q1377194,eu,European Union Agency for Cybersecurity
+Q1377256,eu,European Union Drugs Agency
+Q1377490,eu,European Union Agency for Law Enforcement Training
+Q1377549,eu,European Foundation for the Improvement of Living and Working Conditions
+Q116214,eu,European Centre for the Development of Professional Training
+Q201372,eu,European Fisheries Control Agency
+Q4002697,eu,European Union Agency for Asylum
+Q4440501,eu,"European Union Agency for the Operational Management of Large-Scale IT Systems in the Area of Freedom, Security and Justice"
+Q55610347,eu,European Union Agency for the Space Programme
+Q56296301,eu,European Labour Authority
+Q571118,eu,European Agency for Safety and Health at Work
+Q792534,eu,European Union Intellectual Property Office
+Q918501,eu,European Centre for Disease Prevention and Control
+Q922693,eu,European Maritime Safety Agency
+Q369273,eu,European Union Agency for Railways
+Q372042,eu,European Training Foundation
+Q392883,eu,European Union Agency for the Cooperation of Energy Regulators
+Q48718,eu,European Institute for Gender Equality
+Q48790,eu,European Union Agency for Fundamental Rights
+Q993120,eu,European Institute of Innovation and Technology
+Q1388519,eu,European Union Satellite Centre
+Q289256,eu,European Union Institute for Security Studies
+Q333743,eu,Translation Centre for the Bodies of the European Union
+Q107658738,eu,Agency for Support for BEREC
+Q107658626,eu,European Cybersecurity Competence Centre
+Q138781968,eu,EU Customs Authority
+Q1501010,eu,Community Plant Variety Office
+Q769112,eu,European Securities and Markets Authority
+Q769548,eu,European Banking Authority
+Q2116004,eu,European Insurance and Occupational Pensions Authority
+Q124795462,eu,Anti-Money Laundering Authority
+Q19516507,eu,Single Resolution Board
+Q26877724,eu,European Data Protection Board
+Q1377836,eu,European Research Council
+Q3606472,eu,European Research Executive Agency
+Q106818821,eu,"European Climate, Infrastructure and Environment Executive Agency"
+Q1383639,eu,European Education and Culture Executive Agency
+Q734374,eu,European Innovation Council and SMEs Executive Agency
+Q60983149,eu,European High-Performance Computing Joint Undertaking
+Q133884630,eu,Clean Hydrogen Joint Undertaking
+Q3055255,eu,SESAR Joint Undertaking
+Q5510278,eu,Fusion for Energy
+Q8908,zz,Council of Europe
+Q939743,zz,Parliamentary Assembly of the Council of Europe
+Q1251615,zz,Congress of Local and Regional Authorities
+Q2735723,zz,Committee of Ministers of the Council of Europe
+Q7184,zz,NATO
+Q944947,zz,North Atlantic Council
+Q1959817,zz,NATO Military Committee
+Q1432908,zz,Supreme Headquarters Allied Powers Europe
+Q55858714,zz,Allied Command Operations
+Q2001035,zz,Allied Command Transformation
+Q13417611,zz,NATO Standardization Agency
+Q81299,zz,Organization for Security and Co-operation in Europe
+Q8475,zz,Interpol
+Q41550,zz,OECD
+Q7825,zz,World Trade Organization
+Q194284,zz,General Agreement on Tariffs and Trade
+Q7795,zz,OPEC
+Q41984,zz,International Atomic Energy Agency
+Q7159,zz,African Union
+Q2362881,zz,African Union Commission
+Q191703,zz,Organisation of African Unity
+Q193272,zz,Economic Community of West African States
+Q337456,zz,East African Community
+Q5327657,zz,East African Legislative Assembly
+Q1115631,zz,Indian Ocean Commission
+Q294278,zz,"Organisation of African, Caribbean and Pacific States"
+Q7172,zz,League of Arab States
+Q217172,zz,Gulf Cooperation Council
+Q47543,zz,Organisation of Islamic Cooperation
+Q111169280,zz,Islamic Organisation for Food Security
+Q123759,zz,Organization of American States
+Q205995,zz,Caribbean Community
+Q1153087,zz,Inter-American Development Bank
+Q4230,zz,Union of South American Nations
+Q9075403,zz,Ibero-American General Secretariat
+Q83201,zz,Non-Aligned Movement
+Q182379,zz,Nordic Council of Ministers
+Q488981,zz,European Bank for Reconstruction and Development
+Q2883427,zz,West African Development Bank
+Q1010514,zz,Bureau of International Expositions
+Q1130098,zz,European Stability Mechanism
+Q2020649,zz,Nordic Investment Bank
+Q611107,zz,Council of Europe Development Bank
+Q2061083,zz,Black Sea Trade and Development Bank
+Q604488,zz,Common Fund for Commodities
+Q826700,zz,International Energy Agency
+Q842490,zz,Organisation for the Prohibition of Chemical Weapons
+Q369760,zz,Nuclear Energy Agency
+Q1058594,zz,World Organisation for Animal Health
+Q1317185,zz,International Organisation of Vine and Wine
+Q1967903,zz,European and Mediterranean Plant Protection Organization
+Q789769,zz,Council of the Baltic Sea States
+Q134102,zz,Organisation internationale de la Francophonie
+Q605326,zz,World Customs Organization
+Q1192641,zz,UNIDROIT
+Q13116,zz,Benelux
+Q192177,zz,Union for the Mediterranean
+Q392805,zz,Central European Initiative
+Q421023,zz,Organization of Ibero-American States
+Q1045198,zz,Permanent Court of Arbitration
+Q152299,zz,Dutch Language Union
+Q30104861,zz,European Schools
+Q182500,zz,Community of Portuguese Language Countries
+Q1563503,zz,HELCOM
+Q1666088,zz,Intergovernmental Science-Policy Platform on Biodiversity and Ecosystem Services
+Q47537350,zz,European Telecommunications Satellite Organization
+Q840267,zz,International Commission for the Conservation of Atlantic Tunas
+Q821623,zz,EU–LAC Foundation
+Q356694,zz,Comprehensive Nuclear-Test-Ban Treaty Organization
+Q42944,zz,CERN
+Q42262,zz,European Space Agency
+Q151991,zz,European Southern Observatory
+Q692163,zz,EUMETSAT
+Q695267,zz,European Molecular Biology Laboratory
+Q229478,zz,International Bureau of Weights and Measures

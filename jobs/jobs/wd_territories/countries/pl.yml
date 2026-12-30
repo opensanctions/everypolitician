@@ -1,0 +1,144 @@
+country: pl
+
+# https://stat.gov.pl/en/regional-statistics/classification-of-territorial-units/administrative-division-of-poland/
+# https://ec.europa.eu/eurostat/web/nuts/local-administrative-units
+# 16 voivodeships, 380 powiats including 66 cities with powiat rights, and
+# 2,477 gminas in the LAU 2025 roster, plus Szczawa created in 2025. A city with
+# powiat rights is also an urban gmina. Publish it once, as a powiat.
+# Warsaw's 18 dzielnice elect their own councils. Other cities' auxiliary
+# units stay out.
+kinds:
+  voivodeship:
+    label: Województwo
+    level: regional
+    parents: [country]
+    classes:
+      Q150093: voivodeship of Poland
+
+  powiat:
+    label: Powiat
+    level: subregional
+    parents: [voivodeship]
+    classes:
+      Q247073: powiat
+      Q925381: city with powiat rights in Poland
+
+  gmina:
+    label: Gmina
+    level: municipal
+    parents: [powiat]
+    classes:
+      Q2616791: urban municipality of Poland
+      Q3491915: urban-rural municipality of Poland
+      Q3504085: rural municipality of Poland
+
+  district:
+    label: Dzielnica Warszawy
+    level: submunicipal
+    parents: [powiat]
+
+overrides:
+  Q105048:
+    kind: powiat
+    parent: Q54180
+    note: Słupsk is a city with powiat rights and has no current P131.
+  Q105060:
+    kind: powiat
+    note: Sosnowiec is a city with powiat rights.
+  Q161595:
+    kind: powiat
+    note: Mysłowice is a city with powiat rights.
+  Q268:
+    kind: powiat
+    note: Poznań is a city with powiat rights.
+  Q373059:
+    kind: gmina
+    note: Żywiec is an urban gmina typed only as a generic gmina.
+  Q325124:
+    kind: gmina
+    note: Aleksandrów Kujawski is an urban gmina typed only as a generic gmina.
+  Q324912:
+    kind: gmina
+    parent: Q774738
+    note: Wąbrzeźno is an urban gmina typed only as a town, without P131.
+  # Wikidata types Warsaw's districts only as generic city districts.
+  Q7089:
+    kind: district
+    parent: Q270
+    note: Wawer is a district of Warsaw.
+  Q7095:
+    kind: district
+    parent: Q270
+    note: Śródmieście is a district of Warsaw.
+  Q7101:
+    kind: district
+    parent: Q270
+    note: Bemowo is a district of Warsaw.
+  Q127098:
+    kind: district
+    parent: Q270
+    note: Żoliborz is a district of Warsaw.
+  Q855983:
+    kind: district
+    parent: Q270
+    note: Białołęka is a district of Warsaw.
+  Q857304:
+    kind: district
+    parent: Q270
+    note: Bielany is a district of Warsaw.
+  Q1017790:
+    kind: district
+    parent: Q270
+    note: Ochota is a district of Warsaw.
+  Q1020136:
+    kind: district
+    parent: Q270
+    note: Wola is a district of Warsaw.
+  Q1247360:
+    kind: district
+    parent: Q270
+    note: Targówek is a district of Warsaw.
+  Q1280107:
+    kind: district
+    parent: Q270
+    note: Ursynów is a district of Warsaw.
+  Q1494474:
+    kind: district
+    parent: Q270
+    note: Rembertów is a district of Warsaw.
+  Q1634585:
+    kind: district
+    parent: Q270
+    note: Mokotów is a district of Warsaw.
+  Q1671187:
+    kind: district
+    parent: Q270
+    note: Włochy is a district of Warsaw.
+  Q1801709:
+    kind: district
+    parent: Q270
+    note: Wesoła is a district of Warsaw.
+  Q1851596:
+    kind: district
+    parent: Q270
+    note: Ursus is a district of Warsaw.
+  Q1887504:
+    kind: district
+    parent: Q270
+    note: Wilanów is a district of Warsaw.
+  Q2107492:
+    kind: district
+    parent: Q270
+    note: Praga-Południe is a district of Warsaw.
+  Q2107497:
+    kind: district
+    parent: Q270
+    note: Praga-Północ is a district of Warsaw.
+
+exclude:
+  Q49631213: Duplicates Warsaw Q270.
+  Q42887355: Duplicates Gdańsk County Q1165710.
+  Q125558950: Duplicates the city of Chełm Q234184.
+  Q33664317: Duplicates the gmina of Cieszyn Q321197.
+  Q48845509: Stoczek Łukowski gmina of 1992 to 1997.
+  Q9269310: Gmina Butyny is a former rural gmina in today's Ukraine.

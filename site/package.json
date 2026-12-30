@@ -9,6 +9,8 @@
     "start": "next start",
     "lint": "eslint .",
     "lint-fix": "eslint . --fix",
+    "check-styles": "node scripts/check-styles.mts",
+    "cadre-types": "../api/.venv/bin/cadre openapi | openapi-typescript -o lib/cadre/openapi.ts && prettier --write lib/cadre/openapi.ts",
     "test": "vitest",
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage",
@@ -17,12 +19,12 @@
   "dependencies": {
     "@mdx-js/loader": "^3.1.1",
     "@mdx-js/mdx": "^3.1.1",
-    "@next/mdx": "^16.5.1",
+    "@next/mdx": "^16.5.3",
     "@types/d3-geo": "^3.1.1",
     "@types/topojson-client": "^3.1.5",
     "bootstrap": "~5.3.9",
     "d3-geo": "^3.1.2",
-    "next": "~16.5.0",
+    "next": "~16.5.3",
     "react": "~19.3.1",
     "react-bootstrap": "2.10.10",
     "react-bootstrap-icons": "^1.11.6",
@@ -33,7 +35,10 @@
   },
   "overrides": {
     "fflate": "^0.8.3",
-    "adm-zip": "^0.6.1"
+    "adm-zip": "^0.6.1",
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": "prettier --write",
@@ -43,17 +48,25 @@
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.12",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^9.39.5",
-    "eslint-config-next": "^16.5.1",
+    "eslint-config-next": "^16.5.3",
     "husky": "^9.1.7",
-    "jsdom": "^31.2.0",
-    "lint-staged": "^17.7.0",
-    "mapshaper": "^0.8.22",
-    "prettier": "^3.10.2",
+    "jsdom": "^31.3.0",
+    "lint-staged": "^17.7.1",
+    "mapshaper": "^0.8.24",
+    "openapi-typescript": "^7.13.0",
+    "prettier": "^3.10.3",
+    "sass": "^1.109.0",
     "typescript": "^6.0.3",
-    "vite": "^8.4.2",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "better-sqlite3": true,
+    "@parcel/watcher": true,
+    "fsevents": true,
+    "msgpackr-extract": true
   }
 }
