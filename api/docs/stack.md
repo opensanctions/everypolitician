@@ -41,8 +41,6 @@ tags: [stack, python, fastapi, postgres, auth, config, architecture, deployment]
 
 ## Decided, not built
 
-- **cadre-prod.** At `api.everypolitician.org`, deployed from `main` like cadre-test
-  is from `develop`, accepting IAP assertions from the prod site's `/admin` backend.
 - **Job-facing documentation.** Many jobs will be written by AI, so guides beyond the
   OpenAPI document live in this repo and are published as a site the API links to.
 

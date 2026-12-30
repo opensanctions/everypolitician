@@ -2,6 +2,7 @@ version: 2
 updates:
   - package-ecosystem: "docker"
     directory: "/site"
+    target-branch: develop
     schedule:
       interval: "weekly"
     groups:
@@ -9,6 +10,7 @@ updates:
         patterns: ["*"]
   - package-ecosystem: "docker"
     directory: "/api"
+    target-branch: develop
     schedule:
       interval: "weekly"
     groups:
@@ -16,6 +18,7 @@ updates:
         patterns: ["*"]
   - package-ecosystem: "pip"
     directory: "/api"
+    target-branch: develop
     schedule:
       interval: "weekly"
     groups:
@@ -23,6 +26,7 @@ updates:
         patterns: ["*"]
   - package-ecosystem: "github-actions"
     directory: "/"
+    target-branch: develop
     schedule:
       interval: weekly
     groups:
@@ -30,17 +34,10 @@ updates:
         patterns: ["*"]
   - package-ecosystem: npm
     directory: "/site"
+    target-branch: develop
     schedule:
-      # Applies only to non-security version updates.
-      # Dependabot security updates are always triggered by a security advisory, rather
-      # than running according to the schedule you have set in the dependabot.yml
-      # for version updates.
-      # See https://docs.github.com/en/code-security/dependabot/dependabot-security-updates/customizing-dependabot-security-prs
       interval: "weekly"
     groups:
-      security:
-        applies-to: security-updates
-        patterns: ["*"]
       minor-and-patch:
         patterns: ["*"]
         update-types:
@@ -60,3 +57,14 @@ updates:
         update-types: ["version-update:semver-major"]
     open-pull-requests-limit: 99
     versioning-strategy: increase-if-necessary
+  # Security updates always go to the default branch, and entries with a target-branch
+  # do not apply to them. The limit of 0 turns off version updates here.
+  - package-ecosystem: npm
+    directory: "/site"
+    schedule:
+      interval: "weekly"
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+    open-pull-requests-limit: 0

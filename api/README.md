@@ -139,10 +139,8 @@ Python jobs use [cadet](../cadet/README.md), the client that knows them.
 
 ## Status
 
-cadre is in use on a test deployment and still changes quickly, with no promise of
-backward compatibility. Not there yet:
+cadre still changes quickly, with no promise of backward compatibility. Not there yet:
 
-- a production deployment;
 - splitting a resource that was merged by mistake;
 - the public pages of everypolitician.org, which still read from the OpenSanctions API;
 - OpenSanctions reading the export: its `everypolitician` dataset still comes from
@@ -217,9 +215,10 @@ in [`AGENTS.md`](AGENTS.md).
 
 The deployments are defined in `operations/tf/everypolitician`, beside the site's. CI
 builds an image from `develop` and from `main`. The one from `develop` is deployed to
-`api.test.everypolitician.org`, which accepts the users of the test site: CI migrates its
-database first, then updates the service and the scheduled jobs, `cadre reprocess` hourly
-and `cadre export` nightly. The image from `main` is built but not deployed yet.
+`api.test.everypolitician.org`, which accepts the users of the test site, and the one from
+`main` to `api.everypolitician.org`, which accepts those of the prod site's `/admin`. CI
+migrates the database first, then updates the service and the scheduled jobs, `cadre
+reprocess` hourly and `cadre export` nightly.
 
 Each deployment has its own database and user on one Cloud SQL instance, which is reached
 only through Cloud SQL connectors, with IAM access as well as the password.
