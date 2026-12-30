@@ -32,7 +32,9 @@ from jobs.wikipedia_extract.extract import (
     check_stated,
     check_tenures,
     is_past,
+    note_waiting,
     read_tenures,
+    require_complete,
 )
 from jobs.wikipedia_extract.seed import Candidate, seed, yields
 from jobs.wikipedia_extract.select import first_year, missing, sample
@@ -392,3 +394,11 @@ def test_tenures_are_read_back_as_they_were_extracted(tmp_path: Path) -> None:
         out.writeheader()
         out.writerows([row, {**row, "problem": "quote not found"}])
     assert read_tenures(tmp_path / "tenures.csv") == [Held("Q1", chair, "http://wiki")]
+
+
+def test_later_steps_wait_for_everyone_in_a_batch(tmp_path: Path) -> None:
+    note_waiting(tmp_path, ["Q1", "Q2"])
+    with pytest.raises(SystemExit, match="2 people"):
+        require_complete(tmp_path)
+    note_waiting(tmp_path, [])
+    require_complete(tmp_path)

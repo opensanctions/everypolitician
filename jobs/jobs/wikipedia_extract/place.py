@@ -14,7 +14,13 @@ from pepkit.llm import Inference
 from pepkit.resolve import BodyMention, Decision, OfficeMention, Plan, Resolver, Source
 
 from jobs.wikipedia_extract.country import Country, load
-from jobs.wikipedia_extract.extract import DEFAULT_MODEL, JOINED, Held, read_tenures
+from jobs.wikipedia_extract.extract import (
+    DEFAULT_MODEL,
+    JOINED,
+    Held,
+    read_tenures,
+    require_complete,
+)
 
 log = logging.getLogger("jobs.wikipedia_extract.place")
 
@@ -154,6 +160,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO)
     logging.getLogger("httpx2").setLevel(logging.WARNING)
     country = load(args.country)
+    require_complete(args.input)
     tenures = read_tenures(args.input / "tenures.csv")
     offices = [mention(held) for held in tenures]
     with Cache() as cache, Inference(cache) as llm, connect() as cadre:

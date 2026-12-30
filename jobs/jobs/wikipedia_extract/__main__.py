@@ -11,7 +11,7 @@ from typing import Any, TextIO
 
 from httpx2 import Client
 from pepkit import Cache
-from pepkit.llm import Failure, Inference
+from pepkit.llm import Failure, Inference, Pending
 from pepkit.wikidata import WikidataClient
 from pepkit.wikipedia import Article, WikipediaClient
 
@@ -29,6 +29,7 @@ from jobs.wikipedia_extract.extract import (
     extract,
     extraction,
     is_past,
+    note_waiting,
 )
 from jobs.wikipedia_extract.seed import Candidate, Yield, plain_name, seed, yields
 from jobs.wikipedia_extract.select import (
@@ -211,12 +212,16 @@ def run_extract(
             log.warning("No article left for %s", person.key)
     with (output / "facts.csv").open("w", encoding="utf-8", newline="") as facts:
         reports = Reports(facts, country)
+        waiting: list[str] = []
         for answer in extract(llm, extraction(model), country, read.values()):
-            if isinstance(answer, Failure):
+            if isinstance(answer, Pending):
+                waiting.append(answer.id)
+            elif isinstance(answer, Failure):
                 log.error("No answer about %s: %s", answer.id, answer.error)
             else:
                 reports.add(*read[answer.id], answer.output)
     reports.write_tenures(output / "tenures.csv")
+    note_waiting(output, waiting)
     for kind, count in sorted(reports.counts.items()):
         log.info("%5d %s", count, kind)
 
@@ -234,13 +239,22 @@ def main() -> None:
         help="People to read about, across all sweep entries; 0 only lists them",
     )
     parser.add_argument("--model", default=DEFAULT_MODEL)
+    parser.add_argument(
+        "--batch",
+        action="store_true",
+        help="Ask at half price, and collect the answers by running again later",
+    )
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
     logging.getLogger("httpx2").setLevel(logging.WARNING)
     country = load(args.country)
     args.output.mkdir(parents=True, exist_ok=True)
     today = datetime.datetime.now(datetime.UTC).date()
-    with Cache() as cache, Client(timeout=80) as http, Inference(cache) as llm:
+    with (
+        Cache() as cache,
+        Client(timeout=80) as http,
+        Inference(cache, batch=args.batch) as llm,
+    ):
         wiki = WikipediaClient(cache, http)
         wd = WikidataClient(cache, http)
         people = seed(country, wiki, wd)

@@ -25,6 +25,8 @@ SETTINGS = ModelSettings(max_tokens=16_000)
 
 # Between the quotes of one value in a report.
 JOINED = " […] "
+# Names, in a directory of reports, the people whose answers are still in a batch.
+WAITING = "waiting.txt"
 # As the prompt has the model write it.
 UNION = "European Union"
 
@@ -135,6 +137,25 @@ class Held:
     key: str
     tenure: Tenure
     url: str = ""
+
+
+def note_waiting(directory: Path, keys: list[str]) -> None:
+    """Record whom an extraction still waits for, or that it is complete."""
+    path = directory / WAITING
+    path.unlink(missing_ok=True)
+    if keys:
+        path.write_text("\n".join(sorted(keys)) + "\n", encoding="utf-8")
+
+
+def require_complete(directory: Path) -> None:
+    """Stop a later step whose input lacks people that are still in a batch."""
+    path = directory / WAITING
+    if path.exists():
+        count = len(path.read_text(encoding="utf-8").splitlines())
+        raise SystemExit(
+            f"{count} people still wait in a batch, see {path}. "
+            "Run the extraction again to collect their answers."
+        )
 
 
 def read_tenures(path: Path) -> list[Held]:

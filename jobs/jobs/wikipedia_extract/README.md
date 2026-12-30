@@ -18,6 +18,12 @@ a role that can read. They take `PEPKIT_DATABASE_URL` if the
 `FTM_USER_AGENT`. Articles and answers are cached: a repeated run asks only about people
 whose articles, notes, prompt or model changed.
 
+With `--batch`, the extraction hands its questions to the provider's batch API, at half
+the price, and ends. The same command run later collects the answers, usually within an
+hour and at most after a day. Until then `waiting.txt` lists the people without an answer,
+the reports lack them, and `place` and `publish` refuse to run. A country's trial runs are
+better without it.
+
 `--limit` takes people from each sweep entry in turn. Offices are collected
 for the last 50 years, or from the year the country file gives as `since`. People who by
 Wikidata died before then, or were born over 90 years earlier, are left out. So are those

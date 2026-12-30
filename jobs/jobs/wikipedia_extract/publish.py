@@ -27,7 +27,7 @@ from pepkit.wikipedia import Article, WikipediaClient
 from pydantic import BaseModel
 
 from jobs.wikipedia_extract.country import Country, load
-from jobs.wikipedia_extract.extract import JOINED, render
+from jobs.wikipedia_extract.extract import JOINED, render, require_complete
 from jobs.wikipedia_extract.seed import seed
 from jobs.wikipedia_extract.select import read_articles
 
@@ -472,6 +472,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO)
     logging.getLogger("httpx2").setLevel(logging.WARNING)
     country = load(args.country)
+    require_complete(args.input)
     today = datetime.datetime.now(datetime.UTC).date()
     task = verification(args.model)
     with (
