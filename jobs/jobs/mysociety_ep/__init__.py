@@ -107,7 +107,8 @@ def fetch(job: Job, path: str, sha: str | None = None) -> Any:
         response = job.http.get(GITHUB + path)
         response.raise_for_status()
         return response.json()
-    cached = CACHE / f"{sha}-{Path(path).name}"
+    # One commit can touch many files, and all of them have the same file name.
+    cached = CACHE / f"{sha}-{path.replace('/', '-')}"
     if not cached.exists():
         CACHE.mkdir(parents=True, exist_ok=True)
         response = job.http.get(GITHUB + path)
