@@ -8,6 +8,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from cadre.keys import NAMESPACE_EP
 from cadre.logic.coded import differs
 from cadre.logic.operation import Operation
 from cadre.logic.reconcile.index import index_person
@@ -16,9 +17,11 @@ from cadre.logic.record import (
     POSITION_END,
     Saved,
     WriteTarget,
+    resolve_records,
     resolve_ref,
     update_resource,
 )
+from cadre.logic.tenure.ends import pick_ends, store_written_ends
 from cadre.logic.tenure.read import (
     TENURES,
     death_dates_of,
@@ -65,7 +68,11 @@ async def write_tenure(
     tenure is what links them to their positions.
     """
     target = WriteTarget.of(namespace, key, data.same_as)
-    existing_id, _ = await TENURES.resolve(conn, target, op)
+    refs = [r for r in (target.ref, *target.same_as) if r is not None]
+    held = await resolve_records(conn, tenure_table.name, refs) if refs else {}
+    existing_id, merged = await TENURES.resolve(conn, target, op)
+    if merged and existing_id is not None:
+        await pick_ends(conn, [existing_id])
     holders: set[int] = set()
     person_id = position_id = None
     if existing_id is not None:
@@ -94,6 +101,9 @@ async def write_tenure(
         op,
         pick=partial(pick_tenure_columns, context=context),
     )
+    ref = target.ref or RecordRef(namespace=NAMESPACE_EP, key=str(tenure.id))
+    attached = [r for r in refs if r not in held]
+    await store_written_ends(conn, tenure, ref, attached, named=bool(resolved))
     if created:
         folded = await fold_tenure(conn, tenure, op)
         if folded is not None:
@@ -128,6 +138,7 @@ async def fold_pair(
 ) -> int:
     """Merge two tenures the strict rule says are one term; returns the survivor's id."""
     survivor = await TENURES.merge(conn, [a.id, b.id], op)
+    await pick_ends(conn, [survivor])
     await repick_tenures(conn, [survivor])
     log.info("Folded tenures", survivor=survivor, loser=max(a.id, b.id))
     return survivor
@@ -180,6 +191,7 @@ async def merge_tenures(
 ) -> Tenure:
     """Merge the tenures holding the records into one; returns the survivor."""
     survivor = await TENURES.merge_refs(conn, refs, op)
+    await pick_ends(conn, [survivor])
     await repick_tenures(conn, [survivor])
     return await TENURES.get(conn, survivor)
 
