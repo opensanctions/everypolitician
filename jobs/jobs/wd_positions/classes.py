@@ -17,7 +17,7 @@ DEPUTY = re.compile(
 )
 # The leaders of a chamber or a court are often classed as nothing but its members.
 LEADER = re.compile(
-    r"\b(speaker|president|chair|chief|leader|secretary)", re.IGNORECASE
+    r"\b(speaker|pr[eé]sident|chair|chief|leader|secretary)", re.IGNORECASE
 )
 MEMBERS = {
     "legislature.member",
