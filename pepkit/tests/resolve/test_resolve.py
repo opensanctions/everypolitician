@@ -191,6 +191,7 @@ class Models:
         self.prompts: list[str] = []
         self.pick: Callable[[str], Row] = apart
         self.mint: Row = {}
+        self.whole = whole(None)
         self.place = choice(None)
 
     def respond(self, messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
@@ -202,6 +203,9 @@ class Models:
         if "groups" in fields:
             self.asked.append("pick")
             answer = self.pick(prompt)
+        elif "entry" in fields:
+            self.asked.append("whole")
+            answer = self.whole
         elif "label" in fields:
             self.asked.append("mint")
             answer = {
@@ -243,6 +247,10 @@ def apart(prompt: str) -> Row:
 
 def always(*groups: Row) -> Callable[[str], Row]:
     return lambda prompt: {"groups": list(groups)}
+
+
+def whole(entry: int | None, confidence: str = "high") -> Row:
+    return {"entry": entry, "confidence": confidence, "reason": "r"}
 
 
 def choice(code: str | None, confidence: str = "high") -> Row:
@@ -629,6 +637,44 @@ def test_two_identifiers_of_a_source_are_never_one_thing(
     # A candidate that is out of the question isn't shown to the model at all.
     offered = any(f"{label} | type" in p for p in models.prompts)
     assert offered == (not records)
+
+
+@pytest.mark.parametrize(
+    "answer, statuses",
+    [
+        (whole(1), ["new", "found"]),
+        (whole(1, "medium"), ["new", "new"]),
+        (whole(None), ["new", "new"]),
+    ],
+    ids=["certain", "uncertain", "none"],
+)
+def test_of_several_entries_that_match_only_the_certain_whole_keeps_it(
+    resolve: Resolve,
+    server: Cadre,
+    models: Models,
+    answer: Row,
+    statuses: list[str],
+) -> None:
+    held = server.add("positions", "Member of Parliament")
+    models.pick = always(group(1, candidate=held))
+    models.whole = answer
+    # Two bodies are two scopes. Entries are numbered by title, so the seat comes first.
+    given = [
+        OfficeMention(
+            title,
+            body=BodyMention(body, territory="Malta", id=f"B{id}"),
+            territory="Malta",
+            id=id,
+        )
+        for title, body, id in [
+            ("Member of Parliament for Gozo", "Gozo", "Q1"),
+            ("Member of Parliament", "House", "Q2"),
+        ]
+    ]
+    source = Source("test", "test_job", descriptive=True)
+    plan = resolve(*given, source=source)
+    assert [plan.of(m).status for m in given] == statuses
+    assert [plan.of(m).likely == [] for m in given] == [s == "found" for s in statuses]
 
 
 @pytest.mark.parametrize(

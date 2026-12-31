@@ -76,6 +76,8 @@ Index
   in Han or Arabic script folds to nothing, since its lossy transliteration is
   syllables that match every name. Short tokens of a non-Latin word are dropped as
   transliteration fragments; a Latin word keeps them, for names like Li and initials.
+- A search for the doubles of a resource leaves out those marked distinct from it
+  (`identity.md`). A search by name does not: the caller still has to tell them apart.
 - The index may lag. A write refreshes the row of the resource it writes, inside its
   transaction, and the rows a tenure write or a merge touches; neighbours are left for
   `cadre reprocess`, which refreshes every row that is missing, or older than its

@@ -1,13 +1,15 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Query, Response, status
+from fastapi import APIRouter, Query, Request, Response, status
 
 from cadre.api.audit import add_history_route
+from cadre.api.distinct import add_distinct_routes
 from cadre.api.fact import add_fact_routes
 from cadre.api.params import (
     CREATE_DESCRIPTION,
     MERGE_DESCRIPTION,
     NOTE,
+    SPLIT_DESCRIPTION,
     LimitQuery,
     OffsetQuery,
     OperationDep,
@@ -22,7 +24,7 @@ from cadre.logic import body as logic
 from cadre.logic import term as terms
 from cadre.logic.operation import commit
 from cadre.model import Term, body_table
-from cadre.shapes.body import BodyDetail, BodyHit, BodyRead, BodyWrite
+from cadre.shapes.body import BodyDetail, BodyHit, BodyRead, BodySplit, BodyWrite
 from cadre.shapes.common import MergeWrite, Page, SortOrder
 from cadre.shapes.reconcile import ReconcileQuery
 from cadre.shapes.term import TermWrite
@@ -90,6 +92,27 @@ async def merge_bodies(conn: ConnDep, op: OperationDep, data: MergeWrite) -> Bod
 async def reconcile_bodies(conn: ConnDep, query: ReconcileQuery) -> Page[BodyHit]:
     results, total = await logic.reconcile_bodies(conn, query)
     return Page(results=results, total=total, limit=query.limit, offset=query.offset)
+
+
+@router.post(
+    "/{body_id}/_split",
+    summary="Split records off a body into a new one",
+    description=SPLIT_DESCRIPTION,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[BODY_WRITE],
+)
+async def split_body(
+    conn: ConnDep,
+    op: OperationDep,
+    body_id: int,
+    data: BodySplit,
+    request: Request,
+    response: Response,
+) -> BodyDetail:
+    body = await logic.split_body(conn, body_id, data, op)
+    await commit(conn, op)
+    response.headers["Location"] = request.app.url_path_for("get_body", body_id=body.id)
+    return await logic.read_body(conn, body)
 
 
 @router.get("/{body_id}", summary="Get a body by id", dependencies=[BODY_READ])
@@ -204,3 +227,4 @@ async def delete_term(
 
 add_fact_routes(router, body_table)
 add_history_route(router, body_table)
+add_distinct_routes(router, body_table)

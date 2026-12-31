@@ -31,6 +31,8 @@ audit_event_table = Table(
     Column("body", JSONB(none_as_null=True)),
     # The records a merge moved, each with its namespace, key, from_id and to_id.
     Column("moved", JSONB(none_as_null=True)),
+    # The rows a merge pointed at its survivor, by the column that named the loser.
+    Column("repointed", JSONB(none_as_null=True)),
     # An event is never edited, so it has no `updated_at`.
     Column(
         "created_at", DateTime(timezone=True), nullable=False, server_default=func.now()
@@ -63,4 +65,5 @@ class AuditEvent(BaseModel):
     note: str | None
     body: Any
     moved: list[dict[str, Any]] | None
+    repointed: list[dict[str, Any]] | None
     created_at: datetime

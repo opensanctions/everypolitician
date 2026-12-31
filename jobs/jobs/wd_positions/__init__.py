@@ -1,4 +1,4 @@
-"""Bring every Wikidata position of a country into cadre, untyped, for alignment."""
+"""Bring every Wikidata position of a country into cadre, typed if its class is clear."""
 
 import argparse
 import csv
@@ -37,6 +37,9 @@ from pepkit.resolve import (
 )
 from pepkit.wikidata import QLEVER, Item, SparqlClient, WikidataClient, label
 from pepkit.wikidata.diplomacy import MISSION, SENT_BY, Diplomacy
+from pepkit.wikidata.orgs import subclasses
+
+from jobs.wd_positions.classes import class_types, classifier
 
 log = logging.getLogger("jobs.wd_positions")
 
@@ -48,6 +51,7 @@ COLUMNS = [
     "label",
     "territory",
     "receiving_territory",
+    "type",
     "body",
     "body_action",
     "decision",
@@ -80,19 +84,22 @@ def discover(service: SparqlClient, country: str, max_age: timedelta) -> list[st
     Diplomats are listed for the country that sends them, not for the one that receives
     them, although their item mostly names that one.
     """
-    # Denmark's ambassadors are sent by the kingdom.
-    own = " ".join(
-        f"wd:{q}" for q in dict.fromkeys([country, KINGDOMS.get(country)]) if q
+    # Items name the kingdom for Denmark's parliament and for the ambassadors it sends.
+    names = [f"wd:{q}" for q in (country, KINGDOMS.get(country)) if q]
+    own = " ".join(names)
+    located = "\n  UNION\n  ".join(
+        f"""{{ ?item wdt:P17 {name} }}
+  UNION
+  {{ ?item wdt:P1001 ?place . ?place wdt:P17 {name} .
+     FILTER NOT EXISTS {{ ?item wdt:P17 ?other }} }}"""
+        for name in names
     )
     sent = f"?item wdt:P31|wdt:P279 ?class . ?class wdt:P31 wd:{SENT_BY} ; wdt:P17 ?by"
     leads = f"?item wdt:P2389 ?m . ?m wdt:P31/wdt:P279* wd:{MISSION} ; wdt:P137 ?by"
     query = f"""SELECT DISTINCT ?item WHERE {{
   ?item wdt:P31/wdt:P279* wd:{POSITION} .
   FILTER EXISTS {{ ?holder wdt:P39 ?item }}
-  {{ ?item wdt:P17 wd:{country} }}
-  UNION
-  {{ ?item wdt:P1001 ?place . ?place wdt:P17 wd:{country} .
-     FILTER NOT EXISTS {{ ?item wdt:P17 ?other }} }}
+  {located}
   UNION {{ VALUES ?by {{ {own} }} {sent} }}
   UNION {{ VALUES ?by {{ {own} }} {leads} }}
   MINUS {{ {sent} . FILTER(?by NOT IN ({own.replace(" ", ", ")})) }}
@@ -352,6 +359,7 @@ def run(
     qids: list[str],
     offices: set[str],
     diplomacy: Diplomacy,
+    classify: Callable[[Item], str | None],
     write: bool,
     out: TextIO,
 ) -> Counter[str]:
@@ -400,6 +408,8 @@ def run(
             continue
         if entry.mention:
             place(entry, plan)
+            if entry.row["decision"] == "create" and (code := classify(entry.item)):
+                entry.row["type"] = entry.data["position_type_code"] = code
         else:
             entry.row["decision"] = "update"
         decision = entry.row["decision"].partition(":")[0]
@@ -452,6 +462,8 @@ def main() -> None:
             len(known & set(discovered)),
             len(qids),
         )
+        types = class_types()
+        above = subclasses(set(types), dump, api.wd.max_age)
         with csv_stream(args.output) as stream:
             counts = run(
                 api.client,
@@ -461,6 +473,7 @@ def main() -> None:
                 qids,
                 set(discovered),
                 api.diplomacy,
+                classifier(types, above),
                 args.write,
                 stream,
             )

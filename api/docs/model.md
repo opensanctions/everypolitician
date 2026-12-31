@@ -67,6 +67,7 @@ The candidate types are in `data/types.yml`, the regimes and rules in `data/regi
 
 - **record**: one external identifier of one resource, and the handle merges and splits
   move (`identity.md`).
+- **distinction**: two resources decided not to be one, by a split or directly (`identity.md`).
 - **fact**: a key-value statement about a resource, attached to one of its records
   (`facts.md`).
 - **reconcile**: one derived row per live resource, never written by a job

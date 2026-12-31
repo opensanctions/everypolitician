@@ -61,6 +61,10 @@ read. Its answers are kept in [pepkit's cache](../../../pepkit/README.md#models)
 repeated run only pays for positions whose context, candidates or prompt changed. A
 position the model fails on is reported and asked again by the next run.
 
+`align --batch` asks through the provider's batch API, at half the price. Its report shows
+the positions as `waiting`. Run the same command again, usually within the hour, to collect
+the picks. It asks anew about a position whose context or candidates changed meanwhile.
+
 `--model` takes a pydantic_ai model name and defaults to `anthropic:claude-sonnet-5-5`.
 `--candidates` sets K, the number of candidates, and defaults to 10.
 

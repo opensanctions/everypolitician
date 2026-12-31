@@ -3,7 +3,7 @@
 import logging
 import os
 import time
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping, Sequence
 from datetime import date
 from types import TracebackType
 from typing import Any, Self
@@ -224,6 +224,39 @@ class CadreClient:
         resources that hold them; `facts` adds facts to the record in `ref`.
         """
         return self.patch(resource_path(resource, ref), json)
+
+    def split(
+        self,
+        resource: str,
+        id: int,
+        records: Sequence[RecordRef],
+        fields: Mapping[str, Any] | None = None,
+        note: str | None = None,
+    ) -> Response:
+        """Move records of a resource, with their facts, to a new one (201).
+
+        For a resource that turns out to be several. `fields` are the new resource's,
+        as in a create of it. cadre marks the two distinct, so a later `same_as` that
+        would rejoin them raises `Conflict`. So does a repeated call, as the records
+        have moved: read the resource again before deciding anew.
+        """
+        body: dict[str, Any] = {**(fields or {}), "records": list(records)}
+        if note is not None:
+            body["audit"] = {"note": note}
+        return self.post(f"{resource}/{id}/_split", body)
+
+    def mark_distinct(
+        self, resource: str, id: int, other_id: int, note: str | None = None
+    ) -> Response:
+        """Keep two resources from ever being merged, as they are known to be two.
+
+        For namesakes and the like, never for a mere lack of a match: a wrong mark
+        blocks the right merge with `Conflict`, and only a user can lift it. Marking
+        a pair again changes nothing.
+        """
+        params = None if note is None else {"note": note}
+        path = f"{resource}/{id}/_distinct/{other_id}"
+        return self.request("PUT", path, params=params)
 
     def delete(self, path: str, note: str | None = None) -> Response:
         """Delete the resource at `path`, freeing its records and codes for reuse.

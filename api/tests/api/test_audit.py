@@ -82,6 +82,7 @@ REGIME = (
     "/regimes/C",
     {"label": "C", "issuer": EU},
 )
+DISTINCT = ("PUT", "/persons/{h1}/_distinct/{h2}", None)
 RESTRICT = ("POST", "/persons/{h1}/_restrict", None)
 TERM = {"start_date": "2017-10", "end_date": "2021"}
 PAGE = {"url": "https://example.org/p1"}
@@ -116,7 +117,49 @@ def resource_rows(resource: str, keys: list[str]) -> list[Any]:
     ]
 
 
+def split_rows(resource: str, first: str) -> list[Any]:
+    """The rows of splitting a record off a resource, and of marking and lifting."""
+    prefix = PREFIXES[resource]
+    second = f"{first}b"
+    attach = ("PATCH", f"/{prefix}/r/test/{first}", {"same_as": [ref(second)]})
+    fields = {} if resource == "tenure" else CREATES[resource]
+    fields = {name: value for name, value in fields.items() if name != "facts"}
+    body = {**fields, "records": [ref(second)]}
+    param = f"{resource}_id"
+    third = f"{first[0]}2"
+    return [
+        (
+            "PUT",
+            f"/{prefix}/{{{param}}}/_distinct/{{other_id}}",
+            {param: (resource, first), "other_id": (resource, third)},
+            None,
+            [(resource, first), (resource, third)],
+            [],
+        ),
+        (
+            "POST",
+            f"/{prefix}/{{{param}}}/_split",
+            {param: (resource, first)},
+            body,
+            [(resource, first), (resource, "new")],
+            [attach],
+        ),
+        (
+            "DELETE",
+            f"/{prefix}/{{{param}}}/_distinct/{{other_id}}",
+            {param: (resource, first), "other_id": (resource, second)},
+            None,
+            [(resource, first), (resource, second)],
+            [attach, ("POST", f"/{prefix}/{{{first}}}/_split", body)],
+        ),
+    ]
+
+
+FIRSTS = {"territory": "t1", "body": "b1", "position": "p1", "person": "h1"}
+FIRSTS["tenure"] = "x1"
+
 ROWS: list[Any] = [
+    *[row for resource, first in FIRSTS.items() for row in split_rows(resource, first)],
     *[
         ("POST", f"/{PREFIXES[resource]}", {}, body, [(resource, "new")], [])
         for resource, body in CREATES.items()
@@ -358,10 +401,9 @@ async def test_every_write_leaves_one_event_of_its_call(
     touched: list[tuple[str, str]],
     before: list[tuple[str, str, Any]],
 ) -> None:
-    h1 = await resource_id(client, "person", "h1")
-    b1 = await resource_id(client, "body", "b1")
+    ids = {key: await resource_id(client, r, key) for r, key in FIRSTS.items()}
     for before_method, before_path, before_body in before:
-        path = "/api/1" + before_path.format(h1=h1, b1=b1)
+        path = "/api/1" + before_path.format(**ids)
         response = await client.request(before_method, path, json=before_body)
         assert response.is_success, response.text
     values: dict[str, Any] = {"namespace": "test"}
@@ -377,11 +419,11 @@ async def test_every_write_leaves_one_event_of_its_call(
         else:
             values[name] = value
     if body == "facts":
-        ids = [
+        facts = [
             await fact_id(client, r, k)
             for r, k in [("territory", "t1"), ("person", "h1")]
         ]
-        body = {"ids": ids}
+        body = {"ids": facts}
     refs = [
         TouchedResource(
             resource=resource,
@@ -450,6 +492,9 @@ async def test_every_write_route_has_an_audit_row(client: AsyncClient) -> None:
         pytest.param(
             "POST", "/persons/{h1}/_restrict", None, 200, [RESTRICT], id="restricted"
         ),
+        pytest.param(
+            "PUT", "/persons/{h2}/_distinct/{h1}", None, 204, [DISTINCT], id="distinct"
+        ),
     ],
 )
 @pytest.mark.asyncio
@@ -463,14 +508,14 @@ async def test_a_write_that_changes_nothing_leaves_no_event(
     status: int,
     before: list[tuple[str, str, Any]],
 ) -> None:
-    h1 = await resource_id(client, "person", "h1")
+    ids = {key: await resource_id(client, "person", key) for key in ("h1", "h2")}
     for before_method, before_path, before_body in before:
-        path_before = "/api/1" + before_path.format(h1=h1)
+        path_before = "/api/1" + before_path.format(**ids)
         response = await client.request(before_method, path_before, json=before_body)
         assert response.is_success, response.text
     count = select(func.count()).select_from(audit_event_table)
     events = await conn.scalar(count)
-    url = "/api/1" + path.format(h1=h1)
+    url = "/api/1" + path.format(**ids)
     response = await client.request(method, url, json=body)
     assert response.status_code == status, response.text
     assert await conn.scalar(count) == events

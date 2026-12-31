@@ -114,7 +114,7 @@ add them. Reach for it in any job that has names, or ids that cadre may not know
 settles the territory, then the body, then the position, and has a model decide where a
 search leaves a choice. What seems new is searched for once more by the English name it is
 given, as cadre may not know the source's wording. Only certain matches are used: a double can be merged later, a wrong
-match can't be taken apart.
+match has to be found and split.
 
 ```python
 from pepkit.resolve import BodyMention, OfficeMention, Resolver, Source
@@ -128,7 +128,9 @@ plan.write(client)
 ```
 
 - `Mention.id` is the source's own identifier. Two identifiers are never one thing, and
-  nothing is matched that another entry of the source already has.
+  nothing is matched that another entry of the source already has. Where several match the
+  same thing, such as an MP seat and the seats of its constituencies, only the one that is
+  certainly the whole keeps the match.
 - `Source(descriptive=True)` is for sources whose entries are records with a label of their
   own, such as Wikidata. What cadre lacks is taken as it stands, without a type. Otherwise a
   model names and types it, and drops what is no body.

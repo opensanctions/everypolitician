@@ -14,6 +14,8 @@ Every value is cleaned by its FollowTheMoney type here, because one bad value re
 a write whole. Re-running the job updates
 what changed; the data never changes, so nothing is pruned.
 
+The job refuses to run against production; the README says why.
+
 The job runs as an account with the `data-editor` role, whose secret it sends as
 `CADRE_API_TOKEN`. Country codes as arguments restrict a run:
 `python -m jobs.mysociety_ep DE AD`.
@@ -37,7 +39,7 @@ from followthemoney.proxy import EntityProxy
 from followthemoney.schema import Schema
 from followthemoney.types import registry
 from httpx2 import Client
-from pepkit.cadre.client import connect
+from pepkit.cadre.client import connect, refuse_production
 from pepkit.parallel import parallel_map
 from rigour.territories import get_territory
 
@@ -107,7 +109,8 @@ def fetch(job: Job, path: str, sha: str | None = None) -> Any:
         response = job.http.get(GITHUB + path)
         response.raise_for_status()
         return response.json()
-    cached = CACHE / f"{sha}-{Path(path).name}"
+    # One commit can touch many files, and all of them have the same file name.
+    cached = CACHE / f"{sha}-{path.replace('/', '-')}"
     if not cached.exists():
         CACHE.mkdir(parents=True, exist_ok=True)
         response = job.http.get(GITHUB + path)
@@ -455,6 +458,9 @@ def run(job: Job, country_codes: set[str] | None = None) -> Counter[str]:
 
 
 def main() -> None:
+    refuse_production(
+        "wrong QIDs were corrected there, and this job would attach them again."
+    )
     logging.basicConfig(level=logging.INFO)
     logging.getLogger("httpx2").setLevel(logging.WARNING)
 

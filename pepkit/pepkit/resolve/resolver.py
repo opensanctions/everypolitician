@@ -30,7 +30,7 @@ class Resolver:
 
     Use it in any job that has names rather than ids. It settles the territory, then
     the body in it, then the position in both. A double can be merged later while a
-    wrong match can't be taken apart, so it only accepts matches that are certain.
+    wrong match has to be found and split, so it only accepts matches that are certain.
 
     Pass everything that may be the same thing in one batch. Call `write` on a batch's
     plan before resolving the next, so that it finds what the first one added.

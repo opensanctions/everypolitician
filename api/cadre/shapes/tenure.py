@@ -7,7 +7,7 @@ from enum import StrEnum
 from pydantic import BaseModel, Field
 
 from cadre.model import Record, Tenure, TenureStatus
-from cadre.shapes.common import RecordRead, RecordRef, ResourceWrite
+from cadre.shapes.common import RecordRead, RecordRef, ResourceWrite, SplitWrite
 from cadre.shapes.fact import FactsRead
 
 ENDS_DESCRIPTION = (
@@ -35,6 +35,23 @@ class TenureWrite(ResourceWrite):
             "Derived from the dates where they tell; a status they don't contradict "
             "stays."
         ),
+    )
+
+
+class TenureSplit(SplitWrite):
+    """The records that leave a tenure, and the ends of the new one if they differ."""
+
+    person: RecordRef | None = Field(
+        default=None,
+        description="Whom the moved records name when a split leaves it empty.",
+    )
+    position: RecordRef | None = Field(
+        default=None,
+        description="Which position the moved records name when a split leaves it empty.",
+    )
+    status: TenureStatus | None = Field(
+        default=TenureStatus.unknown,
+        description="Derived from the dates of the moved records where they tell.",
     )
 
 

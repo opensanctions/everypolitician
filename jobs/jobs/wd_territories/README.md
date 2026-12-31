@@ -37,8 +37,8 @@ territories outside the inventory. Neither triggers a deletion.
 
 ## Publish and resume
 
-`--write` accepts only the test URL above or a local cadre on plain http. It rebuilds the inventory on every
-run. Editing the CSV has no effect. New territories get a Wikidata record,
+`--write` publishes to the cadre at `CADRE_API_URL`. It rebuilds the inventory on
+every run. Editing the CSV has no effect. New territories get a Wikidata record,
 parent, level, status, names and aliases. The job fills missing populations.
 It preserves rigour names and existing populations. It keeps existing parent
 links, except to move a unit into a tier inserted below its current parent; the

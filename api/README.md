@@ -141,7 +141,6 @@ Python jobs use [cadet](../cadet/README.md), the client that knows them.
 
 cadre still changes quickly, with no promise of backward compatibility. Not there yet:
 
-- splitting a resource that was merged by mistake;
 - the public pages of everypolitician.org, which still read from the OpenSanctions API;
 - OpenSanctions reading the export: its `everypolitician` dataset still comes from
   mySociety's original files.

@@ -271,7 +271,9 @@ class FakeApi:
         params = request.url.params
         if request.method == "PATCH":
             return Response(201, json=json.loads(request.content))
-        if request.method == "DELETE":
+        if request.method == "POST" and path.endswith("/_split"):
+            return Response(201, json=json.loads(request.content))
+        if request.method in ("DELETE", "PUT"):
             return Response(204)
         if request.method == "POST" and path.endswith("/_reconcile"):
             resource = path.removesuffix("/_reconcile")
@@ -297,7 +299,7 @@ class FakeApi:
             resource, id = match.group(1), int(match.group(2))
             if resource == "territories" and id in MERGED:
                 location = f"/api/1/territories/{MERGED[id]}"
-                return Response(301, headers={"Location": location})
+                return Response(307, headers={"Location": location})
             if resource in BY_RECORD:
                 return detail(BY_RECORD[resource], lambda i: i["id"] == id)
         if match := re.fullmatch(r"([a-z-]+)/r/([^/]+)/([^/]+)", path):

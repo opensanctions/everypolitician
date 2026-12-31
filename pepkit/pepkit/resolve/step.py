@@ -61,6 +61,14 @@ class Minted(BaseModel):
     reason: str
 
 
+class Whole(BaseModel):
+    """The one of several entries that is the thing they were all taken for."""
+
+    entry: int | None
+    confidence: Confidence
+    reason: str
+
+
 @dataclass(eq=False)
 class _Lane:
     """One scope on its way through, a chunk at a time."""
@@ -153,7 +161,10 @@ class Step[M: Minted](ABC):
         return decided
 
     def _contest(self, decisions: list[Decision]) -> None:
-        """Take back matches of several identifiers, in different scopes, to one thing."""
+        """Leave a thing that several identifiers match to the one that is all of it.
+
+        The rest are narrower, such as the seat for one constituency, and become new.
+        """
         claims: dict[int, list[Decision]] = {}
         for decision in decisions:
             thing = decision.thing
@@ -161,11 +172,13 @@ class Step[M: Minted](ABC):
                 continue
             if thing.id is not None and any(w.identified for w in decision.wordings):
                 claims.setdefault(thing.id, []).append(decision)
+        contested = {id: rivals for id, rivals in claims.items() if len(rivals) > 1}
+        kept = self._wholes(contested)
         fresh: dict[str, _Fresh] = {}
-        for rivals in claims.values():
-            if len(rivals) == 1:
-                continue
+        for id, rivals in contested.items():
             for decision in rivals:
+                if decision is kept.get(id):
+                    continue
                 assert decision.thing is not None
                 decision.likely.insert(0, decision.thing)
                 decision.thing = None
@@ -176,6 +189,28 @@ class Step[M: Minted](ABC):
                 fresh[wording.key] = _Fresh(lane, decision)
         # A second look could bring such a match back.
         self._mint(fresh, look_again=False)
+
+    def _wholes(self, contested: Mapping[int, list[Decision]]) -> dict[int, Decision]:
+        """Find the match to keep for each contested thing, if one is certain."""
+        task = Task(
+            f"resolve_{self.resource}_rivals", instructions("rivals"), Whole, self.model
+        )
+        questions = [
+            Question(str(id), self._rivals_prompt(rivals), _listed(len(rivals)))
+            for id, rivals in contested.items()
+        ]
+        kept: dict[int, Decision] = {}
+        for answer in self.llm.ask_all(task, questions):
+            if isinstance(answer, Failure):
+                continue
+            whole = answer.output
+            if whole.entry is None or whole.confidence != "high":
+                continue
+            decision = contested[int(answer.id)][whole.entry - 1]
+            decision.reason = "; ".join(filter(None, [decision.reason, whole.reason]))
+            decision.by.append(task.note)
+            kept[int(answer.id)] = decision
+        return kept
 
     def _remember(self, wording: Wording) -> Thing | None:
         ref = RecordRef(namespace=self.source.namespace, key=wording.key)
@@ -434,6 +469,16 @@ class Step[M: Minted](ABC):
         candidates = [f"* {t.token}: {self.world.describe(t)}" for t in offered]
         return "\n".join(lines + (candidates or ["none"]))
 
+    def _rivals_prompt(self, rivals: Sequence[Decision]) -> str:
+        thing = rivals[0].thing
+        assert thing is not None
+        lines = [f"# The {self.noun} in the database", "", self.world.describe(thing)]
+        lines += ["", "# Entries", ""]
+        for n, decision in enumerate(rivals, 1):
+            for wording in decision.wordings:
+                lines += [f"{n}. {wording.text}", *_evidence(wording)]
+        return "\n".join(lines)
+
     def _mint_prompt(self, scope: Scope, decision: Decision) -> str:
         lines = [self.world.heading(scope), "", f"# The {self.noun}", ""]
         for wording in decision.wordings:
@@ -485,6 +530,15 @@ def _sorted_out(size: int, offered: dict[str, Thing]) -> Check[Groups]:
             if strange := {n.mention for n in group.names} - set(group.mentions):
                 return f"`names` uses numbers of another group: {sorted(strange)}"
         return None
+
+    return check
+
+
+def _listed(size: int) -> Check[Whole]:
+    def check(output: Whole) -> str | None:
+        if output.entry is None or 1 <= output.entry <= size:
+            return None
+        return f"{output.entry} is not the number of an entry; pick one or null."
 
     return check
 

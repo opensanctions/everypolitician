@@ -19,7 +19,21 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from cadre.exc import InvalidWrite, NotFound
 from cadre.keys import NAMESPACE_EP, validate_record_key
 from cadre.logic.coded import differs, noun
-from cadre.logic.fact import FactRow, Pick, add_facts, clean_facts, fact_values
+from cadre.logic.distinct import (
+    check_not_distinct,
+    distinct_from,
+    keep_marks,
+    lock_rows,
+    mark_distinct,
+)
+from cadre.logic.fact import (
+    FactRow,
+    Pick,
+    add_facts,
+    clean_facts,
+    fact_values,
+    record_fact_values,
+)
 from cadre.logic.merge import merge_into
 from cadre.logic.operation import Operation
 from cadre.logic.record import (
@@ -35,6 +49,8 @@ from cadre.logic.record import (
     save_resource,
     update_resource,
 )
+from cadre.logic.split import check_leaving, move_records
+from cadre.logic.text import label_after_split
 from cadre.model import Rank
 from cadre.shapes.common import RecordRef
 from cadre.shapes.fact import FactsWrite
@@ -136,14 +152,17 @@ class Resource[R: BaseModel]:
     ) -> int:
         """Merge the resources into the one with the lowest id; returns that id.
 
-        One id, or several naming one resource, is a no-op. A rule that keeps two of
-        the resources distinct, or that the merged survivor would break, refuses the
-        whole merge with `Conflict`. Reprocessing merges without an operation.
+        One id, or several naming one resource, is a no-op. A mark or a rule that
+        keeps two of the resources distinct, or a rule that the merged survivor would
+        break, refuses the whole merge with `Conflict`. Reprocessing merges without an
+        operation.
         """
         distinct = sorted(set(ids))
         survivor, losers = distinct[0], distinct[1:]
         if not losers:
             return survivor
+        await lock_rows(conn, self.table, distinct)
+        await check_not_distinct(conn, self.name, distinct)
         if self.check_before is not None:
             await self.check_before(conn, distinct)
         for loser in losers:
@@ -161,6 +180,48 @@ class Resource[R: BaseModel]:
             loc = ("body", "records", i)
             ids.append(await resolve_ref(conn, self.name, ref, loc))
         return await self.merge(conn, ids, op)
+
+    async def split(
+        self,
+        conn: AsyncConnection,
+        source: int,
+        refs: Sequence[RecordRef],
+        columns: dict[str, Any],
+        op: Operation,
+        *,
+        pick: Pick | None = None,
+        distinct: bool = True,
+    ) -> int:
+        """Move records of a resource to a new one with these columns; returns its id.
+
+        With `pick`, the columns picked from the facts on the moved records are saved
+        with the rest. The two are marked distinct, unless something else already
+        keeps them apart, and both keep the marks the source had. The source gives up
+        a label that only the moved facts back; repicking the rest of it is the
+        caller's, as after a merge.
+        """
+        await get_resource(conn, self.table, source)
+        await check_leaving(conn, self.table, source, refs)
+        others = await distinct_from(conn, self.name, source)
+        moved = await record_fact_values(conn, self.name, refs)
+        if pick is not None:
+            columns = {**columns, **pick(moved, columns)}
+        row, _, _ = await save_resource(
+            conn, self.table, None, columns, WriteTarget(None)
+        )
+        target = int(row["id"])
+        await move_records(conn, self.table, source, target, refs, op)
+        await keep_marks(conn, self.name, [source, target], others)
+        if distinct:
+            await mark_distinct(conn, self.name, source, target)
+        if "label" in self.table.c:
+            stored = (await get_resource(conn, self.table, source))["label"]
+            kept = await fact_values(conn, self.name, source)
+            label = label_after_split(stored, moved, kept)
+            if label != stored:
+                await update_resource(conn, self.table, source, {"label": label})
+        await mark_changed(conn, self.table, [source])
+        return target
 
     async def save(
         self,

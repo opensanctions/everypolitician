@@ -13,15 +13,28 @@ from cadre.logic.fact import facts_of
 from cadre.logic.operation import Operation
 from cadre.logic.reconcile.index import countries_of_persons, index_person
 from cadre.logic.reconcile.query import in_territories, reconcile_rows, search
-from cadre.logic.record import Saved, WriteTarget, records_for, resolve_ref, sort_order
+from cadre.logic.record import (
+    PERSON_END,
+    Saved,
+    WriteTarget,
+    records_for,
+    resolve_ref,
+    sort_order,
+)
 from cadre.logic.resource import Resource
 from cadre.logic.tenure.read import live_tenure_ids_of_person
-from cadre.logic.tenure.write import repick_tenures
+from cadre.logic.tenure.write import repick_tenures, separate_tenures
 from cadre.logic.territory import expand_territories
 from cadre.logic.text import pick_label
 from cadre.model import DECIDED, REMOVED, Person, PersonStatus, person_table
 from cadre.shapes.common import ListSort, RecordRef, SortOrder
-from cadre.shapes.person import PersonDetail, PersonHit, PersonRead, PersonWrite
+from cadre.shapes.person import (
+    PersonDetail,
+    PersonHit,
+    PersonRead,
+    PersonSplit,
+    PersonWrite,
+)
 from cadre.shapes.reconcile import ReconcileQuery, TerritoryScope
 
 RESOURCE = person_table.name
@@ -238,6 +251,31 @@ async def merge_persons(
     survivor = await PERSONS.merge_refs(conn, refs, op)
     await refresh_person(conn, survivor)
     return await PERSONS.get(conn, survivor)
+
+
+async def split_person(
+    conn: AsyncConnection, person_id: int, data: PersonSplit, op: Operation
+) -> Person:
+    """Move records of a person to a new one; returns the new person.
+
+    Tenures follow the records they name, and one that folds sources from both sides
+    is taken apart. The new person is out of scope since the day the old one is, so
+    that a split does not hold their data longer. A restricted or suppressed person
+    is not split.
+    """
+    source = await get_person(conn, person_id)
+    if source.status in DECIDED:
+        raise Conflict(f"Person {source.id} is {source.status} and is not split")
+    columns = data.given(creating=True)
+    if source.out_of_scope_since is not None:
+        columns["out_of_scope_since"] = source.out_of_scope_since
+    created = await PERSONS.split(
+        conn, person_id, data.records, columns, op, pick=pick_person_columns
+    )
+    await separate_tenures(conn, PERSON_END, data.records, op)
+    await refresh_person(conn, person_id)
+    await refresh_person(conn, created)
+    return await get_person(conn, created)
 
 
 async def refresh_person(conn: AsyncConnection, person_id: int) -> None:

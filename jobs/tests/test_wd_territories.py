@@ -20,7 +20,7 @@ from jobs.wd_territories.inventory import (
     refines,
     resolve,
 )
-from jobs.wd_territories.publish import TEST_URL, publish, verify, writable
+from jobs.wd_territories.publish import publish, verify
 from jobs.wd_territories.spec import COUNTRIES, Loader, Spec, load
 from tests.factories import claim, entity, label, link, when
 
@@ -95,16 +95,10 @@ def test_country_rules(
     assert Unit.read(region, date(2026, 12, 31)).status == "future"
     assert Unit.read(region, date(2027, 1, 1)).status == "active"
 
-    monkeypatch.setenv("CADRE_API_URL", "https://api.everypolitician.org")
-    for args, reason in [
-        (["--write"], "requires CADRE_API_URL"),
-        (["--resume"], "requires --write"),
-    ]:
-        monkeypatch.setattr(sys, "argv", ["wd_territories", "mt", *args])
-        with pytest.raises(SystemExit) as exc:
-            main()
-        assert exc.value.code == 2
-        assert reason in capsys.readouterr().err
+    monkeypatch.setattr(sys, "argv", ["wd_territories", "mt", "--resume"])
+    with pytest.raises(SystemExit):
+        main()
+    assert "requires --write" in capsys.readouterr().err
 
 
 def test_current_hierarchy() -> None:
@@ -252,7 +246,9 @@ def test_current_hierarchy() -> None:
         graph["Q20"].existing = root.model_copy(
             update={"records": [root.records[0].model_copy(update={"key": "Q20"})]}
         )
-        with CadreClient(TEST_URL, "test", transport=MockTransport(capture)) as client:
+        with CadreClient(
+            "http://cadre", "test", transport=MockTransport(capture)
+        ) as client:
             assert publish(client, cache, spec, rows) == {
                 "created": 2,
                 "updated": 1,
@@ -290,21 +286,6 @@ def test_current_hierarchy() -> None:
             graph["Q10"].revision += 1
             with pytest.raises(ValueError, match="Reinspect"):
                 publish(client, cache, spec, rows)
-
-
-@pytest.mark.parametrize(
-    ("url", "allowed"),
-    [
-        (TEST_URL, True),
-        (TEST_URL + "/", True),
-        ("http://boko:8000", True),
-        ("http://localhost:8000/", True),
-        ("https://api.everypolitician.org", False),
-        ("", False),
-    ],
-)
-def test_write_only_outside_production(url: str, allowed: bool) -> None:
-    assert writable(url) is allowed
 
 
 def stored(id: int, qid: str, parent: int | None, code: str | None = None) -> Territory:

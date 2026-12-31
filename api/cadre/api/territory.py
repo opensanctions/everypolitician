@@ -1,13 +1,15 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Query, Response, status
+from fastapi import APIRouter, Query, Request, Response, status
 
 from cadre.api.audit import add_history_route
+from cadre.api.distinct import add_distinct_routes
 from cadre.api.fact import add_fact_routes
 from cadre.api.params import (
     CREATE_DESCRIPTION,
     MERGE_DESCRIPTION,
     NOTE,
+    SPLIT_DESCRIPTION,
     LimitQuery,
     OffsetQuery,
     OperationDep,
@@ -27,6 +29,7 @@ from cadre.shapes.territory import (
     TerritoryDetail,
     TerritoryHit,
     TerritoryRead,
+    TerritorySplit,
     TerritoryWrite,
 )
 
@@ -99,6 +102,29 @@ async def reconcile_territories(
 ) -> Page[TerritoryHit]:
     results, total = await logic.reconcile_territories(conn, query)
     return Page(results=results, total=total, limit=query.limit, offset=query.offset)
+
+
+@router.post(
+    "/{territory_id}/_split",
+    summary="Split records off a territory into a new one",
+    description=SPLIT_DESCRIPTION,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[TERRITORY_WRITE],
+)
+async def split_territory(
+    conn: ConnDep,
+    op: OperationDep,
+    territory_id: int,
+    data: TerritorySplit,
+    request: Request,
+    response: Response,
+) -> TerritoryDetail:
+    territory = await logic.split_territory(conn, territory_id, data, op)
+    await commit(conn, op)
+    response.headers["Location"] = request.app.url_path_for(
+        "get_territory", territory_id=territory.id
+    )
+    return await logic.read_territory(conn, territory)
 
 
 @router.get(
@@ -184,3 +210,4 @@ async def delete_territory_by_key(
 
 add_fact_routes(router, territory_table)
 add_history_route(router, territory_table)
+add_distinct_routes(router, territory_table)

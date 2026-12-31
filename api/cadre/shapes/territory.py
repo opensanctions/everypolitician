@@ -5,15 +5,18 @@ from collections.abc import Sequence
 from pydantic import Field
 
 from cadre.model import Level, Record, Status, Territory
-from cadre.shapes.common import RecordRead, RecordRef, ResourceWrite
+from cadre.shapes.common import (
+    RecordRead,
+    RecordRef,
+    ResourceWrite,
+    SplitWrite,
+    WriteModel,
+)
 from cadre.shapes.fact import FactsRead
 
 
-class TerritoryWrite(ResourceWrite):
-    """A territory: one of rigour's, or a finer unit a job adds below them.
-
-    `territory_base` writes rigour's set under the `rigour` namespace.
-    """
+class TerritoryFields(WriteModel):
+    """What a write sets on a territory, whether it creates, updates or splits."""
 
     REQUIRED = frozenset({"level"})
 
@@ -49,6 +52,17 @@ class TerritoryWrite(ResourceWrite):
         default=None,
         description="The territory above; every chain ends in a territory of rigour's.",
     )
+
+
+class TerritoryWrite(TerritoryFields, ResourceWrite):
+    """A territory: one of rigour's, or a finer unit a job adds below them.
+
+    `territory_base` writes rigour's set under the `rigour` namespace.
+    """
+
+
+class TerritorySplit(TerritoryFields, SplitWrite):
+    """The records that leave a territory, and what the new one is."""
 
 
 class TerritoryRead(Territory):

@@ -173,7 +173,7 @@ async function PositionMerge({
           values={[territory(kept.territory_id), territory(gone.territory_id)]}
         />
         <CompareRow
-          label="Accredited to"
+          label="Receiving territory"
           values={[
             territory(kept.receiving_territory_id),
             territory(gone.receiving_territory_id),

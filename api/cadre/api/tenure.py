@@ -1,13 +1,15 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Query, Response, status
+from fastapi import APIRouter, Query, Request, Response, status
 
 from cadre.api.audit import add_history_route
+from cadre.api.distinct import add_distinct_routes
 from cadre.api.fact import add_fact_routes
 from cadre.api.params import (
     CREATE_DESCRIPTION,
     MERGE_DESCRIPTION,
     NOTE,
+    SPLIT_DESCRIPTION,
     AsOfQuery,
     LimitQuery,
     OffsetQuery,
@@ -24,7 +26,13 @@ from cadre.logic.tenure import read, write
 from cadre.model import PersonStatus, TenureStatus, tenure_table
 from cadre.shapes.common import MergeWrite, Page, SortOrder
 from cadre.shapes.exposure import TenureExposure
-from cadre.shapes.tenure import TenureDetail, TenureRead, TenureSort, TenureWrite
+from cadre.shapes.tenure import (
+    TenureDetail,
+    TenureRead,
+    TenureSort,
+    TenureSplit,
+    TenureWrite,
+)
 
 TENURE_READ = requires(Resource.tenure, Action.read)
 TENURE_WRITE = requires(Resource.tenure, Action.write)
@@ -103,6 +111,29 @@ async def tenure_exposure(
     if answer is None:
         raise NotFound(f"Tenure {tenure_id} names a position nothing holds")
     return answer
+
+
+@router.post(
+    "/{tenure_id}/_split",
+    summary="Split records off a tenure into a new one",
+    description=SPLIT_DESCRIPTION,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[TENURE_WRITE],
+)
+async def split_tenure(
+    conn: ConnDep,
+    op: OperationDep,
+    tenure_id: int,
+    data: TenureSplit,
+    request: Request,
+    response: Response,
+) -> TenureDetail:
+    tenure = await write.split_tenure(conn, tenure_id, data, op)
+    await commit(conn, op)
+    response.headers["Location"] = request.app.url_path_for(
+        "get_tenure", tenure_id=tenure.id
+    )
+    return await read.read_tenure(conn, tenure)
 
 
 @router.get("/{tenure_id}", summary="Get a tenure by id", dependencies=[TENURE_READ])
@@ -190,3 +221,4 @@ async def delete_tenure_by_key(
 
 add_fact_routes(router, tenure_table)
 add_history_route(router, tenure_table)
+add_distinct_routes(router, tenure_table)

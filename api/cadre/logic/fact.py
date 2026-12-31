@@ -9,7 +9,7 @@ some may retire only their own facts is deferred.
 """
 
 from collections import defaultdict
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -315,6 +315,32 @@ async def fact_values(
         for fact in facts:
             if fact.rank != Rank.deprecated:
                 values[prop].append(LangStr(fact.value, lang=fact.lang))
+    return values
+
+
+async def record_fact_values(
+    conn: AsyncConnection, resource: str, refs: Collection[RecordRef]
+) -> dict[str, list[LangStr]]:
+    """Return the values picking works from, of some of a resource's records only.
+
+    For a split, which picks the new resource's columns before the records move.
+    """
+    table = fact_table
+    stmt = (
+        select(table.c.property, table.c.value, table.c.lang)
+        .where(
+            table.c.resource == resource,
+            tuple_(table.c.namespace, table.c.key).in_(
+                [(ref.namespace, ref.key) for ref in refs]
+            ),
+            table.c.deleted_at.is_(None),
+            table.c.rank != Rank.deprecated.value,
+        )
+        .order_by(table.c.property, table.c.id)
+    )
+    values: dict[str, list[LangStr]] = defaultdict(list)
+    for row in await conn.execute(stmt):
+        values[row.property].append(LangStr(row.value, lang=row.lang))
     return values
 
 

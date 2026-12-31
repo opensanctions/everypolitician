@@ -5,12 +5,12 @@ from collections.abc import Sequence
 from pydantic import Field
 
 from cadre.model import Person, Record
-from cadre.shapes.common import RecordRead, ResourceWrite
+from cadre.shapes.common import RecordRead, ResourceWrite, SplitWrite, WriteModel
 from cadre.shapes.fact import FactsRead
 
 
-class PersonWrite(ResourceWrite):
-    """A person: a holder of positions; everything beyond the label is facts."""
+class PersonFields(WriteModel):
+    """What a write sets on a person, whether it creates, updates or splits."""
 
     label: str | None = Field(
         default=None,
@@ -20,6 +20,14 @@ class PersonWrite(ResourceWrite):
             "empty; a create with neither is refused."
         ),
     )
+
+
+class PersonWrite(PersonFields, ResourceWrite):
+    """A person: a holder of positions; everything beyond the label is facts."""
+
+
+class PersonSplit(PersonFields, SplitWrite):
+    """The records that leave a person, and what the new one is."""
 
 
 class PersonRead(Person):

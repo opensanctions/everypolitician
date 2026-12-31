@@ -153,6 +153,30 @@ def test_list_filters_are_query_parameters(client: CadreClient, api: FakeApi) ->
         ]
 
 
+def test_split_posts_the_records_and_the_new_resources_fields(
+    client: CadreClient, api: FakeApi
+) -> None:
+    refs = [client.ref("wikidata", "Q2")]
+    response = client.split("persons", 1, refs, {"label": "B"}, note="Two people")
+    assert response.status_code == 201
+    request = api.requests[-1]
+    assert (request.method, request.url.path) == ("POST", "/api/1/persons/1/_split")
+    assert json.loads(request.content) == {
+        "label": "B",
+        "records": [{"namespace": "wikidata", "key": "Q2"}],
+        "audit": {"note": "Two people"},
+    }
+
+
+def test_mark_distinct_puts_the_pair_with_its_note(
+    client: CadreClient, api: FakeApi
+) -> None:
+    client.mark_distinct("persons", 1, 2, note="Father and son")
+    request = api.requests[-1]
+    assert (request.method, request.url.path) == ("PUT", "/api/1/persons/1/_distinct/2")
+    assert request.url.params["note"] == "Father and son"
+
+
 def test_get_territory_addresses_by_id_code_or_record(
     client: CadreClient, api: FakeApi
 ) -> None:

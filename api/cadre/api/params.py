@@ -62,6 +62,21 @@ MERGE_DESCRIPTION = (
 )
 
 
+SPLIT_DESCRIPTION = (
+    "Moves the given records, with their facts, to a new resource and answers its "
+    "detail read. The two are marked distinct, so that no merge or `same_as` rejoins "
+    "them, and both keep the marks the resource had; only a user can lift one.\n\n"
+    "Name every record of the other resource in one call, as what is split off "
+    "separately is marked distinct too. That includes the `ep` record of a resource "
+    "merged in by mistake: else its old id, and the tenures that use it, stay.\n\n"
+    "Tenures follow the record they name, and one with records of both sides is "
+    "divided in two. What names the resource by id stays, and is moved by writing "
+    "it: a position's pages and successors; a body's positions, child bodies and "
+    "terms; a territory's positions, bodies and children.\n\n"
+    "404 on a record nothing holds, 409 on one that another resource holds."
+)
+
+
 def note_param(note: NoteQuery = None) -> None:
     """Declare the `note` query parameter; `get_operation` reads it."""
 

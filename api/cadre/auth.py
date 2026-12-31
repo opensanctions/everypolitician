@@ -168,19 +168,20 @@ def requires(resource: Resource, action: Action) -> params.Depends:
     return params.Depends(check)
 
 
-def requires_user() -> params.Depends:
+def requires_user(act: str = "Creating without a key") -> params.Depends:
     """Return a route dependency that admits only user accounts, never jobs.
 
-    For the routes that create without a record key. A job always creates by key,
+    For the routes that create without a record key, and those that take back what a
+    person or a job decided; `act` names the act in the refusal. A job always creates by key,
     since only a key makes a re-run update what the first run wrote instead of adding
     a duplicate; a role cannot say this, as a job may hold an editor's role.
     """
 
     def check(authz: AuthzDep) -> None:
         if authz.account is None:
-            raise Unauthorized("Creating without a key needs a bearer token")
+            raise Unauthorized(f"{act} needs a bearer token")
         if authz.account.kind != AccountKind.user:
-            msg = f"Account {authz.account.id} is a job, which creates by record key"
+            msg = f"{act} is for users, and account {authz.account.id} is a job"
             raise Forbidden(msg)
 
     return params.Depends(check)

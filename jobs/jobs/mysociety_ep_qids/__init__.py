@@ -8,6 +8,8 @@ this writes each to its `mysociety-ep` person, as a `wikidata` record and a
 `deprecated`, beside its target. Persons cadre does not hold, because `mysociety_ep`
 skipped them or has not run for their country, are left out.
 
+The job refuses to run against production; the README says why.
+
 The job runs as an account with the `data-editor` role, whose secret it sends as
 `CADRE_API_TOKEN`.
 """
@@ -19,7 +21,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from cadet import NotFound, RecordRef
-from pepkit.cadre.client import connect
+from pepkit.cadre.client import connect, refuse_production
 
 log = logging.getLogger("jobs.mysociety_ep_qids")
 
@@ -33,6 +35,9 @@ MAPPING = Path(__file__).with_name("mysociety-ep-qids.csv")
 
 
 def main() -> None:
+    refuse_production(
+        "wrong QIDs were corrected there, and this job would attach them again."
+    )
     logging.basicConfig(level=logging.INFO)
     logging.getLogger("httpx2").setLevel(logging.WARNING)
     if not os.environ.get("CADRE_API_TOKEN"):

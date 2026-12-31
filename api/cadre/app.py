@@ -44,11 +44,14 @@ async def handle_cadre_error(request: Request, exc: Exception) -> Response:
 
 
 async def handle_merged(request: Request, exc: Exception) -> Response:
-    """Send a GET on a tombstone to the survivor; anything else is refused."""
+    """Send a GET on a tombstone to the survivor; anything else is refused.
+
+    The redirect is temporary, since a split can give the tombstone another target.
+    """
     assert isinstance(exc, Merged)
     if request.method == "GET":
         url = f"{PREFIXES[exc.resource]}/{exc.survivor_id}"
-        return RedirectResponse(url, status_code=301)
+        return RedirectResponse(url, status_code=307)
     return error_response(exc.status, exc.detail, [])
 
 

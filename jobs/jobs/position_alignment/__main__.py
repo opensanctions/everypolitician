@@ -14,7 +14,7 @@ from typing import TextIO
 from cadet import CadreClient, NotFound, Position
 from pepkit import Cache
 from pepkit.cadre.territories import with_subdivisions
-from pepkit.llm import Choice, Failure, Inference, Task
+from pepkit.llm import Choice, Failure, Inference, Pending, Task
 
 from jobs.position_alignment.context import Lookup, PositionContext, parse_ref
 from jobs.position_alignment.decide import (
@@ -234,7 +234,8 @@ def run_align(
             "candidates": " ".join(h.code for h in case.hits),
         }
         if isinstance(answer, Failure):
-            report.writerow({**row, "written": "failed", "reason": str(answer.error)})
+            outcome = "waiting" if isinstance(answer, Pending) else "failed"
+            report.writerow({**row, "written": outcome, "reason": str(answer.error)})
             continue
         decision = answer.output
         written = apply(client, ctx, decision, task.note) if write else "dry run"
@@ -266,6 +267,11 @@ def main() -> None:
     align.add_argument("--limit", type=int)
     align.add_argument("--territory", help=TERRITORY_HELP)
     align.add_argument("--write", action="store_true", help="Write to cadre")
+    align.add_argument(
+        "--batch",
+        action="store_true",
+        help="Ask at half the price; run again later to collect the picks",
+    )
     align.add_argument("--output", type=Path, help="CSV report path")
     seed = modes.add_parser("seed", help="Align the seed positions and bodies")
     seed.add_argument("--write", action="store_true", help="Write to cadre")
@@ -295,7 +301,8 @@ def main() -> None:
             active = (t for t in client.all_territories() if t.status == "active")
             territories = with_subdivisions(root, active)
         k = args.candidates
-        with Cache() as cache, Inference(cache) as llm:
+        batch = getattr(args, "batch", False)
+        with Cache() as cache, Inference(cache, batch=batch) as llm:
             if args.mode == "train":
                 run_train(
                     client, llm, task, k, args.limit, territories, args.gold, sys.stdout

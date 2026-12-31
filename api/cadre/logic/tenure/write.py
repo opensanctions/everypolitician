@@ -8,16 +8,29 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from cadre.keys import NAMESPACE_EP
 from cadre.logic.coded import differs
+from cadre.logic.distinct import distinct_pairs
 from cadre.logic.operation import Operation
 from cadre.logic.reconcile.index import index_person
 from cadre.logic.record import (
     ENDS,
+    PERSON_END,
     POSITION_END,
+    End,
     Saved,
     WriteTarget,
+    resolve_records,
     resolve_ref,
     update_resource,
+)
+from cadre.logic.tenure.ends import (
+    NamedEnds,
+    claims_of,
+    pick_ends,
+    store_record_ends,
+    store_written_ends,
+    tenures_naming,
 )
 from cadre.logic.tenure.read import (
     TENURES,
@@ -40,9 +53,9 @@ from cadre.logic.tenure.rules import (
 )
 from cadre.logic.term import position_calendars
 from cadre.logs import get_logger
-from cadre.model import Tenure, position_table, tenure_table
+from cadre.model import Tenure, TenureStatus, position_table, tenure_table
 from cadre.shapes.common import RecordRef
-from cadre.shapes.tenure import TenureWrite
+from cadre.shapes.tenure import TenureSplit, TenureWrite
 
 log = get_logger(__name__)
 # How many tenures the status sweep reads and commits at once.
@@ -65,7 +78,11 @@ async def write_tenure(
     tenure is what links them to their positions.
     """
     target = WriteTarget.of(namespace, key, data.same_as)
-    existing_id, _ = await TENURES.resolve(conn, target, op)
+    refs = [r for r in (target.ref, *target.same_as) if r is not None]
+    held = await resolve_records(conn, tenure_table.name, refs) if refs else {}
+    existing_id, merged = await TENURES.resolve(conn, target, op)
+    if merged and existing_id is not None:
+        await pick_ends(conn, [existing_id])
     holders: set[int] = set()
     person_id = position_id = None
     if existing_id is not None:
@@ -94,6 +111,9 @@ async def write_tenure(
         op,
         pick=partial(pick_tenure_columns, context=context),
     )
+    ref = target.ref or RecordRef(namespace=NAMESPACE_EP, key=str(tenure.id))
+    attached = [r for r in refs if r not in held]
+    await store_written_ends(conn, tenure, ref, attached, named=bool(resolved))
     if created:
         folded = await fold_tenure(conn, tenure, op)
         if folded is not None:
@@ -116,7 +136,8 @@ async def fold_tenure(
     if person_id is None or position_id is None:
         return None
     group = await live_tenures_of_pair(conn, person_id, position_id)
-    match = mutual_term_match(tenure, group)
+    apart = await distinct_pairs(conn, tenure_table.name, [t.id for t in group])
+    match = mutual_term_match(tenure, group, apart)
     if match is None:
         return None
     survivor = await fold_pair(conn, match, tenure, op)
@@ -128,6 +149,7 @@ async def fold_pair(
 ) -> int:
     """Merge two tenures the strict rule says are one term; returns the survivor's id."""
     survivor = await TENURES.merge(conn, [a.id, b.id], op)
+    await pick_ends(conn, [survivor])
     await repick_tenures(conn, [survivor])
     log.info("Folded tenures", survivor=survivor, loser=max(a.id, b.id))
     return survivor
@@ -143,10 +165,13 @@ async def fold_duplicate_tenures(conn: AsyncConnection) -> int:
     folded = 0
     for person_id, position_id in await pairs_with_several_tenures(conn):
         group = await live_tenures_of_pair(conn, person_id, position_id)
-        while (pair := foldable_pair(group)) is not None:
+        apart = await distinct_pairs(conn, tenure_table.name, [t.id for t in group])
+        while (pair := foldable_pair(group, apart)) is not None:
             await fold_pair(conn, *pair, None)
             folded += 1
             group = await live_tenures_of_pair(conn, person_id, position_id)
+            ids = [t.id for t in group]
+            apart = await distinct_pairs(conn, tenure_table.name, ids)
         await conn.commit()
     return folded
 
@@ -180,8 +205,77 @@ async def merge_tenures(
 ) -> Tenure:
     """Merge the tenures holding the records into one; returns the survivor."""
     survivor = await TENURES.merge_refs(conn, refs, op)
+    await pick_ends(conn, [survivor])
     await repick_tenures(conn, [survivor])
     return await TENURES.get(conn, survivor)
+
+
+async def split_tenure(
+    conn: AsyncConnection, tenure_id: int, data: TenureSplit, op: Operation
+) -> Tenure:
+    """Move records of a tenure to a new one; returns the new tenure.
+
+    It has the ends the split gives, else those the moved records name, else the
+    source's. The new tenure is not folded: the split says that it is no other's
+    term.
+    """
+    source = await get_tenure(conn, tenure_id)
+    columns = data.given(creating=True)
+    given = {end.field for end in ENDS if columns[end.field] is not None}
+    columns = {
+        name: value
+        for name, value in columns.items()
+        if name in given or name == "status"
+    }
+    await store_ends(conn, columns)
+    columns = {**NamedEnds.of(source).columns, **columns}
+    created = await TENURES.split(conn, tenure_id, data.records, columns, op)
+    if given:
+        ends = NamedEnds.of(await get_tenure(conn, created))
+        await store_record_ends(conn, data.records, ends)
+    await pick_ends(conn, [tenure_id, created])
+    await repick_tenures(conn, [tenure_id, created])
+    holders = await holders_of(conn, tenure_id) | await holders_of(conn, created)
+    for holder in sorted(holders):
+        await index_person(conn, holder)
+    return await get_tenure(conn, created)
+
+
+async def separate_tenures(
+    conn: AsyncConnection, end: End, refs: Sequence[RecordRef], op: Operation
+) -> None:
+    """Take apart the tenures that a split of their person or position runs through.
+
+    For the split, once the `refs` have moved. A tenure whose records all name the
+    moved side follows it as it is. One that folds sources from both sides gives up
+    the records of one side to a new tenure. Its own `ep` record decides which, as
+    it can't leave. A record that doesn't say what it names stays.
+    """
+    moved = set(refs)
+    for tenure in await tenures_naming(conn, end, refs):
+        claims = await claims_of(conn, tenure.id)
+        leaving = [c for c in claims if side(c.ends, end) in moved]
+        staying = [c for c in claims if side(c.ends, end) not in moved]
+        if not staying and side(NamedEnds.of(tenure), end) in moved:
+            continue
+        own = RecordRef(namespace=NAMESPACE_EP, key=str(tenure.id))
+        if any(claim.ref == own for claim in leaving):
+            leaving = staying
+        if not leaving:
+            continue
+        columns = {**leaving[0].ends.columns, "status": TenureStatus.unknown.value}
+        records = [claim.ref for claim in leaving]
+        created = await TENURES.split(
+            conn, tenure.id, records, columns, op, distinct=False
+        )
+        await pick_ends(conn, [tenure.id, created])
+        await repick_tenures(conn, [tenure.id, created])
+        log.info("Separated tenures", source=tenure.id, created=created)
+
+
+def side(ends: NamedEnds, end: End) -> RecordRef:
+    """Return the record that the ends name at one end."""
+    return ends.person if end is PERSON_END else ends.position
 
 
 async def repick_tenures(conn: AsyncConnection, ids: Sequence[int]) -> None:
