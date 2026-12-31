@@ -297,7 +297,7 @@ class FakeApi:
             resource, id = match.group(1), int(match.group(2))
             if resource == "territories" and id in MERGED:
                 location = f"/api/1/territories/{MERGED[id]}"
-                return Response(301, headers={"Location": location})
+                return Response(307, headers={"Location": location})
             if resource in BY_RECORD:
                 return detail(BY_RECORD[resource], lambda i: i["id"] == id)
         if match := re.fullmatch(r"([a-z-]+)/r/([^/]+)/([^/]+)", path):

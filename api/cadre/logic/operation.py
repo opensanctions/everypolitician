@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.authz import Authz
 from cadre.model import Account, audit_event_table, audit_resource_table
-from cadre.shapes.audit import MovedRecord
+from cadre.shapes.audit import MovedRecord, RepointedRows
 
 
 @dataclass
@@ -31,6 +31,7 @@ class Operation:
     note: str | None = None
     touched: set[tuple[str, str]] = field(default_factory=set)
     moved: list[MovedRecord] = field(default_factory=list)
+    repointed: list[RepointedRows] = field(default_factory=list)
 
     def touch(self, resource: str, ref: int | str) -> None:
         """Note a resource the call changed, by id or, for coded resources, code.
@@ -45,6 +46,10 @@ class Operation:
         record = MovedRecord(namespace=namespace, key=key, from_id=from_id, to_id=to_id)
         self.moved.append(record)
 
+    def repoint(self, rows: RepointedRows) -> None:
+        """Note the rows a merge pointed at its survivor through one column."""
+        self.repointed.append(rows)
+
 
 async def commit(conn: AsyncConnection, op: Operation) -> None:
     """Write the operation's audit event, if it touched anything, and commit."""
@@ -52,12 +57,14 @@ async def commit(conn: AsyncConnection, op: Operation) -> None:
         await conn.commit()
         return
     moved = [m.model_dump() for m in op.moved] or None
+    repointed = [r.model_dump(mode="json") for r in op.repointed] or None
     event = insert(audit_event_table).values(
         account_id=op.account.id,
         action=op.action,
         note=op.note,
         body=op.body,
         moved=moved,
+        repointed=repointed,
     )
     event_id = (
         await conn.execute(event.returning(audit_event_table.c.id))

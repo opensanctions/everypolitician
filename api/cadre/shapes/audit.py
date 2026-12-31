@@ -27,6 +27,25 @@ class MovedRecord(BaseModel):
     to_id: int
 
 
+class RepointedRows(BaseModel):
+    """The rows a merge pointed at the survivor in one column that named the loser.
+
+    Records tell what the loser held, but not which rows named it by id, so a caller
+    who splits the survivor later finds here what to move along.
+    """
+
+    table: str
+    column: str
+    from_id: int
+    to_id: int
+    rows: list[dict[str, Any]] = Field(
+        description="The primary keys of the rows, as they stand after the merge."
+    )
+    dropped: list[dict[str, Any]] = Field(
+        description="The rows deleted whole, since the survivor had the same ones."
+    )
+
+
 class TouchedResource(BaseModel):
     """A resource an event touched: its id as text, or its code."""
 
@@ -46,5 +65,6 @@ class EventRead(BaseModel):
     note: str | None
     body: Any = Field(description="The request body as sent; null when it had none.")
     moved: list[MovedRecord]
+    repointed: list[RepointedRows]
     resources: list[TouchedResource]
     created_at: datetime

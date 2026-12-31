@@ -42,7 +42,7 @@ async def test_merge_folds_into_the_lowest_id_and_tombstones_the_rest(
     by_key = await client.get(f"{PERSONS}/r/wikidata/Q2")
     assert by_key.json() == body
     gone = await client.get(f"{PERSONS}/{loser}")
-    assert gone.status_code == 301
+    assert gone.status_code == 307
     assert gone.headers["location"] == f"{PERSONS}/{survivor}"
     assert_error_shape(await client.delete(f"{PERSONS}/{loser}"), 409, None)
     listed = await client.get(PERSONS)
@@ -92,4 +92,4 @@ async def test_same_as_merges_the_resources_it_names(client: AsyncClient) -> Non
     body = written.json()
     assert body["id"] == survivor and body["label"] == "A. B."
     assert ("wikidata", "Q2") in {(r["namespace"], r["key"]) for r in body["records"]}
-    assert (await client.get(f"{PERSONS}/{loser}")).status_code == 301
+    assert (await client.get(f"{PERSONS}/{loser}")).status_code == 307

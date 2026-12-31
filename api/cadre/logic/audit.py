@@ -7,7 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.model import AuditEvent, audit_event_table, audit_resource_table
-from cadre.shapes.audit import EventRead, MovedRecord, TouchedResource
+from cadre.shapes.audit import EventRead, MovedRecord, RepointedRows, TouchedResource
 
 
 async def read_history(
@@ -53,8 +53,9 @@ async def read_events(conn: AsyncConnection, ids: Sequence[int]) -> list[EventRe
         resources[row.event_id].append(touch)
     return [
         EventRead(
-            **event.model_dump(exclude={"moved"}),
+            **event.model_dump(exclude={"moved", "repointed"}),
             moved=[MovedRecord(**m) for m in event.moved or []],
+            repointed=[RepointedRows(**r) for r in event.repointed or []],
             resources=resources[event.id],
         )
         for event in events

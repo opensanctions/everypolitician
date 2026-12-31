@@ -35,7 +35,9 @@ from cadre.logic.territory import (
 from cadre.model import (
     Account,
     Level,
+    person_table,
     position_page_table,
+    position_table,
     territory_table,
 )
 from cadre.shapes.body import BodyWrite
@@ -186,6 +188,22 @@ async def test_losers_are_tombstones_one_hop_from_the_survivor(
 
 
 @pytest.mark.asyncio
+async def test_a_tombstone_keeps_nothing_that_describes_it(
+    conn: AsyncConnection,
+    chancellor: None,
+    op: Operation,
+) -> None:
+    lived = person(facts=dated(birthDate="1958-06-14", deathDate="2024"))
+    await write_person(conn, "wikidata", "Q11", lived, op)
+    await merge_persons(conn, [ref("wikidata", "Q10"), ref("wikidata", "Q11")], op)
+    await merge_positions(conn, [ref("wikidata", "Q1"), ref("wikidata", "Q2")], op)
+    row = (await conn.execute(select(person_table).where(person_table.c.id == 2))).one()
+    assert (row.label, row.birth_date, row.death_date) == (None, None, None)
+    stmt = select(position_table.c.label).where(position_table.c.id == 2)
+    assert await conn.scalar(stmt) == ""
+
+
+@pytest.mark.asyncio
 async def test_tenure_ends_follow_the_merged_person(
     conn: AsyncConnection,
     chancellor: None,
@@ -281,9 +299,20 @@ async def test_rows_naming_the_loser_name_the_survivor(
     for key, url in (("Q1", "https://a"), ("Q2", "https://a"), ("Q2", "https://b")):
         holder = await get_position_by_key(conn, "wikidata", key)
         await create_page(conn, holder.id, PositionPageCreate(url=url), op)
+    merge = Operation(op.account, op.authz, "test")
     survivor = await merge_positions(
-        conn, [ref("wikidata", "Q1"), ref("wikidata", "Q2")], op
+        conn, [ref("wikidata", "Q1"), ref("wikidata", "Q2")], merge
     )
+    noted = {(r.table, r.column): r for r in merge.repointed}
+    assert noted.keys() == {
+        ("position_page", "position_id"),
+        ("position_successor", "predecessor_id"),
+        ("position_successor", "successor_id"),
+    }
+    pages = noted["position_page", "position_id"]
+    assert (pages.from_id, pages.to_id) == (2, survivor.id)
+    assert [r["id"] for r in pages.rows] == [3]
+    assert [r["url"] for r in pages.dropped] == ["https://a"]
     vice = await get_position_by_key(conn, "wikidata", "Q3")
     deputy = await get_position_by_key(conn, "wikidata", "Q4")
     assert [s.successor_id for s in await list_successors(conn, vice.id)] == [
