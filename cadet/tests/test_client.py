@@ -166,6 +166,11 @@ def test_split_posts_the_records_and_the_new_resources_fields(
         "records": [{"namespace": "wikidata", "key": "Q2"}],
         "audit": {"note": "Two people"},
     }
+    client.split("persons", 1, refs, into=2)
+    assert json.loads(api.requests[-1].content) == {
+        "records": [{"namespace": "wikidata", "key": "Q2"}],
+        "into": 2,
+    }
 
 
 def test_mark_distinct_puts_the_pair_with_its_note(

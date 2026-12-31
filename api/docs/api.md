@@ -53,6 +53,7 @@ Merges and splits
 - The redirect is temporary, since a split can give the tombstone another target.
 - `POST /<resource>/{id}/_split` names the resource by ID, since the caller decides about
   the resource as it read it. A repeated call is 409: the records have moved.
+  It answers 201 with the new resource, or 200 with the one that `into` names.
 
 Authentication and authorization
 

@@ -64,9 +64,15 @@ MERGE_DESCRIPTION = (
 
 SPLIT_DESCRIPTION = (
     "Moves the given records, with their facts, to a new resource and answers its "
-    "detail read. Tenures follow the record they name; what names the resource by id "
-    "stays. The two are marked distinct, so that no merge or `same_as` rejoins them. "
-    "404 on a record nothing holds, 409 on one that another resource holds."
+    "detail read. Name the `ep` record of a resource merged in by mistake as well as "
+    "its others: else its old id, and the tenures that use it, stay behind. `into` "
+    "moves such a record afterwards to the resource it belongs to, and answers 200.\n\n"
+    "Tenures follow the record they name. What names the resource by id stays, and is "
+    "moved by writing it: a position's pages and successors; a body's positions, "
+    "child bodies and terms; a territory's positions, bodies and children.\n\n"
+    "The two are marked distinct, so that no merge or `same_as` rejoins them, and "
+    "both keep the marks the resource had. 404 on a record nothing holds, 409 on one "
+    "that another resource holds."
 )
 
 

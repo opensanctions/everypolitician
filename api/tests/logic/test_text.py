@@ -1,7 +1,7 @@
 import pytest
 from rigour.langs import LangStr
 
-from cadre.logic.text import pick_label
+from cadre.logic.text import label_after_split, pick_label
 
 
 @pytest.mark.parametrize(
@@ -39,3 +39,22 @@ def test_label_prefers_english_names_then_aliases(
 
     assert pick_label(lang_strs(names), lang_strs(aliases)) == label
     assert pick_label(lang_strs(names[::-1]), lang_strs(aliases)) == label
+
+
+@pytest.mark.parametrize(
+    ("label", "kept", "expected"),
+    [
+        ("Kira", {"name": ["Kurt"]}, "Kurt"),
+        ("Kira", {"alias": ["Kurt"]}, "Kurt"),
+        ("Kira", {"name": ["Kurt"], "alias": ["Kira"]}, "Kira"),
+        ("Kurt B.", {"name": ["Kurt"]}, "Kurt B."),
+        ("Kira", {}, "Kira"),
+    ],
+    ids=["left", "left, alias", "still backed", "written", "nothing to replace it"],
+)
+def test_a_label_only_the_moved_facts_back_leaves_with_them(
+    label: str, kept: dict[str, list[str]], expected: str
+) -> None:
+    stayed = {prop: [LangStr(v, lang=None) for v in vs] for prop, vs in kept.items()}
+    moved = {"name": [LangStr("Kira", lang="eng")]}
+    assert label_after_split(label, moved, stayed) == expected

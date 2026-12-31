@@ -16,10 +16,18 @@ from rigour.langs import LangStr
 from sqlalchemy import ColumnElement, RowMapping, Table, func
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from cadre.exc import InvalidWrite, NotFound
+from cadre.exc import Conflict, InvalidWrite, NotFound
 from cadre.keys import NAMESPACE_EP, validate_record_key
 from cadre.logic.coded import differs, noun
-from cadre.logic.distinct import check_not_distinct, lock_rows, mark_distinct
+from cadre.logic.distinct import (
+    check_not_distinct,
+    check_not_from,
+    distinct_from,
+    distinct_pairs,
+    keep_marks,
+    lock_rows,
+    mark_distinct,
+)
 from cadre.logic.fact import (
     FactRow,
     Pick,
@@ -44,6 +52,7 @@ from cadre.logic.record import (
     update_resource,
 )
 from cadre.logic.split import check_leaving, move_records
+from cadre.logic.text import label_after_split
 from cadre.model import Rank
 from cadre.shapes.common import RecordRef
 from cadre.shapes.fact import FactsWrite
@@ -200,11 +209,69 @@ class Resource[R: BaseModel]:
             conn, self.table, None, columns, WriteTarget(None)
         )
         target = int(row["id"])
-        await move_records(conn, self.table, source, target, refs, op)
+        await self.hand_over(conn, source, target, refs, op)
         if distinct:
             await mark_distinct(conn, self.name, source, target)
-        await mark_changed(conn, self.table, [source])
         return target
+
+    async def split_into(
+        self,
+        conn: AsyncConnection,
+        source: int,
+        target: int,
+        refs: Sequence[RecordRef],
+        op: Operation,
+    ) -> int:
+        """Move records of a resource to another that is marked distinct from it.
+
+        For a record that a split left on the wrong side. The mark is asked for since
+        it says that the two were told apart, so that a mistyped id moves nothing.
+        Returns the target's id; repicking both sides is the caller's.
+        """
+        loc = ("body", "into")
+        if source == target:
+            msg = f"A {noun(self.table)} can't be split into itself"
+            raise InvalidWrite(msg, loc=loc)
+        await lock_rows(conn, self.table, [source, target])
+        await get_resource(conn, self.table, source)
+        try:
+            await get_resource(conn, self.table, target)
+        except NotFound as exc:
+            raise NotFound(exc.detail, loc=loc) from exc
+        await check_leaving(conn, self.table, source, refs)
+        if not await distinct_pairs(conn, self.name, [source, target]):
+            name = noun(self.table).capitalize()
+            msg = f"{name} {source} and {target} are not marked distinct"
+            raise Conflict(msg, loc=loc)
+        await check_not_from(conn, self.name, target, refs)
+        await self.hand_over(conn, source, target, refs, op)
+        await mark_changed(conn, self.table, [target])
+        return target
+
+    async def hand_over(
+        self,
+        conn: AsyncConnection,
+        source: int,
+        target: int,
+        refs: Sequence[RecordRef],
+        op: Operation,
+    ) -> None:
+        """Move records between two resources, for a split.
+
+        Both keep the marks the source had, and the source gives up a label that only
+        the moved facts back.
+        """
+        others = await distinct_from(conn, self.name, source)
+        moved = await record_fact_values(conn, self.name, refs)
+        await move_records(conn, self.table, source, target, refs, op)
+        await keep_marks(conn, self.name, [source, target], others)
+        if "label" in self.table.c:
+            stored = (await get_resource(conn, self.table, source))["label"]
+            kept = await fact_values(conn, self.name, source)
+            label = label_after_split(stored, moved, kept)
+            if label != stored:
+                await update_resource(conn, self.table, source, {"label": label})
+        await mark_changed(conn, self.table, [source])
 
     async def save(
         self,

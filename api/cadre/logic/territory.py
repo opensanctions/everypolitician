@@ -341,7 +341,7 @@ async def merge_territories(
 async def split_territory(
     conn: AsyncConnection, territory_id: int, data: TerritorySplit, op: Operation
 ) -> Territory:
-    """Move records of a territory to a new one; returns the new territory.
+    """Move records of a territory to a new one, or to the one given; returns it.
 
     The territories below it, and the bodies and positions in it, stay, since no
     record says whose they are. A record of rigour's stays too, as the territory is
@@ -352,15 +352,20 @@ async def split_territory(
         if ref.namespace == NAMESPACE_RIGOUR:
             msg = f"Record {ref.namespace}/{ref.key} is rigour's and is never moved"
             raise Conflict(msg, loc=("body", "records", i))
-    columns = await territory_columns(conn, data, None)
-    created = await TERRITORIES.split(
-        conn, territory_id, data.records, columns, op, pick=pick_territory_columns
-    )
-    await check_hierarchy(conn, created)
-    for side in (territory_id, created):
+    if data.into is not None:
+        target = await TERRITORIES.split_into(
+            conn, territory_id, data.into, data.records, op
+        )
+    else:
+        columns = await territory_columns(conn, data, None)
+        target = await TERRITORIES.split(
+            conn, territory_id, data.records, columns, op, pick=pick_territory_columns
+        )
+        await check_hierarchy(conn, target)
+    for side in (territory_id, target):
         await index_territory(conn, side)
     await bump_world(conn)
-    return await get_territory(conn, created)
+    return await get_territory(conn, target)
 
 
 async def territories_above(conn: AsyncConnection, territory_id: int) -> set[int]:

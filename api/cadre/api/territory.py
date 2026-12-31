@@ -106,9 +106,10 @@ async def reconcile_territories(
 
 @router.post(
     "/{territory_id}/_split",
-    summary="Split records off a territory into a new one",
+    summary="Split records off a territory",
     description=SPLIT_DESCRIPTION,
     status_code=status.HTTP_201_CREATED,
+    responses={status.HTTP_200_OK: {"model": TerritoryDetail}},
     dependencies=[TERRITORY_WRITE],
 )
 async def split_territory(
@@ -121,6 +122,8 @@ async def split_territory(
 ) -> TerritoryDetail:
     territory = await logic.split_territory(conn, territory_id, data, op)
     await commit(conn, op)
+    if data.into is not None:
+        response.status_code = status.HTTP_200_OK
     response.headers["Location"] = request.app.url_path_for(
         "get_territory", territory_id=territory.id
     )

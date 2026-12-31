@@ -213,13 +213,31 @@ async def merge_tenures(
 async def split_tenure(
     conn: AsyncConnection, tenure_id: int, data: TenureSplit, op: Operation
 ) -> Tenure:
-    """Move records of a tenure to a new one; returns the new tenure.
+    """Move records of a tenure to a new one, or to the one given; returns it.
 
-    It has the ends the split gives, else those the moved records name, else the
-    source's. The new tenure is not folded: the split says that it is no other's
-    term.
+    A new tenure has the ends the split gives, else those the moved records name,
+    else the source's. It is not folded: the split says that it is no other's term.
+    An existing one keeps its ends, and the moved records take them on.
     """
     source = await get_tenure(conn, tenure_id)
+    if data.into is not None:
+        target = await TENURES.split_into(conn, tenure_id, data.into, data.records, op)
+        ends = NamedEnds.of(await get_tenure(conn, target))
+        await store_record_ends(conn, data.records, ends)
+    else:
+        target = await split_to_new_tenure(conn, source, data, op)
+    await pick_ends(conn, [tenure_id, target])
+    await repick_tenures(conn, [tenure_id, target])
+    holders = await holders_of(conn, tenure_id) | await holders_of(conn, target)
+    for holder in sorted(holders):
+        await index_person(conn, holder)
+    return await get_tenure(conn, target)
+
+
+async def split_to_new_tenure(
+    conn: AsyncConnection, source: Tenure, data: TenureSplit, op: Operation
+) -> int:
+    """Create the tenure a split's records move to; returns its id."""
     columns = data.given(creating=True)
     given = {end.field for end in ENDS if columns[end.field] is not None}
     columns = {
@@ -229,16 +247,11 @@ async def split_tenure(
     }
     await store_ends(conn, columns)
     columns = {**NamedEnds.of(source).columns, **columns}
-    created = await TENURES.split(conn, tenure_id, data.records, columns, op)
+    created = await TENURES.split(conn, source.id, data.records, columns, op)
     if given:
         ends = NamedEnds.of(await get_tenure(conn, created))
         await store_record_ends(conn, data.records, ends)
-    await pick_ends(conn, [tenure_id, created])
-    await repick_tenures(conn, [tenure_id, created])
-    holders = await holders_of(conn, tenure_id) | await holders_of(conn, created)
-    for holder in sorted(holders):
-        await index_person(conn, holder)
-    return await get_tenure(conn, created)
+    return created
 
 
 async def separate_tenures(

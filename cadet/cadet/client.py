@@ -232,15 +232,19 @@ class CadreClient:
         records: Sequence[RecordRef],
         fields: Mapping[str, Any] | None = None,
         note: str | None = None,
+        into: int | None = None,
     ) -> Response:
         """Move records of a resource, with their facts, to a new one (201).
 
         For a resource that turns out to be several. `fields` are the new resource's,
-        as in a create of it. cadre marks the two distinct, so a later `same_as` that
+        as in a create of it. `into` moves them to an existing resource instead (200),
+        one marked distinct from this, for a record an earlier split left behind. cadre marks the two distinct, so a later `same_as` that
         would rejoin them raises `Conflict`. So does a repeated call, as the records
         have moved: read the resource again before deciding anew.
         """
         body: dict[str, Any] = {**(fields or {}), "records": list(records)}
+        if into is not None:
+            body["into"] = into
         if note is not None:
             body["audit"] = {"note": note}
         return self.post(f"{resource}/{id}/_split", body)

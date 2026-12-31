@@ -256,7 +256,7 @@ async def merge_persons(
 async def split_person(
     conn: AsyncConnection, person_id: int, data: PersonSplit, op: Operation
 ) -> Person:
-    """Move records of a person to a new one; returns the new person.
+    """Move records of a person to a new one, or to the one given; returns it.
 
     Tenures follow the records they name, and one that folds sources from both sides
     is taken apart. The new person is out of scope since the day the old one is, so
@@ -266,16 +266,23 @@ async def split_person(
     source = await get_person(conn, person_id)
     if source.status in DECIDED:
         raise Conflict(f"Person {source.id} is {source.status} and is not split")
-    columns = data.given(creating=True)
-    if source.out_of_scope_since is not None:
-        columns["out_of_scope_since"] = source.out_of_scope_since
-    created = await PERSONS.split(
-        conn, person_id, data.records, columns, op, pick=pick_person_columns
-    )
+    if data.into is not None:
+        decided = await decided_person(conn, [data.into])
+        if decided is not None:
+            msg = f"Person {decided.id} is {decided.status} and takes no records"
+            raise Conflict(msg, loc=("body", "into"))
+        target = await PERSONS.split_into(conn, person_id, data.into, data.records, op)
+    else:
+        columns = data.given(creating=True)
+        if source.out_of_scope_since is not None:
+            columns["out_of_scope_since"] = source.out_of_scope_since
+        target = await PERSONS.split(
+            conn, person_id, data.records, columns, op, pick=pick_person_columns
+        )
     await separate_tenures(conn, PERSON_END, data.records, op)
     await refresh_person(conn, person_id)
-    await refresh_person(conn, created)
-    return await get_person(conn, created)
+    await refresh_person(conn, target)
+    return await get_person(conn, target)
 
 
 async def refresh_person(conn: AsyncConnection, person_id: int) -> None:

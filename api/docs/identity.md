@@ -81,13 +81,20 @@ Creating without a key
   as it stands and moves the records named, with their facts, to a new resource with a
   fresh ID. A resource's own `ep` record never leaves, nor does a record of rigour's.
   The new resource needs what a create of it does.
+- A label that only the moved facts back leaves with them, and the resource's is picked
+  from the facts that stay. A label no fact backs stays, and so do its other columns,
+  such as a position's size: nothing says which side they came from.
+- `into` moves records to an existing resource instead, for one that a split forgot. The
+  two must be marked distinct already, so that a mistyped ID moves nothing. The `ep`
+  record of a resource never moves to one which that resource is marked distinct from.
 - Jobs may split, as they may merge.
 - What names the resource by a record follows the record. What names it by ID stays, a
   body's positions or a territory's children: no record says whose they are, so the
   caller moves them by writing them. A merge's audit event lists the rows it repointed.
 - A split marks its two sides distinct. No merge, `same_as` or fold rejoins them, or a
   job's next run would, and a search for one's doubles leaves out the other. The mark
-  stands for the two `ep` records, so it follows later merges.
+  stands for the two `ep` records, so it follows later merges. Both sides keep the marks
+  the resource had before.
 - Two resources that were never one can be marked distinct too, by a user or a job, for
   namesakes known to be two. Finding no match is not such knowledge. Only a user lifts a
   mark, whoever set it.

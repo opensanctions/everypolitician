@@ -23,6 +23,26 @@ def pick_label(names: Sequence[LangStr], aliases: Sequence[LangStr]) -> str | No
     return None
 
 
+def label_after_split(
+    label: str | None,
+    moved: Mapping[str, Sequence[LangStr]],
+    kept: Mapping[str, Sequence[LangStr]],
+) -> str | None:
+    """Return the label of a resource from which records have moved away.
+
+    A label that only a name or alias on the `moved` facts backs left with them, so
+    one is picked from the facts `kept`. A label no fact backs was written by someone
+    and stays, as does one that nothing can replace.
+    """
+    left, stayed = (
+        {str(n) for n in [*facts.get("name", []), *facts.get("alias", [])]}
+        for facts in (moved, kept)
+    )
+    if label not in left - stayed:
+        return label
+    return pick_label(kept.get("name", []), kept.get("alias", [])) or label
+
+
 def require_label(facts: Mapping[str, Sequence[LangStr]], noun: str) -> str:
     """Pick the label of a resource that has none from its name and alias facts, or refuse.
 

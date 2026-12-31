@@ -365,28 +365,34 @@ async def merge_positions(
 async def split_position(
     conn: AsyncConnection, position_id: int, data: PositionSplit, op: Operation
 ) -> Position:
-    """Move records of a position to a new one; returns the new position.
+    """Move records of a position to a new one, or to the one given; returns it.
 
     Tenures follow the records they name, and one that folds sources from both sides
     is taken apart. Pages and links to successors stay.
     """
     await get_position(conn, position_id)
-    columns = await position_columns(conn, data, None)
-    chain = await territory_chain(conn, columns["territory_id"])
-    pick = partial(
-        pick_position_columns,
-        historical=chain_is_historical(chain),
-        now=datetime.now(UTC),
-    )
-    created = await POSITIONS.split(
-        conn, position_id, data.records, columns, op, pick=pick
-    )
-    await derive_position_facts(conn, [created], op.account.id)
+    if data.into is not None:
+        target = await POSITIONS.split_into(
+            conn, position_id, data.into, data.records, op
+        )
+    else:
+        columns = await position_columns(conn, data, None)
+        chain = await territory_chain(conn, columns["territory_id"])
+        pick = partial(
+            pick_position_columns,
+            historical=chain_is_historical(chain),
+            now=datetime.now(UTC),
+        )
+        target = await POSITIONS.split(
+            conn, position_id, data.records, columns, op, pick=pick
+        )
+    sides = [position_id, target]
+    await derive_position_facts(conn, sides, op.account.id)
     await separate_tenures(conn, POSITION_END, data.records, op)
-    for side in (position_id, created):
+    for side in sides:
         await refresh_position(conn, side)
-    await repick_tenures_of_positions(conn, [position_id, created])
-    return await get_position(conn, created)
+    await repick_tenures_of_positions(conn, sides)
+    return await get_position(conn, target)
 
 
 async def read_positions(
