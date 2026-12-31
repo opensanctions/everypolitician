@@ -138,14 +138,18 @@ def place_office(
     client: CadreClient, author: int, dataset: Dataset, position: Entity, write: bool
 ) -> Office:
     """Find a position in cadre, or create it if its country says where it belongs."""
-    qid = dataset.qids.get(position.id)
-    own = zavod_ref(position.id)
-    office = Office(wd_ref(qid) if qid else own, position.first("name") or position.id)
+    qids = dataset.qids.get(position.id, [])
+    if position.id in qids:
+        qids = [position.id]
+    ref = wd_ref(qids[0]) if len(qids) == 1 else zavod_ref(position.id)
+    office = Office(ref, position.first("name") or position.id)
     if known := lookup(client.get_position, office.ref):
         office.id, office.label = known.id, known.label
         return office
     countries = position.values("country")
-    if position.values("subnationalArea"):
+    if len(qids) > 1:
+        office.problem = f"position has several QIDs: {', '.join(qids)}"
+    elif position.values("subnationalArea"):
         office.problem = "position is subnational, and not in cadre"
     elif len(countries) != 1:
         office.problem = "position has no single country, and is not in cadre"
@@ -173,6 +177,22 @@ def long_gone(person: Entity, now: datetime) -> bool:
     return bool(births) and ended_before(max(births), now - AFTER_BIRTH)
 
 
+def held_qids(person: PersonDetail | None) -> set[str]:
+    records = person.records if person else []
+    return {r.key for r in records if r.namespace == "wikidata"}
+
+
+def choose_qid(qids: list[str], own: PersonDetail | None) -> str | None:
+    """Pick the QID that is certain to be the person's.
+
+    Several mean that OpenSanctions merged Wikidata items, perhaps of namesakes. Then
+    only the one cadre already has under the source's ID can be told to be right.
+    """
+    if len(qids) > 1:
+        qids = [q for q in qids if q in held_qids(own)]
+    return qids[0] if len(qids) == 1 else None
+
+
 def qid_problem(
     person: Entity, qid: str, own: PersonDetail | None, other: PersonDetail | None
 ) -> str:
@@ -182,17 +202,17 @@ def qid_problem(
     """
     if own and other and own.id != other.id:
         return f"{qid} is on person {other.id}"
-    held = {r.key for r in own.records if r.namespace == "wikidata"} if own else set()
+    held = held_qids(own)
     if held and qid not in held:
         return f"has {', '.join(sorted(held))} in cadre, not {qid}"
     return ""
 
 
-def describe(person: Entity, qid: str | None, term: Entity, office: Office) -> Row:
+def describe(person: Entity, qids: list[str], term: Entity, office: Office) -> Row:
     return {
         "person_key": person.id,
         "person": person.first("name"),
-        "qid": qid,
+        "qid": " ".join(qids),
         "position_key": office.ref.key,
         "position": office.label,
         "position_id": office.id,
@@ -219,10 +239,10 @@ def import_person(
 
     Someone none of whose terms can be written is left alone.
     """
-    qid = dataset.qids.get(person.id)
+    qids = dataset.qids.get(person.id, [])
     unknown = Office(zavod_ref(""), "", problem="the source lacks the position")
     placed = [(t, offices.get(t.first("post") or "", unknown)) for t in terms]
-    rows = [describe(person, qid, term, office) for term, office in placed]
+    rows = [describe(person, qids, term, office) for term, office in placed]
 
     def skip_all(reason: str) -> list[Row]:
         for row in rows:
@@ -233,8 +253,12 @@ def import_person(
         return skip_all("died or was born too long ago")
     ref = zavod_ref(person.id)
     own = lookup(client.get_person, ref)
+    qid = choose_qid(qids, own)
     other = lookup(client.get_person, wd_ref(qid)) if qid else None
-    problem = qid_problem(person, qid, own, other) if qid else ""
+    if qid:
+        problem = qid_problem(person, qid, own, other)
+    else:
+        problem = f"several QIDs: {', '.join(qids)}" if qids else ""
     known = own or (None if problem else other)
     person_id = known.id if known else None
 

@@ -46,8 +46,9 @@ def position(id: str = "Q10", **props: str | list[str]) -> Entity:
 
 
 def dataset(*entities: Entity, **qids: str) -> Dataset:
-    qids = {"Q10": "Q10", **{k.replace("_", "-"): v for k, v in qids.items()}}
-    return Dataset("xx_parl", URL, True, {e.id: e for e in entities}, qids)
+    merged = {k.replace("_", "-"): v.split() for k, v in qids.items()}
+    found = {"Q10": ["Q10"], **merged}
+    return Dataset("xx_parl", URL, True, {e.id: e for e in entities}, found)
 
 
 def record(namespace: str, key: str) -> Row:
@@ -139,10 +140,10 @@ def test_published_files_keep_the_source_ids_and_statement_details(
     read = read_statements(path)
     assert read["xx-1"].props == {"name": [Statement("Alex", "eng", "ALEX")]}
     lines = [
-        json.dumps({"id": "Q1", "referents": ["xx-1"]}),
+        json.dumps({"id": "Q2", "referents": ["xx-1", "Q1"]}),
         json.dumps({"id": "NK-1", "referents": ["xx-2"]}),
     ]
-    assert read_qids(lines) == {"Q1": "Q1", "xx-1": "Q1"}
+    assert read_qids(lines) == {key: ["Q1", "Q2"] for key in ("Q1", "Q2", "xx-1")}
 
 
 @pytest.mark.parametrize(
@@ -180,21 +181,30 @@ def test_holders_are_written_with_their_terms(load: Import) -> None:
 
 OWN = "persons/r/zavod/xx-1"
 OTHER = "persons/r/wikidata/Q1"
+ITS_QID = held_person(1, None, record("wikidata", "Q1"))
 
 
 @pytest.mark.parametrize(
-    ("held", "attached"),
+    ("qids", "held", "attached"),
     [
-        ({OTHER: held_person(2, "1950-01-01")}, True),
-        ({OWN: held_person(1), OTHER: held_person(2)}, False),
-        ({OWN: held_person(1, None, record("wikidata", "Q9"))}, False),
+        ("Q1", {OTHER: held_person(2, "1950-01-01")}, True),
+        ("Q1", {OWN: held_person(1), OTHER: held_person(2)}, False),
+        ("Q1", {OWN: held_person(1, None, record("wikidata", "Q9"))}, False),
+        ("Q1 Q2", {OTHER: held_person(2)}, False),
+        ("Q1 Q2", {OWN: ITS_QID, OTHER: ITS_QID}, True),
     ],
-    ids=["held by one person", "would merge", "has another QID"],
+    ids=[
+        "held by one person",
+        "would merge",
+        "has another QID",
+        "one of several",
+        "one of several, and known",
+    ],
 )
-def test_a_qid_is_trusted_unless_cadre_tells_people_apart(
-    load: Import, held: dict[str, Row], attached: bool
+def test_a_qid_is_trusted_unless_people_may_be_mixed_up(
+    load: Import, qids: str, held: dict[str, Row], attached: bool
 ) -> None:
-    data = dataset(person(birthDate="1970-05-01"), term(), position(), xx_1="Q1")
+    data = dataset(person(birthDate="1970-05-01"), term(), position(), xx_1=qids)
     rows, writes = load(data, **held)
     sent = writes[OWN]
     assert ("same_as" in sent, "wikidataId" in sent["facts"]) == (attached, attached)
@@ -206,16 +216,24 @@ def test_a_qid_is_trusted_unless_cadre_tells_people_apart(
     ("office", "reason"),
     [
         (position("xx-p"), ""),
+        (position("xx-q"), "position has several QIDs"),
         (position("xx-p", subnationalArea="Gozo"), "position is subnational"),
         (position("xx-p", country=["mt", "it"]), "position has no single country"),
         (position("xx-p", country="zz"), "cadre has no territory"),
     ],
-    ids=["one country", "subnational", "two countries", "unknown territory"],
+    ids=[
+        "one country",
+        "several QIDs",
+        "subnational",
+        "two countries",
+        "unknown territory",
+    ],
 )
 def test_an_unknown_position_needs_a_country_of_its_own(
     load: Import, office: Entity, reason: str
 ) -> None:
-    rows, writes = load(dataset(person(), term(post="xx-p"), office))
+    data = dataset(person(), term(post=office.id), office, xx_q="Q3 Q4")
+    rows, writes = load(data)
     assert rows[0]["reason"].startswith(reason)
     assert ("positions/r/zavod/xx-p" in writes) == (not reason)
     assert (OWN in writes) == (not reason)

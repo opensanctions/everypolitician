@@ -51,7 +51,8 @@ class Dataset:
     url: str
     official: bool
     entities: dict[str, Entity]
-    qids: dict[str, str]
+    # Several for one ID if OpenSanctions merged Wikidata items, rightly or not.
+    qids: dict[str, list[str]]
 
     def of(self, schema: str) -> list[Entity]:
         return [e for e in self.entities.values() if e.schema == schema]
@@ -69,13 +70,14 @@ def read_statements(path: Path) -> dict[str, Entity]:
     return entities
 
 
-def read_qids(lines: Iterable[str]) -> dict[str, str]:
-    """Map every ID merged into a Wikidata item to its QID, the QID itself included."""
-    qids: dict[str, str] = {}
+def read_qids(lines: Iterable[str]) -> dict[str, list[str]]:
+    """Map every ID merged with a Wikidata item to the QIDs of its entity."""
+    qids: dict[str, list[str]] = {}
     for line in lines:
         entity = json.loads(line)
-        if is_qid(entity["id"]):
-            qids |= dict.fromkeys([entity["id"], *entity["referents"]], entity["id"])
+        ids = {entity["id"], *entity["referents"]}
+        if found := sorted(filter(is_qid, ids)):
+            qids |= dict.fromkeys(ids, found)
     return qids
 
 
@@ -115,6 +117,6 @@ def held_by_person(dataset: Dataset) -> Iterator[list[tuple[Entity, list[Entity]
     groups: dict[str, list[tuple[Entity, list[Entity]]]] = defaultdict(list)
     for person in dataset.of("Person"):
         if person.id in terms:
-            key = dataset.qids.get(person.id, person.id)
+            key = dataset.qids.get(person.id, [person.id])[0]
             groups[key].append((person, terms[person.id]))
     yield from groups.values()

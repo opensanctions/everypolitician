@@ -19,8 +19,10 @@ OpenSanctions has matched to the crawler's IDs.
 * Facts cite the entity's `sourceUrl`, for a tenure else its holder's, else the dataset's
   page. Their origin is the name of the dataset.
 * A QID is enough to join a person cadre already has. It is left off, with the reason in the
-  report, only if it would merge two people in cadre or give one a second QID. People
-  without a QID are created, never matched by name.
+  report, if it would merge two people in cadre or give one a second QID. It is also left off
+  if OpenSanctions has merged several QIDs into the person, since they may belong to
+  namesakes, unless cadre already has one of them under the crawler's ID. People without a
+  QID are created, never matched by name.
 * A position that cadre has is used and never changed. One that it lacks is created without
   a type if it has a single country, so run `position_alignment` afterwards. Tenures of
   other positions are skipped.
