@@ -1,4 +1,4 @@
-"""A country's Wikidata positions enter cadre untyped, in the organisation they sit in."""
+"""A country's Wikidata positions enter cadre in the organisation they sit in."""
 
 import csv
 import json
@@ -18,11 +18,14 @@ from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from jobs.wd_positions import SOURCE, body_target, body_territory, run
+from jobs.wd_positions.classes import classifier
 from tests.factories import BASE, Row, claim, entity, link, territory
 
 ORG = {"P159": [link("Q64")]}
 ITEMS = {
-    "Q10": entity("Q10", "Minister", P17=[link("Q183")], P2389=[link("Q20")]),
+    "Q10": entity(
+        "Q10", "Minister", P17=[link("Q183")], P2389=[link("Q20")], P279=[link("Q61")]
+    ),
     "Q11": entity("Q11", "Grand Cross", P17=[link("Q183")], P361=[link("Q21")]),
     "Q12": entity("Q12", "Elector", P17=[link("Q999")]),
     "Q13": entity("Q13", "Chancellor", P17=[link("Q183")], P2389=[link("Q183")]),
@@ -47,6 +50,27 @@ DIPLOMACY = Diplomacy(
     missions={
         "Q40": Accreditation(GERMANY, ITALY),
         "Q41": Accreditation(senders=ITALY),
+    },
+)
+
+
+CLASSIFY = classifier(
+    {
+        "Q60": None,
+        "Q61": "government.minister",
+        "Q62": "government.head",
+        "Q63": "legislature.member",
+        "Q64": "government.deputy_head",
+        "Q65": "court.judge_apex",
+    },
+    {
+        "Q60": {"Q60"},
+        "Q61": {"Q61", "Q60"},
+        "Q62": {"Q62", "Q60"},
+        "Q63": {"Q63"},
+        "Q64": {"Q64", "Q62", "Q60"},
+        "Q65": {"Q65"},
+        "Q70": {"Q61", "Q60"},
     },
 )
 
@@ -81,6 +105,38 @@ def test_body_is_the_one_organisation_an_office_sits_in(
 ) -> None:
     targets = {q: Item(q, ITEMS[q]) for q in ("Q10", "Q20", "Q21", "Q22", "Q23")}
     assert body_target(office, targets, {"Q10"}) == body
+
+
+@pytest.mark.parametrize(
+    "name, classes, code",
+    [
+        ("Minister of Health", ["Q61"], "government.minister"),
+        ("Minister of Health", ["Q70", "Q99"], "government.minister"),
+        ("Deputy Prime Minister", ["Q62", "Q64"], "government.deputy_head"),
+        ("Minister", ["Q60"], None),
+        ("Mayor and councillor", ["Q62", "Q63"], None),
+        ("Deputy Minister of Health", ["Q61"], None),
+        ("Speaker of the House", ["Q63"], None),
+        ("President of the Supreme Court", ["Q65"], None),
+        ("Chief Archivist", ["Q99"], None),
+    ],
+    ids=[
+        "own-class",
+        "class-above",
+        "most-specific-class",
+        "class-without-a-type",
+        "classes-disagree",
+        "named-a-deputy",
+        "named-a-chamber-leader",
+        "named-a-court-leader",
+        "unknown-class",
+    ],
+)
+def test_a_position_is_typed_only_where_its_classes_and_name_agree(
+    name: str, classes: list[str], code: str | None
+) -> None:
+    office = Item("Q1", entity("Q1", name, P279=[link(q) for q in classes]))
+    assert CLASSIFY(office) == code
 
 
 @pytest.mark.parametrize(
@@ -176,7 +232,18 @@ def upload(
     ):
         wd = WikidataClient(cache, http)
         resolver = Resolver(client, llm, "test", SOURCE)
-        run(client, wd, resolver, 1, offices, set(offices), DIPLOMACY, write, out)
+        run(
+            client,
+            wd,
+            resolver,
+            1,
+            offices,
+            set(offices),
+            DIPLOMACY,
+            CLASSIFY,
+            write,
+            out,
+        )
     return {r["qid"]: r for r in csv.DictReader(StringIO(out.getvalue()))}
 
 
@@ -204,7 +271,9 @@ def test_positions_are_created_in_their_territory_with_untyped_bodies(
     assert body["territory"] == {"namespace": "ep", "key": "1"}
     assert "body_type_code" not in body
     assert minister["body"] == {"namespace": "wikidata", "key": "Q20"}
-    assert "position_type_code" not in minister
+    assert minister["position_type_code"] == "government.minister"
+    assert "position_type_code" not in writes[2][1]
+    assert (rows["Q10"]["type"], rows["Q11"]["type"]) == ("government.minister", "")
 
 
 def test_diplomats_and_missions_are_filed_under_the_sending_state(
@@ -269,5 +338,6 @@ def test_a_certain_match_gains_the_qid_and_keeps_what_cadre_says(
     same = {"namespace": "ep", "key": "7"}
     assert (same in data["same_as"]) == (decision == "match")
     assert ("territory" in data) == (decision == "create")
+    assert ("position_type_code" in data) == (decision == "create")
     assert "label" not in data
     assert data["body"] == {"namespace": "wikidata", "key": "Q20"}

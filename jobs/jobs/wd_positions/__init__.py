@@ -1,4 +1,4 @@
-"""Bring every Wikidata position of a country into cadre, untyped, for alignment."""
+"""Bring every Wikidata position of a country into cadre, typed if its class is clear."""
 
 import argparse
 import csv
@@ -37,6 +37,9 @@ from pepkit.resolve import (
 )
 from pepkit.wikidata import QLEVER, Item, SparqlClient, WikidataClient, label
 from pepkit.wikidata.diplomacy import MISSION, SENT_BY, Diplomacy
+from pepkit.wikidata.orgs import subclasses
+
+from jobs.wd_positions.classes import class_types, classifier
 
 log = logging.getLogger("jobs.wd_positions")
 
@@ -48,6 +51,7 @@ COLUMNS = [
     "label",
     "territory",
     "receiving_territory",
+    "type",
     "body",
     "body_action",
     "decision",
@@ -355,6 +359,7 @@ def run(
     qids: list[str],
     offices: set[str],
     diplomacy: Diplomacy,
+    classify: Callable[[Item], str | None],
     write: bool,
     out: TextIO,
 ) -> Counter[str]:
@@ -403,6 +408,8 @@ def run(
             continue
         if entry.mention:
             place(entry, plan)
+            if entry.row["decision"] == "create" and (code := classify(entry.item)):
+                entry.row["type"] = entry.data["position_type_code"] = code
         else:
             entry.row["decision"] = "update"
         decision = entry.row["decision"].partition(":")[0]
@@ -455,6 +462,8 @@ def main() -> None:
             len(known & set(discovered)),
             len(qids),
         )
+        types = class_types()
+        above = subclasses(set(types), dump, api.wd.max_age)
         with csv_stream(args.output) as stream:
             counts = run(
                 api.client,
@@ -464,6 +473,7 @@ def main() -> None:
                 qids,
                 set(discovered),
                 api.diplomacy,
+                classifier(types, above),
                 args.write,
                 stream,
             )
