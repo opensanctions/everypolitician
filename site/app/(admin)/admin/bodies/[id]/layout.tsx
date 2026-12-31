@@ -115,7 +115,7 @@ export default async function BodyLayout({ params, children }: Props) {
               )}
             </span>
           </Field>
-          <Field label="Accredited to">
+          <Field label="Receiving territory">
             <span className="d-inline-flex align-items-center gap-1">
               {receiving ? (
                 <TerritoryLink territory={receiving} />
