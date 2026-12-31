@@ -9,7 +9,7 @@ members and the terms they sat.
 Some of the source's QIDs belong to someone else, often a namesake. They joined
 different people into one, and were corrected by hand in the production database only.
 The source still has them, so a rerun would attach them again and merge the separated
-people, and a merge can't be undone. The same goes for
+people. A merge is only taken apart by splitting each person. The same goes for
 [`mysociety_ep_qids`](../mysociety_ep_qids/README.md).
 
 Any other cadre can be loaded, and gets the wrong QIDs too:

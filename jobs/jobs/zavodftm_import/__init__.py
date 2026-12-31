@@ -196,7 +196,7 @@ def choose_qid(qids: list[str], own: PersonDetail | None) -> str | None:
 def qid_problem(
     person: Entity, qid: str, own: PersonDetail | None, other: PersonDetail | None
 ) -> str:
-    """Say why a QID must not be attached, as a wrong merge can't be taken apart.
+    """Say why a QID must not be attached, as a wrong merge is only split by hand.
 
     `own` is whom cadre has under the source's ID, and `other` under the QID.
     """

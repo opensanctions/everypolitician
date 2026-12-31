@@ -9,7 +9,7 @@ wrote. Run it after that job.
 
 Some of these QIDs are wrong and were corrected by hand in the production database only.
 The CSV still has them, so a rerun would attach them again and could merge different
-people, which can't be undone.
+people, who then have to be split one by one.
 
 ```sh
 CADRE_API_URL=https://api.test.everypolitician.org python -m jobs.mysociety_ep_qids

@@ -271,6 +271,8 @@ class FakeApi:
         params = request.url.params
         if request.method == "PATCH":
             return Response(201, json=json.loads(request.content))
+        if request.method == "POST" and path.endswith("/_split"):
+            return Response(201, json=json.loads(request.content))
         if request.method == "DELETE":
             return Response(204)
         if request.method == "POST" and path.endswith("/_reconcile"):
