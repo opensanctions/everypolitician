@@ -2,7 +2,7 @@
 
 Every write route builds an `Operation` and hands it to logic, which reads the caller
 from it and records on it what the call did: the resources it changed and the records
-a merge moved. `commit` writes that down as one event in the call's transaction, then
+a merge or a split moved. `commit` writes that down as one event in the call's transaction, then
 commits, so a change never exists without its event and a failed call leaves neither.
 A call that changed nothing touched nothing, and leaves no event. Reads take no
 operation, and neither does reprocessing, which has no caller.
@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from cadre.authz import Authz
 from cadre.model import Account, audit_event_table, audit_resource_table
 from cadre.shapes.audit import MovedRecord, RepointedRows
+from cadre.shapes.common import RecordRef
 
 
 @dataclass
@@ -41,9 +42,15 @@ class Operation:
         """
         self.touched.add((resource, str(ref)))
 
-    def move(self, namespace: str, key: str, from_id: int, to_id: int) -> None:
-        """Note a record a merge moved."""
-        record = MovedRecord(namespace=namespace, key=key, from_id=from_id, to_id=to_id)
+    def move(self, resource: str, ref: RecordRef, from_id: int, to_id: int) -> None:
+        """Note a record a merge or a split moved."""
+        record = MovedRecord(
+            resource=resource,
+            namespace=ref.namespace,
+            key=ref.key,
+            from_id=from_id,
+            to_id=to_id,
+        )
         self.moved.append(record)
 
     def repoint(self, rows: RepointedRows) -> None:

@@ -4,6 +4,7 @@ from cadre.model.account import Account, AccountKind, account_table
 from cadre.model.audit import AuditEvent, audit_event_table, audit_resource_table
 from cadre.model.base import metadata
 from cadre.model.body import Body, body_table
+from cadre.model.distinction import distinction_table
 from cadre.model.fact import Fact, Rank, fact_table
 from cadre.model.person import DECIDED, REMOVED, Person, PersonStatus, person_table
 from cadre.model.position import (
@@ -78,6 +79,7 @@ __all__ = [
     "audit_resource_table",
     "body_table",
     "body_type_table",
+    "distinction_table",
     "fact_table",
     "metadata",
     "person_table",

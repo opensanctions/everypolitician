@@ -34,6 +34,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from cadre.exc import Conflict, InvalidWrite, Loc, Merged, NotFound
 from cadre.keys import NAMESPACE_EP
 from cadre.logic.coded import check_unreferenced, differs, noun
+from cadre.logic.distinct import forget_distinctions
 from cadre.logic.operation import Operation
 from cadre.model import Record, person_table, position_table, record_table, tenure_table
 from cadre.shapes.common import ListSort, RecordRef, SortOrder
@@ -424,6 +425,7 @@ async def delete_resource(
     await get_resource(conn, table, resource_id)
     await check_unreferenced(conn, table, resource_id)
     await check_unnamed(conn, table, resource_id)
+    await forget_distinctions(conn, table.name, resource_id)
     await conn.execute(
         delete(record_table).where(
             record_table.c.resource == table.name,

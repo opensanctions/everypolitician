@@ -1,6 +1,6 @@
 ---
 description: The audit log — one event per write call, naming the account, the resources it touched and an optional note; the decisions and the questions still open.
-date: 2026-12-11
+date: 2026-12-31
 tags: [audit, history, accounts, merging, jobs, notes]
 ---
 
@@ -14,7 +14,7 @@ behind it and, where the job gave one, its reason.
 
 Events
 
-- One event per write API call that changes something: every `PATCH`, `POST /_merge`,
+- One event per write API call that changes something: every `PATCH`, merge, split,
   `DELETE`, fact retire, successor, page write and removal decision. The bundle is the
   call: a `PATCH` of a person with `same_as` and 20 facts is one event, not 21.
 - A call that changes nothing leaves no event, and its note goes with it: a repeated
@@ -36,7 +36,9 @@ Events
 - The body is stored whole, however large: storage is cheap, and the log serves
   compliance.
 - A merge, whether explicit, by `same_as` or by a tenure fold, lists the records moved,
-  from and to. There is no separate merge log.
+  from and to. There is no separate merge log. It also lists the rows it pointed at the
+  survivor by ID, and those it dropped because the survivor had the same ones.
+- A split lists the records it moved, those of the tenures it took apart included.
 - The resources touched are those the call changed: the one it addresses and the
   losers of its merges. Resources a call changes only by derivation, tenures repicked
   after a person merge or a reindex, are not listed. A fact bumped by a repeated claim

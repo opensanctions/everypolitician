@@ -45,8 +45,10 @@ from cadre.shapes.common import ListSort, RecordRef, SortOrder
 from cadre.shapes.reconcile import ReconcileQuery, TerritoryScope
 from cadre.shapes.territory import (
     TerritoryDetail,
+    TerritoryFields,
     TerritoryHit,
     TerritoryRead,
+    TerritorySplit,
     TerritoryWrite,
 )
 
@@ -167,12 +169,7 @@ async def write_territory(
     target = WriteTarget.of(namespace, key, data.same_as)
     existing_id, _ = await TERRITORIES.resolve(conn, target, op)
     stored = None if existing_id is None else await get_territory(conn, existing_id)
-    columns = data.given(creating=existing_id is None)
-    await resolve_refs(conn, columns, {"parent": (RESOURCE, "parent_id")})
-    if existing_id is not None and columns.get("parent_id") is not None:
-        await check_parent_not_below(conn, existing_id, columns["parent_id"])
-    if columns.get("code") is not None:
-        await check_code_free(conn, columns["code"], existing_id)
+    columns = await territory_columns(conn, data, existing_id)
     territory, created = await TERRITORIES.save(
         conn,
         existing_id,
@@ -182,14 +179,33 @@ async def write_territory(
         op,
         pick=pick_territory_columns,
     )
-    fault = await find_hierarchy_fault(conn, territory.id)
-    if fault is not None:
-        raise InvalidWrite(fault.message, loc=("body", fault.field))
+    await check_hierarchy(conn, territory.id)
     if stored is not None and chain_link(stored) != chain_link(territory):
         await derive_positions_below(conn, territory.id, op.account.id)
     await index_territory(conn, territory.id)
     await bump_world(conn)
     return Saved(territory, created)
+
+
+async def territory_columns(
+    conn: AsyncConnection, data: TerritoryFields, existing_id: int | None
+) -> dict[str, Any]:
+    """Return the columns a write gives a territory, a new one without an
+    `existing_id`."""
+    columns = data.given(creating=existing_id is None)
+    await resolve_refs(conn, columns, {"parent": (RESOURCE, "parent_id")})
+    if existing_id is not None and columns.get("parent_id") is not None:
+        await check_parent_not_below(conn, existing_id, columns["parent_id"])
+    if columns.get("code") is not None:
+        await check_code_free(conn, columns["code"], existing_id)
+    return columns
+
+
+async def check_hierarchy(conn: AsyncConnection, territory_id: int) -> None:
+    """Refuse a write that leaves the territory breaking a rule of the hierarchy."""
+    fault = await find_hierarchy_fault(conn, territory_id)
+    if fault is not None:
+        raise InvalidWrite(fault.message, loc=("body", fault.field))
 
 
 def chain_link(territory: Territory) -> tuple[str | None, str, int | None]:
@@ -320,6 +336,31 @@ async def merge_territories(
     await index_territory(conn, survivor)
     await bump_world(conn)
     return await TERRITORIES.get(conn, survivor)
+
+
+async def split_territory(
+    conn: AsyncConnection, territory_id: int, data: TerritorySplit, op: Operation
+) -> Territory:
+    """Move records of a territory to a new one; returns the new territory.
+
+    The territories below it, and the bodies and positions in it, stay, since no
+    record says whose they are. A record of rigour's stays too, as the territory is
+    rigour's by it.
+    """
+    await get_territory(conn, territory_id)
+    for i, ref in enumerate(data.records):
+        if ref.namespace == NAMESPACE_RIGOUR:
+            msg = f"Record {ref.namespace}/{ref.key} is rigour's and is never moved"
+            raise Conflict(msg, loc=("body", "records", i))
+    columns = await territory_columns(conn, data, None)
+    created = await TERRITORIES.split(
+        conn, territory_id, data.records, columns, op, pick=pick_territory_columns
+    )
+    await check_hierarchy(conn, created)
+    for side in (territory_id, created):
+        await index_territory(conn, side)
+    await bump_world(conn)
+    return await get_territory(conn, created)
 
 
 async def territories_above(conn: AsyncConnection, territory_id: int) -> set[int]:

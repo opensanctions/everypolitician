@@ -1,6 +1,6 @@
 """The rules read from a tenure's dates: which are one term, when it ended, its status."""
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
@@ -9,6 +9,7 @@ from rigour.dates import ended_before, prefix_interval, starts_after
 from rigour.langs import LangStr
 
 from cadre.logic import dates
+from cadre.logic.distinct import Pair
 from cadre.model import Tenure, TenureDates, TenureStatus
 
 # The dates of one end of a tenure, its own and its term's: one source's start date
@@ -79,30 +80,45 @@ def undated_on_a_side(a: Dated, b: Dated) -> bool:
     return any(all(d is None for d in side) for side in (a, b))
 
 
-def sole_term_match(tenure: Tenure, group: Sequence[Tenure]) -> Tenure | None:
-    """Return the one other tenure of the group that is the tenure's term, if exactly one."""
-    matches = [t for t in group if t.id != tenure.id and same_term(tenure, t)]
+def sole_term_match(
+    tenure: Tenure, group: Sequence[Tenure], apart: Collection[Pair]
+) -> Tenure | None:
+    """Return the one other tenure of the group that is the tenure's term, if exactly one.
+
+    A pair in `apart`, marked distinct, is never one term.
+    """
+    matches = [
+        t
+        for t in group
+        if t.id != tenure.id
+        and frozenset({t.id, tenure.id}) not in apart
+        and same_term(tenure, t)
+    ]
     return matches[0] if len(matches) == 1 else None
 
 
-def mutual_term_match(tenure: Tenure, group: Sequence[Tenure]) -> Tenure | None:
+def mutual_term_match(
+    tenure: Tenure, group: Sequence[Tenure], apart: Collection[Pair]
+) -> Tenure | None:
     """Return the tenure's sole term match in the group, if the tenure is its sole match too.
 
     The rule is not transitive, so a tenure that matches two others which contradict
     each other is ambiguous, and stays for a human or a job; only a match that is
     unambiguous from both sides folds.
     """
-    match = sole_term_match(tenure, group)
+    match = sole_term_match(tenure, group, apart)
     if match is None:
         return None
-    back = sole_term_match(match, group)
+    back = sole_term_match(match, group, apart)
     return match if back is not None and back.id == tenure.id else None
 
 
-def foldable_pair(group: Sequence[Tenure]) -> tuple[Tenure, Tenure] | None:
+def foldable_pair(
+    group: Sequence[Tenure], apart: Collection[Pair]
+) -> tuple[Tenure, Tenure] | None:
     """Find the first tenure, by id, that has a mutual term match, and that match."""
     for a in group:
-        b = mutual_term_match(a, group)
+        b = mutual_term_match(a, group, apart)
         if b is not None:
             return a, b
     return None

@@ -45,11 +45,14 @@ Writes
   delete is refused while any row still refers to the resource, by ID or by one of its
   records.
 
-Merges
+Merges and splits
 
 - A tombstone is never listed. A `GET` on one redirects to the survivor; any other call
   by that id is 409 naming it. Calls by record key never reach a tombstone, since its
   records moved. Which merges a rule refuses is in `identity.md` and `tenures.md`.
+- The redirect is temporary, since a split can give the tombstone another target.
+- `POST /<resource>/{id}/_split` names the resource by ID, since the caller decides about
+  the resource as it read it. A repeated call is 409: the records have moved.
 
 Authentication and authorization
 

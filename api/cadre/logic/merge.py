@@ -32,6 +32,7 @@ from cadre.logic.record import mark_changed
 from cadre.logs import get_logger
 from cadre.model import INDEXES, record_table
 from cadre.shapes.audit import RepointedRows
+from cadre.shapes.common import RecordRef
 
 log = get_logger(__name__)
 
@@ -68,7 +69,7 @@ async def merge_into(
         op.touch(resource, survivor)
         op.touch(resource, loser)
         for namespace, key in records:
-            op.move(namespace, key, loser, survivor)
+            op.move(resource, RecordRef(namespace=namespace, key=key), loser, survivor)
     log.info(
         "Merged",
         resource=resource,

@@ -104,6 +104,30 @@ class MergeWrite(BaseModel):
     audit: AuditWrite | None = None
 
 
+class SplitWrite(WriteModel):
+    """The body of a split: the records that move to a new resource.
+
+    What it doesn't name stays, the resource's own `ep` record always. The other
+    fields are those of the new resource, with what a create of it needs.
+    """
+
+    APPLIED = frozenset({"records"})
+
+    records: list[RecordRef] = Field(
+        min_length=1,
+        description=(
+            "The records to move, with their facts. The `ep` record of a resource "
+            "merged into this one makes its id redirect to the new resource."
+        ),
+    )
+
+
+class DistinctRead(BaseModel):
+    """A resource that a split marked as not the one it is listed for."""
+
+    id: int
+
+
 class ListSort(StrEnum):
     """The order a list of resources is read in."""
 

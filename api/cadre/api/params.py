@@ -62,6 +62,14 @@ MERGE_DESCRIPTION = (
 )
 
 
+SPLIT_DESCRIPTION = (
+    "Moves the given records, with their facts, to a new resource and answers its "
+    "detail read. Tenures follow the record they name; what names the resource by id "
+    "stays. The two are marked distinct, so that no merge or `same_as` rejoins them. "
+    "404 on a record nothing holds, 409 on one that another resource holds."
+)
+
+
 def note_param(note: NoteQuery = None) -> None:
     """Declare the `note` query parameter; `get_operation` reads it."""
 

@@ -18,6 +18,7 @@ from cadre.logic.operation import Operation
 from cadre.logic.reconcile.index import index_position
 from cadre.logic.reconcile.query import reconcile_rows, search
 from cadre.logic.record import (
+    POSITION_END,
     Saved,
     WriteTarget,
     mark_changed,
@@ -27,7 +28,7 @@ from cadre.logic.record import (
     sort_order,
 )
 from cadre.logic.resource import Resource
-from cadre.logic.tenure.write import repick_tenures_of_positions
+from cadre.logic.tenure.write import repick_tenures_of_positions, separate_tenures
 from cadre.logic.territory import (
     derive_position_facts,
     expand_territories,
@@ -48,8 +49,10 @@ from cadre.model import (
 from cadre.shapes.common import ListSort, RecordRef, SortOrder
 from cadre.shapes.position import (
     PositionDetail,
+    PositionFields,
     PositionHit,
     PositionRead,
+    PositionSplit,
     PositionWrite,
     SuccessorWrite,
 )
@@ -152,22 +155,7 @@ async def write_position(
     target = WriteTarget.of(namespace, key, data.same_as)
     existing_id, merged = await POSITIONS.resolve(conn, target, op)
     stored = None if existing_id is None else await get_position(conn, existing_id)
-    columns = data.given(creating=existing_id is None)
-    refs = {
-        "territory": (territory_table.name, "territory_id"),
-        "receiving_territory": (territory_table.name, "receiving_territory_id"),
-        "body": (body_table.name, "body_id"),
-    }
-    await resolve_refs(conn, columns, refs)
-    if "territory_id" in columns and columns["territory_id"] is None:
-        body_id = columns.get("body_id")
-        if "body_id" not in columns and stored is not None:
-            body_id = stored.body_id
-        if body_id is None:
-            msg = "A position needs a territory, or a body to take it from"
-            raise InvalidWrite(msg, loc=("body", "territory"))
-        columns["territory_id"] = await body_territory(conn, body_id)
-    await coded.check_codes(conn, columns, {"position_type_code": position_type_table})
+    columns = await position_columns(conn, data, stored)
     territory_id: int = (
         columns["territory_id"]
         if stored is None
@@ -197,6 +185,29 @@ async def write_position(
         await drop_merged_derived_facts(conn, position.id)
     await index_position(conn, position.id)
     return Saved(await get_position(conn, position.id), created)
+
+
+async def position_columns(
+    conn: AsyncConnection, data: PositionFields, stored: Position | None
+) -> dict[str, Any]:
+    """Return the columns a write gives a position, a new one without a `stored`."""
+    columns = data.given(creating=stored is None)
+    refs = {
+        "territory": (territory_table.name, "territory_id"),
+        "receiving_territory": (territory_table.name, "receiving_territory_id"),
+        "body": (body_table.name, "body_id"),
+    }
+    await resolve_refs(conn, columns, refs)
+    if "territory_id" in columns and columns["territory_id"] is None:
+        body_id = columns.get("body_id")
+        if "body_id" not in columns and stored is not None:
+            body_id = stored.body_id
+        if body_id is None:
+            msg = "A position needs a territory, or a body to take it from"
+            raise InvalidWrite(msg, loc=("body", "territory"))
+        columns["territory_id"] = await body_territory(conn, body_id)
+    await coded.check_codes(conn, columns, {"position_type_code": position_type_table})
+    return columns
 
 
 def chain_is_historical(chain: Sequence[Territory]) -> bool:
@@ -349,6 +360,33 @@ async def merge_positions(
     await refresh_position(conn, survivor)
     await repick_tenures_of_positions(conn, [survivor])
     return await get_position(conn, survivor)
+
+
+async def split_position(
+    conn: AsyncConnection, position_id: int, data: PositionSplit, op: Operation
+) -> Position:
+    """Move records of a position to a new one; returns the new position.
+
+    Tenures follow the records they name, and one that folds sources from both sides
+    is taken apart. Pages and links to successors stay.
+    """
+    await get_position(conn, position_id)
+    columns = await position_columns(conn, data, None)
+    chain = await territory_chain(conn, columns["territory_id"])
+    pick = partial(
+        pick_position_columns,
+        historical=chain_is_historical(chain),
+        now=datetime.now(UTC),
+    )
+    created = await POSITIONS.split(
+        conn, position_id, data.records, columns, op, pick=pick
+    )
+    await derive_position_facts(conn, [created], op.account.id)
+    await separate_tenures(conn, POSITION_END, data.records, op)
+    for side in (position_id, created):
+        await refresh_position(conn, side)
+    await repick_tenures_of_positions(conn, [position_id, created])
+    return await get_position(conn, created)
 
 
 async def read_positions(

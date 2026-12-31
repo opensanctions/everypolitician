@@ -1,14 +1,16 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Query, Response, status
+from fastapi import APIRouter, Query, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.api.audit import add_history_route
+from cadre.api.distinct import add_distinct_routes
 from cadre.api.fact import add_fact_routes
 from cadre.api.params import (
     CREATE_DESCRIPTION,
     MERGE_DESCRIPTION,
     NOTE,
+    SPLIT_DESCRIPTION,
     AsOfQuery,
     LimitQuery,
     OffsetQuery,
@@ -26,7 +28,13 @@ from cadre.logic.operation import commit
 from cadre.model import Person, PersonStatus, person_table
 from cadre.shapes.common import MergeWrite, Page, SortOrder
 from cadre.shapes.exposure import PersonExposure
-from cadre.shapes.person import PersonDetail, PersonHit, PersonRead, PersonWrite
+from cadre.shapes.person import (
+    PersonDetail,
+    PersonHit,
+    PersonRead,
+    PersonSplit,
+    PersonWrite,
+)
 from cadre.shapes.reconcile import ReconcileQuery
 
 PERSON_READ = requires(Resource.person, Action.read)
@@ -193,6 +201,29 @@ async def release_person(
     return await logic.read_person(conn, person)
 
 
+@router.post(
+    "/{person_id}/_split",
+    summary="Split records off a person into a new one",
+    description=SPLIT_DESCRIPTION,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[PERSON_WRITE],
+)
+async def split_person(
+    conn: ConnDep,
+    op: OperationDep,
+    person_id: int,
+    data: PersonSplit,
+    request: Request,
+    response: Response,
+) -> PersonDetail:
+    person = await logic.split_person(conn, person_id, data, op)
+    await commit(conn, op)
+    response.headers["Location"] = request.app.url_path_for(
+        "get_person", person_id=person.id
+    )
+    return await logic.read_person(conn, person)
+
+
 @router.get("/{person_id}", summary="Get a person by id", dependencies=[PERSON_READ])
 async def get_person(conn: ConnDep, authz: AuthzDep, person_id: int) -> PersonDetail:
     person = await logic.get_person(conn, person_id)
@@ -274,3 +305,4 @@ async def delete_person_by_key(
 
 add_fact_routes(router, person_table)
 add_history_route(router, person_table)
+add_distinct_routes(router, person_table)

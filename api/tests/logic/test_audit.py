@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from cadre.logic.audit import read_history
 from cadre.logic.operation import Operation, commit
 from cadre.shapes.audit import MovedRecord, TouchedResource
+from cadre.shapes.common import RecordRef
 
 
 @pytest.mark.asyncio
@@ -15,7 +16,7 @@ async def test_commit_writes_one_event_of_what_the_operation_did(
     op.touch("person", 1)
     op.touch("person", 2)
     op.touch("regime", "eu")
-    op.move("wikidata", "Q61053", 2, 1)
+    op.move("person", RecordRef(namespace="wikidata", key="Q61053"), 2, 1)
     await commit(conn, op)
 
     for resource, ref in [("person", "1"), ("person", "2"), ("regime", "eu")]:
@@ -27,7 +28,13 @@ async def test_commit_writes_one_event_of_what_the_operation_did(
         assert event.note == "Seen on the Bundestag page"
         assert event.body == op.body
         assert event.moved == [
-            MovedRecord(namespace="wikidata", key="Q61053", from_id=2, to_id=1)
+            MovedRecord(
+                resource="person",
+                namespace="wikidata",
+                key="Q61053",
+                from_id=2,
+                to_id=1,
+            )
         ]
         assert event.resources == [
             TouchedResource(resource="person", ref="1"),

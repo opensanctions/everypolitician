@@ -24,6 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.exc import InvalidWrite, NotFound
 from cadre.logic.coded import noun
+from cadre.logic.distinct import distinct_from
 from cadre.logic.reconcile.index import coded_row
 from cadre.logic.reconcile.text import fold, misspellings, tsquery
 from cadre.model import INDEXES, metadata, person_table, word_table
@@ -208,6 +209,7 @@ async def reconcile(
     territory_ids: Collection[int] = (),
     adjacent: Collection[str] = (),
     like: Key | None = None,
+    apart: Collection[Key] = (),
     limit: int,
     offset: int,
 ) -> tuple[list[Hit], int]:
@@ -219,7 +221,8 @@ async def reconcile(
     word must start one of the row's; they then count alike, and a label that starts
     as the search does goes first. A given territory set is a hard filter that rows
     without territories pass. Neighbours in `adjacent` boost the rank. `like` adds a
-    row's own names and neighbours to the query and leaves it out. Names in a script
+    row's own names and neighbours to the query and leaves it out, and with it the
+    resources in `apart`, known not to be its doubles. Names in a script
     that folds to nothing match nothing.
     """
     index = INDEXES[resource]
@@ -231,7 +234,7 @@ async def reconcile(
         own_words, own_refs = await like_terms(conn, resource, like)
         words += own_words
         refs += own_refs
-        conditions.append(index.c.key != like)
+        conditions.append(index.c.key.not_in([like, *apart]))
     if not words and any(name.strip() for name in names):
         return [], 0
     if not words:
@@ -303,7 +306,11 @@ async def reconcile_rows(
     territory_ids: Collection[int],
     like: int | None,
 ) -> tuple[list[RowMapping], Scores, int]:
-    """Run a query for a record-addressed resource and load the rows it ranks."""
+    """Run a query for a record-addressed resource and load the rows it ranks.
+
+    The doubles of a resource leave out those marked distinct from it.
+    """
+    apart = [] if like is None else await distinct_from(conn, table.name, like)
     hits, total = await reconcile(
         conn,
         table.name,
@@ -312,6 +319,7 @@ async def reconcile_rows(
         territory_ids=territory_ids,
         adjacent=query.adjacent,
         like=like,
+        apart=apart,
         limit=query.limit,
         offset=query.offset,
     )

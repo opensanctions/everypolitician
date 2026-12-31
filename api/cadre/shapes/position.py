@@ -5,15 +5,18 @@ from collections.abc import Sequence
 from pydantic import Field
 
 from cadre.model import Position, Record, Status
-from cadre.shapes.common import RecordRead, RecordRef, ResourceWrite, WriteModel
+from cadre.shapes.common import (
+    RecordRead,
+    RecordRef,
+    ResourceWrite,
+    SplitWrite,
+    WriteModel,
+)
 from cadre.shapes.fact import FactsRead
 
 
-class PositionWrite(ResourceWrite):
-    """A position: an office, in a territory and maybe in a body.
-
-    Exposure follows from the type the position is aligned to, never from a flag.
-    """
+class PositionFields(WriteModel):
+    """What a write sets on a position, whether it creates, updates or splits."""
 
     label: str | None = Field(
         default=None,
@@ -62,6 +65,17 @@ class PositionWrite(ResourceWrite):
         ),
     )
     expected_size: int | None = Field(default=None, ge=0)
+
+
+class PositionWrite(PositionFields, ResourceWrite):
+    """A position: an office, in a territory and maybe in a body.
+
+    Exposure follows from the type the position is aligned to, never from a flag.
+    """
+
+
+class PositionSplit(PositionFields, SplitWrite):
+    """The records that leave a position, and what the new one is."""
 
 
 class PositionRead(Position):

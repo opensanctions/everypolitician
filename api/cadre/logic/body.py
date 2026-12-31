@@ -30,7 +30,14 @@ from cadre.logic.term import check_calendar_merge
 from cadre.logic.territory import expand_territories
 from cadre.logic.text import require_label
 from cadre.model import Body, Status, body_table, body_type_table, territory_table
-from cadre.shapes.body import BodyDetail, BodyHit, BodyRead, BodyWrite
+from cadre.shapes.body import (
+    BodyDetail,
+    BodyFields,
+    BodyHit,
+    BodyRead,
+    BodySplit,
+    BodyWrite,
+)
 from cadre.shapes.common import ListSort, RecordRef, SortOrder
 from cadre.shapes.reconcile import ReconcileQuery
 
@@ -120,16 +127,7 @@ async def write_body(
     target = WriteTarget.of(namespace, key, data.same_as)
     existing_id, merged = await BODIES.resolve(conn, target, op)
     stored = None if existing_id is None else await get_body(conn, existing_id)
-    columns = data.given(creating=existing_id is None)
-    refs = {
-        "territory": (territory_table.name, "territory_id"),
-        "receiving_territory": (territory_table.name, "receiving_territory_id"),
-        "parent": (RESOURCE, "parent_id"),
-    }
-    await resolve_refs(conn, columns, refs)
-    if existing_id is not None and columns.get("parent_id") is not None:
-        await check_parent_not_below(conn, existing_id, columns["parent_id"])
-    await coded.check_codes(conn, columns, {"body_type_code": body_type_table})
+    columns = await body_columns(conn, data, existing_id)
     body, created = await BODIES.save(
         conn,
         existing_id,
@@ -144,6 +142,23 @@ async def write_body(
         await repick_tenures_of_body(conn, body.id)
     await index_body(conn, body.id)
     return Saved(body, created)
+
+
+async def body_columns(
+    conn: AsyncConnection, data: BodyFields, existing_id: int | None
+) -> dict[str, Any]:
+    """Return the columns a write gives a body, a new one without an `existing_id`."""
+    columns = data.given(creating=existing_id is None)
+    refs = {
+        "territory": (territory_table.name, "territory_id"),
+        "receiving_territory": (territory_table.name, "receiving_territory_id"),
+        "parent": (RESOURCE, "parent_id"),
+    }
+    await resolve_refs(conn, columns, refs)
+    if existing_id is not None and columns.get("parent_id") is not None:
+        await check_parent_not_below(conn, existing_id, columns["parent_id"])
+    await coded.check_codes(conn, columns, {"body_type_code": body_type_table})
+    return columns
 
 
 def pick_body_columns(
@@ -271,6 +286,23 @@ async def merge_bodies(
     await refresh_body(conn, survivor)
     await repick_tenures_of_body(conn, survivor)
     return await BODIES.get(conn, survivor)
+
+
+async def split_body(
+    conn: AsyncConnection, body_id: int, data: BodySplit, op: Operation
+) -> Body:
+    """Move records of a body to a new one; returns the new body.
+
+    Its positions, the bodies below it and its terms stay, since no record says
+    whose they are.
+    """
+    await get_body(conn, body_id)
+    columns = await body_columns(conn, data, None)
+    pick = partial(pick_body_columns, now=datetime.now(UTC))
+    created = await BODIES.split(conn, body_id, data.records, columns, op, pick=pick)
+    await refresh_body(conn, body_id)
+    await refresh_body(conn, created)
+    return await get_body(conn, created)
 
 
 async def bodies_above(conn: AsyncConnection, body_id: int) -> set[int]:

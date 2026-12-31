@@ -1,6 +1,6 @@
 ---
 description: Identity of resources — records as the handle for external IDs and for merging and splitting, writes by key.
-date: 2026-12-13
+date: 2026-12-31
 tags: [identity, records, merging, deduplication, identifiers, wikidata, zavod, export]
 ---
 
@@ -71,30 +71,35 @@ Creating without a key
   `merged_into_id`, and touches no facts. The lower ID survives. Diverging facts on the
   survivor, two dates of birth, are fine; picking decides the columns.
 - Tombstones are permanent and never revived. A `GET` on a tombstone redirects to the
-  survivor.
+  resource that holds the tombstone's own `ep` record, for now: a split can move it.
+- A tombstone keeps nothing that describes the resource, neither a label nor life dates,
+  since they would outlive what is removed from the survivor.
 - `position_successor`, the temporal statement that one position replaced another
   (`tenures.md`), also blocks merges: a position is never merged with its successor.
-  Nor is a territory or body merged with its ancestor. A list of blocked merges written
-  on split is a future option, not a requirement.
+  Nor is a territory or body merged with its ancestor.
+- A split is an operation of its own, not the undoing of a merge. It takes the resource
+  as it stands and moves the records named, with their facts, to a new resource with a
+  fresh ID. A resource's own `ep` record never leaves, nor does a record of rigour's.
+  The new resource needs what a create of it does.
+- Jobs may split, as they may merge.
+- What names the resource by a record follows the record. What names it by ID stays, a
+  body's positions or a territory's children: no record says whose they are, so the
+  caller moves them by writing them. A merge's audit event lists the rows it repointed.
+- A split marks its two sides distinct. No merge, `same_as` or fold rejoins them, or a
+  job's next run would, and a search for one's doubles leaves out the other. The mark
+  stands for the two `ep` records, so it follows later merges. Only a user lifts it.
+- A person that a human restricted or suppressed is neither merged nor split. A split
+  person stays out of scope since the same day, so splitting does not hold data longer.
 - A tenure states its person and position ends as (namespace, key) pairs, resolved to
   resource rows through the record table on read, so a merge that moves those records
   moves the tenure with no update. While a tenure names one of its records, a person or
   position is not deleted. How tenures are identified, folded and merged is in
   `tenures.md`.
 
-## To build
-
-- Split, the primitive: some records move to a new resource with a fresh ID. Undoing an
-  over-eager job's merges is a job that reads the merge log and splits, not an API
-  feature.
-- A split's audit event lists the records it moved, from and to, as a merge's and an
-  attach's do (`audit_log.md`).
-
 ## Open
 
 Attach and merge rules
 
-- Who may split: humans only, or jobs too.
 - Territory merges: what the hierarchy expansion checks. Position merges beyond the block
   list: same territory, same body, type mismatch.
 - The body-position link is a column. Does it become picked from what records assert, so

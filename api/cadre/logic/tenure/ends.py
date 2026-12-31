@@ -7,9 +7,17 @@ from sqlalchemy import func, select, tuple_, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from cadre.logic.record import record_columns
+from cadre.keys import NAMESPACE_EP
+from cadre.logic.record import End, record_columns
 from cadre.model import Tenure, record_table, tenure_record_table, tenure_table
 from cadre.shapes.common import RecordRef
+
+
+class Claim(NamedTuple):
+    """What one record of a tenure says its ends are."""
+
+    ref: RecordRef
+    ends: "NamedEnds"
 
 
 class NamedEnds(NamedTuple):
@@ -96,3 +104,60 @@ async def pick_ends(conn: AsyncConnection, tenure_ids: Sequence[int]) -> None:
             .where(tenure_table.c.id == tenure_id)
             .values(**ends.columns)
         )
+
+
+async def claims_of(conn: AsyncConnection, tenure_id: int) -> list[Claim]:
+    """List what the records of a tenure say its ends are, where they say.
+
+    The `ep` record of a tenure folded into it says what its tombstone names.
+    """
+    table = tenure_record_table
+    records = record_columns(tenure_table.name).where(
+        record_table.c.resource_id == tenure_id
+    )
+    stmt = select(table).where(tuple_(table.c.namespace, table.c.key).in_(records))
+    claims = {
+        RecordRef(namespace=row.namespace, key=row.key): NamedEnds.of(row)
+        for row in await conn.execute(stmt)
+    }
+    folded = select(tenure_table).where(tenure_table.c.merged_into_id == tenure_id)
+    for row in await conn.execute(folded):
+        ref = RecordRef(namespace=NAMESPACE_EP, key=str(row.id))
+        claims.setdefault(ref, NamedEnds.of(row))
+    return [Claim(ref, ends) for ref, ends in claims.items()]
+
+
+async def tenures_naming(
+    conn: AsyncConnection, end: End, refs: Collection[RecordRef]
+) -> list[Tenure]:
+    """List the live tenures of which any record, or one folded in, names the records.
+
+    An end is the person or the position; the records are some of one resource's.
+    """
+    pairs = [(ref.namespace, ref.key) for ref in refs]
+    said = tenure_record_table
+    by_record = (
+        select(record_table.c.resource_id)
+        .join(
+            said,
+            (record_table.c.resource == said.c.resource)
+            & (record_table.c.namespace == said.c.namespace)
+            & (record_table.c.key == said.c.key),
+        )
+        .where(
+            tuple_(said.c[end.namespace.name], said.c[end.key.name]).in_(pairs),
+        )
+    )
+    by_tombstone = select(tenure_table.c.merged_into_id).where(
+        tenure_table.c.merged_into_id.is_not(None),
+        tuple_(end.namespace, end.key).in_(pairs),
+    )
+    stmt = (
+        select(tenure_table)
+        .where(
+            tenure_table.c.merged_into_id.is_(None),
+            tenure_table.c.id.in_(by_record.union(by_tombstone)),
+        )
+        .order_by(tenure_table.c.id)
+    )
+    return [Tenure(**row._mapping) for row in await conn.execute(stmt)]

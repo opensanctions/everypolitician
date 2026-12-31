@@ -26,6 +26,10 @@ Ends
 
 - A tenure names its person and position as records, resolved to resources on every
   read (`identity.md`). A merge that moves the records moves the tenure with no update.
+- Each record of a tenure also keeps the ends its own writes named, and the tenure's are
+  picked from them, the last written first. A fold puts several sources on one tenure,
+  and only this tells whose is whose when their person or position is split: each side
+  then gets its own records back, dates and all. A record that never said stays.
 
 Identity
 
@@ -58,6 +62,7 @@ Identity
   a known key never folds. This is the one place the application decides identity
   itself; the exception to "resolution is a job" holds because the rule is structural,
   not a judgement.
+- Two tenures that a split marked distinct are never folded (`identity.md`).
 - A person or position merge brings the tenures of two sources onto one pair, and
   nothing re-examines them in the merge. `cadre reprocess` sweeps every pair with
   several live tenures and folds under the same rule.
@@ -92,9 +97,6 @@ Overlap
 
 Folding
 
-- Negative decisions: the sweep re-folds any two live tenures of a pair that still
-  match, so a split a human made holds only while the dates keep the halves apart.
-  Whether a block list written on split is needed, or the split must change dates.
 - Contradiction after the fold: an open tenure folds into a dated one on the start
   alone, and an end that arrives later on the open side is picked as the latest, so the
   contradiction is invisible. Whether picking should notice that a tenure's own records
@@ -109,8 +111,3 @@ Dissolution
   after a retired death date: `ended_on` falls back to the tenure's own dates, and
   the status stays `ended` unless an end date still to come says `current`. Whether
   it should go back to the status it had before.
-
-Merge
-
-- Whether a merged tenure keeps every end its losers named, so a later person split
-  takes the right tenures along, or the audit log is enough.

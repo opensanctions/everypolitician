@@ -12,6 +12,7 @@ function event(id: number, change: Partial<EventRead>): EventRead {
     note: null,
     body: null,
     moved: [],
+    repointed: [],
     resources: [],
     created_at: '2026-12-07T03:00:00Z',
     ...change,

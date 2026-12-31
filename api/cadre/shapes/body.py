@@ -5,12 +5,18 @@ from collections.abc import Sequence
 from pydantic import Field
 
 from cadre.model import Body, Record, Status
-from cadre.shapes.common import RecordRead, RecordRef, ResourceWrite
+from cadre.shapes.common import (
+    RecordRead,
+    RecordRef,
+    ResourceWrite,
+    SplitWrite,
+    WriteModel,
+)
 from cadre.shapes.fact import FactsRead
 
 
-class BodyWrite(ResourceWrite):
-    """A body: an organisation positions sit in, state or not, with a jurisdiction."""
+class BodyFields(WriteModel):
+    """What a write sets on a body, whether it creates, updates or splits."""
 
     REQUIRED = frozenset({"territory"})
 
@@ -58,6 +64,14 @@ class BodyWrite(ResourceWrite):
         ),
     )
     expected_size: int | None = Field(default=None, ge=0)
+
+
+class BodyWrite(BodyFields, ResourceWrite):
+    """A body: an organisation positions sit in, state or not, with a jurisdiction."""
+
+
+class BodySplit(BodyFields, SplitWrite):
+    """The records that leave a body, and what the new one is."""
 
 
 class BodyRead(Body):

@@ -1,13 +1,15 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Query, Response, status
+from fastapi import APIRouter, Query, Request, Response, status
 
 from cadre.api.audit import add_history_route
+from cadre.api.distinct import add_distinct_routes
 from cadre.api.fact import add_fact_routes
 from cadre.api.params import (
     CREATE_DESCRIPTION,
     MERGE_DESCRIPTION,
     NOTE,
+    SPLIT_DESCRIPTION,
     LimitQuery,
     OffsetQuery,
     OperationDep,
@@ -28,6 +30,7 @@ from cadre.shapes.position import (
     PositionDetail,
     PositionHit,
     PositionRead,
+    PositionSplit,
     PositionWrite,
     SuccessorWrite,
 )
@@ -114,6 +117,29 @@ async def reconcile_positions(
 ) -> Page[PositionHit]:
     results, total = await logic.reconcile_positions(conn, query)
     return Page(results=results, total=total, limit=query.limit, offset=query.offset)
+
+
+@router.post(
+    "/{position_id}/_split",
+    summary="Split records off a position into a new one",
+    description=SPLIT_DESCRIPTION,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[POSITION_WRITE],
+)
+async def split_position(
+    conn: ConnDep,
+    op: OperationDep,
+    position_id: int,
+    data: PositionSplit,
+    request: Request,
+    response: Response,
+) -> PositionDetail:
+    position = await logic.split_position(conn, position_id, data, op)
+    await commit(conn, op)
+    response.headers["Location"] = request.app.url_path_for(
+        "get_position", position_id=position.id
+    )
+    return await logic.read_position(conn, position)
 
 
 @router.get(
@@ -280,3 +306,4 @@ async def delete_successor(
 
 add_fact_routes(router, position_table)
 add_history_route(router, position_table)
+add_distinct_routes(router, position_table)
