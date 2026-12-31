@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from cadre.exc import InvalidWrite, NotFound
 from cadre.keys import NAMESPACE_EP, validate_record_key
 from cadre.logic.coded import differs, noun
-from cadre.logic.distinct import check_not_distinct, mark_distinct
+from cadre.logic.distinct import check_not_distinct, lock_rows, mark_distinct
 from cadre.logic.fact import (
     FactRow,
     Pick,
@@ -145,14 +145,16 @@ class Resource[R: BaseModel]:
     ) -> int:
         """Merge the resources into the one with the lowest id; returns that id.
 
-        One id, or several naming one resource, is a no-op. A split's mark or a rule
-        that keeps two of the resources distinct, or a rule that the merged survivor
-        would break, refuses the whole merge with `Conflict`. Reprocessing merges without an operation.
+        One id, or several naming one resource, is a no-op. A mark or a rule that
+        keeps two of the resources distinct, or a rule that the merged survivor would
+        break, refuses the whole merge with `Conflict`. Reprocessing merges without an
+        operation.
         """
         distinct = sorted(set(ids))
         survivor, losers = distinct[0], distinct[1:]
         if not losers:
             return survivor
+        await lock_rows(conn, self.table, distinct)
         await check_not_distinct(conn, self.name, distinct)
         if self.check_before is not None:
             await self.check_before(conn, distinct)

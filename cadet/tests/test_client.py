@@ -168,6 +168,15 @@ def test_split_posts_the_records_and_the_new_resources_fields(
     }
 
 
+def test_mark_distinct_puts_the_pair_with_its_note(
+    client: CadreClient, api: FakeApi
+) -> None:
+    client.mark_distinct("persons", 1, 2, note="Father and son")
+    request = api.requests[-1]
+    assert (request.method, request.url.path) == ("PUT", "/api/1/persons/1/_distinct/2")
+    assert request.url.params["note"] == "Father and son"
+
+
 def test_get_territory_addresses_by_id_code_or_record(
     client: CadreClient, api: FakeApi
 ) -> None:

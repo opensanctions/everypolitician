@@ -91,6 +91,25 @@ async def test_only_a_user_lifts_the_mark_a_job_may_set(
 
 
 @pytest.mark.asyncio
+async def test_a_job_marks_two_live_resources_distinct_without_a_split(
+    client: AsyncClient,
+) -> None:
+    survivor = await merged_person(client)
+    other = await client.patch(f"{PERSONS}/r/wikidata/Q3", json={"label": "Q3"})
+    other_id = other.json()["id"]
+    marks = f"{PERSONS}/{survivor}/_distinct"
+    for loser, status in ((survivor, 400), (2, 409), (999, 404)):
+        refused = await client.put(f"{marks}/{loser}")
+        assert refused.status_code == status, refused.text
+    marked = await client.put(f"{marks}/{other_id}", params={"note": "Namesakes"})
+    assert marked.status_code == 204, marked.text
+    assert (await client.get(marks)).json() == [{"id": other_id}]
+    records = [{"namespace": "wikidata", "key": key} for key in ("Q1", "Q3")]
+    merged = await client.post(f"{PERSONS}/_merge", json={"records": records})
+    assert_error_shape(merged, 409, None)
+
+
+@pytest.mark.asyncio
 async def test_split_needs_the_write_permission(
     client: AsyncClient, client_as: ClientFactory
 ) -> None:

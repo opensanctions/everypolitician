@@ -1,7 +1,7 @@
-"""Distinctions: pairs of resources a split decided are not one.
+"""Distinctions: pairs of resources that someone decided are not one.
 
-A split marks its two sides, and merges, folds and the search for doubles leave a
-marked pair apart until a person lifts the mark. The mark names the `ep` records of
+A split marks its two sides, and any two resources can be marked. Merges, folds and
+the search for doubles leave a marked pair apart until a person lifts the mark. The mark names the `ep` records of
 the two, so it is read through whatever resources hold those records now.
 """
 
@@ -10,13 +10,19 @@ from collections.abc import Collection
 from sqlalchemy import Integer, Table, cast, delete, insert, or_, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from cadre.exc import Conflict, NotFound
+from cadre.exc import Conflict, InvalidWrite, NotFound
 from cadre.keys import NAMESPACE_EP
 from cadre.logic.operation import Operation
 from cadre.model import distinction_table, record_table
 
 # Two resource ids, in either order.
 Pair = frozenset[int]
+
+
+async def lock_rows(conn: AsyncConnection, table: Table, ids: Collection[int]) -> None:
+    """Hold the resources until the commit, so that no pair is marked while it merges."""
+    stmt = select(table.c.id).where(table.c.id.in_(ids)).order_by(table.c.id)
+    await conn.execute(stmt.with_for_update())
 
 
 async def own_ids(
@@ -81,6 +87,24 @@ async def mark_distinct(conn: AsyncConnection, resource: str, a: int, b: int) ->
     low, high = sorted((a, b))
     stmt = insert(distinction_table).values(resource=resource, low_id=low, high_id=high)
     await conn.execute(stmt)
+
+
+async def set_distinct(
+    conn: AsyncConnection, table: Table, resource_id: int, other_id: int, op: Operation
+) -> None:
+    """Mark two live resources distinct, for a pair told apart without a split.
+
+    A pair already marked is left as it is.
+    """
+    resource = table.name
+    if resource_id == other_id:
+        msg = f"A {resource} can't be distinct from itself"
+        raise InvalidWrite(msg, loc=("path", "other_id"))
+    if await distinct_pairs(conn, resource, [resource_id, other_id]):
+        return
+    await mark_distinct(conn, resource, resource_id, other_id)
+    op.touch(resource, resource_id)
+    op.touch(resource, other_id)
 
 
 async def lift_distinction(

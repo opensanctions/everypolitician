@@ -62,7 +62,7 @@ Identity
   a known key never folds. This is the one place the application decides identity
   itself; the exception to "resolution is a job" holds because the rule is structural,
   not a judgement.
-- Two tenures that a split marked distinct are never folded (`identity.md`).
+- Two tenures marked distinct are never folded (`identity.md`).
 - A person or position merge brings the tenures of two sources onto one pair, and
   nothing re-examines them in the merge. `cadre reprocess` sweeps every pair with
   several live tenures and folds under the same rule.

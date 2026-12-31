@@ -76,6 +76,9 @@ for person in client.pages("persons"):
   their facts, to a new resource. Tenures follow the record they name; what names the
   resource by id, such as a body's positions, stays until you write it. cadre keeps the
   two apart afterwards, so a `same_as` that names both raises `Conflict`.
+- **Distinctions.** `client.mark_distinct(resource, id, other_id, note)` keeps two
+  resources apart in the same way without a split. Use it for what is known to be two,
+  not for a search that found no match: only a user can lift the mark.
 - **Deletes.** `client.delete(path)` frees the keys for reuse and raises
   `InvalidWrite` while anything still refers to the resource.
 - **Reads.** `client.pages(path, params=...)` walks a listing in id order; lists carry

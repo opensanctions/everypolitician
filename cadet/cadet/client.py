@@ -245,6 +245,19 @@ class CadreClient:
             body["audit"] = {"note": note}
         return self.post(f"{resource}/{id}/_split", body)
 
+    def mark_distinct(
+        self, resource: str, id: int, other_id: int, note: str | None = None
+    ) -> Response:
+        """Keep two resources from ever being merged, as they are known to be two.
+
+        For namesakes and the like, never for a mere lack of a match: a wrong mark
+        blocks the right merge with `Conflict`, and only a user can lift it. Marking
+        a pair again changes nothing.
+        """
+        params = None if note is None else {"note": note}
+        path = f"{resource}/{id}/_distinct/{other_id}"
+        return self.request("PUT", path, params=params)
+
     def delete(self, path: str, note: str | None = None) -> Response:
         """Delete the resource at `path`, freeing its records and codes for reuse.
 

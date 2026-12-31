@@ -15,7 +15,7 @@ behind it and, where the job gave one, its reason.
 Events
 
 - One event per write API call that changes something: every `PATCH`, merge, split,
-  `DELETE`, fact retire, successor, page write and removal decision. The bundle is the
+  `DELETE`, fact retire, successor, page write, distinct mark and removal decision. The bundle is the
   call: a `PATCH` of a person with `same_as` and 20 facts is one event, not 21.
 - A call that changes nothing leaves no event, and its note goes with it: a repeated
   write, a merge of records on one resource, a retire of no live fact, a decision the

@@ -195,7 +195,7 @@ export interface paths {
     };
     /**
      * List what a territory is marked distinct from
-     * @description The live resources a split marked as not this one. No merge, `same_as` or fold rejoins them, and a reconcile query with `like` leaves them out.
+     * @description The live resources marked as not this one. No merge, `same_as` or fold joins them, and a reconcile query with `like` leaves them out.
      */
     get: operations['list_distinct_api_1_territories__territory_id___distinct_get'];
     put?: never;
@@ -214,11 +214,15 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    put?: never;
+    /**
+     * Mark two territories distinct
+     * @description For two that look like one and are not: no merge, `same_as` or fold joins them until a user lifts the mark. A split marks its two sides itself. Mark only what is known to be distinct, not what found no match. Marking a pair again changes nothing.
+     */
+    put: operations['mark_api_1_territories__territory_id___distinct__other_id__put'];
     post?: never;
     /**
      * Lift the mark that keeps two territories distinct
-     * @description Lets the two be merged again. Only user accounts may call it, so that no job takes back a split. 404 when they are not marked.
+     * @description Lets the two be merged again. Only user accounts may call it, so that no job overrules the decision. 404 when they are not marked.
      */
     delete: operations['lift_api_1_territories__territory_id___distinct__other_id__delete'];
     options?: never;
@@ -439,7 +443,7 @@ export interface paths {
     };
     /**
      * List what a body is marked distinct from
-     * @description The live resources a split marked as not this one. No merge, `same_as` or fold rejoins them, and a reconcile query with `like` leaves them out.
+     * @description The live resources marked as not this one. No merge, `same_as` or fold joins them, and a reconcile query with `like` leaves them out.
      */
     get: operations['list_distinct_api_1_bodies__body_id___distinct_get'];
     put?: never;
@@ -458,11 +462,15 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    put?: never;
+    /**
+     * Mark two bodies distinct
+     * @description For two that look like one and are not: no merge, `same_as` or fold joins them until a user lifts the mark. A split marks its two sides itself. Mark only what is known to be distinct, not what found no match. Marking a pair again changes nothing.
+     */
+    put: operations['mark_api_1_bodies__body_id___distinct__other_id__put'];
     post?: never;
     /**
      * Lift the mark that keeps two bodies distinct
-     * @description Lets the two be merged again. Only user accounts may call it, so that no job takes back a split. 404 when they are not marked.
+     * @description Lets the two be merged again. Only user accounts may call it, so that no job overrules the decision. 404 when they are not marked.
      */
     delete: operations['lift_api_1_bodies__body_id___distinct__other_id__delete'];
     options?: never;
@@ -752,7 +760,7 @@ export interface paths {
     };
     /**
      * List what a position is marked distinct from
-     * @description The live resources a split marked as not this one. No merge, `same_as` or fold rejoins them, and a reconcile query with `like` leaves them out.
+     * @description The live resources marked as not this one. No merge, `same_as` or fold joins them, and a reconcile query with `like` leaves them out.
      */
     get: operations['list_distinct_api_1_positions__position_id___distinct_get'];
     put?: never;
@@ -771,11 +779,15 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    put?: never;
+    /**
+     * Mark two positions distinct
+     * @description For two that look like one and are not: no merge, `same_as` or fold joins them until a user lifts the mark. A split marks its two sides itself. Mark only what is known to be distinct, not what found no match. Marking a pair again changes nothing.
+     */
+    put: operations['mark_api_1_positions__position_id___distinct__other_id__put'];
     post?: never;
     /**
      * Lift the mark that keeps two positions distinct
-     * @description Lets the two be merged again. Only user accounts may call it, so that no job takes back a split. 404 when they are not marked.
+     * @description Lets the two be merged again. Only user accounts may call it, so that no job overrules the decision. 404 when they are not marked.
      */
     delete: operations['lift_api_1_positions__position_id___distinct__other_id__delete'];
     options?: never;
@@ -1123,7 +1135,7 @@ export interface paths {
     };
     /**
      * List what a person is marked distinct from
-     * @description The live resources a split marked as not this one. No merge, `same_as` or fold rejoins them, and a reconcile query with `like` leaves them out.
+     * @description The live resources marked as not this one. No merge, `same_as` or fold joins them, and a reconcile query with `like` leaves them out.
      */
     get: operations['list_distinct_api_1_persons__person_id___distinct_get'];
     put?: never;
@@ -1142,11 +1154,15 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    put?: never;
+    /**
+     * Mark two persons distinct
+     * @description For two that look like one and are not: no merge, `same_as` or fold joins them until a user lifts the mark. A split marks its two sides itself. Mark only what is known to be distinct, not what found no match. Marking a pair again changes nothing.
+     */
+    put: operations['mark_api_1_persons__person_id___distinct__other_id__put'];
     post?: never;
     /**
      * Lift the mark that keeps two persons distinct
-     * @description Lets the two be merged again. Only user accounts may call it, so that no job takes back a split. 404 when they are not marked.
+     * @description Lets the two be merged again. Only user accounts may call it, so that no job overrules the decision. 404 when they are not marked.
      */
     delete: operations['lift_api_1_persons__person_id___distinct__other_id__delete'];
     options?: never;
@@ -1328,7 +1344,7 @@ export interface paths {
     };
     /**
      * List what a tenure is marked distinct from
-     * @description The live resources a split marked as not this one. No merge, `same_as` or fold rejoins them, and a reconcile query with `like` leaves them out.
+     * @description The live resources marked as not this one. No merge, `same_as` or fold joins them, and a reconcile query with `like` leaves them out.
      */
     get: operations['list_distinct_api_1_tenures__tenure_id___distinct_get'];
     put?: never;
@@ -1347,11 +1363,15 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    put?: never;
+    /**
+     * Mark two tenures distinct
+     * @description For two that look like one and are not: no merge, `same_as` or fold joins them until a user lifts the mark. A split marks its two sides itself. Mark only what is known to be distinct, not what found no match. Marking a pair again changes nothing.
+     */
+    put: operations['mark_api_1_tenures__tenure_id___distinct__other_id__put'];
     post?: never;
     /**
      * Lift the mark that keeps two tenures distinct
-     * @description Lets the two be merged again. Only user accounts may call it, so that no job takes back a split. 404 when they are not marked.
+     * @description Lets the two be merged again. Only user accounts may call it, so that no job overrules the decision. 404 when they are not marked.
      */
     delete: operations['lift_api_1_tenures__tenure_id___distinct__other_id__delete'];
     options?: never;
@@ -5470,6 +5490,84 @@ export interface operations {
       };
     };
   };
+  mark_api_1_territories__territory_id___distinct__other_id__put: {
+    parameters: {
+      query?: {
+        /** @description Why the write was made, for its audit event: the `audit.note` of a call that has no body. */
+        note?: string | null;
+      };
+      header?: never;
+      path: {
+        territory_id: number;
+        other_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Malformed or integrity-violating request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Missing or invalid bearer token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The account lacks the permission */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No such resource or record */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Record attached to another resource */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   lift_api_1_territories__territory_id___distinct__other_id__delete: {
     parameters: {
       query?: {
@@ -6843,6 +6941,84 @@ export interface operations {
         content: {
           'application/json': components['schemas']['DistinctRead'][];
         };
+      };
+      /** @description Malformed or integrity-violating request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Missing or invalid bearer token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The account lacks the permission */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No such resource or record */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Record attached to another resource */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  mark_api_1_bodies__body_id___distinct__other_id__put: {
+    parameters: {
+      query?: {
+        /** @description Why the write was made, for its audit event: the `audit.note` of a call that has no body. */
+        note?: string | null;
+      };
+      header?: never;
+      path: {
+        body_id: number;
+        other_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Malformed or integrity-violating request */
       400: {
@@ -8591,6 +8767,84 @@ export interface operations {
         content: {
           'application/json': components['schemas']['DistinctRead'][];
         };
+      };
+      /** @description Malformed or integrity-violating request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Missing or invalid bearer token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The account lacks the permission */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No such resource or record */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Record attached to another resource */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  mark_api_1_positions__position_id___distinct__other_id__put: {
+    parameters: {
+      query?: {
+        /** @description Why the write was made, for its audit event: the `audit.note` of a call that has no body. */
+        note?: string | null;
+      };
+      header?: never;
+      path: {
+        position_id: number;
+        other_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Malformed or integrity-violating request */
       400: {
@@ -10632,6 +10886,84 @@ export interface operations {
       };
     };
   };
+  mark_api_1_persons__person_id___distinct__other_id__put: {
+    parameters: {
+      query?: {
+        /** @description Why the write was made, for its audit event: the `audit.note` of a call that has no body. */
+        note?: string | null;
+      };
+      header?: never;
+      path: {
+        person_id: number;
+        other_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Malformed or integrity-violating request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Missing or invalid bearer token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The account lacks the permission */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No such resource or record */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Record attached to another resource */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   lift_api_1_persons__person_id___distinct__other_id__delete: {
     parameters: {
       query?: {
@@ -11770,6 +12102,84 @@ export interface operations {
         content: {
           'application/json': components['schemas']['DistinctRead'][];
         };
+      };
+      /** @description Malformed or integrity-violating request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Missing or invalid bearer token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description The account lacks the permission */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No such resource or record */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Record attached to another resource */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  mark_api_1_tenures__tenure_id___distinct__other_id__put: {
+    parameters: {
+      query?: {
+        /** @description Why the write was made, for its audit event: the `audit.note` of a call that has no body. */
+        note?: string | null;
+      };
+      header?: never;
+      path: {
+        tenure_id: number;
+        other_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Malformed or integrity-violating request */
       400: {

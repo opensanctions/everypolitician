@@ -87,7 +87,10 @@ Creating without a key
   caller moves them by writing them. A merge's audit event lists the rows it repointed.
 - A split marks its two sides distinct. No merge, `same_as` or fold rejoins them, or a
   job's next run would, and a search for one's doubles leaves out the other. The mark
-  stands for the two `ep` records, so it follows later merges. Only a user lifts it.
+  stands for the two `ep` records, so it follows later merges.
+- Two resources that were never one can be marked distinct too, by a user or a job, for
+  namesakes known to be two. Finding no match is not such knowledge. Only a user lifts a
+  mark, whoever set it.
 - A person that a human restricted or suppressed is neither merged nor split. A split
   person stays out of scope since the same day, so splitting does not hold data longer.
 - A tenure states its person and position ends as (namespace, key) pairs, resolved to

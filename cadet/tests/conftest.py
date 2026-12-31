@@ -273,7 +273,7 @@ class FakeApi:
             return Response(201, json=json.loads(request.content))
         if request.method == "POST" and path.endswith("/_split"):
             return Response(201, json=json.loads(request.content))
-        if request.method == "DELETE":
+        if request.method in ("DELETE", "PUT"):
             return Response(204)
         if request.method == "POST" and path.endswith("/_reconcile"):
             resource = path.removesuffix("/_reconcile")
