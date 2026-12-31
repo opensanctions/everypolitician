@@ -96,10 +96,9 @@ async def reconcile_bodies(conn: ConnDep, query: ReconcileQuery) -> Page[BodyHit
 
 @router.post(
     "/{body_id}/_split",
-    summary="Split records off a body",
+    summary="Split records off a body into a new one",
     description=SPLIT_DESCRIPTION,
     status_code=status.HTTP_201_CREATED,
-    responses={status.HTTP_200_OK: {"model": BodyDetail}},
     dependencies=[BODY_WRITE],
 )
 async def split_body(
@@ -112,8 +111,6 @@ async def split_body(
 ) -> BodyDetail:
     body = await logic.split_body(conn, body_id, data, op)
     await commit(conn, op)
-    if data.into is not None:
-        response.status_code = status.HTTP_200_OK
     response.headers["Location"] = request.app.url_path_for("get_body", body_id=body.id)
     return await logic.read_body(conn, body)
 

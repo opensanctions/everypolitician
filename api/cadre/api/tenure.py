@@ -115,10 +115,9 @@ async def tenure_exposure(
 
 @router.post(
     "/{tenure_id}/_split",
-    summary="Split records off a tenure",
+    summary="Split records off a tenure into a new one",
     description=SPLIT_DESCRIPTION,
     status_code=status.HTTP_201_CREATED,
-    responses={status.HTTP_200_OK: {"model": TenureDetail}},
     dependencies=[TENURE_WRITE],
 )
 async def split_tenure(
@@ -131,8 +130,6 @@ async def split_tenure(
 ) -> TenureDetail:
     tenure = await write.split_tenure(conn, tenure_id, data, op)
     await commit(conn, op)
-    if data.into is not None:
-        response.status_code = status.HTTP_200_OK
     response.headers["Location"] = request.app.url_path_for(
         "get_tenure", tenure_id=tenure.id
     )

@@ -84,9 +84,9 @@ Creating without a key
 - A label that only the moved facts back leaves with them, and the resource's is picked
   from the facts that stay. A label no fact backs stays, and so do its other columns,
   such as a position's size: nothing says which side they came from.
-- `into` moves records to an existing resource instead, for one that a split forgot. The
-  two must be marked distinct already, so that a mistyped ID moves nothing. The `ep`
-  record of a resource never moves to one which that resource is marked distinct from.
+- A record that a split forgot is split off on its own. A user then lifts the mark
+  between it and the resource it belongs to, and merges the two: jobs take apart, but
+  only a user puts together what is marked distinct.
 - Jobs may split, as they may merge.
 - What names the resource by a record follows the record. What names it by ID stays, a
   body's positions or a territory's children: no record says whose they are, so the

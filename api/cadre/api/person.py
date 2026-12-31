@@ -203,10 +203,9 @@ async def release_person(
 
 @router.post(
     "/{person_id}/_split",
-    summary="Split records off a person",
+    summary="Split records off a person into a new one",
     description=SPLIT_DESCRIPTION,
     status_code=status.HTTP_201_CREATED,
-    responses={status.HTTP_200_OK: {"model": PersonDetail}},
     dependencies=[PERSON_WRITE],
 )
 async def split_person(
@@ -219,8 +218,6 @@ async def split_person(
 ) -> PersonDetail:
     person = await logic.split_person(conn, person_id, data, op)
     await commit(conn, op)
-    if data.into is not None:
-        response.status_code = status.HTTP_200_OK
     response.headers["Location"] = request.app.url_path_for(
         "get_person", person_id=person.id
     )

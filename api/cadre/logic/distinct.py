@@ -14,7 +14,6 @@ from cadre.exc import Conflict, InvalidWrite, NotFound
 from cadre.keys import NAMESPACE_EP
 from cadre.logic.operation import Operation
 from cadre.model import distinction_table, record_table
-from cadre.shapes.common import RecordRef
 
 # Two resource ids, in either order.
 Pair = frozenset[int]
@@ -88,26 +87,6 @@ async def mark_distinct(conn: AsyncConnection, resource: str, a: int, b: int) ->
     low, high = sorted((a, b))
     stmt = insert(distinction_table).values(resource=resource, low_id=low, high_id=high)
     await conn.execute(stmt)
-
-
-async def check_not_from(
-    conn: AsyncConnection, resource: str, target: int, refs: Collection[RecordRef]
-) -> None:
-    """Refuse to move the `ep` record of a resource to one it is marked distinct from."""
-    marks = distinction_table
-    moving = [int(ref.key) for ref in refs if ref.namespace == NAMESPACE_EP]
-    own = await own_ids(conn, resource, [target])
-    stmt = select(marks.c.low_id, marks.c.high_id).where(
-        marks.c.resource == resource,
-        or_(
-            marks.c.low_id.in_(moving) & marks.c.high_id.in_(own),
-            marks.c.low_id.in_(own) & marks.c.high_id.in_(moving),
-        ),
-    )
-    row = (await conn.execute(stmt.limit(1))).first()
-    if row is not None:
-        a, b = row
-        raise Conflict(f"{resource.capitalize()} {a} and {b} are marked distinct")
 
 
 async def keep_marks(

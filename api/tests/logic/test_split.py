@@ -46,7 +46,7 @@ from cadre.logic.territory import (
     split_territory,
     write_territory,
 )
-from cadre.model import Level, distinction_table, person_table, tenure_table
+from cadre.model import Level, distinction_table, person_table
 from cadre.shapes.body import BodySplit, BodyWrite
 from cadre.shapes.common import RecordRef
 from cadre.shapes.fact import FactWrite
@@ -384,75 +384,22 @@ async def test_both_sides_of_a_split_keep_the_marks_the_resource_had(
 
 
 @pytest.mark.asyncio
-async def test_into_moves_a_forgotten_record_to_the_other_side(
+async def test_a_forgotten_record_is_split_off_and_merged_once_its_mark_is_lifted(
     conn: AsyncConnection, novaks: int, op: Operation
 ) -> None:
     named = TenureWrite(person=ref("ep", "2"), position=wd("Q1")[0])
     await write_tenure(conn, "test", "T1", named, op)
-    await write_person(conn, "ep", "2", PersonWrite(facts=facts(deathDate="2001")), op)
     son = await split_person(conn, novaks, PersonSplit(records=wd("Q11")), op)
     assert await person_of(conn, "T1") == novaks
-    data = PersonSplit(records=[ref("ep", "2")], into=son.id)
-    held = await split_person(conn, novaks, data, op)
-    assert held.id == son.id and held.label == "J. Novak"
-    assert held.death_date == "2001"
-    assert (await get_person(conn, novaks)).death_date is None
+    forgotten = PersonSplit(records=[ref("ep", "2")], label="J. Novak")
+    rest = await split_person(conn, novaks, forgotten, op)
+    await lift_distinction(conn, person_table, son.id, rest.id, op)
+    both = [*wd("Q11"), ref("ep", "2")]
+    assert (await merge_persons(conn, both, op)).id == son.id
     assert await person_of(conn, "T1") == son.id
     with pytest.raises(Merged) as info:
         await get_person(conn, 2)
     assert info.value.survivor_id == son.id
-
-
-@pytest.mark.asyncio
-async def test_a_tenure_split_into_another_leaves_that_ones_ends_alone(
-    conn: AsyncConnection, novaks: int, op: Operation
-) -> None:
-    for key, data in [
-        ("T1", term("Q10", "Q1", startDate="1990")),
-        ("T2", term("Q10", "Q1", endDate="1995")),
-        ("T3", term("Q11", "Q1", startDate="1993")),
-    ]:
-        await write_tenure(conn, "test", key, data, op)
-    first = await merge_tenures(conn, [ref("test", "T1"), ref("test", "T2")], op)
-    third = await get_tenure_by_key(conn, "test", "T3")
-    await set_distinct(conn, tenure_table, first.id, third.id, op)
-    split = TenureSplit(records=[ref("test", "T2")], into=third.id)
-    held = await split_tenure(conn, first.id, split, op)
-    assert held.id == third.id and held.person_key == "Q11"
-    assert (held.start_date, held.end_date) == ("1993", "1995")
-    left = await get_tenure(conn, first.id)
-    assert (left.start_date, left.end_date) == ("1990", None)
-
-
-@pytest.mark.parametrize(
-    ("into", "key", "error", "match"),
-    [
-        (1, ("wikidata", "Q11"), InvalidWrite, "into itself"),
-        (99, ("wikidata", "Q11"), NotFound, "No person with id 99"),
-        (2, ("wikidata", "Q11"), Merged, "merged"),
-        (3, ("wikidata", "Q11"), Conflict, "not marked distinct"),
-        (4, ("ep", "2"), Conflict, "2 and 4 are marked distinct"),
-        (5, ("wikidata", "Q11"), Conflict, "restricted"),
-    ],
-    ids=["itself", "unknown", "tombstone", "unmarked", "told apart", "restricted"],
-)
-@pytest.mark.asyncio
-async def test_into_refuses_a_resource_that_cannot_take_the_records(
-    conn: AsyncConnection,
-    op: Operation,
-    into: int,
-    key: tuple[str, str],
-    error: type[CadreError],
-    match: str,
-) -> None:
-    for wikidata in ("Q10", "Q11", "Q12", "Q13", "Q14"):
-        await write_person(conn, "wikidata", wikidata, PersonWrite(label="X"), op)
-    await set_distinct(conn, person_table, 2, 4, op)
-    await set_distinct(conn, person_table, 1, 5, op)
-    await merge_persons(conn, wd("Q10", "Q11"), op)
-    await restrict_person(conn, 5, op)
-    with pytest.raises(error, match=match):
-        await split_person(conn, 1, PersonSplit(records=[ref(*key)], into=into), op)
 
 
 @pytest.mark.asyncio

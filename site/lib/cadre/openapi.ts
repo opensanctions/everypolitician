@@ -93,12 +93,14 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Split records off a territory
-     * @description Moves the given records, with their facts, to a new resource and answers its detail read. Name the `ep` record of a resource merged in by mistake as well as its others: else its old id, and the tenures that use it, stay behind. `into` moves such a record afterwards to the resource it belongs to, and answers 200.
+     * Split records off a territory into a new one
+     * @description Moves the given records, with their facts, to a new resource and answers its detail read. The two are marked distinct, so that no merge or `same_as` rejoins them, and both keep the marks the resource had; only a user can lift one.
      *
-     *     Tenures follow the record they name. What names the resource by id stays, and is moved by writing it: a position's pages and successors; a body's positions, child bodies and terms; a territory's positions, bodies and children.
+     *     Name every record of the other resource in one call, as what is split off separately is marked distinct too. That includes the `ep` record of a resource merged in by mistake: else its old id, and the tenures that use it, stay.
      *
-     *     The two are marked distinct, so that no merge or `same_as` rejoins them, and both keep the marks the resource had. 404 on a record nothing holds, 409 on one that another resource holds.
+     *     Tenures follow the record they name, and one with records of both sides is divided in two. What names the resource by id stays, and is moved by writing it: a position's pages and successors; a body's positions, child bodies and terms; a territory's positions, bodies and children.
+     *
+     *     404 on a record nothing holds, 409 on one that another resource holds.
      */
     post: operations['split_territory_api_1_territories__territory_id___split_post'];
     delete?: never;
@@ -302,12 +304,14 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Split records off a body
-     * @description Moves the given records, with their facts, to a new resource and answers its detail read. Name the `ep` record of a resource merged in by mistake as well as its others: else its old id, and the tenures that use it, stay behind. `into` moves such a record afterwards to the resource it belongs to, and answers 200.
+     * Split records off a body into a new one
+     * @description Moves the given records, with their facts, to a new resource and answers its detail read. The two are marked distinct, so that no merge or `same_as` rejoins them, and both keep the marks the resource had; only a user can lift one.
      *
-     *     Tenures follow the record they name. What names the resource by id stays, and is moved by writing it: a position's pages and successors; a body's positions, child bodies and terms; a territory's positions, bodies and children.
+     *     Name every record of the other resource in one call, as what is split off separately is marked distinct too. That includes the `ep` record of a resource merged in by mistake: else its old id, and the tenures that use it, stay.
      *
-     *     The two are marked distinct, so that no merge or `same_as` rejoins them, and both keep the marks the resource had. 404 on a record nothing holds, 409 on one that another resource holds.
+     *     Tenures follow the record they name, and one with records of both sides is divided in two. What names the resource by id stays, and is moved by writing it: a position's pages and successors; a body's positions, child bodies and terms; a territory's positions, bodies and children.
+     *
+     *     404 on a record nothing holds, 409 on one that another resource holds.
      */
     post: operations['split_body_api_1_bodies__body_id___split_post'];
     delete?: never;
@@ -571,12 +575,14 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Split records off a position
-     * @description Moves the given records, with their facts, to a new resource and answers its detail read. Name the `ep` record of a resource merged in by mistake as well as its others: else its old id, and the tenures that use it, stay behind. `into` moves such a record afterwards to the resource it belongs to, and answers 200.
+     * Split records off a position into a new one
+     * @description Moves the given records, with their facts, to a new resource and answers its detail read. The two are marked distinct, so that no merge or `same_as` rejoins them, and both keep the marks the resource had; only a user can lift one.
      *
-     *     Tenures follow the record they name. What names the resource by id stays, and is moved by writing it: a position's pages and successors; a body's positions, child bodies and terms; a territory's positions, bodies and children.
+     *     Name every record of the other resource in one call, as what is split off separately is marked distinct too. That includes the `ep` record of a resource merged in by mistake: else its old id, and the tenures that use it, stay.
      *
-     *     The two are marked distinct, so that no merge or `same_as` rejoins them, and both keep the marks the resource had. 404 on a record nothing holds, 409 on one that another resource holds.
+     *     Tenures follow the record they name, and one with records of both sides is divided in two. What names the resource by id stays, and is moved by writing it: a position's pages and successors; a body's positions, child bodies and terms; a territory's positions, bodies and children.
+     *
+     *     404 on a record nothing holds, 409 on one that another resource holds.
      */
     post: operations['split_position_api_1_positions__position_id___split_post'];
     delete?: never;
@@ -1045,12 +1051,14 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Split records off a person
-     * @description Moves the given records, with their facts, to a new resource and answers its detail read. Name the `ep` record of a resource merged in by mistake as well as its others: else its old id, and the tenures that use it, stay behind. `into` moves such a record afterwards to the resource it belongs to, and answers 200.
+     * Split records off a person into a new one
+     * @description Moves the given records, with their facts, to a new resource and answers its detail read. The two are marked distinct, so that no merge or `same_as` rejoins them, and both keep the marks the resource had; only a user can lift one.
      *
-     *     Tenures follow the record they name. What names the resource by id stays, and is moved by writing it: a position's pages and successors; a body's positions, child bodies and terms; a territory's positions, bodies and children.
+     *     Name every record of the other resource in one call, as what is split off separately is marked distinct too. That includes the `ep` record of a resource merged in by mistake: else its old id, and the tenures that use it, stay.
      *
-     *     The two are marked distinct, so that no merge or `same_as` rejoins them, and both keep the marks the resource had. 404 on a record nothing holds, 409 on one that another resource holds.
+     *     Tenures follow the record they name, and one with records of both sides is divided in two. What names the resource by id stays, and is moved by writing it: a position's pages and successors; a body's positions, child bodies and terms; a territory's positions, bodies and children.
+     *
+     *     404 on a record nothing holds, 409 on one that another resource holds.
      */
     post: operations['split_person_api_1_persons__person_id___split_post'];
     delete?: never;
@@ -1254,12 +1262,14 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Split records off a tenure
-     * @description Moves the given records, with their facts, to a new resource and answers its detail read. Name the `ep` record of a resource merged in by mistake as well as its others: else its old id, and the tenures that use it, stay behind. `into` moves such a record afterwards to the resource it belongs to, and answers 200.
+     * Split records off a tenure into a new one
+     * @description Moves the given records, with their facts, to a new resource and answers its detail read. The two are marked distinct, so that no merge or `same_as` rejoins them, and both keep the marks the resource had; only a user can lift one.
      *
-     *     Tenures follow the record they name. What names the resource by id stays, and is moved by writing it: a position's pages and successors; a body's positions, child bodies and terms; a territory's positions, bodies and children.
+     *     Name every record of the other resource in one call, as what is split off separately is marked distinct too. That includes the `ep` record of a resource merged in by mistake: else its old id, and the tenures that use it, stay.
      *
-     *     The two are marked distinct, so that no merge or `same_as` rejoins them, and both keep the marks the resource had. 404 on a record nothing holds, 409 on one that another resource holds.
+     *     Tenures follow the record they name, and one with records of both sides is divided in two. What names the resource by id stays, and is moved by writing it: a position's pages and successors; a body's positions, child bodies and terms; a territory's positions, bodies and children.
+     *
+     *     404 on a record nothing holds, 409 on one that another resource holds.
      */
     post: operations['split_tenure_api_1_tenures__tenure_id___split_post'];
     delete?: never;
@@ -2123,14 +2133,9 @@ export interface components {
       audit?: components['schemas']['AuditWrite'] | null;
       /**
        * Records
-       * @description The records to move, with their facts. The `ep` record of a resource merged into this one makes its id redirect to where the records go.
+       * @description The records to move, with their facts. The `ep` record of a resource merged into this one makes its id redirect to the new resource.
        */
       records: components['schemas']['RecordRef'][];
-      /**
-       * Into
-       * @description The id of an existing resource the records belong to, instead of a new one. It must be marked distinct from this one, as after a split that left a record behind. No field of a new resource goes with it.
-       */
-      into?: number | null;
       /**
        * Label
        * @description Picked from the name, then the alias facts when a write leaves it empty; a create with neither is refused.
@@ -2967,14 +2972,9 @@ export interface components {
       audit?: components['schemas']['AuditWrite'] | null;
       /**
        * Records
-       * @description The records to move, with their facts. The `ep` record of a resource merged into this one makes its id redirect to where the records go.
+       * @description The records to move, with their facts. The `ep` record of a resource merged into this one makes its id redirect to the new resource.
        */
       records: components['schemas']['RecordRef'][];
-      /**
-       * Into
-       * @description The id of an existing resource the records belong to, instead of a new one. It must be marked distinct from this one, as after a split that left a record behind. No field of a new resource goes with it.
-       */
-      into?: number | null;
       /**
        * Label
        * @description Picked from the name, then the alias facts when a write leaves it empty; a create with neither is refused.
@@ -3254,14 +3254,9 @@ export interface components {
       audit?: components['schemas']['AuditWrite'] | null;
       /**
        * Records
-       * @description The records to move, with their facts. The `ep` record of a resource merged into this one makes its id redirect to where the records go.
+       * @description The records to move, with their facts. The `ep` record of a resource merged into this one makes its id redirect to the new resource.
        */
       records: components['schemas']['RecordRef'][];
-      /**
-       * Into
-       * @description The id of an existing resource the records belong to, instead of a new one. It must be marked distinct from this one, as after a split that left a record behind. No field of a new resource goes with it.
-       */
-      into?: number | null;
       /**
        * Label
        * @description Picked from the name, then the alias facts when a write leaves it empty; a create with neither is refused.
@@ -4010,14 +4005,9 @@ export interface components {
       audit?: components['schemas']['AuditWrite'] | null;
       /**
        * Records
-       * @description The records to move, with their facts. The `ep` record of a resource merged into this one makes its id redirect to where the records go.
+       * @description The records to move, with their facts. The `ep` record of a resource merged into this one makes its id redirect to the new resource.
        */
       records: components['schemas']['RecordRef'][];
-      /**
-       * Into
-       * @description The id of an existing resource the records belong to, instead of a new one. It must be marked distinct from this one, as after a split that left a record behind. No field of a new resource goes with it.
-       */
-      into?: number | null;
       /** @description Whom the moved records name when a split leaves it empty. */
       person?: components['schemas']['RecordRef'] | null;
       /** @description Which position the moved records name when a split leaves it empty. */
@@ -4232,14 +4222,9 @@ export interface components {
       audit?: components['schemas']['AuditWrite'] | null;
       /**
        * Records
-       * @description The records to move, with their facts. The `ep` record of a resource merged into this one makes its id redirect to where the records go.
+       * @description The records to move, with their facts. The `ep` record of a resource merged into this one makes its id redirect to the new resource.
        */
       records: components['schemas']['RecordRef'][];
-      /**
-       * Into
-       * @description The id of an existing resource the records belong to, instead of a new one. It must be marked distinct from this one, as after a split that left a record behind. No field of a new resource goes with it.
-       */
-      into?: number | null;
       /**
        * Code
        * @description rigour's code where the territory is one of rigour's; finer units have none.
@@ -4757,15 +4742,6 @@ export interface operations {
       };
     };
     responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['TerritoryDetail'];
-        };
-      };
       /** @description Successful Response */
       201: {
         headers: {
@@ -6040,15 +6016,6 @@ export interface operations {
       };
     };
     responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['BodyDetail'];
-        };
-      };
       /** @description Successful Response */
       201: {
         headers: {
@@ -7635,15 +7602,6 @@ export interface operations {
       };
     };
     responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['PositionDetail'];
-        };
-      };
       /** @description Successful Response */
       201: {
         headers: {
@@ -10180,15 +10138,6 @@ export interface operations {
       };
     };
     responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['PersonDetail'];
-        };
-      };
       /** @description Successful Response */
       201: {
         headers: {
@@ -11462,15 +11411,6 @@ export interface operations {
       };
     };
     responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['TenureDetail'];
-        };
-      };
       /** @description Successful Response */
       201: {
         headers: {

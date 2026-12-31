@@ -60,33 +60,14 @@ async def test_split_refusals_name_the_record(client: AsyncClient) -> None:
     assert_error_shape(
         await client.post(path, json=split_body(records=[])), 400, ["body", "records"]
     )
+    unknown = await client.post(path, json=split_body(lable="B"))
+    assert_error_shape(unknown, 400, ["body", "lable"])
     assert (await client.post(path, json=split_body())).status_code == 201
     again = await client.post(path, json=split_body())
     assert_error_shape(again, 409, ["body", "records", 0])
     assert_error_shape(
         await client.post(f"{PERSONS}/2/_split", json=split_body()), 409, None
     )
-
-
-@pytest.mark.asyncio
-async def test_a_split_into_a_resource_answers_that_one_and_takes_no_fields_of_a_new(
-    client: AsyncClient,
-) -> None:
-    source = await merged_person(client)
-    path = f"{PERSONS}/{source}/_split"
-    q2 = [{"namespace": "wikidata", "key": "Q2"}]
-    other = (await client.post(path, json=split_body(records=q2))).json()["id"]
-    body = {"records": [{"namespace": "ep", "key": "2"}], "into": other}
-    refused = await client.post(path, json={**body, "label": "B"})
-    assert_error_shape(refused, 400, ["body"])
-    moved = await client.post(path, json=body)
-    assert moved.status_code == 200, moved.text
-    assert moved.headers["location"] == f"{PERSONS}/{other}"
-    assert moved.json()["id"] == other
-    assert {"namespace": "ep", "key": "2"}.items() <= moved.json()["records"][0].items()
-    for person in (source, other):
-        history = (await client.get(f"{PERSONS}/{person}/history")).json()["results"]
-        assert [m["to_id"] for m in history[0]["moved"]] == [other]
 
 
 @pytest.mark.asyncio

@@ -121,10 +121,9 @@ async def reconcile_positions(
 
 @router.post(
     "/{position_id}/_split",
-    summary="Split records off a position",
+    summary="Split records off a position into a new one",
     description=SPLIT_DESCRIPTION,
     status_code=status.HTTP_201_CREATED,
-    responses={status.HTTP_200_OK: {"model": PositionDetail}},
     dependencies=[POSITION_WRITE],
 )
 async def split_position(
@@ -137,8 +136,6 @@ async def split_position(
 ) -> PositionDetail:
     position = await logic.split_position(conn, position_id, data, op)
     await commit(conn, op)
-    if data.into is not None:
-        response.status_code = status.HTTP_200_OK
     response.headers["Location"] = request.app.url_path_for(
         "get_position", position_id=position.id
     )

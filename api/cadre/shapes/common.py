@@ -2,9 +2,9 @@
 
 from datetime import datetime
 from enum import StrEnum
-from typing import Any, ClassVar, Self
+from typing import Any, ClassVar
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field
 
 from cadre.exc import InvalidWrite
 from cadre.shapes.audit import AuditWrite
@@ -105,37 +105,23 @@ class MergeWrite(BaseModel):
 
 
 class SplitWrite(WriteModel):
-    """The body of a split: the records that move, and what they move to.
+    """The body of a split: the records that move to a new resource.
 
     What it doesn't name stays, the resource's own `ep` record always. The other
-    fields are those of the new resource, with what a create of it needs; with
-    `into` there is none.
+    fields are those of the new resource, with what a create of it needs.
     """
 
-    APPLIED = frozenset({"records", "into"})
+    APPLIED = frozenset({"records"})
+    # A misspelt field would make a resource that only a user can merge back.
+    model_config = ConfigDict(extra="forbid")
 
     records: list[RecordRef] = Field(
         min_length=1,
         description=(
             "The records to move, with their facts. The `ep` record of a resource "
-            "merged into this one makes its id redirect to where the records go."
+            "merged into this one makes its id redirect to the new resource."
         ),
     )
-    into: int | None = Field(
-        default=None,
-        description=(
-            "The id of an existing resource the records belong to, instead of a new "
-            "one. It must be marked distinct from this one, as after a split that "
-            "left a record behind. No field of a new resource goes with it."
-        ),
-    )
-
-    @model_validator(mode="after")
-    def no_fields_with_into(self) -> Self:
-        fields = sorted(self.model_fields_set - {"records", "into", "audit"})
-        if self.into is not None and fields:
-            raise ValueError(f"A split into a resource takes no {', '.join(fields)}")
-        return self
 
 
 class DistinctRead(BaseModel):

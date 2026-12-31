@@ -291,21 +291,18 @@ async def merge_bodies(
 async def split_body(
     conn: AsyncConnection, body_id: int, data: BodySplit, op: Operation
 ) -> Body:
-    """Move records of a body to a new one, or to the one given; returns it.
+    """Move records of a body to a new one; returns the new body.
 
     Its positions, the bodies below it and its terms stay, since no record says
     whose they are.
     """
     await get_body(conn, body_id)
-    if data.into is not None:
-        target = await BODIES.split_into(conn, body_id, data.into, data.records, op)
-    else:
-        columns = await body_columns(conn, data, None)
-        pick = partial(pick_body_columns, now=datetime.now(UTC))
-        target = await BODIES.split(conn, body_id, data.records, columns, op, pick=pick)
+    columns = await body_columns(conn, data, None)
+    pick = partial(pick_body_columns, now=datetime.now(UTC))
+    created = await BODIES.split(conn, body_id, data.records, columns, op, pick=pick)
     await refresh_body(conn, body_id)
-    await refresh_body(conn, target)
-    return await get_body(conn, target)
+    await refresh_body(conn, created)
+    return await get_body(conn, created)
 
 
 async def bodies_above(conn: AsyncConnection, body_id: int) -> set[int]:

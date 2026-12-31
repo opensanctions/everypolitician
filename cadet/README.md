@@ -75,9 +75,8 @@ for person in client.pages("persons"):
 - **Splits.** `client.split(resource, id, [ref], fields, note)` moves records, with
   their facts, to a new resource. Tenures follow the record they name; what names the
   resource by id, such as a body's positions, stays until you write it. cadre keeps the
-  two apart afterwards, so a `same_as` that names both raises `Conflict`. Name the
-  `ep` record of what was merged in too, or its old id stays behind; `into=id` moves a
-  forgotten record to where it belongs.
+  two apart afterwards, so a `same_as` that names both raises `Conflict`. Name all
+  of the other resource's records in one call, its `ep` record included.
 - **Distinctions.** `client.mark_distinct(resource, id, other_id, note)` keeps two
   resources apart in the same way without a split. Use it for what is known to be two,
   not for a search that found no match: only a user can lift the mark.
