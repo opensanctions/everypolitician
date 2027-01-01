@@ -32,6 +32,11 @@ The roles and their position types are in `data/roles/`, one file per body type.
 type only if it leaves no doubt. A director leads a state-owned enterprise, for example, but
 not beside a chief executive. All other positions stay untyped for `position_alignment`.
 
+Most parties call their leader the chair, and Wikidata states the two apart. They become one
+position if a person's term starts or ends in both in the same month (or year, if no month is
+known), and no two people held them at the same time. If cadre already has two positions, they
+are left and a `review` row names both, for a person to merge.
+
 ## Records
 
 A position groups the statements for one role in one body, with their GUIDs as records under

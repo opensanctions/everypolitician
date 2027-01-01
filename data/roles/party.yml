@@ -5,6 +5,10 @@ alignments:
   deputy-leader: party.deputy
   treasurer: party.senior_official
   board-member: party.board_member
+# Parties mostly call their leader the chair. The two are one position if the statements
+# share a term and nobody else was the one while someone was the other.
+folds:
+  chair: leader
 roles:
   chair: Chair
   secretary-general: Secretary-General

@@ -29,7 +29,7 @@ from pepkit.cadre.terms import (
 from pepkit.wikidata import Item, MissingLink, WikidataClient, label
 from pepkit.wikidata.diplomacy import Accreditation, Diplomacy
 from pepkit.wikidata.positions import Position
-from pepkit.wikidata.tenures import TIES, Appointment, Body, comparisons
+from pepkit.wikidata.tenures import TIES, Appointment, Body, comparisons, same_office
 
 
 @dataclass(frozen=True)
@@ -45,6 +45,8 @@ class Publisher:
     alignments: dict[str, str] = field(default_factory=dict)
     # Roles that lose their type in a body that also has one of the roles named here.
     unless: dict[str, set[str]] = field(default_factory=dict)
+    # Roles that can be another name for the role they point to.
+    folds: dict[str, str] = field(default_factory=dict)
     # Whether it brings in the bodies too, or only what is inside those cadre holds.
     brings_bodies: bool = True
 
@@ -177,6 +179,9 @@ def _prepare_position(
     role = office.role
     alignment = job.alignment(role.key, body)
     origin = f"{job.source}:{role.key}"
+    # A position merged in cadre keeps the name it got under the other role.
+    names = {role.key, *(k for k, other in job.folds.items() if other == role.key)}
+    origins = {f"{job.source}:{name}" for name in names}
     refs = [job.term_ref(t) for t in sorted(office.terms, key=lambda t: t.key)]
     item = office.item
     if not item and not office.name:
@@ -209,7 +214,7 @@ def _prepare_position(
             old.body_id not in (None, body_id)
             or old.territory_id != job.areas[body.area].id
             or old.status.value != "active"
-            or _role_origins(old, job.source).keys() - {origin}
+            or _role_origins(old, job.source).keys() - origins
         ):
             raise Conflict("conflicting position body, territory, status or role")
         if item and any(
@@ -252,6 +257,35 @@ def _prepare_position(
         data["label"] = (label(item) if item else title) or None
     data.update(facts=facts, same_as=[r for r in refs if r != ref])
     return Write(ref, data, managed, origin, old.id if old else None)
+
+
+def _fold_offices(job: Publisher, body: Body, positions: list[PositionDetail]) -> None:
+    """Join roles of a body that are one office, unless cadre has them as two."""
+    offices = {role.key: role for role in body.offices}
+    held = {(r.namespace, r.key): p.id for p in positions for r in p.records}
+
+    def stored(office: Position) -> set[int]:
+        refs = [job.term_ref(t) for t in office.terms]
+        if office.item:
+            refs += [wd_ref(office.item.qid), *aliases(office.item)]
+        return {held[r.namespace, r.key] for r in refs if (r.namespace, r.key) in held}
+
+    for name, target in job.folds.items():
+        if name not in offices or target not in offices:
+            continue
+        office, other = body.offices[offices[name]], body.offices[offices[target]]
+        if office.item or not same_office(office, other):
+            continue
+        ids = stored(office) | stored(other)
+        if len(ids) > 1:
+            listed = " and ".join(map(str, sorted(ids)))
+            body.issue(name, f"may be one position in cadre: {listed}")
+            continue
+        del body.offices[offices[name]]
+        known = {t.key for t in other.terms}
+        other.terms += [
+            replace(t, position=other) for t in office.terms if t.key not in known
+        ]
 
 
 def prepare_person(client: CadreClient, wd: WikidataClient, holder: Item) -> Write:
@@ -409,6 +443,7 @@ def prepare(
         for key in sorted(vanished(keys, items, props)):
             body.issue(key, "statement missing or deprecated, left intact")
 
+    _fold_offices(job, body, known)
     for role, office in body.offices.items():
         review_dates(body, office)
         try:

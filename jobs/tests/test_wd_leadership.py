@@ -21,7 +21,7 @@ from pepkit.llm import Inference
 from pepkit.refdata import refdata_path
 from pepkit.wikidata import Claim, Item, SparqlClient, WikidataClient
 from pepkit.wikidata.positions import GivenName, vocabulary
-from pepkit.wikidata.tenures import Body, collect, compare
+from pepkit.wikidata.tenures import Body, collect, compare, same_office
 
 from jobs import wd_io, wd_leaders
 from tests.factories import (
@@ -137,6 +137,67 @@ def test_evidence_comparisons(
     assert compare(x, y) == compare(y, x) == reason
 
 
+CHAIR = PARTY.roles.seats["P488"]
+
+
+def two_roles(
+    leaders: list[tuple[str, str, str]], chairs: list[tuple[str, str, str]]
+) -> Body:
+    """Return a party with terms of a leader and a chair, as holder, start and end."""
+    body = Body(company(), "Q183", PARTY.roles)
+    for role, prop, terms in ((LEADER, "P39", leaders), (CHAIR, "P488", chairs)):
+        for n, (qid, *dates) in enumerate(terms):
+            limits = {
+                p: when(f"{d}-01-01"[:10], {4: 9, 7: 10}.get(len(d), 11))
+                for p, d in zip(("P580", "P582"), dates)
+                if d
+            }
+            holder = Item(qid, entity(qid, qid, P31=[link("Q5")]))
+            claim = Claim(term(f"{role.key}{n}", qid, "normal", **limits))
+            body.add(role, body.item, claim, holder, prop=prop)
+    return body
+
+
+@pytest.mark.parametrize(
+    "leaders, chairs, same",
+    [
+        ([("Q5", "2012-10-14", "")], [("Q5", "2012-10-15", "")], True),
+        ([("Q5", "", "2023")], [("Q5", "2018-11-24", "2023-06-03")], True),
+        (
+            [("Q5", "2017", "2021"), ("Q6", "2008", "2016")],
+            [("Q5", "2017", "2021"), ("Q7", "2016-05", "2017")],
+            True,
+        ),
+        ([("Q5", "2017", "2021")], [("Q6", "2022", "")], False),
+        ([("Q5", "2017", "2021")], [("Q5", "2010", "2016")], False),
+        ([("Q5", "", "")], [("Q5", "2010", "2016")], False),
+        (
+            [("Q5", "2017", "2021")],
+            [("Q5", "2017", "2021"), ("Q6", "2018", "2020")],
+            False,
+        ),
+        ([("Q5", "2017", "")], [("Q5", "2017", ""), ("Q6", "2022", "")], False),
+    ],
+    ids=[
+        "days-apart",
+        "one-end-known",
+        "successors",
+        "nobody-held-both",
+        "one-after-the-other",
+        "undated",
+        "separate-chair",
+        "separate-chair-today",
+    ],
+)
+def test_leader_and_chair_are_one_office_if_they_share_a_term_and_never_differ(
+    leaders: list[tuple[str, str, str]],
+    chairs: list[tuple[str, str, str]],
+    same: bool,
+) -> None:
+    offices = two_roles(leaders, chairs).offices
+    assert same_office(offices[CHAIR], offices[LEADER]) == same
+
+
 def test_reviewed_organisations_have_the_scope_of_the_register() -> None:
     with refdata_path("intl_orgs.csv").open(encoding="utf-8") as f:
         scopes = {r["qid"]: r["scope"] for r in csv.DictReader(f)}
@@ -172,8 +233,21 @@ def quick(monkeypatch: pytest.MonkeyPatch) -> None:
 class Cadre:
     """A server that holds one body of a given type and records what is written."""
 
-    def __init__(self, body_type: str | None) -> None:
+    def __init__(self, body_type: str | None, *held: str) -> None:
         self.body_type = body_type
+        # The statements that each of its positions in the body came from.
+        self.positions = [
+            {
+                **BASE,
+                "id": n,
+                "territory_id": 1,
+                "receiving_territory_id": None,
+                "body_id": 1,
+                "position_type_code": None,
+                "records": [{**TIMES, "namespace": ns, "key": key}],
+            }
+            for n, (ns, _, key) in enumerate((h.partition("/") for h in held), 10)
+        ]
         self.writes: dict[str, Row] = {}
 
     def __call__(self, request: Request) -> Response:
@@ -195,8 +269,12 @@ class Cadre:
                 },
             )
         if path == "positions":
-            page = {"results": [], "total": 0, "offset": 0, "limit": 100}
+            held = self.positions
+            page = {"results": held, "total": len(held), "offset": 0, "limit": 100}
             return Response(200, json=page)
+        for position in self.positions:
+            if path == f"positions/{position['id']}":
+                return Response(200, json={**position, "facts": {}})
         return Response(404, json={"detail": "no record"})
 
 
@@ -306,6 +384,32 @@ def test_statements_about_one_office_share_a_position(
     assert facts["startDate"][0]["value"] == "1998-06"
     assert facts["endDate"][0]["source_url"] == "https://example.org/roster"
     assert report.counts["review"] == 2
+
+
+@pytest.mark.parametrize(
+    "held, positions",
+    [
+        ([], 1),
+        (["wikidata-p39/Q200-own"], 1),
+        (["wikidata-p39/Q200-own", "wikidata-party-seat/Q100-seat"], 2),
+    ],
+    ids=["new", "one-in-cadre", "two-in-cadre"],
+)
+def test_a_party_leader_called_its_chair_is_one_position_unless_cadre_has_two(
+    quick: None, tmp_path: Path, held: list[str], positions: int
+) -> None:
+    since = when("2012-10-14")
+    own = {
+        "id": "Q200$own",
+        **link("Q1553195", P2389=link("Q100"), P580=since),
+    }
+    leader = entity("Q200", "Leader", P31=[link("Q5")], P39=[own])
+    party = company(P488=[term("seat", "Q200", P580=since)]).data
+    cadre = Cadre("party", *held)
+    report = publish(tmp_path, cadre, "party", party, leader)
+    assert report.counts["position"] == positions
+    written = {w["position"]["key"] for p, w in cadre.writes.items() if "tenures" in p}
+    assert len(written) == positions
 
 
 def test_statements_are_filed_by_the_property_they_come_from() -> None:

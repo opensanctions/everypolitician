@@ -37,6 +37,7 @@ def publisher(kind: str, areas: dict[str, Territory]) -> Publisher:
         areas,
         alignments=roles.alignments,
         unless=roles.unless,
+        folds=roles.folds,
         brings_bodies=False,
     )
 

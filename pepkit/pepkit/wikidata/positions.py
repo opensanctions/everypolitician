@@ -84,6 +84,8 @@ class Vocabulary:
     bodies: dict[str, BodyRoles]
     # Roles whose type only holds in a body without any of the roles named here.
     unless: dict[str, set[str]] = field(default_factory=dict)
+    # Roles that can be another name for the role they point to.
+    folds: dict[str, str] = field(default_factory=dict)
 
 
 def _roles(spec: dict[str, Any]) -> Roles:
@@ -122,9 +124,15 @@ def vocabulary(kind: str) -> Vocabulary:
     where = f"roles/{kind}.yml"
     with refdata_path("roles", f"{kind}.yml").open(encoding="utf-8") as f:
         data: dict[str, Any] = yaml.safe_load(f)
-    _check(data, {*SECTIONS, "qualifiers", "alignments", "unless", "bodies"}, where)
+    _check(
+        data,
+        {*SECTIONS, "qualifiers", "alignments", "unless", "folds", "bodies"},
+        where,
+    )
     base = {
-        k: v for k, v in data.items() if k not in ("alignments", "unless", "bodies")
+        k: v
+        for k, v in data.items()
+        if k not in ("alignments", "unless", "folds", "bodies")
     }
     bodies = {}
     for qid, spec in data.get("bodies", {}).items():
@@ -134,7 +142,8 @@ def vocabulary(kind: str) -> Vocabulary:
             merged["qualifiers"] = spec["qualifiers"]
         bodies[qid] = BodyRoles(spec["scope"], _roles(merged))
     unless = {role: set(others) for role, others in data.get("unless", {}).items()}
-    return Vocabulary(data.get("alignments", {}), _roles(base), bodies, unless)
+    folds: dict[str, str] = data.get("folds", {})
+    return Vocabulary(data.get("alignments", {}), _roles(base), bodies, unless, folds)
 
 
 @dataclass(frozen=True)
