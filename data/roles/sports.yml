@@ -1,0 +1,35 @@
+# Leadership roles of sports governing bodies, for wd_leaders. Coaches are left out.
+
+alignments:
+  chair: sports.head
+  board-member: sports.board_member
+roles:
+  chair: President
+  ceo: Chief Executive
+  director: Director
+  secretary-general: Secretary-General
+  board-member: Board Member
+  deputy-chair: Vice President
+  treasurer: Treasurer
+# A federation is led by its president, whom P488 names. Its chief executive or
+# secretary-general may work for the president or lead in their place.
+seats:
+  P488: chair
+  P169: ceo
+  P1037: director
+  P3975: secretary-general
+  P3320: board-member
+generic:
+  Q484876: ceo  # chief executive officer
+  Q1162163: director  # director
+  Q6501749: secretary-general  # general secretary
+  Q1127270: deputy-chair  # deputy chairperson
+  Q388338: treasurer  # treasurer
+  Q2824523: board-member  # board member
+refinements:
+  chair:
+    Q1127270: deputy-chair  # deputy chairperson
+  board-member:
+    Q388338: treasurer  # treasurer
+    Q1127270: deputy-chair  # deputy chairperson
+    Q2824523: board-member  # board member

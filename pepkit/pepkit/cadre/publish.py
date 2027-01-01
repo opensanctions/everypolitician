@@ -1,7 +1,7 @@
 """Resolve a complete body against cadre before writing any part of it."""
 
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from cadet import (
@@ -29,7 +29,7 @@ from pepkit.cadre.terms import (
 from pepkit.wikidata import Item, MissingLink, WikidataClient, label
 from pepkit.wikidata.diplomacy import Accreditation, Diplomacy
 from pepkit.wikidata.positions import Position
-from pepkit.wikidata.tenures import TIES, Appointment, Body, comparisons
+from pepkit.wikidata.tenures import TIES, Appointment, Body, comparisons, same_office
 
 
 @dataclass(frozen=True)
@@ -43,6 +43,18 @@ class Publisher:
     territory_namespace: str = "wikidata"
 
     alignments: dict[str, str] = field(default_factory=dict)
+    # Roles that lose their type in a body that also has one of the roles named here.
+    unless: dict[str, set[str]] = field(default_factory=dict)
+    # Roles that can be another name for the role they point to.
+    folds: dict[str, str] = field(default_factory=dict)
+    # Whether it brings in the bodies too, or only what is inside those cadre holds.
+    brings_bodies: bool = True
+
+    def alignment(self, role: str, body: Body) -> str | None:
+        """Return the position type of a role, if the body leaves no doubt about it."""
+        if self.unless.get(role, set()) & {r.key for r in body.offices}:
+            return None
+        return self.alignments.get(role)
 
     def term_ref(self, term: Appointment) -> RecordRef:
         ns = namespace(term.prop, self.seat_namespace)
@@ -64,7 +76,9 @@ BODY_FACTS = {
     "wikidataId",
     "name",
     "alias",
+    # Never sent, so that a refresh retires any that is stored: the text is in `notes`.
     "description",
+    "notes",
     "website",
     "incorporationDate",
 }
@@ -79,7 +93,7 @@ def body_facts(item: Item, source: str) -> Facts:
     facts = FactBuilder(model["Organization"], item, source)
     facts.labels("name", item.labels)
     facts.labels("alias", item.aliases)
-    facts.labels("description", item.descriptions)
+    facts.labels("notes", item.descriptions)
     facts.add("wikidataId", item.qid)
     for old in aliases(item):
         facts.add("wikidataId", old.key, rank="deprecated")
@@ -129,6 +143,8 @@ def _prepare_body(client: CadreClient, job: Publisher, body: Body) -> Write:
     if len(stored) > 1:
         raise Conflict("redirect would merge bodies")
     old = next(iter(stored.values()), None)
+    if not job.brings_bodies and (not old or old.body_type_code != job.body_type):
+        raise Conflict("cadre doesn't have the body under this type")
     if old:
         if (
             old.status.value != "active"
@@ -163,10 +179,15 @@ def _prepare_position(
     positions: list[PositionDetail],
 ) -> Write:
     role = office.role
-    alignment = job.alignments.get(role.key)
+    alignment = job.alignment(role.key, body)
     origin = f"{job.source}:{role.key}"
+    # A position merged in cadre keeps the name it got under the other role.
+    names = {role.key, *(k for k, other in job.folds.items() if other == role.key)}
+    origins = {f"{job.source}:{name}" for name in names}
     refs = [job.term_ref(t) for t in sorted(office.terms, key=lambda t: t.key)]
     item = office.item
+    if not item and not office.name:
+        raise Conflict("position has no name")
     if item:
         refs = [wd_ref(item.qid), *aliases(item), *refs]
     # Keep the record that carries the generated name across holder turnover.
@@ -195,7 +216,7 @@ def _prepare_position(
             old.body_id not in (None, body_id)
             or old.territory_id != job.areas[body.area].id
             or old.status.value != "active"
-            or _role_origins(old, job.source).keys() - {origin}
+            or _role_origins(old, job.source).keys() - origins
         ):
             raise Conflict("conflicting position body, territory, status or role")
         if item and any(
@@ -214,7 +235,6 @@ def _prepare_position(
     elif not alignment:
         body.issue(role.key, "review position alignment")
 
-    title = f"{role.title}, {label(body.item)}"
     if item:
         ref = wd_ref(item.qid)
         facts = position_facts(item, aliases(item))
@@ -223,19 +243,51 @@ def _prepare_position(
         origin = ORIGIN
         managed = POSITION_FACTS
     else:
+        assert office.name
         ref = anchors[0] if anchors else refs[0]
         generated = FactBuilder(model["Position"], body.item, origin)
-        generated.add("name", title, lang="eng")
+        generated.add("name", office.name.value, lang="eng")
         facts = generated.facts
         managed = {"name"}
+        data["audit"] = {"note": f"{office.name.by}\n{office.name.reason}"}
     # Only replace a picked label when the existing text came from this job.
     if not old or any(
         f.origin == f"{job.source}:{role.key}" and f.value == old.label
         for f in old.facts.get("name", [])
     ):
+        title = office.name.value if office.name else ""
         data["label"] = (label(item) if item else title) or None
     data.update(facts=facts, same_as=[r for r in refs if r != ref])
     return Write(ref, data, managed, origin, old.id if old else None)
+
+
+def _fold_offices(job: Publisher, body: Body, positions: list[PositionDetail]) -> None:
+    """Join roles of a body that are one office, unless cadre has them as two."""
+    offices = {role.key: role for role in body.offices}
+    held = {(r.namespace, r.key): p.id for p in positions for r in p.records}
+
+    def stored(office: Position) -> set[int]:
+        refs = [job.term_ref(t) for t in office.terms]
+        if office.item:
+            refs += [wd_ref(office.item.qid), *aliases(office.item)]
+        return {held[r.namespace, r.key] for r in refs if (r.namespace, r.key) in held}
+
+    for name, target in job.folds.items():
+        if name not in offices or target not in offices:
+            continue
+        office, other = body.offices[offices[name]], body.offices[offices[target]]
+        if office.item or not same_office(office, other):
+            continue
+        ids = stored(office) | stored(other)
+        if len(ids) > 1:
+            listed = " and ".join(map(str, sorted(ids)))
+            body.issue(name, f"may be one position in cadre: {listed}")
+            continue
+        del body.offices[offices[name]]
+        known = {t.key for t in other.terms}
+        other.terms += [
+            replace(t, position=other) for t in office.terms if t.key not in known
+        ]
 
 
 def prepare_person(client: CadreClient, wd: WikidataClient, holder: Item) -> Write:
@@ -345,9 +397,11 @@ class Publication:
     positions: dict[str, Write]
     people: dict[str, Write]
     tenures: list[Write]
+    brings_body: bool = True
 
     def publish(self, client: CadreClient, author: int) -> None:
-        self.body.send(client, author, "bodies")
+        if self.brings_body:
+            self.body.send(client, author, "bodies")
         for position in self.positions.values():
             position.send(client, author, "positions")
         for person in self.people.values():
@@ -365,7 +419,7 @@ def prepare(
 ) -> Publication:
     """Plan a body with its positions, people and tenures without writing anything."""
     record = _prepare_body(client, job, body)
-    plan = Publication(record, {}, {}, [])
+    plan = Publication(record, {}, {}, [], job.brings_bodies)
     known = (
         [client.get_position(p.id) for p in client.all_positions(body=record.existing)]
         if record.existing
@@ -391,6 +445,7 @@ def prepare(
         for key in sorted(vanished(keys, items, props)):
             body.issue(key, "statement missing or deprecated, left intact")
 
+    _fold_offices(job, body, known)
     for role, office in body.offices.items():
         review_dates(body, office)
         try:
@@ -414,7 +469,7 @@ def prepare(
         if len(accepted) != len(office.terms):
             if not accepted:
                 continue
-            subset = Position(role, office.item, [t for t, _, _ in accepted])
+            subset = replace(office, terms=[t for t, _, _ in accepted])
             try:
                 position = _prepare_position(
                     client, job, body, record.existing, subset, known
@@ -459,7 +514,15 @@ def _territories(
 def _office_territory(
     client: CadreClient, item: Item, known: dict[str, int | None]
 ) -> RecordRef:
-    """Resolve an office's jurisdiction, else its country, to one cadre territory."""
+    """Resolve an office's jurisdiction, else its country, to one cadre territory.
+
+    Many mayors name their municipality only as what they direct.
+    """
+    if not item.best("P1001"):
+        directed = [c.qid for c in item.best("P2389") if c.qid]
+        refs, _ = _territories(client, directed, known)
+        if len(refs) == 1:
+            return next(iter(refs.values()))
     # A missing local jurisdiction must not turn a municipal office into a national one.
     prop = "P1001" if item.best("P1001") else "P17"
     qids = [claim.qid for claim in item.best(prop)]

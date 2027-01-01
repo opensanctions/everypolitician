@@ -22,6 +22,19 @@ from jobs.wd_territories.spec import COUNTRIES, Spec, load
 log = logging.getLogger(__name__)
 
 
+def change(row: Unit) -> str:
+    """Say what a run changes about a published territory besides names and population."""
+    old = row.existing
+    if old is None or not row.ready:
+        return ""
+    found = ["move"] if row.refine else []
+    if row.relevel:
+        found.append(f"{old.level.value} to {row.level}")
+    if old.status.value != row.status and not row.rigour:
+        found.append(row.status)
+    return ", ".join(found)
+
+
 def report(
     spec: Spec, rows: list[Unit], output: TextIO, *, header: bool = True
 ) -> None:
@@ -44,13 +57,12 @@ def report(
                 "evidence",
                 "cadre_id",
                 "cadre_parent_id",
-                "refine",
+                "change",
                 "cadre_population",
                 "population_review",
             ]
         )
     for row in rows:
-        kind = spec.kinds.get(row.kind)
         old = row.existing
         review = []
         if row.population is not None:
@@ -65,7 +77,7 @@ def report(
             [
                 spec.country,
                 row.kind,
-                kind.level if kind else "",
+                row.level,
                 row.qid,
                 row.label,
                 row.parent,
@@ -78,7 +90,7 @@ def report(
                 row.evidence,
                 old.id if old else None,
                 old.parent_id if old else None,
-                "refine" if row.refine else "",
+                change(row),
                 old.population if old else None,
                 ", ".join(review),
             ]
@@ -97,14 +109,19 @@ def report(
                 file=sys.stderr,
             )
     print(
-        "country kind candidates current excluded former unresolved unknown_pop >=50000",
+        "country kind candidates current excluded former unresolved unknown_pop >=50000 dissolved",
         file=sys.stderr,
     )
     for name in sorted(set(spec.kinds) | {u.kind for u in rows}):
         group = [u for u in rows if u.kind == name]
-        current = [u for u in group if not u.issue]
+        current = [u for u in group if u.ready and u.status == "active"]
+        dissolved = sum(u.ready and u.status == "dissolved" for u in group)
         excluded = sum(u.issue.startswith("excluded:") for u in group)
-        former = sum(u.issue in ("dissolved", "former", "historical") for u in group)
+        former = sum(
+            u.status in ("dissolved", "former", "historical")
+            and not u.issue.startswith("excluded:")
+            for u in group
+        )
         print(
             spec.country,
             name,
@@ -115,6 +132,7 @@ def report(
             len(group) - len(current) - excluded - former,
             sum(u.population is None for u in current),
             sum(u.population is not None and u.population >= 50000 for u in current),
+            dissolved,
             file=sys.stderr,
         )
 

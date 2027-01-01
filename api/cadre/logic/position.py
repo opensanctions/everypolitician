@@ -149,8 +149,8 @@ async def write_position(
     leaves the type an alignment set alone. A write that leaves the territory empty
     takes the body's. A position in a historical territory is historical whatever
     the write says. The operation's account authors the facts derived from the
-    territory. A dissolution date the write changes, or a `same_as` merge brings,
-    is carried into the position's tenures.
+    territory. A dissolution date or a territory the write changes, or a `same_as`
+    merge, is carried into the position's tenures.
     """
     target = WriteTarget.of(namespace, key, data.same_as)
     existing_id, merged = await POSITIONS.resolve(conn, target, op)
@@ -176,7 +176,9 @@ async def write_position(
         ),
     )
     if merged or (
-        stored is not None and stored.dissolution_date != position.dissolution_date
+        stored is not None
+        and (stored.dissolution_date, stored.territory_id)
+        != (position.dissolution_date, position.territory_id)
     ):
         await repick_tenures_of_positions(conn, [position.id])
     if stored is None or stored.territory_id != position.territory_id:

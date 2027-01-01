@@ -2,6 +2,7 @@
 
 import csv
 import json
+from datetime import timedelta
 from io import StringIO
 from pathlib import Path
 from typing import Any
@@ -12,12 +13,13 @@ from httpx2 import Client, MockTransport, Request, Response
 from pepkit import Cache
 from pepkit.llm import Inference
 from pepkit.resolve import Resolver
-from pepkit.wikidata import Item, WikidataClient
+from pepkit.wikidata import Item, SparqlClient, WikidataClient
 from pepkit.wikidata.diplomacy import Accreditation, Diplomacy
 from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
+from rdflib import Graph
 
-from jobs.wd_positions import SOURCE, body_target, body_territory, run
+from jobs.wd_positions import SOURCE, body_target, body_territory, discover, run
 from jobs.wd_positions.classes import classifier
 from tests.factories import BASE, Row, claim, entity, link, territory
 
@@ -29,6 +31,7 @@ ITEMS = {
     "Q11": entity("Q11", "Grand Cross", P17=[link("Q183")], P361=[link("Q21")]),
     "Q12": entity("Q12", "Elector", P17=[link("Q999")]),
     "Q13": entity("Q13", "Chancellor", P17=[link("Q183")], P2389=[link("Q183")]),
+    "Q14": entity("Q14", "Mayor", P17=[link("Q183")], P279=[link("Q62")]),
     "Q183": entity("Q183", "Germany", **ORG),
     "Q20": entity("Q20", "Ministry", **ORG),
     "Q21": entity("Q21", "Order of Merit"),
@@ -171,6 +174,48 @@ def test_a_new_body_lies_in_the_territory_of_the_office_or_within_it(
     assert (found.key if found else None) == expected
 
 
+PREFIXES = """
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+"""
+
+
+@pytest.mark.parametrize(
+    "claims, held, listed",
+    [
+        ("wdt:P17 wd:Q1410", True, True),
+        ("wdt:P17 wd:Q1410", False, False),
+        ("wdt:P17 wd:Q145 ; wdt:P1001 wd:Q1410", True, True),
+        ("wdt:P1001 wd:Q9", True, True),
+        ("wdt:P17 wd:Q145 ; wdt:P1001 wd:Q9", True, False),
+        ("wdt:P17 wd:Q145", True, False),
+    ],
+    ids=[
+        "names-the-country",
+        "held-by-no-one",
+        "names-the-sovereign-state-but-has-jurisdiction-here",
+        "jurisdiction-over-a-place-in-the-country",
+        "names-another-country-for-a-place-in-this-one",
+        "names-another-country",
+    ],
+)
+def test_the_held_positions_of_a_country_or_with_jurisdiction_over_it_are_listed(
+    claims: str, held: bool, listed: bool
+) -> None:
+    triples = f"wd:Q1 wdt:P31 wd:Q4164871 ; {claims} . wd:Q9 wdt:P17 wd:Q1410 ."
+    if held:
+        triples += " wd:Q2 wdt:P39 wd:Q1 ."
+    graph = Graph().parse(data=PREFIXES + triples, format="turtle")
+
+    def answer(request: Request) -> Response:
+        rows = graph.query(PREFIXES + request.url.params["query"])
+        return Response(200, content=rows.serialize(format="json"))
+
+    with Cache("sqlite://") as cache, Client(transport=MockTransport(answer)) as http:
+        found = discover(SparqlClient(cache, http), "Q1410", timedelta(0))
+    assert found == (["Q1"] if listed else [])
+
+
 class Cadre:
     """A server that knows Germany, Italy and France, and perhaps a minister without a QID."""
 
@@ -243,6 +288,7 @@ def upload(
             set(offices),
             DIPLOMACY,
             CLASSIFY,
+            lambda item: "Q62" in item.qids("P279"),
             write,
             out,
         )
@@ -254,12 +300,14 @@ def test_positions_are_created_in_their_territory_with_untyped_bodies(
     write: bool, tmp_path: Path
 ) -> None:
     server = Cadre()
-    rows = upload(tmp_path, server, ["Q10", "Q11", "Q12", "Q13"], write)
+    rows = upload(tmp_path, server, ["Q10", "Q11", "Q12", "Q13", "Q14"], write)
     writes = server.writes
     assert rows["Q10"]["body_action"] == "create"
     assert rows["Q11"]["body"] == ""
     assert rows["Q13"]["body"] == ""
     assert rows["Q12"]["decision"] == "skip: unresolved P17 territory Q999"
+    nowhere = "skip: local office that names no local jurisdiction"
+    assert rows["Q14"]["decision"] == nowhere
     if not write:
         assert writes == []
         return

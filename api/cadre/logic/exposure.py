@@ -58,10 +58,9 @@ IO_LEVELS = frozenset({Level.international, Level.supranational})
 
 # Territories that lie within an issuer for scope purposes without being below it in
 # the hierarchy. rigour links each EU member to `eu` by `see`, not `parent`, so a
-# chain never reaches `eu`; whether rigour should carry the step is undecided.
-EU_MEMBERS = (
-    "at be bg hr cy cz dk ee fi fr de gr hu ie it lv lt lu mt nl pl pt ro sk si es se"
-)
+# chain never reaches `eu`; whether rigour should carry the step is undecided. Åland
+# is a root of its own in rigour, and in the EU with Finland.
+EU_MEMBERS = "at ax be bg hr cy cz dk ee fi fr de gr hu ie it lv lt lu mt nl pl pt ro sk si es se"
 MEMBERS: dict[str, frozenset[str]] = {"eu": frozenset(EU_MEMBERS.split())}
 
 ONE_DAY = timedelta(days=1)
@@ -267,7 +266,8 @@ def discard_reason(birth: str | None, death: str | None, as_of: date) -> Discard
     """Return the system rule that removes a person on a day, if one does.
 
     Dead for `AFTER_DEATH_YEARS`, born more than `MAX_AGE_YEARS` ago with no death
-    date, or born less than `MIN_AGE_YEARS` ago.
+    date, or possibly born less than `MIN_AGE_YEARS` ago: a birth year or month counts
+    as its last day, so nobody is taken for an adult before they must be one.
     """
     if death is not None:
         return Discard.dead if death_removal(death) <= as_of else None
@@ -275,7 +275,8 @@ def discard_reason(birth: str | None, death: str | None, as_of: date) -> Discard
         return None
     if prefix_interval(birth).end.date() <= shift_years(as_of, -MAX_AGE_YEARS):
         return Discard.aged
-    if prefix_interval(birth).start.date() > shift_years(as_of, -MIN_AGE_YEARS):
+    latest = (prefix_interval(birth).end - timedelta.resolution).date()
+    if latest > shift_years(as_of, -MIN_AGE_YEARS):
         return Discard.minor
     return None
 

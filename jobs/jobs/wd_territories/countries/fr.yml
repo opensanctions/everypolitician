@@ -24,12 +24,26 @@ membership:
 kinds:
   region:
     label: Région
-    level: regional
+    level: subregional
     parents: [country]
     # Match the overseas regions by QID to the existing rigour records.
     # Other French dependencies also have rigour level regional.
     classes:
       Q36784: région de France
+
+  collectivity:
+    # Both pass their own laws. Réunion and the other overseas regions don't,
+    # but rigour holds them, and it decides their level.
+    label: Collectivité à pouvoir législatif
+    level: regional
+    parents: [country]
+
+  province:
+    label: Province de Nouvelle-Calédonie
+    level: subregional
+    parents: [collectivity]
+    classes:
+      Q3408484: province de Nouvelle-Calédonie
 
   department:
     label: Collectivité à compétences départementales
@@ -38,10 +52,28 @@ kinds:
     classes:
       Q6465: département français
 
+  prefecture:
+    # A prefect still heads these, although another council governs them.
+    label: Département sans conseil propre
+    level: subregional
+    parents: [region]
+    leaf: true
+
+  arrondissement:
+    # Each has a subprefect. The code leaves out the former ones.
+    label: Arrondissement
+    level: subregional
+    required_identifier: P3423
+    parents: [department, region]
+    leaf: true
+    classes:
+      Q194203: arrondissement français
+
   epci:
     label: EPCI à fiscalité propre
     level: subregional
-    parents: [department, region]
+    # A few span regions.
+    parents: [department, region, country]
     classes:
       Q18706073: EPCI à fiscalité propre
       Q159321: communauté d'agglomération
@@ -63,10 +95,12 @@ kinds:
     required_identifier: P374
     # Prefer the departmental chain where intermunicipal membership overlaps.
     # Single-tier collectivities can have communes directly beneath them.
-    parents: [department, metropolis, epci, region]
+    parents: [department, metropolis, epci, region, province, collectivity]
     classes:
       Q484170: commune française
       Q22927616: commune française à statut particulier
+      Q84598477: commune de Polynésie française
+      Q84669937: commune de Nouvelle-Calédonie
 
   sector:
     label: Arrondissement municipal ou secteur
@@ -77,6 +111,46 @@ kinds:
       Q87542664: secteur de Marseille
 
 overrides:
+  Q1813:
+    kind: commune
+    parent: Q12789
+    note: Saint-Tropez is in Var. Its item names a canton only.
+  Q179186:
+    kind: commune
+    parent: Q12808
+    note: Le Dorat is in Haute-Vienne. Its item names a canton only.
+  Q837929:
+    kind: commune
+    parent: Q12816
+    note: Toucy is in Yonne.
+  Q9750:
+    kind: commune
+    parent: Q33788
+    note: Poya lies in both the North and the South Province.
+  Q30971:
+    kind: collectivity
+    parent: Q142
+    note: French Polynesia has an assembly with legislative powers.
+  Q33788:
+    kind: collectivity
+    parent: Q142
+    note: New Caledonia has a congress with legislative powers.
+  Q12717:
+    kind: prefecture
+    note: Bas-Rhin has a prefect. The Collectivité européenne d'Alsace governs it.
+  Q12722:
+    kind: prefecture
+    note: Haut-Rhin has a prefect. The Collectivité européenne d'Alsace governs it.
+  Q3336:
+    kind: prefecture
+    note: Corse-du-Sud has a prefect. The Collectivité de Corse governs it.
+  Q3334:
+    kind: prefecture
+    note: Haute-Corse has a prefect. The Collectivité de Corse governs it.
+  Q18914778:
+    kind: prefecture
+    parent: Q18338206
+    note: The Rhône district spans the departmental council's area and Lyon.
   Q2982948:
     kind: department
     note: The Collectivité européenne d'Alsace has departmental powers.
@@ -104,12 +178,6 @@ overrides:
     note: Paris Centre has one mairie for the first four arrondissements.
 
 exclude:
-  Q12717: Bas-Rhin is represented by the Collectivité européenne d'Alsace.
-  Q12722: Haut-Rhin is represented by the Collectivité européenne d'Alsace.
-  Q3336: Corse-du-Sud is represented by the Collectivité de Corse.
-  Q3334: Haute-Corse is represented by the Collectivité de Corse.
-  Q18914778: The Rhône administrative district spans both Q46130 and Q16665897.
-
   # https://cdn.paris.fr/paris/2026/04/03/guide-paris-accessible-E27d.pdf#page=8
   Q161741: Paris Centre, 1er arrondissement
   Q209549: Paris Centre, 2e arrondissement
@@ -134,3 +202,42 @@ exclude:
   Q187112: Marseille, 14e arrondissement
   Q191054: Marseille, 15e arrondissement
   Q194401: Marseille, 16e arrondissement
+
+# Wikidata has no usable figure for these.
+populations:
+  Q1119890:
+    value: 103526
+    observed: "2026"
+    source: geo.api.gouv.fr/epcis, legal population
+  Q115627750:
+    value: 102673
+    observed: "2026"
+    source: geo.api.gouv.fr/epcis, legal population
+  Q116916215:
+    value: 8411
+    observed: "2026"
+    source: geo.api.gouv.fr/epcis, legal population
+  Q137661321:
+    value: 155374
+    observed: "2026"
+    source: geo.api.gouv.fr/epcis, legal population
+  Q2891948:
+    value: 16716
+    observed: "2026"
+    source: geo.api.gouv.fr/epcis, legal population
+  Q2986981:
+    value: 98895
+    observed: "2026"
+    source: geo.api.gouv.fr/epcis, legal population
+  Q84845593:
+    value: 24177
+    observed: "2026"
+    source: geo.api.gouv.fr/epcis, legal population
+  Q87913618:
+    value: 37888
+    observed: "2026"
+    source: geo.api.gouv.fr/epcis, legal population
+  Q110935640:
+    value: 13858
+    observed: "2026"
+    source: geo.api.gouv.fr/epcis, legal population

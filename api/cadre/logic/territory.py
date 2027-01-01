@@ -3,6 +3,7 @@
 from collections.abc import Mapping, Sequence
 from typing import Any, NamedTuple
 
+from rigour.dates import prefix_interval
 from rigour.langs import LangStr
 from rigour.territories import get_territory as get_rigour_territory
 from sqlalchemy import ColumnElement, select
@@ -30,11 +31,13 @@ from cadre.logic.record import (
     sort_order,
 )
 from cadre.logic.resource import Resource
+from cadre.logic.tenure.write import repick_tenures_of_positions
 from cadre.logic.text import require_label
 from cadre.logic.world import bump_world
 from cadre.model import (
     Level,
     Rank,
+    Status,
     Territory,
     fact_table,
     position_table,
@@ -56,8 +59,9 @@ RESOURCE = territory_table.name
 # From the widest level down; a territory's level is never above its parent's.
 LEVELS = list(Level)
 # A null parent marks a root, so a merge never fills it from the loser: that would move
-# one of rigour's roots below another territory.
-NULL_MEANS_ROOT = frozenset({"parent_id"})
+# one of rigour's roots below another territory. Nor does it fill the dissolution date: a
+# territory in use absorbs one that was dissolved and goes on.
+NEVER_FILLED = frozenset({"parent_id", "dissolution_date"})
 
 
 class HierarchyFault(NamedTuple):
@@ -104,7 +108,7 @@ TERRITORIES = Resource(
     Territory,
     check_before=check_merge,
     check_after=check_merged_survivor,
-    never_filled=NULL_MEANS_ROOT,
+    never_filled=NEVER_FILLED,
 )
 
 
@@ -164,12 +168,14 @@ async def write_territory(
 
     Only the fields the write gives are changed. A change to the code, label or
     parent re-derives the facts of the positions in the territory or below it, which
-    the operation's account authors.
+    the operation's account authors. A dissolution, or a merge, is carried into the
+    tenures of its own positions.
     """
     target = WriteTarget.of(namespace, key, data.same_as)
-    existing_id, _ = await TERRITORIES.resolve(conn, target, op)
+    existing_id, merged = await TERRITORIES.resolve(conn, target, op)
     stored = None if existing_id is None else await get_territory(conn, existing_id)
     columns = await territory_columns(conn, data, existing_id)
+    check_dissolution(columns, stored)
     territory, created = await TERRITORIES.save(
         conn,
         existing_id,
@@ -182,6 +188,12 @@ async def write_territory(
     await check_hierarchy(conn, territory.id)
     if stored is not None and chain_link(stored) != chain_link(territory):
         await derive_positions_below(conn, territory.id, op.account.id)
+    if merged or (
+        stored is not None
+        and (stored.status, stored.dissolution_date)
+        != (territory.status, territory.dissolution_date)
+    ):
+        await repick_tenures_in(conn, territory.id)
     await index_territory(conn, territory.id)
     await bump_world(conn)
     return Saved(territory, created)
@@ -199,6 +211,38 @@ async def territory_columns(
     if columns.get("code") is not None:
         await check_code_free(conn, columns["code"], existing_id)
     return columns
+
+
+def check_dissolution(columns: dict[str, Any], stored: Territory | None) -> None:
+    """Refuse an unreadable dissolution date, or one on a territory still in use.
+
+    A write that only gives a dissolved territory another status clears its date.
+    """
+    held = {} if stored is None else stored.model_dump()
+    if columns.get("status", Status.dissolved) != Status.dissolved:
+        columns.setdefault("dissolution_date", None)
+    date = columns.get("dissolution_date", held.get("dissolution_date"))
+    if date is None:
+        return
+    loc = ("body", "dissolution_date")
+    try:
+        prefix_interval(date)
+    except ValueError as exc:
+        raise InvalidWrite("Use YYYY, YYYY-MM or YYYY-MM-DD", loc=loc) from exc
+    if columns.get("status", held.get("status")) != Status.dissolved:
+        raise InvalidWrite("Only a dissolved territory has this date", loc=loc)
+
+
+async def repick_tenures_in(conn: AsyncConnection, territory_id: int) -> None:
+    """Recompute the ends of the tenures in a territory's own positions.
+
+    Those of the territories below it are left alone: a dissolved county's towns
+    mostly go on.
+    """
+    stmt = select(position_table.c.id).where(
+        position_table.c.territory_id == territory_id
+    )
+    await repick_tenures_of_positions(conn, list((await conn.scalars(stmt)).all()))
 
 
 async def check_hierarchy(conn: AsyncConnection, territory_id: int) -> None:
@@ -333,6 +377,7 @@ async def merge_territories(
 ) -> Territory:
     """Merge the territories holding the records into one; returns the survivor."""
     survivor = await TERRITORIES.merge_refs(conn, refs, op)
+    await repick_tenures_in(conn, survivor)
     await index_territory(conn, survivor)
     await bump_world(conn)
     return await TERRITORIES.get(conn, survivor)
@@ -353,6 +398,7 @@ async def split_territory(
             msg = f"Record {ref.namespace}/{ref.key} is rigour's and is never moved"
             raise Conflict(msg, loc=("body", "records", i))
     columns = await territory_columns(conn, data, None)
+    check_dissolution(columns, None)
     created = await TERRITORIES.split(
         conn, territory_id, data.records, columns, op, pick=pick_territory_columns
     )

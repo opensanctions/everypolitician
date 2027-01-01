@@ -23,7 +23,6 @@ from jobs.position_alignment.decide import (
     candidates,
     decide,
     render,
-    stubs,
 )
 from jobs.position_alignment.gold import Outcome, Verdict, append, measure, read
 from jobs.position_alignment.seed import Seed, Seeded, run_seed
@@ -109,6 +108,7 @@ class Cadre:
                     fact("description", "head of the city", "eng"),
                     fact("description", "Head of the city", "eng"),
                 ],
+                "notes": [fact("notes", "elected mayor", "eng")],
             },
         }
 
@@ -226,21 +226,30 @@ def test_context_carries_live_names_english_notes_and_territory_chain() -> None:
     ctx = context(Cadre([]))
     assert ctx.ref == "src:p7"
     assert [n.value for n in ctx.names] == ["Mayor of Munich"]
-    assert ctx.notes == ["head of the city"]
+    assert ctx.notes == ["head of the city", "elected mayor"]
     assert ctx.territory == ["Munich", "Germany"]
     assert ctx.queries() == ["Oberbürgermeister", "Mayor of Munich"]
 
 
-def test_candidates_always_offer_the_stubs() -> None:
+@pytest.mark.parametrize(
+    "body_type, own",
+    [(None, []), ("legislature", ["legislature.head"]), ("government", [])],
+    ids=["no-body-type", "not-found", "already-found"],
+)
+def test_candidates_always_offer_the_types_of_the_body_and_the_stubs(
+    body_type: str | None, own: list[str]
+) -> None:
     cadre = Cadre(["not_a_position", "government.head"])
     with CadreClient(transport=MockTransport(cadre)) as client:
         lookup = Lookup(client)
         ctx = lookup.context(next(client.all_positions(aligned=False)))
-        hits = candidates(client, ctx, 10, stubs(lookup.position_types))
+        ctx = ctx.model_copy(update={"body_type": body_type})
+        hits = candidates(client, ctx, 10, lookup.position_types)
         prompt = render(ctx, hits, lookup.body_types, lookup.position_types)
     assert [h.code for h in hits] == [
         "not_a_position",
         "government.head",
+        *own,
         "honour",
         "unclassified",
         "other_position",
@@ -260,7 +269,7 @@ def test_pick_is_one_of_the_candidates(cache: Cache) -> None:
     ):
         lookup = Lookup(client)
         ctx = lookup.context(next(client.all_positions(aligned=False)))
-        case = Case(ctx, candidates(client, ctx, 10, stubs(lookup.position_types)))
+        case = Case(ctx, candidates(client, ctx, 10, lookup.position_types))
         (answer,) = decide(llm, alignment(), lookup, [case])
     assert isinstance(answer, Answer)
     assert (answer.id, answer.output.code) == ("src:p7", "government.head")

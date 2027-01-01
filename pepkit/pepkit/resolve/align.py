@@ -1,6 +1,6 @@
 """Give bodies and positions that cadre already holds a type."""
 
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Literal
 
@@ -42,19 +42,42 @@ class Aligner:
         self.llm = llm
         self.model = model
 
-    def align(self, resource: Resource, ids: Iterable[int]) -> Iterator[Alignment]:
-        """Yield an alignment for each thing, as the answers arrive."""
+    def align(
+        self,
+        resource: Resource,
+        ids: Iterable[int],
+        evidence: Mapping[str, Sequence[str]] | None = None,
+    ) -> Iterator[Alignment]:
+        """Yield an alignment for each thing in cadre, as the answers arrive.
+
+        `evidence` has lines for a model to read that cadre doesn't hold, by id.
+        """
+        return self.align_things(resource, self.world.load(resource, ids), evidence)
+
+    def align_things(
+        self,
+        resource: Resource,
+        things: Iterable[Thing],
+        evidence: Mapping[str, Sequence[str]] | None = None,
+    ) -> Iterator[Alignment]:
+        """Align things that needn't be in cadre, such as the cases of an evaluation.
+
+        The token of each has to tell it from the others.
+        """
         types = (
             self.world.body_types if resource == "bodies" else self.world.position_types
         )
         task = self.task(resource)
-        things = {str(t.id): t for t in self.world.load(resource, ids)}
+        by_token = {t.token: t for t in things}
         shortlists = (
-            Shortlist(id, self._prompt(thing), types) for id, thing in things.items()
+            Shortlist(
+                token, self._prompt(thing, (evidence or {}).get(token, ())), types
+            )
+            for token, thing in by_token.items()
         )
         for answer in pick_all(self.llm, task, shortlists):
             result = answer if isinstance(answer, Failure) else answer.output
-            alignment = Alignment(things[answer.id], result)
+            alignment = Alignment(by_token[answer.id], result)
             if alignment.thing.type_code is None:
                 alignment.thing.type_code = alignment.certain
             yield alignment
@@ -64,7 +87,7 @@ class Aligner:
         prompt += self.world.list_types(resource)
         return Task(f"align_{resource}", prompt, Choice, self.model)
 
-    def _prompt(self, thing: Thing) -> str:
+    def _prompt(self, thing: Thing, evidence: Sequence[str]) -> str:
         heading = self.world.heading(Scope(thing.territory, thing.body))
         shown = self.world.describe(replace(thing, type_code=None))
-        return f"{heading}\n\n# To align\n\n{shown}"
+        return "\n".join([heading, "", "# To align", "", shown, *evidence])

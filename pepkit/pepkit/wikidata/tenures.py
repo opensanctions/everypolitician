@@ -329,6 +329,35 @@ def compare(a: Appointment, b: Appointment) -> str:
     return "corroborating evidence" if agreement else "incomplete boundaries"
 
 
+def _bound(term: Appointment, prop: str) -> str:
+    return min(term.dates(prop), default="")
+
+
+def same_office(a: Position, b: Position) -> bool:
+    """Tell whether two roles in a body are one office that goes by two names.
+
+    One person has to start or end in both at the same time, to the month where it is
+    known. Nobody may hold the one while someone else holds the other, which would make
+    them two offices.
+    """
+    shared = False
+    for x in a.terms:
+        for y in b.terms:
+            starts = _bound(x, "P580"), _bound(y, "P580")
+            ends = _bound(x, "P582"), _bound(y, "P582")
+            if x.holder.qid == y.holder.qid:
+                shared |= any(
+                    d and e and (d[:7].startswith(e[:7]) or e[:7].startswith(d[:7]))
+                    for d, e in (starts, ends)
+                )
+            elif all(starts) and not any(
+                end and end[: len(start)] <= start[: len(end)]
+                for end, start in ((ends[0], starts[1]), (ends[1], starts[0]))
+            ):
+                return False
+    return shared
+
+
 def comparisons(position: Position) -> Iterator[tuple[Appointment, Appointment, str]]:
     grouped: dict[str, list[Appointment]] = defaultdict(list)
     for t in position.terms:

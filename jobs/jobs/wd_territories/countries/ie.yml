@@ -34,3 +34,10 @@ exclude:
   Q1076424: North Tipperary merged into Tipperary County Council in 2014.
   Q133315: Limerick City and County Council is represented by County Limerick.
   Q183551: Waterford City and County Council is represented by County Waterford.
+
+# Wikidata has no usable figure for these.
+populations:
+  Q133862337:
+    value: 84414
+    observed: "2022-04-03"
+    source: 2022 census, from https://citypopulation.de/en/ireland/admin/connacht/GC__galway_city/

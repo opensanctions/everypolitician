@@ -12,7 +12,9 @@ from typing import TextIO
 from cadet import CadreClient
 
 from pepkit.cadre.facts import Facts
+from pepkit.cadre.names import name_offices
 from pepkit.cadre.publish import Conflict, Publication, Publisher, linked_items, prepare
+from pepkit.llm import Inference
 from pepkit.wikidata import SparqlClient, WikidataClient, label
 from pepkit.wikidata.tenures import Body, collect
 
@@ -99,7 +101,7 @@ class Report:
         self.row(
             "body",
             item.qid,
-            decision,
+            decision if plan.brings_body else "known",
             item.revision_url,
             name=label(item),
             area=body.area,
@@ -159,10 +161,16 @@ def publish_bodies(
     write: bool,
     review: Callable[[Body], None] | None = None,
     *,
+    llm: Inference,
+    model: str,
     require_holder: bool = False,
 ) -> None:
-    """Research, plan and report bodies, publishing them if `write`."""
+    """Research, plan and report bodies, publishing them if `write`.
+
+    `model` names the positions that Wikidata has no item for.
+    """
     collect(wd, service, bodies)
+    name_offices(llm, model, wd, job, bodies.values())
     offices = [o for b in bodies.values() for o in b.offices.values()]
     linked = linked_items(wd, (t for o in offices for t in o.terms))
     for body in bodies.values():

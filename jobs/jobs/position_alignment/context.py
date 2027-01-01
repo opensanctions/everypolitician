@@ -19,7 +19,7 @@ from pydantic import BaseModel
 FactsRead = dict[str, list[FactRead]]
 
 NAMES = ("name", "alias")
-NOTES = ("description", "summary")
+NOTES = ("description", "notes", "summary")
 # Wikidata items bring a description in dozens of languages that mostly say the same.
 MAX_NOTES = 3
 

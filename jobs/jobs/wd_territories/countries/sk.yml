@@ -9,7 +9,7 @@ country: sk
 kinds:
   region:
     label: Samosprávny kraj
-    level: regional
+    level: subregional
     parents: [country]
     classes:
       Q15057583: region of Slovakia
@@ -193,3 +193,14 @@ overrides:
 exclude:
   Q246728: Záhorie is a military district without a council.
   Q546120: Lešť is a military district without a council.
+
+# Wikidata has no usable figure for these.
+populations:
+  Q731309:
+    value: 3445
+    observed: "2025-12-31"
+    source: the lower of two Wikidata figures for that date
+  Q778032:
+    value: 1945
+    observed: "2025-12-31"
+    source: the lower of two Wikidata figures for that date

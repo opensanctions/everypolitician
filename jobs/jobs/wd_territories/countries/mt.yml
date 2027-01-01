@@ -10,7 +10,7 @@ country: mt
 kinds:
   region:
     label: Reġjun
-    level: regional
+    level: subregional
     parents: [country]
     classes:
       Q7309296: region of Malta
@@ -23,3 +23,30 @@ kinds:
     # localities often have only a settlement type. Follow the regions' P150
     # lists and require a current P131 back to that region.
     children_of: region
+
+# Wikidata has no usable figure for these.
+populations:
+  Q120512566:
+    value: 75356
+    observed: "2024-12-31"
+    source: the sum of its local councils on Wikidata
+  Q120512576:
+    value: 66736
+    observed: "2024-12-31"
+    source: the sum of its local councils on Wikidata
+  Q120512582:
+    value: 132321
+    observed: "2024-12-31"
+    source: the sum of its local councils on Wikidata
+  Q20199334:
+    value: 137720
+    observed: "2024-12-31"
+    source: the sum of its local councils on Wikidata
+  Q20199405:
+    value: 115286
+    observed: "2024-12-31"
+    source: the sum of its local councils on Wikidata
+  Q2054290:
+    value: 40688
+    observed: "2024-12-31"
+    source: the sum of its local councils on Wikidata

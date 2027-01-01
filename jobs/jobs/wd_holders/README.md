@@ -16,7 +16,8 @@ positions. `--limit` reads only some of them, and `--refresh` refetches Wikidata
 
 * People are only recognised by their QID. Someone cadre knows without one is created again.
 * People who died over 5 years ago are left out, as are those born over 120 years ago with
-  no date of death. cadre would delete their details.
+  no date of death. cadre would delete their details. Someone with neither date is left out
+  if their latest dated term was over 102 years ago.
 * Terms come from the person's item (P39). What the office says of its holders (P1308) is
   only used for people whose own item doesn't mention the office.
 * A term also gets the dates of the legislative term or cabinet it names, the date of the

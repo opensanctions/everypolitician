@@ -4,14 +4,13 @@ country: dk
 wikidata_country: Q35
 
 # https://www.dst.dk/en/Statistik/dokumentation/documentationofstatistics/elections-to-municipal-and-regional-councils/comparability
-# 98 municipal councils and five regions through 2026. Recheck the two
-# eastern regions and their successor when the 2027 reform takes effect.
+# 98 municipal councils and, since 2027-01-01, four regions.
 # https://www.christiansoe.dk/en/life-on-the-island/christiansoe-administration-en/
 # Christiansø has a separate state administration and is no municipality.
 kinds:
   region:
     label: Region
-    level: regional
+    level: subregional
     parents: [country]
     classes:
       Q62326: region of Denmark
@@ -21,3 +20,37 @@ kinds:
     parents: [region]
     classes:
       Q2177636: municipality of Denmark
+      Q23036513: municipality of Denmark, 1970 to 2006
+
+# The 2027 reform merged the two eastern regions. Most of their municipalities
+# and the regions themselves don't say so on Wikidata yet.
+# https://www.regioner.dk/services/in-english/
+aliases:
+  Q25319:
+    of: Q240262
+    note: Positions name the city of Aarhus for its municipality.
+  Q27119:
+    of: Q21101
+    note: Positions name the town of Kolding for its municipality.
+  Q3530435:
+    of: Q30013
+    note: Positions name the town of Nyborg for its municipality.
+
+overrides:
+  Q26073:
+    kind: region
+    status: dissolved
+    successor: Q131281582
+    note: The Capital Region became part of Region Eastern Denmark on 2027-01-01.
+  Q26589:
+    kind: region
+    status: dissolved
+    successor: Q131281582
+    note: Region Zealand became part of Region Eastern Denmark on 2027-01-01.
+
+# Wikidata has no usable figure for these.
+populations:
+  Q131281582:
+    value: 2672461
+    observed: "2026"
+    source: the sum of its municipalities on Wikidata

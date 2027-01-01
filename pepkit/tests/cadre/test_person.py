@@ -41,6 +41,11 @@ def test_biography() -> None:
     person["aliases"]["en"] = [label("A. Smith"), label("A. Smith")]
     person["aliases"]["ru"] = [label("А. Смит", "ru"), label("Алекс Смит", "ru")]
     person["aliases"]["mul"] = [label("Алекс Смит", "mul")]
+    person["descriptions"] = {
+        "de": label("Politikerin", "de"),
+        "en": label("politician"),
+        "mul": label("politica", "mul"),
+    }
     first = entity("Q101", "Alex")
     first["labels"].update(fr=label("Alex", "fr"), ru=label("Алекс", "ru"))
     last = entity("Q102", "Smith")
@@ -81,6 +86,7 @@ def test_biography() -> None:
         } == {
             "name": [("Alex Smith", "eng"), ("Алекс Смит", "rus")],
             "alias": [("A. Smith", "eng"), ("А. Смит", "rus"), ("Алекс Смит", "mul")],
+            "notes": [("politician", "eng")],
             "wikidataId": [("Q100", None), ("Q99", None)],
             "firstName": [("Alex", "eng")],
             "middleName": [("Robin", "eng")],

@@ -130,8 +130,10 @@ class TenureContext:
 
     # The holder's death date.
     died: str | None = None
-    # The date the position or its own body was dissolved.
+    # The date the position, its own body or its own territory was dissolved.
     dissolved: str | None = None
+    # Whether its territory was dissolved, nobody knows when.
+    territory_gone: bool = False
     # The end of each term of the position's body, by the month the term started in.
     calendar: Mapping[str, str] = field(default_factory=dict)
 
@@ -165,8 +167,8 @@ def tenure_ended_on(
 
     Only an undated end can use the legislative calendar, which contributes here
     and never to folding. A later declaration shows the holder was still in office.
-    The holder's death and the dissolution of the position or its body can shorten
-    any of these ends.
+    The holder's death and the dissolution of the position, its body or its territory
+    can shorten any of these ends.
     """
     candidate = found.end_date or found.term_end
     if candidate is None:
@@ -193,14 +195,16 @@ def tenure_status_from_dates(
 
     The dates only ever say current or ended, so a status a job set is never
     overwritten with unknown. A term that runs on says nothing about the member, who
-    may have left early. A holder's past death, or a past dissolution of the position
-    or its body, ends the tenure whatever its dates say; either date still to come is
-    ignored.
+    may have left early. A holder's past death, or a past dissolution of the position,
+    its body or its territory, ends the tenure whatever its dates say; a date still to
+    come is ignored.
     """
     start, end, term_end = found.start_date, found.end_date, found.term_end
     cuts = (context.died, context.dissolved)
     derived = TenureStatus.unknown
-    if any(d is not None and ended_before(d, now) for d in cuts):
+    if context.territory_gone or any(
+        d is not None and ended_before(d, now) for d in cuts
+    ):
         derived = TenureStatus.ended
     elif start is not None and starts_after(start, now):
         derived = TenureStatus.unknown

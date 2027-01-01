@@ -95,6 +95,8 @@ class Step[M: Minted](ABC):
     resource: str
     noun: str
     minted: type[M]
+    # The files that make up the prompt for something new, the types last.
+    mint_prompts: tuple[str, ...]
 
     def __init__(
         self, world: World, llm: Inference, model: str, source: Source
@@ -118,7 +120,7 @@ class Step[M: Minted](ABC):
         A search by name misses the right type too often, and a model that isn't offered
         it takes a wrong one.
         """
-        prompt = self._instructions(f"{self.resource}_mint", f"{self.resource}_types")
+        prompt = self._instructions(*self.mint_prompts)
         return Task(
             f"resolve_{self.resource}_mint",
             prompt + self.world.list_types(self.resource),

@@ -82,6 +82,10 @@ class Vocabulary:
     alignments: dict[str, str]
     roles: Roles
     bodies: dict[str, BodyRoles]
+    # Roles whose type only holds in a body without any of the roles named here.
+    unless: dict[str, set[str]] = field(default_factory=dict)
+    # Roles that can be another name for the role they point to.
+    folds: dict[str, str] = field(default_factory=dict)
 
 
 def _roles(spec: dict[str, Any]) -> Roles:
@@ -120,8 +124,16 @@ def vocabulary(kind: str) -> Vocabulary:
     where = f"roles/{kind}.yml"
     with refdata_path("roles", f"{kind}.yml").open(encoding="utf-8") as f:
         data: dict[str, Any] = yaml.safe_load(f)
-    _check(data, {*SECTIONS, "qualifiers", "alignments", "bodies"}, where)
-    base = {k: v for k, v in data.items() if k not in ("alignments", "bodies")}
+    _check(
+        data,
+        {*SECTIONS, "qualifiers", "alignments", "unless", "folds", "bodies"},
+        where,
+    )
+    base = {
+        k: v
+        for k, v in data.items()
+        if k not in ("alignments", "unless", "folds", "bodies")
+    }
     bodies = {}
     for qid, spec in data.get("bodies", {}).items():
         _check(spec, {*SECTIONS, "qualifiers", "scope"}, f"{where} {qid}")
@@ -129,13 +141,27 @@ def vocabulary(kind: str) -> Vocabulary:
         if "qualifiers" in spec:
             merged["qualifiers"] = spec["qualifiers"]
         bodies[qid] = BodyRoles(spec["scope"], _roles(merged))
-    return Vocabulary(data.get("alignments", {}), _roles(base), bodies)
+    unless = {role: set(others) for role, others in data.get("unless", {}).items()}
+    folds: dict[str, str] = data.get("folds", {})
+    return Vocabulary(data.get("alignments", {}), _roles(base), bodies, unless, folds)
+
+
+@dataclass(frozen=True)
+class GivenName:
+    """An English name that a model gave a position its source has no name for."""
+
+    value: str
+    # The model and prompt behind it, and its grounds, for the audit log.
+    by: str
+    reason: str
 
 
 @dataclass
 class Position:
     role: Role
     item: Item | None = None
+    # For a position without an item to take a name from.
+    name: GivenName | None = None
     terms: list[Appointment] = field(default_factory=list)
 
 

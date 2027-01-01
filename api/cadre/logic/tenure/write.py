@@ -34,8 +34,9 @@ from cadre.logic.tenure.ends import (
 )
 from cadre.logic.tenure.read import (
     TENURES,
+    Dissolution,
     death_dates_of,
-    dissolution_dates_of,
+    dissolutions_of,
     get_tenure,
     holders_of,
     live_tenures_of_pair,
@@ -94,14 +95,20 @@ async def write_tenure(
     resolved = await store_ends(conn, columns)
     person_id = resolved.get("person", person_id)
     position_id = resolved.get("position", position_id)
-    died = dissolved = None
+    died = None
+    dissolution = Dissolution()
     if person_id is not None:
         died = (await death_dates_of(conn, [person_id]))[person_id]
     calendar: dict[str, str] = {}
     if position_id is not None:
-        dissolved = (await dissolution_dates_of(conn, [position_id]))[position_id]
+        dissolution = (await dissolutions_of(conn, [position_id]))[position_id]
         calendar = (await position_calendars(conn, [position_id])).get(position_id, {})
-    context = TenureContext(died=died, dissolved=dissolved, calendar=calendar)
+    context = TenureContext(
+        died=died,
+        dissolved=dissolution.date,
+        territory_gone=dissolution.territory_gone,
+        calendar=calendar,
+    )
     tenure, created = await TENURES.save(
         conn,
         existing_id,

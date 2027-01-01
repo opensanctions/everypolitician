@@ -12,3 +12,10 @@ kinds:
       Q17301072: district municipality of Lithuania
       Q1363145: municipality of Lithuania
       Q17166803: city municipality of Lithuania
+
+# Wikidata has no usable figure for these.
+populations:
+  Q3685407:
+    value: 51856
+    observed: "2023-01-01"
+    source: Wikidata, for the city of Alytus (Q450625)

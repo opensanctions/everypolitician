@@ -10,6 +10,8 @@ A database of political office-holders. This is a monorepo:
 - `jobs/`: the programs that write data into cadre. Rules in `jobs/AGENTS.md`.
 - `pepkit/`: the library the jobs are built from. Rules in `pepkit/AGENTS.md`.
 - `data/`: reference data that outlives any one job.
+- `docs/`: how we work across the projects, one concept or practice per file.
+  `docs/AGENTS.md` says what each file covers: check it before running jobs or fixing data.
 
 ## Boundaries
 

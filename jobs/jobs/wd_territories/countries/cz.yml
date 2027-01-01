@@ -10,10 +10,15 @@ country: cz
 kinds:
   kraj:
     label: Kraj
-    level: regional
+    level: subregional
     parents: [country]
     classes:
       Q38911: region of the Czech Republic
+
+  capital:
+    label: Hlavní město Praha
+    level: municipal
+    parents: [country]
 
   obec:
     label: Obec
@@ -28,7 +33,7 @@ kinds:
   district:
     label: Městská část nebo obvod
     level: submunicipal
-    parents: [obec, kraj]
+    parents: [obec, capital]
     classes:
       Q75338598: municipal part of Prague
       Q21851888: self-governing city part in the Czech Republic
@@ -36,7 +41,7 @@ kinds:
 
 overrides:
   Q1085:
-    kind: kraj
+    kind: capital
     note: Prague is both a kraj and an obec.
   Q12029982:
     kind: district

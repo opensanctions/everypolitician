@@ -1,0 +1,12 @@
+country: ax
+# Municipalities name Finland as their country.
+sovereign: Q33
+
+# https://www.asub.ax/en
+# 16 municipalities. Åland is a country of its own in rigour.
+kinds:
+  municipality:
+    label: Kommun
+    level: municipal
+    parents: [country]
+    children_of: country

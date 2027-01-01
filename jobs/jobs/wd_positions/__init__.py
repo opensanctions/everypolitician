@@ -11,16 +11,16 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Any, TextIO
 
-from cadet import CadreClient, RecordRef, Territory
-from pepkit.cadre.facts import ORIGIN, Facts, write_record
+from cadet import CadreClient, Level, RecordRef, Territory
+from pepkit.cadre.bodies import action, described, write_bodies
+from pepkit.cadre.facts import ORIGIN, write_record
 from pepkit.cadre.publish import (
-    BODY_FACTS,
     UnresolvedOffice,
     accredited,
     body_facts,
     office_record,
 )
-from pepkit.cadre.records import aliases, by_qid, lookup, wd_ref
+from pepkit.cadre.records import by_qid, lookup, wd_ref
 from pepkit.cadre.report import csv_stream
 from pepkit.cadre.session import session
 from pepkit.cadre.terms import POSITION_FACTS
@@ -28,7 +28,6 @@ from pepkit.cadre.territories import KINGDOMS, country_root
 from pepkit.llm import Inference
 from pepkit.resolve import (
     BodyMention,
-    Decision,
     OfficeMention,
     Plan,
     Resolver,
@@ -39,7 +38,7 @@ from pepkit.wikidata import QLEVER, Item, SparqlClient, WikidataClient, label
 from pepkit.wikidata.diplomacy import MISSION, SENT_BY, Diplomacy
 from pepkit.wikidata.orgs import subclasses
 
-from jobs.wd_positions.classes import class_types, classifier
+from jobs.wd_positions.classes import class_types, classifier, local_classes
 
 log = logging.getLogger("jobs.wd_positions")
 
@@ -61,8 +60,6 @@ COLUMNS = [
     "reason",
 ]
 DEFAULT_MODEL = "anthropic:claude-sonnet-5-6"
-# Wikidata has names in dozens of languages, and most repeat each other.
-MAX_NAMES = 10
 SOURCE = Source(
     "wikidata",
     ORIGIN,
@@ -81,6 +78,8 @@ def discover(service: SparqlClient, country: str, max_age: timedelta) -> list[st
     """List the held positions of a country, or with a jurisdiction in it when they name no country.
 
     A position nobody holds on Wikidata names no one to screen, so it is left out.
+    One whose jurisdiction is the country itself is listed whatever country it names, as
+    the posts of a dependent territory mostly name the sovereign state.
     Diplomats are listed for the country that sends them, not for the one that receives
     them, although their item mostly names that one.
     """
@@ -89,6 +88,8 @@ def discover(service: SparqlClient, country: str, max_age: timedelta) -> list[st
     own = " ".join(names)
     located = "\n  UNION\n  ".join(
         f"""{{ ?item wdt:P17 {name} }}
+  UNION
+  {{ ?item wdt:P1001 {name} }}
   UNION
   {{ ?item wdt:P1001 ?place . ?place wdt:P17 {name} .
      FILTER NOT EXISTS {{ ?item wdt:P17 ?other }} }}"""
@@ -212,14 +213,6 @@ class Office:
     mention: OfficeMention | None = None
 
 
-def described(facts: Facts, label: str) -> dict[str, Any]:
-    """Pass on what helps to recognise a thing: its other names and its description."""
-    names = [f["value"] for prop in ("name", "alias") for f in facts.get(prop, [])]
-    notes = [f"Description: {f['value']}" for f in facts.get("description", [])]
-    others = [name for name in dict.fromkeys(names) if name != label]
-    return {"aliases": others[:MAX_NAMES], "details": notes}
-
-
 def accreditation(places: Places, ref: RecordRef) -> str:
     """Say who receives a diplomat, which tells apart what shares a sender and a name."""
     place = places.get(ref.key)
@@ -282,43 +275,6 @@ def office_mention(
     return mention
 
 
-def action(decision: Decision) -> str:
-    if decision.status == "found":
-        return "link" if decision.remembered else "match"
-    return "create" if decision.status == "new" else f"skip: {decision.status}"
-
-
-def write_bodies(
-    client: CadreClient,
-    author: int,
-    plan: Plan,
-    items: dict[str, Item],
-    receives: dict[str, RecordRef],
-) -> None:
-    """Create the bodies cadre lacks, untyped, and add the QID to those it matched."""
-    for decision in plan.bodies:
-        if decision.remembered or decision.thing is None:
-            continue
-        item = items[decision.wordings[0].key]
-        data: dict[str, Any] = {
-            "facts": body_facts(item, ORIGIN),
-            "same_as": aliases(item),
-        }
-        if decision.status == "found":
-            data["same_as"].append(decision.thing.ref)
-            data["audit"] = {"note": note(decision)}
-        else:
-            key = str(decision.thing.territory.id)
-            data["label"] = decision.thing.label
-            data["territory"] = RecordRef(namespace="ep", key=key)
-            if receiving := receives.get(item.qid):
-                data["receiving_territory"] = receiving
-        response, _ = write_record(
-            client, author, "bodies", wd_ref(item.qid), data, BODY_FACTS
-        )
-        decision.thing.id = response.json()["id"]
-
-
 def place(office: Office, plan: Plan) -> None:
     """Fill in what became of a new office: a match keeps all that cadre says of it."""
     assert office.mention is not None
@@ -360,6 +316,7 @@ def run(
     offices: set[str],
     diplomacy: Diplomacy,
     classify: Callable[[Item], str | None],
+    local: Callable[[Item], bool],
     write: bool,
     out: TextIO,
 ) -> Counter[str]:
@@ -381,6 +338,9 @@ def run(
                 raise UnresolvedOffice("missing on Wikidata")
             row["label"] = label(item)
             data, existing = office_record(client, item, {qid}, territories, diplomacy)
+            home = places.get(data["territory"].key) if existing is None else None
+            if home and home.level == Level.national and local(item):
+                raise UnresolvedOffice("local office that names no local jurisdiction")
         except UnresolvedOffice as exc:
             found.append({**row, "decision": f"skip: {exc}"})
             continue
@@ -464,6 +424,7 @@ def main() -> None:
         )
         types = class_types()
         above = subclasses(set(types), dump, api.wd.max_age)
+        below_country = local_classes()
         with csv_stream(args.output) as stream:
             counts = run(
                 api.client,
@@ -474,6 +435,10 @@ def main() -> None:
                 set(discovered),
                 api.diplomacy,
                 classifier(types, above),
+                lambda item: any(
+                    below_country & above.get(q, set())
+                    for q in (item.qid, *item.qids("P31"), *item.qids("P279"))
+                ),
                 args.write,
                 stream,
             )

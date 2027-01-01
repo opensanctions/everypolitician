@@ -42,6 +42,12 @@ def class_types() -> dict[str, str | None]:
         return {r["qid"]: r["position_type"] or None for r in csv.DictReader(f)}
 
 
+def local_classes() -> set[str]:
+    """Read the reviewed classes of offices that always belong below the country."""
+    with CLASSES.open(encoding="utf-8") as f:
+        return {r["qid"] for r in csv.DictReader(f) if r["local"]}
+
+
 def contradicted(name: str, code: str) -> bool:
     """Tell if a position's name says it is another one than its class does."""
     if code in MEMBERS and LEADER.search(name):

@@ -277,10 +277,14 @@ rules:
         note: Senior politician.
       - type: state_representative
         note: Senior politician.
+      - type: soe.chair
+        note: Senior executive of a state owned corporation, read to the board.
       - type: soe.board_member
         note: Senior executive of a state owned corporation, read to the board.
       - type: party.board_member
         note: Important political party official.
+      - type: royal_household.senior_member
+        note: The heir per Guidance para. 52; the head and governing members are our reading.
 
   - code: FATF-REGIONAL-OTHER
     label: Other senior regional public officials
@@ -306,8 +310,11 @@ rules:
       - type: armed_forces.deputy
       - type: legislature.office_holder
       - type: state_representative
+      - type: soe.chair
       - type: soe.board_member
       - type: party.board_member
+      - type: royal_household.senior_member
+        note: The heir per Guidance para. 52; the head and governing members are our reading.
 
   - code: FATF-LOCAL-OTHER
     label: Other senior local public officials
@@ -333,6 +340,7 @@ rules:
       - type: armed_forces.deputy
       - type: legislature.office_holder
       - type: state_representative
+      - type: soe.chair
       - type: soe.board_member
       - type: party.board_member
 
@@ -370,5 +378,5 @@ issues:
   - "'Senior executives of state owned corporations': the text names executives only; non-executive board members (soe.board_member) sit in the OTHER rules. No ownership threshold defines 'state owned'."
   - "'Important political party officials': members of party governing bodies (party.board_member) sit in the OTHER rules; whether the party must hold seats is not stated."
   - "IO 'directors' is ambiguous between the single head and director-grade staff; both linked. EU institutions are listed as IOs in the Glossary, hence supranational in FATF-IO; this overlaps with reading EU functions as domestic for EU member states."
-  - "Guidance para. 52 names 'heir to the throne or Presidency' as a prominent public function; not modelled as a rule since it sits in the family-member discussion. royal_household.member would be the type."
+  - "Guidance para. 52 names 'heir to the throne or Presidency' as a prominent public function; royal_household.senior_member is linked in the OTHER rules for it, since the words sit in the family-member discussion and not in the Glossary. The type also holds the head of a ruling family and members with a governing role, after the Wolfsberg Group's 'members of ruling royal families with governing responsibilities'. Plain members (royal_household.member) are not linked: belonging to the family is not a function."
   - "The Guidance is non-binding (para. 9); only the Glossary text is modelled as rules."

@@ -10,10 +10,15 @@ country: hr
 kinds:
   county:
     label: Županija
-    level: regional
+    level: subregional
     parents: [country]
     classes:
       Q57053: county of Croatia
+
+  capital:
+    label: Grad Zagreb
+    level: municipal
+    parents: [country]
 
   municipality:
     label: Grad ili općina
@@ -26,13 +31,13 @@ kinds:
   district:
     label: Gradska četvrt
     level: submunicipal
-    parents: [county]
+    parents: [capital]
     classes:
       Q12645496: district of Zagreb
 
 overrides:
   Q1435:
-    kind: county
+    kind: capital
     note: The City of Zagreb is both a town and a county.
   Q1293909:
     kind: municipality
@@ -166,3 +171,14 @@ exclude:
   Q33511516: Velika Gorica duplicates the town item.
   Q25287127: Zaprešić duplicates the town item.
   Q25298945: Čakovec duplicates the town item.
+
+# Wikidata has no usable figure for these.
+populations:
+  Q25297134:
+    value: 7378
+    observed: "2021-08-31"
+    source: Wikidata, for the town on a second item
+  Q97375879:
+    value: 2316
+    observed: "2021-08-31"
+    source: Wikidata, for the town on a second item

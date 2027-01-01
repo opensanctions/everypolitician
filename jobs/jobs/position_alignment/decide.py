@@ -1,6 +1,6 @@
 """Candidates from reconcile and the model that picks one of them."""
 
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -30,24 +30,29 @@ def alignment(model: str = DEFAULT_MODEL) -> Task[Choice]:
     return Task("position_alignment", prompt, Choice, model)
 
 
-def stubs(types: Mapping[str, PositionType]) -> list[PositionTypeHit]:
-    """Include the stub types regardless of their search scores."""
-    return [
-        PositionTypeHit.model_validate({**types[code].model_dump(), "score": 0.0})
-        for code in STUBS
-    ]
-
-
 def candidates(
     client: CadreClient,
     ctx: PositionContext,
     k: int,
-    always: Sequence[PositionTypeHit] = (),
+    types: Mapping[str, PositionType],
 ) -> list[PositionTypeHit]:
-    """Rank the position types for a position by its names, then add `always`."""
+    """Rank the position types for a position by its names, then add those it may miss.
+
+    A name search can leave out the one type that fits a position's body, so all types
+    for the body's own type are offered, and the stubs.
+    """
     hits = client.reconcile_position_types(names=ctx.queries(), limit=k).results
     found = {h.code for h in hits}
-    return hits + [h for h in always if h.code not in found]
+    own = [
+        code
+        for code, t in types.items()
+        if ctx.body_type and t.body_type_code == ctx.body_type
+    ]
+    return hits + [
+        PositionTypeHit.model_validate({**types[code].model_dump(), "score": 0.0})
+        for code in (*own, *STUBS)
+        if code not in found
+    ]
 
 
 def render(

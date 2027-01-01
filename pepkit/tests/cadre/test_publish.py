@@ -42,6 +42,9 @@ def client() -> Mock:
             {"P1001": [link("Q400"), link("Q401")]},
             "conflicting P1001 territories",
         ),
+        ({"P2389": [link("Q400")], "P17": [link("Q401")]}, "Q400"),
+        ({"P2389": [link("Q404")], "P17": [link("Q401")]}, "Q401"),
+        ({"P1001": [link("Q401")], "P2389": [link("Q400")]}, "Q401"),
         ({}, "missing jurisdiction and country"),
     ],
     ids=[
@@ -50,6 +53,9 @@ def client() -> Mock:
         "two items of one territory",
         "a place cadre lacks",
         "several territories",
+        "the territory it directs before the country",
+        "directs something that is no territory",
+        "jurisdiction before what it directs",
         "no place",
     ],
 )

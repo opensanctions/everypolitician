@@ -26,7 +26,9 @@ POSITION_FACTS = {
     "wikidataId",
     "name",
     "alias",
+    # Never sent, so that a refresh retires any that is stored: the text is in `notes`.
     "description",
+    "notes",
     "inceptionDate",
     "dissolutionDate",
     "numberOfSeats",
@@ -47,7 +49,7 @@ def position_facts(item: Item, redirects: list[RecordRef]) -> Facts:
     office = FactBuilder(model["Position"], item)
     office.labels("name", item.labels)
     office.labels("alias", item.aliases)
-    office.labels("description", item.descriptions)
+    office.labels("notes", item.descriptions)
     office.add("wikidataId", item.qid)
     for old in redirects:
         office.add("wikidataId", old.key, rank="deprecated")

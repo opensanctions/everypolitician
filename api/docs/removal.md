@@ -77,7 +77,8 @@ Removed with no clock
 
 - A person born more than 120 years ago with no death date is presumed dead and
   removed.
-- A person born less than 18 years ago is removed.
+- A person born less than 18 years ago is removed. A birth year or month reads as its
+  last day, so nobody who may still be a child is exposed.
 - Neither is exported or kept by a tenure. The periods of the three life-date
   rules are constants in code.
 

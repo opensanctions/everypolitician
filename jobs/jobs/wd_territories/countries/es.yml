@@ -19,12 +19,19 @@ former_classes:
 # Castile and León's 2,200 juntas vecinales have no class yet.
 kinds:
   community:
-    label: Comunidad o ciudad autónoma
+    label: Comunidad autónoma
     level: regional
     parents: [country]
     rigour: true
     classes:
       Q10742: autonomous community of Spain
+
+  autonomous_city:
+    # Ceuta and Melilla have assemblies without legislative power.
+    label: Ciudad autónoma
+    level: subregional
+    parents: [country]
+    classes:
       Q16532593: autonomous city of Spain
 
   province:
@@ -85,11 +92,15 @@ overrides:
     kind: community
     note: Navarre is typed as a chartered community.
   Q5823:
-    kind: community
+    kind: autonomous_city
     note: Ceuta is an autonomous city that also acts as its municipality.
   Q5831:
-    kind: community
+    kind: autonomous_city
     note: Melilla is an autonomous city that also acts as its municipality.
+  Q12787:
+    kind: comarca
+    parent: Q5705
+    note: Lower Cerdanya lies in the provinces of Girona and Lleida.
   Q12602:
     kind: comarca
     note: Val d'Aran has the Conselh Generau in place of a consell comarcal.

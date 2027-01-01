@@ -11,14 +11,14 @@ country: gr
 kinds:
   decentralised_administration:
     label: Apokentroméni Diíkisi
-    level: regional
+    level: subregional
     parents: [country]
     classes:
       Q3559207: decentralized administration of Greece
 
   region:
     label: Periféreia
-    level: regional
+    level: subregional
     parents: [decentralised_administration, country]
     classes:
       Q207299: administrative region of Greece
@@ -45,6 +45,272 @@ kinds:
       Q111904027: commune of Greece
 
 overrides:
+  Q3560315:
+    kind: municipality
+    status: dissolved
+    successor: Q2001120
+    note: Sympoliteia was a municipality. It is now a unit of Aigialeia.
+  Q21533579:
+    kind: municipality
+    status: dissolved
+    successor: Q6852960
+    note: Agios Georgios Tymfristou was a municipality. It is now a unit of Makrakomi.
+  Q21601623:
+    kind: municipality
+    status: dissolved
+    successor: Q378335
+    note: Petalidi was a municipality. It is now a unit of Messene.
+  Q19862796:
+    kind: municipality
+    status: dissolved
+    successor: Q2419494
+    note: Midea was a municipality. It is now a unit of Nafplio.
+  Q21555616:
+    kind: municipality
+    status: dissolved
+    successor: Q12875628
+    note: Argostoli was a municipality. It is now a unit of Argostoli.
+  Q21555678:
+    kind: municipality
+    status: dissolved
+    successor: Q12875628
+    note: Eleios-Pronnoi was a municipality. It is now a unit of Argostoli.
+  Q1070686:
+    kind: municipality
+    status: dissolved
+    successor: Q12875628
+    note: Leivatho was a municipality. It is now a unit of Argostoli.
+  Q849064:
+    kind: municipality
+    status: dissolved
+    successor: Q12875628
+    note: Omala was a municipality. It is now a unit of Argostoli.
+  Q687058:
+    kind: municipality
+    status: dissolved
+    successor: Q64865001
+    note: Achilleio was a municipality. It is now a unit of Central Corfu and Diapontia Islands.
+  Q827187:
+    kind: municipality
+    status: dissolved
+    successor: Q64865001
+    note: Parelioi was a municipality. It is now a unit of Central Corfu and Diapontia Islands.
+  Q12875750:
+    kind: municipality
+    status: dissolved
+    successor: Q64865001
+    note: Palaiokastritsa was a municipality. It is now a unit of Central Corfu and Diapontia Islands.
+  Q3560286:
+    kind: municipality
+    status: dissolved
+    successor: Q64865001
+    note: Faiakes was a municipality. It is now a unit of Central Corfu and Diapontia Islands.
+  Q21554996:
+    kind: municipality
+    status: dissolved
+    successor: Q64865001
+    note: Ereikoussa was a municipality. It is now a unit of Central Corfu and Diapontia Islands.
+  Q21555205:
+    kind: municipality
+    status: dissolved
+    successor: Q64865001
+    note: Othonoi was a municipality. It is now a unit of Central Corfu and Diapontia Islands.
+  Q21555124:
+    kind: municipality
+    status: dissolved
+    successor: Q64865001
+    note: Mathraki was a municipality. It is now a unit of Central Corfu and Diapontia Islands.
+  Q1001585:
+    kind: municipality
+    status: dissolved
+    successor: Q64868574
+    note: Thinalio was a municipality. It is now a unit of Northern Corfu.
+  Q21662103:
+    kind: municipality
+    status: dissolved
+    successor: Q65227148
+    note: Vathy was a municipality. It is now a unit of East Samos.
+  Q21200293:
+    kind: municipality
+    status: dissolved
+    successor: Q65227148
+    note: Pythagoreio was a municipality. It is now a unit of East Samos.
+  Q21672392:
+    kind: municipality
+    status: dissolved
+    successor: Q65234121
+    note: Karlovasi was a municipality. It is now a unit of West Samos.
+  Q16737706:
+    kind: municipality
+    status: dissolved
+    successor: Q65234114
+    note: Kalloni was a municipality. It is now a unit of West Lesvos.
+  Q2016861:
+    kind: municipality
+    status: dissolved
+    successor: Q65234114
+    note: Eresos-Antissa was a municipality. It is now a unit of West Lesvos.
+  Q12875749:
+    kind: municipality
+    status: dissolved
+    successor: Q65234114
+    note: Petra was a municipality. It is now a unit of West Lesvos.
+  Q2016867:
+    kind: municipality
+    status: dissolved
+    successor: Q16737235
+    note: Evergetoulas was a municipality. It is now a unit of Mytilene.
+  Q16330042:
+    kind: municipality
+    status: dissolved
+    successor: Q16737235
+    note: Plomari was a municipality. It is now a unit of Mytilene.
+  Q607904:
+    kind: municipality
+    status: dissolved
+    successor: Q16737235
+    note: Loutropoli Thermis was a municipality. It is now a unit of Mytilene.
+  Q16329798:
+    kind: municipality
+    status: dissolved
+    successor: Q16737235
+    note: Agiasos was a municipality. It is now a unit of Mytilene.
+  Q21406164:
+    kind: local_community
+    parent: Q957192
+    note: The community is in Paranesti. Its item names a second municipality.
+  Q21460854:
+    kind: local_community
+    parent: Q2479030
+    note: The community is in Voio. Its item names a second municipality.
+  Q21462342:
+    kind: local_community
+    parent: Q735845
+    note: The community is in Eordaia. Its item names a second municipality.
+  Q21462507:
+    kind: local_community
+    parent: Q735845
+    note: The community is in Eordaia. Its item names a second municipality.
+  Q21462589:
+    kind: local_community
+    parent: Q735845
+    note: The community is in Eordaia. Its item names a second municipality.
+  Q21462613:
+    kind: local_community
+    parent: Q735845
+    note: The community is in Eordaia. Its item names a second municipality.
+  Q21622045:
+    kind: local_community
+    parent: Q12875693
+    note: The community is in Kifisia. Its item names a second municipality.
+  Q21623845:
+    kind: local_community
+    parent: Q25162122
+    note: The community is in Aegina. Its item names a second municipality.
+  Q21623851:
+    kind: local_community
+    parent: Q25162122
+    note: The community is in Aegina. Its item names a second municipality.
+  Q21623858:
+    kind: local_community
+    parent: Q25162122
+    note: The community is in Aegina. Its item names a second municipality.
+  Q21623876:
+    kind: local_community
+    parent: Q25162122
+    note: The community is in Aegina. Its item names a second municipality.
+  Q21623898:
+    kind: local_community
+    parent: Q25162122
+    note: The community is in Aegina. Its item names a second municipality.
+  Q21624522:
+    kind: local_community
+    parent: Q1493246
+    note: The community is in Kythira. Its item names a second municipality.
+  Q21624540:
+    kind: local_community
+    parent: Q1493246
+    note: The community is in Kythira. Its item names a second municipality.
+  Q21624576:
+    kind: local_community
+    parent: Q1493246
+    note: The community is in Kythira. Its item names a second municipality.
+  Q21624605:
+    kind: local_community
+    parent: Q1493246
+    note: The community is in Kythira. Its item names a second municipality.
+  Q21624627:
+    kind: local_community
+    parent: Q1493246
+    note: The community is in Kythira. Its item names a second municipality.
+  Q21624669:
+    kind: local_community
+    parent: Q1493246
+    note: The community is in Kythira. Its item names a second municipality.
+  Q21624697:
+    kind: local_community
+    parent: Q1493246
+    note: The community is in Kythira. Its item names a second municipality.
+  Q21624725:
+    kind: local_community
+    parent: Q1493246
+    note: The community is in Kythira. Its item names a second municipality.
+  Q21624780:
+    kind: local_community
+    parent: Q1493246
+    note: The community is in Kythira. Its item names a second municipality.
+  Q21643659:
+    kind: local_community
+    parent: Q1493246
+    note: The community is in Kythira. Its item names a second municipality.
+  Q21643670:
+    kind: local_community
+    parent: Q1493246
+    note: The community is in Kythira. Its item names a second municipality.
+  Q21643675:
+    kind: local_community
+    parent: Q1493246
+    note: The community is in Kythira. Its item names a second municipality.
+  Q21643823:
+    kind: local_community
+    parent: Q1536340
+    note: The community is in Troizinia-Methana. Its item names a second municipality.
+  Q21643834:
+    kind: local_community
+    parent: Q1536340
+    note: The community is in Troizinia-Methana. Its item names a second municipality.
+  Q21643840:
+    kind: local_community
+    parent: Q1536340
+    note: The community is in Troizinia-Methana. Its item names a second municipality.
+  Q21643846:
+    kind: local_community
+    parent: Q1536340
+    note: The community is in Troizinia-Methana. Its item names a second municipality.
+  Q21643863:
+    kind: local_community
+    parent: Q1536340
+    note: The community is in Troizinia-Methana. Its item names a second municipality.
+  Q21643872:
+    kind: local_community
+    parent: Q1536340
+    note: The community is in Troizinia-Methana. Its item names a second municipality.
+  Q21643877:
+    kind: local_community
+    parent: Q1536340
+    note: The community is in Troizinia-Methana. Its item names a second municipality.
+  Q21643890:
+    kind: local_community
+    parent: Q1536340
+    note: The community is in Troizinia-Methana. Its item names a second municipality.
+  Q21643895:
+    kind: local_community
+    parent: Q1536340
+    note: The community is in Troizinia-Methana. Its item names a second municipality.
+  Q21643917:
+    kind: local_community
+    parent: Q1536340
+    note: The community is in Troizinia-Methana. Its item names a second municipality.
   Q180484:
     kind: region
     parent: Q9254348
@@ -90,3 +356,26 @@ exclude:
   Q845093: Eira is a municipal unit.
   Q923211: Iniades is a municipal unit.
   Q95388827: Doirani is a municipal unit.
+
+# Wikidata has no usable figure for these.
+populations:
+  Q191897:
+    value: 93216
+    observed: "2021"
+    source: the lower of two Wikidata figures for that year
+  Q16737939:
+    value: 16341
+    observed: "2021"
+    source: the lower of two Wikidata figures for that year
+  Q652551:
+    value: 43810
+    observed: "2021"
+    source: the lower of two Wikidata figures for that year
+  Q11836920:
+    value: 1196509
+    observed: "2021"
+    source: the sum of Central Greece and Thessaly on Wikidata
+  Q9254348:
+    value: 574586
+    observed: "2021"
+    source: the sum of Western Macedonia and Epirus on Wikidata

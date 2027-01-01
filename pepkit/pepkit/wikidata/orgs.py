@@ -57,24 +57,6 @@ def values_for(qids: set[str]) -> str:
     return " ".join("wd:" + q for q in sorted(qids))
 
 
-def by_country(
-    service: SparqlClient, countries: set[str], root: str, age: timedelta
-) -> dict[str, set[str]]:
-    places = values_for(countries)
-    rows = service.select(
-        f"""SELECT DISTINCT ?item ?class WHERE {{
-        VALUES ?country {{ {places} }}
-        ?item wdt:P17 ?country ; wdt:P31 ?class .
-        ?class wdt:P279* {values_for({root})} .
-    }}""",
-        age,
-    )
-    result: dict[str, set[str]] = defaultdict(set)
-    for row in rows:
-        result[row["item"].qid].add(row["class"].qid)
-    return dict(result)
-
-
 def subclasses(
     roots: set[str], service: SparqlClient, age: timedelta
 ) -> dict[str, set[str]]:
@@ -85,7 +67,9 @@ def subclasses(
     }}"""
     result = {q: {q} for q in roots}
     for row in service.select(query, age):
-        result.setdefault(row["class"].qid, set()).add(row["root"].qid)
+        # Some properties are filed as subclasses too.
+        if row["class"].item_id:
+            result.setdefault(row["class"].qid, set()).add(row["root"].qid)
     return result
 
 
@@ -109,48 +93,3 @@ def typed(
             if row["country"].item_id:
                 result[row["country"].qid].add(row["item"].qid)
     return dict(result)
-
-
-def domestic_paths(
-    actors_by_type: set[str],
-    properties: tuple[str, ...],
-    service: SparqlClient,
-    root: str,
-    areas: set[str],
-    age: timedelta,
-) -> dict[str, set[str]]:
-    """Walk domestic ownership edges backwards from public actors in the dump.
-
-    The dump is a review queue. Never use these links to publish a body or
-    choose its jurisdiction without checking the source items.
-    """
-    types = values_for(actors_by_type)
-    values_for({root})
-    if set(properties) - set(RELATIONS):
-        raise ValueError("Invalid relation")
-    query = f"""SELECT DISTINCT ?actor WHERE {{
-        VALUES ?kind {{ {types} }}
-        ?actor wdt:P31 ?kind ; wdt:P17 wd:{root} .
-    }}"""
-    actors = areas | {row["actor"].qid for row in service.select(query, age)}
-    edges: dict[str, list[tuple[str, str]]] = defaultdict(list)
-    for prop in properties:
-        query = f"""SELECT DISTINCT ?item ?owner WHERE {{
-            ?item wdt:P17 wd:{root} ; wdt:{prop} ?owner .
-        }}"""
-        for row in service.select(query, age):
-            if owner := row["owner"].item_id:
-                edges[owner].append((prop, row["item"].qid))
-    paths: dict[str, set[str]] = defaultdict(set)
-    frontier: list[tuple[str, tuple[str, ...]]] = [(key, (key,)) for key in actors]
-    for _ in range(3):
-        following: list[tuple[str, tuple[str, ...]]] = []
-        for parent, path in frontier:
-            for prop, child in edges[parent]:
-                if child in path or child in actors:
-                    continue
-                chain = (child, prop, *path)
-                paths[child].add(" ".join(chain))
-                following.append((child, chain))
-        frontier = following
-    return dict(paths)

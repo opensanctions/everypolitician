@@ -69,6 +69,12 @@ ITEMS = {
         P39=[held("Q32$term", "Q10")],
         P570=[when("1990-01-01")],
     ),
+    "Q34": entity(
+        "Q34",
+        "Pat Undated",
+        P31=HUMAN,
+        P39=[held("Q34$term", "Q10", P580=when("1890-01-01"))],
+    ),
     "Q33": entity("Q33", "Kim Moved", P31=HUMAN, P39=[held("Q33$moved", "Q10")]),
 }
 
@@ -113,7 +119,7 @@ def import_holders(
     wd.fetch_items.side_effect = lambda keys: {
         q: Item(q, ITEMS[q]) for q in keys if q in ITEMS
     }
-    people = ("Q30", "Q32", "Q33")
+    people = ("Q30", "Q32", "Q33", "Q34")
     service.batches.return_value = [{"person": Mock(qid=q)} for q in people]
     office = Position.model_validate(position(10, "government.minister"))
 
@@ -132,7 +138,7 @@ def test_holders_are_written_with_their_terms(
     """The office only adds holders whose own item is silent about it.
 
     A statement cadre holds on another position is never moved, and someone left with
-    no term is not created.
+    no term is not created. Nor is someone long dead, by their own dates or their terms'.
     """
     rows = import_holders(True)
     assert {k: r["decision"] for k, r in rows.items()} == {

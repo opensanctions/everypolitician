@@ -215,6 +215,8 @@ class Models:
                 "reason": "r",
                 **self.mint,
             }
+            if "basis" in fields:
+                answer = {"basis": "source", **answer}
             if "is_body" in fields:
                 answer = {"is_body": True, "international": False, **answer}
         else:

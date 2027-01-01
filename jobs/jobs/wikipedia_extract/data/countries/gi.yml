@@ -1,0 +1,87 @@
+# Gibraltar. English Wikipedia files nearly everyone; most articles in other languages are
+# about the same people.
+#
+# No category holds party leaders, the police, regulators, or the heads of state companies,
+# and several members of parliament have no article.
+
+languages: [en, es]
+
+sweep:
+  # Everyone in politics
+  - category: Political office-holders in Gibraltar
+    depth: 4
+  - category: Gibraltarian politicians
+    depth: 4
+  - category: Políticos de Gibraltar
+    lang: es
+    depth: 4
+
+  # Government and parliament
+  - category: Chief ministers of Gibraltar
+    depth: 0
+    hint: Chief Minister of Gibraltar
+  - category: Government ministers of Gibraltar
+    hint: minister
+  - article: Arias-Vasquez ministry # the government since December 2026
+  - article: Gibraltar Parliament # lists the current members
+  - category: Speakers of the Gibraltar Parliament
+    depth: 0
+    hint: Speaker of the Gibraltar Parliament
+
+  # Governor and mayor
+  - category: Governors of Gibraltar
+    depth: 0
+    hint: Governor of Gibraltar
+  - category: Mayors of Gibraltar
+    depth: 0
+    hint: Mayor of Gibraltar
+
+  # Courts and law
+  - category: Gibraltarian judges
+    depth: 2 # by century, chief justices
+  - category: Attorneys-general of Gibraltar
+    depth: 0
+    hint: Attorney General of Gibraltar
+
+  # Church
+  - category: 20th-century Roman Catholic bishops of Gibraltar
+    depth: 0
+    hint: Bishop of Gibraltar
+  - category: 21st-century Roman Catholic bishops of Gibraltar
+    depth: 0
+    hint: Bishop of Gibraltar
+
+ignore:
+  categories:
+    en: [19th-century Gibraltarian judges]
+  titles:
+    - miembro de la Asamblea General de Gibraltar # a mistranslation of House of Assembly
+    - chairman of the Gibraltar government slum clearance commission # a 1930s committee
+  people:
+    Q67327757: Fleur Hassan-Nahoum, whose offices are all in Israel
+    Q43274: Charles III, linked as head of state; his offices are not Gibraltar's
+
+expect:
+  Q140680112: Gemma Arias-Vasquez, chief minister
+  Q25346624: Ben Bathurst, governor
+  Q3322936: Anthony Dudley, chief justice
+  Q125940308: Karen Ramagge Phillips, speaker
+  Q97462971: John Gonçalves, mayor
+  Q24758588: Carmelo Zammit, bishop
+  Q14624743: Damon Bossino, member of parliament
+
+notes: |
+  Gibraltar is a British Overseas Territory with its own government and parliament, in one
+  tier. There are no regions or municipalities.
+  The Governor represents the British monarch and is appointed by the United Kingdom. The
+  Chief Minister heads the government. The Mayor is a ceremonial office that Parliament fills.
+  The legislature was the Legislative Council until 1969, the House of Assembly from 1969,
+  and is the Gibraltar Parliament since the 2006 constitution, first elected in 2007. These
+  are three bodies with separate seats. A member elected in 2003 sat in the House of Assembly.
+  Members are elected for the whole territory, without constituencies.
+  Ministers sit in Parliament, so a minister usually holds two offices.
+  Portfolios are renamed with most reshuffles. A renamed portfolio is a new position. Shadow
+  portfolios of the opposition are not offices.
+  Governors, judges and commanders often held offices elsewhere before or after. Those belong
+  to the United Kingdom or the other territory, never to Gibraltar.
+  An office in the Diocese in Europe of the Church of England is not one of Gibraltar.

@@ -48,7 +48,7 @@ from cadre.shapes.territory import TerritoryWrite
 from cadre.shapes.types import BodyTypeWrite, PositionTypeWrite
 
 STAMP = datetime(2026, 1, 1, tzinfo=UTC)
-EU, DE, BERLIN, FR, US, UN = 1, 2, 3, 4, 5, 6
+EU, DE, BERLIN, FR, US, UN, AX = 1, 2, 3, 4, 5, 6, 7
 EXPOSED, FORMER, LAPSED = WindowState
 
 
@@ -63,6 +63,7 @@ def territory(
         is_country=False,
         parent_id=None,
         status=Status.active,
+        dissolution_date=None,
         population=population,
         created_at=STAMP,
         updated_at=STAMP,
@@ -142,6 +143,7 @@ BIG_CITY = [territory(BERLIN, Level.municipal, 3_500_000), *GERMANY]
 TOWN = [territory(BERLIN, Level.municipal, 20_000), *GERMANY]
 UNCOUNTED = [territory(BERLIN, Level.municipal), *GERMANY]
 FRANCE = [territory(FR, Level.national, code="fr")]
+ALAND = [territory(AX, Level.national, code="ax")]
 AMERICA = [territory(US, Level.national, code="us")]
 IO = [territory(UN, Level.international)]
 
@@ -163,6 +165,7 @@ IO = [territory(UN, Level.international)]
         (rule(scope=Scope.domestic), EU_ISSUER, GERMANY, True),
         (rule(scope=Scope.domestic), DE_ISSUER, GERMANY, True),
         (rule(scope=Scope.domestic), EU_ISSUER, FRANCE, True),
+        (rule(scope=Scope.domestic), EU_ISSUER, ALAND, True),
         (rule(scope=Scope.domestic), EU_ISSUER, AMERICA, False),
         (rule(scope=Scope.foreign), EU_ISSUER, AMERICA, True),
         (rule(scope=Scope.foreign), EU_ISSUER, GERMANY, False),
@@ -180,6 +183,7 @@ IO = [territory(UN, Level.international)]
         "domestic within the issuer",
         "domestic is the issuer",
         "domestic by membership",
+        "domestic by a member's autonomous territory",
         "domestic outside",
         "foreign outside",
         "foreign within",
@@ -319,6 +323,10 @@ def test_a_window_is_exposed_then_former_then_lapsed_by_the_rules_periods(
         ("2010", None, Discard.minor),
         ("2008-12-10", None, Discard.minor),
         ("2008-12-09", None, None),
+        ("2008", None, Discard.minor),
+        ("2008-12", None, Discard.minor),
+        ("2008-11", None, None),
+        ("2007", None, None),
     ],
     ids=[
         "alive and grown",
@@ -332,6 +340,10 @@ def test_a_window_is_exposed_then_former_then_lapsed_by_the_rules_periods(
         "a child",
         "the day after 18",
         "18 today",
+        "a birth year that may still be under 18",
+        "a birth month that may still be under 18",
+        "a birth month past 18",
+        "a birth year past 18",
     ],
 )
 def test_the_system_rules_discard_by_life_dates(

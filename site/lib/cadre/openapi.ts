@@ -4111,6 +4111,8 @@ export interface components {
       /** Parent Id */
       parent_id: number | null;
       status: components['schemas']['Status'];
+      /** Dissolution Date */
+      dissolution_date: string | null;
       /** Population */
       population: number | null;
       /**
@@ -4152,6 +4154,8 @@ export interface components {
       /** Parent Id */
       parent_id: number | null;
       status: components['schemas']['Status'];
+      /** Dissolution Date */
+      dissolution_date: string | null;
       /** Population */
       population: number | null;
       /**
@@ -4188,6 +4192,8 @@ export interface components {
       /** Parent Id */
       parent_id: number | null;
       status: components['schemas']['Status'];
+      /** Dissolution Date */
+      dissolution_date: string | null;
       /** Population */
       population: number | null;
       /**
@@ -4251,6 +4257,12 @@ export interface components {
        * @default active
        */
       status: components['schemas']['Status'] | null;
+      /**
+       * Dissolution Date
+       * @description When a `dissolved` territory ceased to exist, as YYYY, YYYY-MM or YYYY-MM-DD. No tenure of its positions lasts longer. A write that gives the territory another status clears it.
+       * @example 2018-12-31
+       */
+      dissolution_date?: string | null;
       /** @description The territory above; every chain ends in a territory of rigour's. */
       parent?: components['schemas']['RecordRef'] | null;
     };
@@ -4300,6 +4312,12 @@ export interface components {
        * @default active
        */
       status: components['schemas']['Status'] | null;
+      /**
+       * Dissolution Date
+       * @description When a `dissolved` territory ceased to exist, as YYYY, YYYY-MM or YYYY-MM-DD. No tenure of its positions lasts longer. A write that gives the territory another status clears it.
+       * @example 2018-12-31
+       */
+      dissolution_date?: string | null;
       /** @description The territory above; every chain ends in a territory of rigour's. */
       parent?: components['schemas']['RecordRef'] | null;
     };

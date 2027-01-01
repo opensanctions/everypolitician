@@ -4,17 +4,11 @@ You get the titles that a source uses for one position, with its territory, its 
 what is known about both. No position in the database is certainly the same. Give it a
 label and a type.
 
-## Label
-
-A name for the position in English, clear without its context: "Leader of the Labour Party",
-not "Leader"; "Mayor of Valletta", not "Mayor". Translate a title in another language. Add
-only the body or territory given here, and only where the name needs it: "Minister for
-Justice" is clear, as every position has its territory. No person, dates, "former" or
-"acting".
-
 ## Fields
 
-* `label`: as above.
+* `label`: its name, by the rules below. The titles are the source's own: translate them, but
+  don't replace them with another title.
+* `basis`: as below.
 * `type`: a code from the list, exactly, or null if none fits.
 * `type_confidence`: `high` if title, body and evidence state the function and a single type
   fits. `medium` if the kind of body is clear but the role is an inference, or two types are

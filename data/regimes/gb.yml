@@ -66,6 +66,7 @@ rules:
       - type: security_service.head
       - type: security_service.deputy
       - type: soe.head
+      - type: soe.chair
       - type: soe.board_member
       - type: soe.senior_executive
       - type: party.head
@@ -199,6 +200,7 @@ rules:
     after_office_maximum: 365
     scope: any
     position_types:
+      - type: soe.chair
       - type: soe.board_member
       - type: soe.head
       - type: soe.senior_executive

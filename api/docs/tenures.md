@@ -81,6 +81,10 @@ Dates
   works as the holder's death does: once the date has passed it cuts any later end
   in `ended_on` and ends the status. A body above the position's own reaches
   nothing below it; the data quality does not carry it.
+- The dissolution of the position's own territory does the same: nobody is mayor of a
+  town that was merged away. Its date is the latest a tenure there can have ended. A
+  territory dissolved on an unknown date ends the status and leaves `ended_on` to the
+  tenure's own dates. A territory above it reaches nothing below it.
 - Time alone never revives an ended tenure.
 
 Succession

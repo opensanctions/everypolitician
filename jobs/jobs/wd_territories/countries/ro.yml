@@ -7,10 +7,15 @@ country: ro
 kinds:
   county:
     label: Județ
-    level: regional
+    level: subregional
     parents: [country]
     classes:
       Q1776764: county of Romania
+
+  capital:
+    label: Municipiul București
+    level: municipal
+    parents: [country]
 
   municipality:
     label: Municipiu, oraș sau comună
@@ -24,13 +29,13 @@ kinds:
   sector:
     label: Sector
     level: submunicipal
-    parents: [county]
+    parents: [capital]
     classes:
       Q15921300: sector of Bucharest
 
 overrides:
   Q19660:
-    kind: county
+    kind: capital
     note: Bucharest is a municipality with county status.
   Q179779:
     kind: county

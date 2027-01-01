@@ -172,6 +172,7 @@ rules:
     scope: domestic
     position_types:
       - type: soe.head
+      - type: soe.chair
       - type: soe.board_member
       - type: soe.senior_executive
         note: Only members of the management body itself.
@@ -192,6 +193,7 @@ rules:
     scope: domestic
     position_types:
       - type: soe.head
+      - type: soe.chair
       - type: soe.board_member
       - type: soe.senior_executive
         note: Only members of the management body itself.
@@ -417,6 +419,7 @@ rules:
     scope: foreign
     position_types:
       - type: soe.head
+      - type: soe.chair
       - type: soe.board_member
       - type: soe.senior_executive
         note: Only members of the management body itself.

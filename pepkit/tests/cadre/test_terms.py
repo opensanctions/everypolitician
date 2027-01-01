@@ -159,7 +159,7 @@ def test_office_is_described_with_its_citations() -> None:
     assert {k: [f["value"] for f in v] for k, v in facts.items()} == {
         "name": ["Mayor of Example"],
         "alias": ["Example mayor"],
-        "description": ["maire de la ville"],
+        "notes": ["maire de la ville"],
         "wikidataId": ["Q200", "Q201"],
         "inceptionDate": ["1900"],
         "dissolutionDate": ["2012-01-01"],
