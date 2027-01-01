@@ -38,6 +38,8 @@ log = logging.getLogger("jobs.wd_holders")
 # cadre keeps no details of people who died, or were born, longer ago than this.
 YEARS_AFTER_DEATH = 5
 YEARS_AFTER_BIRTH = 120
+# Whoever held a position this long ago was of age, so born longer ago than that.
+YEARS_AFTER_TERM = YEARS_AFTER_BIRTH - 18
 BATCH = 200
 DATES = (
     "startDate",
@@ -81,6 +83,16 @@ def fill_gaps(terms: Iterable[Appointment], offices: Offices) -> Iterator[Appoin
     for term in terms:
         if term.prop == "P39" or offices.of(term)[1].id not in stated:
             yield term
+
+
+def bygone(terms: Iterable[Appointment], today: date) -> bool:
+    """Tell by their terms that someone without birth or death date is long gone."""
+    terms = list(terms)
+    holder = terms[0].holder
+    if holder.best("P569") or holder.best("P570"):
+        return False
+    dates = [d for t in terms for p in ("P580", "P582", "P585") for d in t.dates(p)]
+    return bool(dates) and int(max(dates)[:4]) < today.year - YEARS_AFTER_TERM
 
 
 def _values(facts: Facts, *props: str) -> str:
@@ -225,7 +237,9 @@ def run(
         for position in held_here:
             for term in position.terms:
                 terms[term.holder.qid].append(term)
-        own = [list(fill_gaps(t, offices)) for t in terms.values()]
+        recent = [t for t in terms.values() if not bygone(t, today)]
+        counts["holders too long ago"] += len(terms) - len(recent)
+        own = [list(fill_gaps(t, offices)) for t in recent]
         linked = linked_items(wd, (t for held_terms in own for t in held_terms))
         handle = partial(import_person, client, wd, author, offices, linked, write)
         for rows in parallel_map(handle, own):
