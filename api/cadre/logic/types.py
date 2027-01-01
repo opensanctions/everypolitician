@@ -7,7 +7,6 @@ from cadre.logic import coded
 from cadre.logic.operation import Operation
 from cadre.logic.reconcile.index import index_body_type, index_position_type
 from cadre.logic.reconcile.query import reconcile_coded_rows
-from cadre.logic.world import bump_world
 from cadre.model import (
     BodyType,
     PositionType,
@@ -44,7 +43,6 @@ async def write_body_type(
     columns = data.given(creating)
     row, created = await coded.upsert(conn, body_type_table, code, columns, op)
     await index_body_type(conn, code)
-    await bump_world(conn)
     return BodyType(**row), created
 
 
@@ -59,7 +57,6 @@ async def reconcile_body_types(
 async def delete_body_type(conn: AsyncConnection, code: str, op: Operation) -> None:
     """Delete a body type, unless position types or bodies still use it."""
     await coded.remove(conn, body_type_table, code, op)
-    await bump_world(conn)
 
 
 async def get_position_type(conn: AsyncConnection, code: str) -> PositionType:
@@ -105,7 +102,6 @@ async def write_position_type(
     await coded.check_codes(conn, columns, {"body_type_code": body_type_table})
     row, created = await coded.upsert(conn, position_type_table, code, columns, op)
     await index_position_type(conn, code)
-    await bump_world(conn)
     return PositionType(**row), created
 
 
@@ -121,4 +117,3 @@ async def reconcile_position_types(
 async def delete_position_type(conn: AsyncConnection, code: str, op: Operation) -> None:
     """Delete a position type, unless a rule still links it."""
     await coded.remove(conn, position_type_table, code, op)
-    await bump_world(conn)

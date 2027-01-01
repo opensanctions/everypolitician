@@ -20,6 +20,9 @@ PORT = env_int("CADRE_PORT", 8000)
 IAP_AUDIENCES = [
     a.strip() for a in env_str("CADRE_IAP_AUDIENCES", "").split(",") if a.strip()
 ]
+# Seconds a process keeps policy it has read: types, rules, regimes and territory
+# rows. A policy write shows in exposure answers within it.
+POLICY_TTL = env_int("CADRE_POLICY_TTL", 5)
 # How long a person out of scope is held before their facts are deleted.
 OUT_OF_SCOPE_GRACE = timedelta(days=90)
 

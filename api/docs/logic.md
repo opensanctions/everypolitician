@@ -1,7 +1,7 @@
 ---
 description: The logic layer — the principles it follows and the functionality it still has to build.
-date: 2026-12-08
-tags: [logic, principles, naming, picking, predicates, cache, world, reconcile, exposure]
+date: 2027-01-01
+tags: [logic, principles, naming, picking, predicates, cache, policy, reconcile, exposure]
 ---
 
 # Logic
@@ -38,11 +38,19 @@ built is recorded in the code.
   produces or the positions below a territory that becomes historical, or that a
   column added later needs filled, is brought up to date by `cadre reprocess`, which
   calls each such task by name.
-- The policy side changes rarely and is not performance-critical: territories, regimes,
-  rules, body and position types and the links between them. Answers about it are
-  cached per world version, which every policy write bumps; the cache holds answers,
-  never table contents. The instance side is high-volume: persons, bodies, positions
-  and tenures. It is never cached.
+- The policy side changes rarely: territories, regimes, rules, body and position types
+  and the links between them. A process keeps what it read of it for a short, fixed
+  time, and nothing invalidates it sooner: a policy write shows in exposure answers
+  once that time has passed, in the writing process as in every other. The small
+  tables, types, rules and regimes, are read whole as one snapshot, so a question
+  about them is a lookup. Territories are many and written by imports, so their rows
+  are kept singly and chains are put together from them.
+- A write never reads kept policy: what it stores, such as a position's derived facts
+  or its status, comes from the rows as they are in its transaction. Exposure and the
+  sweeps read kept policy, since a sweep that is a moment behind is a sweep that ran
+  a moment earlier.
+- The instance side is high-volume: persons, bodies, positions and tenures. It is
+  never cached.
 - Logic builds on rigour. `rigour.dates` compares partial dates as the intervals they
   describe. Territories use cadre's own table first and fall back to rigour's data.
 - The reconcile index is derived state like the picked columns: a write refreshes the
@@ -61,11 +69,6 @@ Tenures
   folded tenures merged either way.
 
 ## Open
-
-Cache
-
-- A generation of cached answers is unbounded; whether to cap it once the distinct
-  (type, territory) pairs are counted.
 
 Territories
 

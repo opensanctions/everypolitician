@@ -1,9 +1,12 @@
 from datetime import UTC, date, datetime
 
 import pytest
+from cachetools import TTLCache
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from cadre.logic import policy
+from cadre.logic import territory as territory_logic
 from cadre.logic.body import get_body_by_key, write_body
 from cadre.logic.exposure import (
     discard_reason,
@@ -19,11 +22,16 @@ from cadre.logic.exposure import (
 )
 from cadre.logic.operation import Operation
 from cadre.logic.person import get_person_by_key, write_person
+from cadre.logic.policy import Policy, current_policy
 from cadre.logic.position import get_position_by_key, write_position
 from cadre.logic.regime import write_rule
 from cadre.logic.tenure.read import get_tenure_by_key
 from cadre.logic.tenure.write import write_tenure
-from cadre.logic.territory import get_territory_by_key, write_territory
+from cadre.logic.territory import (
+    cached_chain,
+    get_territory_by_key,
+    write_territory,
+)
 from cadre.logic.types import write_body_type, write_position_type
 from cadre.model import (
     Account,
@@ -402,8 +410,9 @@ async def test_rules_for_position_follow_the_links_and_the_territory(
     us_id = (await get_territory_by_key(conn, "rigour", "us")).id
 
     async def codes(type_code: str | None, territory_id: int) -> list[str]:
-        rules = await rules_for_position(conn, type_code, territory_id)
-        return [r.code for r in rules]
+        policy = await current_policy(conn)
+        chain = await cached_chain(conn, territory_id)
+        return [r.code for r in rules_for_position(policy, type_code, chain)]
 
     assert await codes(None, de_id) == []
     assert await codes("head_of_state", de_id) == ["A-1"]
@@ -421,6 +430,41 @@ async def test_rules_for_position_follow_the_links_and_the_territory(
     await write_rule(conn, "B-2", abroad, op)
     assert await codes("government.minister", us_id) == ["B-2"]
     assert await codes("government.minister", de_id) == ["A-2", "B-1"]
+
+
+@pytest.mark.asyncio
+async def test_exposure_follows_a_policy_write_once_the_kept_policy_expires(
+    conn: AsyncConnection,
+    seeded: None,
+    op: Operation,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    clock = 0.0
+    snapshot: TTLCache[None, Policy] = TTLCache(1, ttl=5, timer=lambda: clock)
+    rows: TTLCache[int, Territory] = TTLCache(10, ttl=5, timer=lambda: clock)
+    monkeypatch.setattr(policy, "SNAPSHOT", snapshot)
+    monkeypatch.setattr(territory_logic, "TERRITORY_ROWS", rows)
+    de = TerritoryWrite(code="de", label="Germany", level=Level.national)
+    await write_territory(conn, "rigour", "de", de, op)
+    germany = ref("rigour", "de")
+    chancellor = PositionWrite(
+        label="Chancellor", territory=germany, position_type_code="government.head"
+    )
+    position, _ = await write_position(conn, "wikidata", "Q1", chancellor, op)
+
+    async def answer() -> tuple[list[str], list[str]]:
+        exposure = await position_exposure(conn, position)
+        return exposure.rules, exposure.topics
+
+    before = (["A-1", "A-2"], ["gov.national"])
+    assert await answer() == before
+    await write_rule(conn, "A-1", RuleWrite(levels=[Level.regional]), op)
+    regional = TerritoryWrite(level=Level.regional, parent=ref("rigour", "eu"))
+    await write_territory(conn, "rigour", "de", regional, op)
+    clock = 4.0
+    assert await answer() == before
+    clock = 5.0
+    assert await answer() == (["A-1"], ["gov.state"])
 
 
 @pytest.mark.asyncio

@@ -12,7 +12,6 @@ from cadre.exc import InvalidWrite, NotFound
 from cadre.logic import coded
 from cadre.logic.operation import Operation
 from cadre.logic.record import resolve_refs
-from cadre.logic.world import bump_world
 from cadre.model import (
     Level,
     Regime,
@@ -47,14 +46,12 @@ async def write_regime(
     refs = {"issuer": (territory_table.name, "issuer_id")}
     await resolve_refs(conn, columns, refs)
     row, created = await coded.upsert(conn, regime_table, code, columns, op)
-    await bump_world(conn)
     return Regime(**row), created
 
 
 async def delete_regime(conn: AsyncConnection, code: str, op: Operation) -> None:
     """Delete a regime, unless it still has rules."""
     await coded.remove(conn, regime_table, code, op)
-    await bump_world(conn)
 
 
 async def get_rule(conn: AsyncConnection, code: str) -> Rule:
@@ -92,7 +89,6 @@ async def write_rule(
     row, created = await coded.upsert(conn, rule_table, code, columns, op, changed)
     if replace_links:
         await replace_rule_links(conn, code, wanted)
-    await bump_world(conn)
     return Rule(**row), created
 
 
@@ -167,7 +163,6 @@ async def replace_rule_links(
 async def delete_rule(conn: AsyncConnection, code: str, op: Operation) -> None:
     """Delete a rule; its links go with it."""
     await coded.remove(conn, rule_table, code, op)
-    await bump_world(conn)
 
 
 async def read_rules(conn: AsyncConnection, rules: Sequence[Rule]) -> list[RuleRead]:

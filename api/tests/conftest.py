@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Protocol
 
 os.environ.setdefault("CADRE_DATABASE_URL", "postgresql+asyncpg://localhost/cadre_test")
+os.environ.setdefault("CADRE_POLICY_TTL", "0")
 os.environ.setdefault("CADRE_IAP_AUDIENCES", "/projects/1/global/backendServices/2")
 
 import pytest
@@ -26,7 +27,6 @@ from cadre.logic.operation import Operation
 from cadre.logic.regime import write_regime, write_rule
 from cadre.logic.territory import write_territory
 from cadre.logic.types import write_body_type, write_position_type
-from cadre.logic.world import forget_world
 from cadre.model import Account, AccountKind, Level, Role, Scope, metadata
 from cadre.shapes.common import RecordRef
 from cadre.shapes.regime import RegimeWrite, RuleLink, RuleWrite
@@ -67,7 +67,6 @@ async def clean_tables() -> AsyncIterator[None]:
     yield
     async with get_engine().begin() as conn:
         await conn.execute(text(f"TRUNCATE {TABLES} RESTART IDENTITY CASCADE"))
-    forget_world()
 
 
 @pytest_asyncio.fixture
