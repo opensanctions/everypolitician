@@ -8,7 +8,6 @@ country: be
 # each province has at most one arrondissement commissioner, attached to
 # its governor; Hainaut's second one covers only Mouscron and Comines.
 # Traverse the other arrondissements.
-# The communities govern people rather than territory and overlap the regions.
 # Antwerp's 11 districts elect their own councils.
 kinds:
   region:
@@ -18,6 +17,13 @@ kinds:
     rigour: true
     classes:
       Q83057: region of Belgium
+
+  community:
+    # Their parliaments pass laws, on matters tied to people and within a
+    # language area. The Flemish one shares its institutions with the region.
+    label: Gemeenschap / Communauté / Gemeinschaft
+    level: regional
+    parents: [country]
 
   province:
     label: Provincie / Province
@@ -46,7 +52,20 @@ kinds:
     classes:
       Q2597772: district of Antwerp
 
+aliases:
+  Q9331:
+    of: Q9337
+    note: The Flemish Community and Region have one parliament and government.
+
 overrides:
+  Q89959:
+    kind: community
+    parent: Q31
+    note: The French Community has a parliament and government of its own.
+  Q90027:
+    kind: community
+    parent: Q31
+    note: The German-speaking Community has a parliament and government of its own.
   Q90870:
     kind: arrondissement
     parent: Q240
@@ -59,3 +78,34 @@ overrides:
 exclude:
   Q23376446: Former municipality of Glabbeek in Limburg, without an end date.
   Q18786372: Former municipality of Huysse-Lozère, now part of Kruisem Q46865464.
+
+# Wikidata has no usable figure for these.
+populations:
+  Q123848537:
+    value: 24604
+    observed: "2018-01-01"
+    source: Wikidata, for the municipalities that merged
+  Q125378487:
+    value: 41729
+    observed: "2018-01-01"
+    source: Wikidata, for the municipalities that merged
+  Q125522830:
+    value: 42003
+    observed: "2018-01-01"
+    source: Wikidata, for the municipalities that merged
+  Q125550409:
+    value: 22106
+    observed: "2018-01-01"
+    source: Wikidata, for the municipalities that merged
+  Q130298413:
+    value: 83851
+    observed: "2018-01-01"
+    source: Wikidata, for the municipalities that merged
+  Q130298677:
+    value: 29338
+    observed: "2018-01-01"
+    source: Wikidata, for the municipalities that merged
+  Q89959:
+    value: 4881248
+    observed: "2025-01-01"
+    source: Wallonia and Brussels without the German-speaking Community, on Wikidata

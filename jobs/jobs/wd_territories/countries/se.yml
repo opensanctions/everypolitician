@@ -6,7 +6,7 @@ country: se
 kinds:
   region:
     label: Region
-    level: regional
+    level: subregional
     parents: [country]
     classes:
       Q200547: county of Sweden

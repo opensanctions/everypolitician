@@ -8,14 +8,14 @@ country: fi
 kinds:
   region:
     label: Maakunta
-    level: regional
+    level: subregional
     parents: [country]
     classes:
       Q193512: region of Finland
 
   wellbeing:
     label: Hyvinvointialue
-    level: regional
+    level: subregional
     parents: [region]
     classes:
       Q107302308: wellbeing services county
@@ -122,3 +122,90 @@ exclude:
   Q5689: Åland is a separate rigour territory with its own government.
   Q115943467: Helsinki provides these services as a division of the city.
   Q104057195: Suomenselkä is a proposed municipality.
+
+# Wikidata has no usable figure for these.
+populations:
+  Q110236678:
+    value: 176215
+    observed: "2025-12-31"
+    source: Statistics Finland 11re, the municipalities in the county added up
+  Q110237082:
+    value: 417939
+    observed: "2025-12-31"
+    source: Statistics Finland 11re, the municipalities in the county added up
+  Q110237135:
+    value: 69193
+    observed: "2025-12-31"
+    source: Statistics Finland 11re, the municipalities in the county added up
+  Q110237323:
+    value: 67498
+    observed: "2025-12-31"
+    source: Statistics Finland 11re, the municipalities in the county added up
+  Q110237481:
+    value: 273731
+    observed: "2025-12-31"
+    source: Statistics Finland 11re, the municipalities in the county added up
+  Q110237669:
+    value: 248512
+    observed: "2025-12-31"
+    source: Statistics Finland 11re, the municipalities in the county added up
+  Q110237775:
+    value: 161418
+    observed: "2025-12-31"
+    source: Statistics Finland 11re, the municipalities in the county added up
+  Q110238707:
+    value: 128144
+    observed: "2025-12-31"
+    source: Statistics Finland 11re, the municipalities in the county added up
+  Q110245145:
+    value: 189474
+    observed: "2025-12-31"
+    source: Statistics Finland 11re, the municipalities in the county added up
+  Q110245172:
+    value: 548910
+    observed: "2025-12-31"
+    source: Statistics Finland 11re, the municipalities in the county added up
+  Q110245176:
+    value: 168957
+    observed: "2025-12-31"
+    source: Statistics Finland 11re, the municipalities in the county added up
+  Q110245181:
+    value: 179555
+    observed: "2025-12-31"
+    source: Statistics Finland 11re, the municipalities in the county added up
+  Q110245189:
+    value: 210112
+    observed: "2025-12-31"
+    source: Statistics Finland 11re, the municipalities in the county added up
+  Q110245191:
+    value: 497800
+    observed: "2025-12-31"
+    source: Statistics Finland 11re, the municipalities in the county added up
+  Q110245203:
+    value: 506379
+    observed: "2025-12-31"
+    source: Statistics Finland 11re, the municipalities in the county added up
+  Q110245211:
+    value: 207551
+    observed: "2025-12-31"
+    source: Statistics Finland 11re, the municipalities in the county added up
+  Q110245220:
+    value: 99584
+    observed: "2025-12-31"
+    source: Statistics Finland 11re, the municipalities in the county added up
+  Q110245223:
+    value: 204522
+    observed: "2025-12-31"
+    source: Statistics Finland 11re, the municipalities in the county added up
+  Q110245247:
+    value: 156198
+    observed: "2025-12-31"
+    source: Statistics Finland 11re, the municipalities in the county added up
+  Q110245287:
+    value: 124238
+    observed: "2025-12-31"
+    source: Statistics Finland 11re, the municipalities in the county added up
+  Q110245340:
+    value: 291723
+    observed: "2025-12-31"
+    source: Statistics Finland 11re, the municipalities in the county added up

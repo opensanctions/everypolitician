@@ -38,8 +38,35 @@ class Unit:
     evidence: str = ""
     revision: int = 0
     existing: Territory | None = None
-    # Published under a wider parent: the run moves it into the tier inserted between.
+    # Published under a wider or a dissolved parent: the run moves it to its new one.
     refine: bool = False
+    level: str = ""
+    # Published at another level than its kind has now.
+    relevel: bool = False
+    # Classes the unit has no longer, with the last day of each.
+    left: dict[str, str] = field(default_factory=dict)
+    # What the item says of the past too, for a unit that has ended.
+    last_parents: set[str] = field(default_factory=set)
+    all_countries: set[str] = field(default_factory=set)
+
+    @property
+    def rigour(self) -> bool:
+        """Tell whether rigour holds the territory, which then decides all but its population."""
+        old = self.existing
+        return old is not None and (
+            bool(old.code) or any(r.namespace == "rigour" for r in old.records)
+        )
+
+    @property
+    def ready(self) -> bool:
+        """Tell whether a run can publish the unit, in use or dissolved."""
+        return not self.issue and self.status in ("active", "dissolved")
+
+    def dissolve(self, ended: str | None) -> None:
+        """Mark the unit as ended, and place it where it last was."""
+        self.status, self.ended = "dissolved", ended
+        self.countries = self.all_countries
+        self.parents = self.parents or self.last_parents
 
     @classmethod
     def read(cls, item: Item, today: date, properties: Iterable[str] = ()) -> "Unit":
@@ -54,16 +81,23 @@ class Unit:
         ended = max(dates, default=None)
         starts = [c.time for c in item.best("P571")]
         status = "active"
-        if ended and ended < today.isoformat()[: len(ended)]:
-            status = "dissolved"
-        elif FORMER in item.current_qids("P31", today) or (ends and not ended):
+        if FORMER in item.current_qids("P31", today) or (ends and not ended):
             status = "former"
         elif starts and all(d and d > today.isoformat()[: len(d)] for d in starts):
             status = "future"
-        return cls(
+        classes = item.current_qids("P31", today)
+        left = {
+            c.qid: max(c.dates("P582"))
+            for c in item.claims("P31")
+            if c.qid
+            and c.qid not in classes
+            and c.rank != "deprecated"
+            and any(c.dates("P582"))
+        }
+        unit = cls(
             item.qid,
             label,
-            item.current_qids("P31", today),
+            classes,
             item.current_qids("P17", today),
             item.current_qids("P131", today),
             item.current_qids("P150", today),
@@ -81,7 +115,22 @@ class Unit:
                 for prop in properties
                 if item.claims(prop)
             },
+            left=left,
+            last_parents=last_qids(item, "P131"),
+            all_countries={q for c in item.claims("P17") if (q := c.qid)},
         )
+        if ended and ended < today.isoformat()[: len(ended)]:
+            unit.dissolve(ended)
+        return unit
+
+
+def last_qids(item: Item, prop: str) -> set[str]:
+    """Return the links of a unit that no longer exists which ended last."""
+    ends: dict[str, set[str]] = defaultdict(set)
+    for claim in item.claims(prop):
+        if claim.rank != "deprecated" and claim.qid:
+            ends[max(claim.dates("P582"), default="9999")].add(claim.qid)
+    return ends[max(ends)] if ends else set()
 
 
 def discover(
@@ -180,6 +229,12 @@ def discover(
         matches = {classes[c] for c in unit.classes if c in classes} | children.get(
             qid, set()
         )
+        # Some items only say on the class that the municipality has ended.
+        ends = {c: day for c, day in unit.left.items() if c in classes}
+        ongoing = unit.status in ("active", "former") and qid not in spec.overrides
+        if ongoing and ends and not matches and qid not in anchors:
+            matches = {classes[c] for c in ends}
+            unit.dissolve(max(ends.values()))
         if unit.status == "active" and unit.classes.intersection(spec.former_classes):
             unit.status = "former"
         if qid in anchors:
@@ -189,14 +244,20 @@ def discover(
             matches = {override.kind}
             if override.status:
                 unit.status = override.status
+            elif unit.status == "former":
+                unit.status = "active"
         unit.kind = ", ".join(sorted(matches or kinds))
         if unit.issue:
             continue
-        if qid in spec.exclude:
+        if alias := spec.aliases.get(qid):
+            unit.issue = f"alias of {alias.of}"
+        elif qid in spec.exclude:
             unit.issue = "excluded: " + spec.exclude[qid]
         elif unit.status != "active":
             unit.issue = unit.status
-        elif spec.root not in unit.countries:
+        elif unit.countries.isdisjoint({spec.root, spec.sovereign}) and not (
+            override and override.parent
+        ):
             unit.issue = "country mismatch"
         elif not matches:
             unit.issue = "unconfirmed kind"
@@ -286,7 +347,7 @@ def refines(
     rigour territory keeps rigour's parent.
     """
     old = unit.existing
-    if old is None or old.code or any(r.namespace == "rigour" for r in old.records):
+    if old is None or unit.rigour:
         return False
     qid, seen = unit.parent, {unit.qid}
     while qid and qid not in seen:
@@ -301,11 +362,23 @@ def refines(
     return False
 
 
+def orphaned(unit: Unit, graph: dict[str, Unit], known: dict[int, Territory]) -> bool:
+    """Tell whether the published parent of a unit has been dissolved."""
+    old = unit.existing
+    if old is None or unit.rigour or old.parent_id is None:
+        return False
+    parent = known[old.parent_id]
+    return parent.status.value == "dissolved" or any(
+        q in graph and graph[q].status == "dissolved" for q in by_qid([parent])
+    )
+
+
 def resolve(
     spec: Spec, graph: dict[str, Unit], known: Iterable[Territory]
 ) -> list[Unit]:
     """Resolve one primary tree, withholding children of unresolved jurisdictions."""
-    existing = by_qid(known)
+    territories = {t.id: t for t in known}
+    existing = by_qid(territories.values())
     root = spec.root
     if root not in existing:
         raise ValueError(f"Load territory_base for {spec.country} before inspection")
@@ -314,7 +387,19 @@ def resolve(
     if spec.wikidata_country and existing[root].code != spec.country:
         raise ValueError(f"Cadre record for {root} does not match {spec.country}")
 
-    def walk(qid: str, path: set[str], choices: dict[str, set[str]]) -> None:
+    def in_use(u: Unit) -> bool:
+        return not u.issue and u.status == "active"
+
+    def walk(
+        qid: str, path: set[str], choices: dict[str, set[str]], past: bool = False
+    ) -> None:
+        """Collect the governments above, for a unit in use or one of the `past`.
+
+        The item of an ended unit often names what it merged into, which may have
+        ended too. Its parent is above those.
+        """
+        if alias := spec.aliases.get(qid):
+            qid = alias.of
         if qid in path:
             raise ValueError("cycle")
         if qid == root:
@@ -323,14 +408,22 @@ def resolve(
         node = graph.get(qid)
         if node is None:
             return
-        if node.kind and qid not in spec.exclude:
-            if node.kind in choices:
-                choices[node.kind].add(qid)
+        override = spec.overrides.get(qid)
+        if override and override.successor:
+            walk(override.successor, path | {qid}, choices, past)
             return
-        if node.status != "active" or (node.countries and root not in node.countries):
+        kind = spec.kinds.get(node.kind)
+        if node.kind and qid not in spec.exclude and not (kind and kind.leaf):
+            if node.kind in choices and (in_use(node) or not past):
+                choices[node.kind].add(qid)
+                return
+            if not past:
+                return
+        elsewhere = node.countries and node.countries.isdisjoint({root, spec.sovereign})
+        if elsewhere or (node.status != "active" and not past):
             return
         for p in node.parents:
-            walk(p, path | {qid}, choices)
+            walk(p, path | {qid}, choices, past)
 
     candidates = [u for u in graph.values() if u.kind]
     matches = Counter(
@@ -339,10 +432,18 @@ def resolve(
     for u in candidates:
         current = existing.get(u.qid)
         u.existing = current
-        if current and current.status.value != "active":
+        if kind := spec.kinds.get(u.kind):
+            u.level = current.level.value if current and u.rigour else kind.level
+        if u.population is None and (known_size := spec.populations.get(u.qid)):
+            u.population, u.observed = known_size.value, known_size.observed
+        if current and current.status.value not in ("active", u.status):
             u.status = current.status.value
-            u.issue = u.status
-        elif current and not u.issue and matches[current.id] > 1:
+            u.issue = f"{u.status} in cadre"
+        elif (
+            current
+            and not u.issue
+            and (matches[current.id] > 1 or current.id == existing[root].id)
+        ):
             u.issue = "shared cadre record"
     index = MembershipIndex(spec.membership, candidates) if spec.membership else None
     identified: dict[tuple[str, str], list[Unit]] = defaultdict(list)
@@ -351,15 +452,17 @@ def resolve(
         if u.issue:
             continue
         kind = spec.kinds[u.kind]
+        override = spec.overrides.get(u.qid)
         if identifier := kind.required_identifier:
             codes = u.codes.get(identifier, set())
-            if len(codes) != 1:
+            # An override vouches for a unit too new to have a code.
+            if len(codes) > 1 or not (codes or override):
                 u.issue = f"missing or ambiguous {identifier}"
                 continue
-            identified[identifier, next(iter(codes))].append(u)
+            if codes:
+                identified[identifier, next(iter(codes))].append(u)
         choices: dict[str, set[str]] = {k: set() for k in kind.parents}
         choices.setdefault("country", set())
-        override = spec.overrides.get(u.qid)
         parents = {override.parent} if override and override.parent else u.parents
         try:
             for parent in parents:
@@ -369,8 +472,15 @@ def resolve(
             continue
         if index and u.kind in index.rule.kinds and not (override and override.parent):
             index.check(u, choices)
-            if u.issue:
+            problem = str(u.issue)
+            if problem == "no common parent" and "country" in kind.parents:
+                u.issue = problem = ""
+                choices["country"].add(root)
+            if problem:
                 continue
+        # A dissolved government contains nothing any more.
+        for found in choices.values():
+            found -= {q for q in found if q in graph and graph[q].status == "dissolved"}
         eligible = [choices[k] for k in kind.parents if choices[k]]
         if not eligible:
             u.issue = "missing parent"
@@ -384,13 +494,13 @@ def resolve(
         old = existing.get(u.qid)
         if old:
             prior = existing.get(u.parent)
-            if old.level.value != kind.level:
-                u.issue = "cadre level conflict"
-            elif not prior or old.parent_id != prior.id:
+            u.relevel = old.level.value != u.level
+            # rigour decides where its own territories lie.
+            if not u.rigour and (not prior or old.parent_id != prior.id):
                 moved.append(u)
 
     for u in moved:
-        if refines(u, graph, existing, root):
+        if refines(u, graph, existing, root) or orphaned(u, graph, territories):
             u.refine = True
         else:
             u.issue = "cadre parent conflict"
@@ -403,6 +513,57 @@ def resolve(
     for u in candidates:
         if not u.issue and u.parent != root and graph[u.parent].issue:
             u.issue = "unresolved parent"
+
+    def settle(u: Unit) -> None:
+        """Place a dissolved unit in the narrowest unit in use, else in the country."""
+        u.issue = ""
+        kind = spec.kinds.get(u.kind)
+        if kind is None:
+            u.issue = "ambiguous kind"
+        elif not u.label:
+            u.issue = "missing label"
+        elif u.countries.isdisjoint({root, spec.sovereign}):
+            u.issue = "country mismatch"
+        if kind is None or u.issue:
+            return
+        u.parent = root
+        override = spec.overrides.get(u.qid)
+        if override and override.parent:
+            u.parent = override.parent
+            return
+        choices: dict[str, set[str]] = {k: set() for k in (*kind.parents, "country")}
+        try:
+            for parent in u.parents:
+                walk(parent, {u.qid}, choices, past=True)
+        except ValueError:
+            return
+        for name in kind.parents:
+            if len(choices[name]) == 1:
+                u.parent = next(iter(choices[name]))
+                return
+
+    for u in candidates:
+        if u.status != "dissolved" or u.qid in spec.exclude or u.qid in spec.aliases:
+            continue
+        settle(u)
+        if u.existing is None or u.issue:
+            continue
+        # The record may belong to a unit in use, which must not end with this one.
+        if u.rigour or any(q != u.qid and q in graph for q in by_qid([u.existing])):
+            u.issue = "shared cadre record"
+            continue
+        u.relevel = u.existing.level.value != u.level
+        # One published while in use stays where it is.
+        if u.existing.parent_id is not None:
+            above = by_qid([territories[u.existing.parent_id]])
+            u.parent = next(iter(above), u.parent)
+    for qid, alias in spec.aliases.items():
+        holder, target = existing.get(qid), graph.get(alias.of)
+        if target is None:
+            raise ValueError(f"Alias {qid} names {alias.of}, which is no unit")
+        if holder and (not target.existing or holder.id != target.existing.id):
+            target.issue = f"alias {qid} is cadre territory {holder.id}"
+    candidates.sort(key=lambda u: u.status == "dissolved")
     return candidates
 
 

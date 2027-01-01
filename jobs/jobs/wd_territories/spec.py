@@ -30,13 +30,33 @@ class Kind(Model):
     rigour: bool = False
     children_of: Text | None = None
     required_identifier: Property | None = None
+    # A tier that nothing is filed below, as French communes stay under their
+    # department although their items name the arrondissement.
+    leaf: bool = False
 
 
 class Override(Model):
     kind: Text
     parent: QID | None = None
     status: Literal["historical", "dissolved"] | None = None
+    # Takes over what a dissolved unit contained, until the items below name it.
+    successor: QID | None = None
     note: Text
+
+
+class Alias(Model):
+    """Name another item for the same place, so that what cites it finds the territory."""
+
+    of: QID
+    note: Text
+
+
+class Population(Model):
+    """Give a population Wikidata lacks, as an unknown one meets no threshold."""
+
+    value: int = Field(gt=0)
+    observed: Annotated[str, Field(pattern=r"^[0-9]{4}(-[0-9]{2}){0,2}$")]
+    source: Text
 
 
 class Membership(Model):
@@ -69,10 +89,14 @@ class Membership(Model):
 class Spec(Model):
     country: str = Field(pattern=r"^[a-z]{2}$")
     wikidata_country: QID | None = None
+    # The state that units name as their country (P17) where the root is no state.
+    sovereign: QID | None = None
     former_classes: dict[QID, Text] = Field(default_factory=dict)
     kinds: dict[Text, Kind] = Field(min_length=1)
     overrides: dict[QID, Override] = Field(default_factory=dict)
     exclude: dict[QID, Text] = Field(default_factory=dict)
+    aliases: dict[QID, Alias] = Field(default_factory=dict)
+    populations: dict[QID, Population] = Field(default_factory=dict)
     membership: Membership | None = None
 
     @property
@@ -124,14 +148,26 @@ class Spec(Model):
                     kind.level
                 ):
                     raise ValueError(f"Invalid parent {name} for {key}")
+                if parent.leaf:
+                    raise ValueError(f"Nothing can be below {name}, but {key} is")
         for qid, override in self.overrides.items():
             if (
                 qid in self.exclude
                 or override.kind not in self.kinds
                 or override.parent == qid
                 or override.parent in self.exclude
+                or (override.successor and override.status != "dissolved")
             ):
                 raise ValueError(f"Invalid override for {qid}")
+        for qid, alias in self.aliases.items():
+            if (
+                qid in self.overrides
+                or qid in self.exclude
+                or qid == self.root
+                or alias.of in self.aliases
+                or alias.of in self.exclude
+            ):
+                raise ValueError(f"Invalid alias {qid}")
         if roster := self.membership:
             for name in roster.kinds:
                 if name not in self.kinds or not set(roster.parents).issubset(

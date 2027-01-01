@@ -4,13 +4,13 @@ country: pl
 # https://ec.europa.eu/eurostat/web/nuts/local-administrative-units
 # 16 voivodeships, 380 powiats including 66 cities with powiat rights, and
 # 2,477 gminas in the LAU 2025 roster, plus Szczawa created in 2025. A city with
-# powiat rights is also an urban gmina. Publish it once, as a powiat.
+# powiat rights is also an urban gmina. Publish it once, as a city.
 # Warsaw's 18 dzielnice elect their own councils. Other cities' auxiliary
 # units stay out.
 kinds:
   voivodeship:
     label: Województwo
-    level: regional
+    level: subregional
     parents: [country]
     classes:
       Q150093: voivodeship of Poland
@@ -21,6 +21,12 @@ kinds:
     parents: [voivodeship]
     classes:
       Q247073: powiat
+
+  city:
+    label: Miasto na prawach powiatu
+    level: municipal
+    parents: [voivodeship]
+    classes:
       Q925381: city with powiat rights in Poland
 
   gmina:
@@ -35,21 +41,21 @@ kinds:
   district:
     label: Dzielnica Warszawy
     level: submunicipal
-    parents: [powiat]
+    parents: [city]
 
 overrides:
   Q105048:
-    kind: powiat
+    kind: city
     parent: Q54180
     note: Słupsk is a city with powiat rights and has no current P131.
   Q105060:
-    kind: powiat
+    kind: city
     note: Sosnowiec is a city with powiat rights.
   Q161595:
-    kind: powiat
+    kind: city
     note: Mysłowice is a city with powiat rights.
   Q268:
-    kind: powiat
+    kind: city
     note: Poznań is a city with powiat rights.
   Q373059:
     kind: gmina

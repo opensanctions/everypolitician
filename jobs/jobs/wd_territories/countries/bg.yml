@@ -10,7 +10,7 @@ country: bg
 kinds:
   oblast:
     label: Oblast
-    level: regional
+    level: subregional
     parents: [country]
     classes:
       Q209824: oblast of Bulgaria

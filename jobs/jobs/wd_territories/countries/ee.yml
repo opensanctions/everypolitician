@@ -18,3 +18,50 @@ kinds:
     parents: [country]
     classes:
       Q28122896: rural municipality of Estonia
+
+# Wikidata has no usable figure for these.
+populations:
+  Q23890555:
+    value: 10986
+    observed: "2026-01-01"
+    source: Statistics Estonia RV0240
+  Q23890528:
+    value: 2459
+    observed: "2026-01-01"
+    source: Statistics Estonia RV0240
+  Q23890524:
+    value: 16812
+    observed: "2026-01-01"
+    source: Statistics Estonia RV0240
+  Q4450503:
+    value: 452563
+    observed: "2026-01-01"
+    source: Statistics Estonia RV0240
+  Q136536093:
+    value: 16052
+    observed: "2026-01-01"
+    source: Statistics Estonia RV0240
+  Q23890605:
+    value: 32368
+    observed: "2026-01-01"
+    source: Statistics Estonia RV0240
+  Q23890604:
+    value: 51411
+    observed: "2026-01-01"
+    source: Statistics Estonia RV0240
+  Q23890602:
+    value: 11942
+    observed: "2026-01-01"
+    source: Statistics Estonia RV0240
+  Q23890468:
+    value: 15345
+    observed: "2026-01-01"
+    source: Statistics Estonia RV0240
+  Q23890459:
+    value: 17000
+    observed: "2026-01-01"
+    source: Statistics Estonia RV0240
+  Q23890457:
+    value: 11813
+    observed: "2026-01-01"
+    source: Statistics Estonia RV0240

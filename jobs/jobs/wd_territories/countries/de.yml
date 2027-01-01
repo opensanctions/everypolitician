@@ -13,14 +13,21 @@ kinds:
       Q1221156: federated state of Germany
 
   bezirk:
-    # Bavaria elects seven Bezirke. Follow P131 through other Regierungsbezirke
-    # without creating a government for the generic class Q22721.
+    # Bavaria elects seven Bezirke. Each shares its item with a Regierungsbezirk.
     # https://www.statistik.bayern.de/wahlen/bezirkswahlen/index.html
     label: Bayerischer Bezirk
     level: subregional
     parents: [land]
     classes:
       Q464235: Bezirk in Bayern
+
+  government_region:
+    # A president appointed by the Land heads each. The overrides name them, as
+    # the class Q22721 includes Bavaria's.
+    label: Regierungsbezirk
+    level: subregional
+    parents: [land]
+    leaf: true
 
   district:
     label: Landkreis oder Kreis
@@ -70,12 +77,275 @@ kinds:
     classes:
       Q821435: Berliner Bezirk
       Q278976: Bezirk in Hamburg
+      Q253270: Stadtbezirk von München
+      Q15727673: Stadtbezirk von Hannover
+      Q15632133: Stadtbezirk von Köln
+      Q317669: Stadtbezirk von Düsseldorf
+      Q124423037: Ortsbezirk von Frankfurt am Main
 
 # Bremen has separate items for the city (Q24879) and the Land (Q1209).
+aliases:
+  Q30917401:
+    of: Q314760
+    note: Both items describe the Ortsbezirk Nieder-Erlenbach.
+
 overrides:
+  Q20785:
+    kind: municipality
+    parent: Q20706
+    note: Oldsum is in Germany and the Amt Föhr-Amrum. Its item limits both to the past.
+  Q4174:
+    kind: municipality
+    note: Emden is a municipality. Its item has none of the classes.
+  Q12062:
+    kind: municipality
+    note: Torgau is a municipality. Its item has none of the classes.
+  Q8693:
+    kind: municipality
+    note: Coswig is a municipality. Its item has none of the classes.
+  Q20754:
+    kind: municipality
+    note: Gröde is a municipality. Its item has none of the classes.
+  Q20836:
+    kind: municipality
+    note: Hooge is a municipality. Its item has none of the classes.
+  Q25082:
+    kind: municipality
+    note: Borkum is a municipality. Its item has none of the classes.
+  Q437010:
+    kind: municipality
+    note: Altendorf is a municipality. Its item has none of the classes.
+  Q513956:
+    kind: municipality
+    note: Burgebrach is a municipality. Its item has none of the classes.
+  Q521954:
+    kind: municipality
+    note: Buttenheim is a municipality. Its item has none of the classes.
+  Q628981:
+    kind: municipality
+    note: Heiligenstadt in Oberfranken is a municipality. Its item has none of the classes.
+  Q538066:
+    kind: municipality
+    note: Hirschaid is a municipality. Its item has none of the classes.
+  Q529428:
+    kind: municipality
+    note: Rattelsdorf is a municipality. Its item has none of the classes.
+  Q147332:
+    kind: municipality
+    note: Zapfendorf is a municipality. Its item has none of the classes.
   Q64:
     kind: land
     note: Berlin is both a city and a Land. Keep rigour's de-be.
   Q1055:
     kind: land
     note: Hamburg is both a city and a Land. Keep rigour's de-hh.
+  Q7924:
+    kind: government_region
+    parent: Q1198
+    note: A Regierungspräsident heads the Regierungsbezirk Arnsberg.
+  Q7923:
+    kind: government_region
+    parent: Q1198
+    note: A Regierungspräsident heads the Regierungsbezirk Detmold.
+  Q7926:
+    kind: government_region
+    parent: Q1198
+    note: A Regierungspräsident heads the Regierungsbezirk Düsseldorf.
+  Q7927:
+    kind: government_region
+    parent: Q1198
+    note: A Regierungspräsident heads the Regierungsbezirk Köln.
+  Q7920:
+    kind: government_region
+    parent: Q1198
+    note: A Regierungspräsident heads the Regierungsbezirk Münster.
+  Q7932:
+    kind: government_region
+    parent: Q1199
+    note: A Regierungspräsident heads the Regierungsbezirk Darmstadt.
+  Q7931:
+    kind: government_region
+    parent: Q1199
+    note: A Regierungspräsident heads the Regierungsbezirk Gießen.
+  Q7928:
+    kind: government_region
+    parent: Q1199
+    note: A Regierungspräsident heads the Regierungsbezirk Kassel.
+  Q8167:
+    kind: government_region
+    parent: Q985
+    note: A Regierungspräsident heads the Regierungsbezirk Freiburg.
+  Q8165:
+    kind: government_region
+    parent: Q985
+    note: A Regierungspräsident heads the Regierungsbezirk Karlsruhe.
+  Q8172:
+    kind: government_region
+    parent: Q985
+    note: A Regierungspräsident heads the Regierungsbezirk Stuttgart.
+  Q8170:
+    kind: government_region
+    parent: Q985
+    note: A Regierungspräsident heads the Regierungsbezirk Tübingen.
+  Q822400:
+    kind: association
+    parent: Q8580
+    note: The Verbandsgemeinde Prüm is in Eifelkreis Bitburg-Prüm.
+  Q643265:
+    kind: association
+    parent: Q8572
+    note: The Verbandsgemeinde Bad Kreuznach is in the district of that name.
+  Q15852584:
+    kind: association
+    parent: Q8566
+    note: The Verbandsgemeinde Wonnegau is in Alzey-Worms.
+  Q562544:
+    kind: association
+    parent: Q8552
+    note: The Verbandsgemeinde Hauenstein is in Südwestpfalz.
+  Q478368:
+    kind: association
+    parent: Q6098
+    note: The Verbandsgemeinde Weida-Land is in Saalekreis.
+  Q5034:
+    kind: association
+    status: dissolved
+    successor: Q54867485
+    note: Bad Ems became part of the Verbandsgemeinde Bad Ems-Nassau on 2019-01-01.
+  Q562560:
+    kind: association
+    status: dissolved
+    successor: Q54867485
+    note: Nassau became part of the Verbandsgemeinde Bad Ems-Nassau on 2019-01-01.
+  Q5932:
+    kind: district
+    note: Friesland exists. Its item also describes a predecessor.
+  Q1017:
+    kind: municipality
+    parent: Q6272
+    note: Aachen is a city in the Städteregion Aachen.
+  Q681063:
+    kind: municipality
+    parent: Q511139
+    note: Berg belongs to the Verbandsgemeinde Hagenbach.
+  Q383184:
+    kind: borough
+    parent: Q1731
+    note: Dresden has elected a council for each Stadtbezirk since 2018.
+  Q383195:
+    kind: borough
+    parent: Q1731
+    note: Dresden has elected a council for each Stadtbezirk since 2018.
+  Q383208:
+    kind: borough
+    parent: Q1731
+    note: Dresden has elected a council for each Stadtbezirk since 2018.
+  Q383219:
+    kind: borough
+    parent: Q1731
+    note: Dresden has elected a council for each Stadtbezirk since 2018.
+  Q383231:
+    kind: borough
+    parent: Q1731
+    note: Dresden has elected a council for each Stadtbezirk since 2018.
+  Q383245:
+    kind: borough
+    parent: Q1731
+    note: Dresden has elected a council for each Stadtbezirk since 2018.
+  Q383255:
+    kind: borough
+    parent: Q1731
+    note: Dresden has elected a council for each Stadtbezirk since 2018.
+  Q383270:
+    kind: borough
+    parent: Q1731
+    note: Dresden has elected a council for each Stadtbezirk since 2018.
+  Q383282:
+    kind: borough
+    parent: Q1731
+    note: Dresden has elected a council for each Stadtbezirk since 2018.
+  Q8885:
+    kind: borough
+    parent: Q1731
+    note: Dresden has elected a council for each Stadtbezirk since 2018.
+  Q541669:
+    kind: municipality
+    parent: Q511139
+    note: Hagenbach is the seat of the Verbandsgemeinde Hagenbach.
+  Q524247:
+    kind: municipality
+    parent: Q10500
+    note: Hilgertshausen-Tandern is in the district of Dachau.
+  Q205710:
+    kind: association
+    status: dissolved
+    successor: Q23787035
+    note: Betzdorf became part of the Verbandsgemeinde Betzdorf-Gebhardshain in 2017.
+  Q561030:
+    kind: association
+    status: dissolved
+    successor: Q54867486
+    note: Simmern became part of the Verbandsgemeinde Simmern-Rheinböllen in 2020.
+
+# Wikidata has no usable figure for these.
+populations:
+  Q8172:
+    value: 4167550
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q8165:
+    value: 2848413
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q8167:
+    value: 2325856
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q8170:
+    value: 1904079
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q7932:
+    value: 4039611
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q7931:
+    value: 1040290
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q7926:
+    value: 5244379
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q7927:
+    value: 4486282
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q7920:
+    value: 2659034
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q7923:
+    value: 2072861
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q7924:
+    value: 3571898
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q4197:
+    value: 49443
+    observed: "2025-12-31"
+    source: the lower of two Wikidata figures for that date
+  Q2595304:
+    value: 16755
+    observed: "2025-12-31"
+    source: the lower of two Wikidata figures for that date
+  Q547090:
+    value: 12186
+    observed: "2025-12-31"
+    source: the lower of two Wikidata figures for that date
+  Q138589541:
+    value: 6870
+    observed: "2025-12-31"
+    source: the sum of its member municipalities on Wikidata

@@ -26,12 +26,18 @@ kinds:
       Q15110: metropolitan city of Italy
       Q21190155: free municipal consortium
 
+  autonomous_province:
+    # Trento and Bolzano pass their own laws, as the region around them does.
+    label: Provincia autonoma
+    level: regional
+    parents: [region]
+
   comune:
     label: Comune
     level: municipal
     # Merged comuni often keep the class without an end date.
     required_identifier: P635
-    parents: [province, region]
+    parents: [province, autonomous_province, region]
     classes:
       Q747074: comune of Italy
       Q954172: sparse municipality
@@ -48,6 +54,26 @@ kinds:
 
 # Rome's current municipi have no P131.
 overrides:
+  Q143403052:
+    kind: comune
+    parent: Q16226
+    note: Atesia was formed from Granze and Sant'Elena in 2026. It has no ISTAT code yet.
+  Q34422:
+    kind: comune
+    status: dissolved
+    successor: Q143403052
+    note: Granze became part of Atesia in 2026.
+  Q34751:
+    kind: comune
+    status: dissolved
+    successor: Q143403052
+    note: Sant'Elena became part of Atesia in 2026.
+  Q16289:
+    kind: autonomous_province
+    note: Trento has legislative powers of its own.
+  Q15124:
+    kind: autonomous_province
+    note: Bolzano has legislative powers of its own.
   Q550592:
     kind: circoscrizione
     parent: Q220
@@ -212,3 +238,98 @@ exclude:
   Q3699601: Curdomo is not a current comune and has no ISTAT code.
   Q3927244: The class item for Bologna's quartieri.
   Q3828328: Le Cure is a neighbourhood of Florence, not a quartiere.
+
+# Wikidata has no usable figure for these.
+populations:
+  Q16216:
+    value: 364140
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q15099:
+    value: 207203
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q16187:
+    value: 78755
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q16151:
+    value: 209059
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q18241854:
+    value: 1219545
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q26160403:
+    value: 411393
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q20991250:
+    value: 596147
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q26160406:
+    value: 408401
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q26160410:
+    value: 245421
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q26160408:
+    value: 152544
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q26160405:
+    value: 321300
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q25510290:
+    value: 383277
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q16314:
+    value: 928622
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q16292:
+    value: 879255
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q16226:
+    value: 932284
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q16270:
+    value: 227134
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q16243:
+    value: 286452
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q16228:
+    value: 455713
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q16209:
+    value: 708340
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q18288145:
+    value: 1020193
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q16168:
+    value: 339612
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q16180:
+    value: 393367
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3
+  Q16268:
+    value: 340376
+    observed: "2025-01-01"
+    source: Eurostat demo_r_pjanaggr3

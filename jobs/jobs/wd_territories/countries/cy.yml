@@ -130,3 +130,42 @@ exclude:
   Q4818415: Pomos is part of Polis Chrysochous Q2626631.
   Q1307574: Terra is part of Polis Chrysochous Q2626631.
   Q8053480: Gialia is part of Polis Chrysochous Q2626631.
+
+# Wikidata has no usable figure for these.
+populations:
+  Q141738106:
+    value: 28293
+    observed: "2021-10-01"
+    source: 2021 census, from https://en.wikipedia.org/wiki/Local_government_reform_(Cyprus)
+  Q141738107:
+    value: 31682
+    observed: "2021-10-01"
+    source: 2021 census, from https://en.wikipedia.org/wiki/Local_government_reform_(Cyprus)
+  Q141738108:
+    value: 3605
+    observed: "2021-10-01"
+    source: 2021 census, from https://en.wikipedia.org/wiki/Local_government_reform_(Cyprus)
+  Q136674318:
+    value: 42976
+    observed: "2021-10-01"
+    source: 2021 census, from https://en.wikipedia.org/wiki/Local_government_reform_(Cyprus)
+  Q141738109:
+    value: 26593
+    observed: "2021-10-01"
+    source: 2021 census, from https://en.wikipedia.org/wiki/Local_government_reform_(Cyprus)
+  Q140306601:
+    value: 34729
+    observed: "2021-10-01"
+    source: 2021 census, from https://en.wikipedia.org/wiki/Local_government_reform_(Cyprus)
+  Q141738110:
+    value: 10162
+    observed: "2021-10-01"
+    source: 2021 census, from https://en.wikipedia.org/wiki/Local_government_reform_(Cyprus)
+  Q141738111:
+    value: 12958
+    observed: "2021-10-01"
+    source: 2021 census, from https://en.wikipedia.org/wiki/Local_government_reform_(Cyprus)
+  Q142890638:
+    value: 6278
+    observed: "2021-10-01"
+    source: 2021 census, from https://en.wikipedia.org/wiki/Local_government_reform_(Cyprus)

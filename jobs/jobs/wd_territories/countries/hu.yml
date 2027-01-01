@@ -9,10 +9,15 @@ country: hu
 kinds:
   county:
     label: Vármegye
-    level: regional
+    level: subregional
     parents: [country]
     classes:
       Q188604: county of Hungary
+
+  capital:
+    label: Főváros
+    level: municipal
+    parents: [country]
 
   jaras:
     label: Járás
@@ -33,13 +38,13 @@ kinds:
   district:
     label: Budapesti kerület
     level: submunicipal
-    parents: [county]
+    parents: [capital]
     classes:
       Q851110: district of Budapest
 
 overrides:
   Q1781:
-    kind: county
+    kind: capital
     parent: Q28
     note: Budapest is both the capital municipality and a county-level unit.
   Q686161:

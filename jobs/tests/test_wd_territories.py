@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 import yaml
-from cadet import CadreClient, Level, Territory
+from cadet import CadreClient, Level, Status, Territory
 from httpx2 import Client, MockTransport, Request, Response
 from pepkit import Cache
 from pepkit.wikidata import Item, SparqlClient, WikidataClient
@@ -20,8 +20,8 @@ from jobs.wd_territories.inventory import (
     refines,
     resolve,
 )
-from jobs.wd_territories.publish import publish, verify
-from jobs.wd_territories.spec import COUNTRIES, Loader, Spec, load
+from jobs.wd_territories.publish import publish, relevel, verify
+from jobs.wd_territories.spec import COUNTRIES, Loader, Override, Spec, load
 from tests.factories import claim, entity, label, link, when
 
 
@@ -103,6 +103,8 @@ def test_country_rules(
 
 def test_current_hierarchy() -> None:
     spec = load("mt")
+    spec.overrides["Q15"] = Override(kind="region", note="Changed its class only")
+    spec.exclude["Q15"] = "Seen, but kept out of the writes below"
     root = Territory.model_validate(
         {
             "id": 1,
@@ -142,6 +144,8 @@ def test_current_hierarchy() -> None:
         area(11, [233], P31=region, P150=[link("Q21")]),
         area(12, [233], P31=region, P576=[when("2010-01-01")]),
         area(13, [31], P31=region),
+        area(14, [233], P31=[link("Q7309296", P582=when("2010-01-01"))]),
+        area(15, [233], P31=[link("Q7309296", P582=when("2010-01-01"))]),
         area(
             20,
             [10],
@@ -173,7 +177,7 @@ def test_current_hierarchy() -> None:
                                 "value": f"http://www.wikidata.org/entity/Q{n}",
                             }
                         }
-                        for n in range(10, 14)
+                        for n in range(10, 16)
                     ]
                 }
             },
@@ -188,7 +192,13 @@ def test_current_hierarchy() -> None:
             date(2026, 1, 1),
         )
         rows = resolve(spec, graph, [root])
-        assert [u.qid for u in rows if not u.issue] == ["Q10", "Q11", "Q20"]
+        assert [u.qid for u in rows if not u.issue] == [
+            "Q10",
+            "Q11",
+            "Q20",
+            "Q12",
+            "Q14",
+        ]
         assert graph["Q10"].parent == "Q233"
         assert graph["Q10"].label == "Samtgemeinde Basdahl"
         assert graph["Q20"].parent == "Q10"
@@ -197,14 +207,18 @@ def test_current_hierarchy() -> None:
         )
         assert graph["Q21"].issue == "ambiguous parent"
         assert graph["Q22"].issue == "unconfirmed kind"
-        assert graph["Q12"].issue == "dissolved"
+        assert graph["Q12"].status == graph["Q14"].status == "dissolved"
+        assert graph["Q14"].ended == "2010-01-01"
+        assert graph["Q15"].status == "active"
+        assert graph["Q12"].parent == "Q233"
         assert graph["Q13"].issue == "cycle"
 
         restricted = spec.model_copy(deep=True)
         restricted.kinds["region"].required_identifier = "P374"
+        restricted.overrides["Q43"] = Override(kind="region", note="New")
         sample = {
             q: Unit.read(Item(q, area(int(q[1:]), [233])), date(2026, 1, 1))
-            for q in ["Q40", "Q41", "Q42"]
+            for q in ["Q40", "Q41", "Q42", "Q43"]
         }
         for u in sample.values():
             u.kind = "region"
@@ -214,6 +228,7 @@ def test_current_hierarchy() -> None:
             "duplicate P374 00001",
             "duplicate P374 00001",
             "missing or ambiguous P374",
+            "",
         ]
 
         previous = root.model_copy(
@@ -236,7 +251,7 @@ def test_current_hierarchy() -> None:
             if key in {"Q10", "Q11"}:
                 siblings.wait()
             else:
-                assert set(writes) == {"Q10", "Q11"}
+                assert {"Q10", "Q11"} <= set(writes)
             writes[key] = json.loads(req.content)
             return Response(
                 201 if key != "Q20" else 200,
@@ -250,20 +265,23 @@ def test_current_hierarchy() -> None:
             "http://cadre", "test", transport=MockTransport(capture)
         ) as client:
             assert publish(client, cache, spec, rows) == {
-                "created": 2,
+                "created": 4,
                 "updated": 1,
             }
-            assert set(writes) == {"Q10", "Q11", "Q20"}
+            assert set(writes) == {"Q10", "Q11", "Q12", "Q14", "Q20"}
+            assert writes["Q12"]["status"] == "dissolved"
             assert writes["Q10"]["parent"] == {"namespace": "wikidata", "key": "Q233"}
-            assert writes["Q10"]["level"] == "regional"
+            assert writes["Q10"]["level"] == "subregional"
             assert writes["Q10"]["facts"]["name"][0]["origin"] == "wd_territories"
             assert writes["Q20"]["population"] == 50000
             assert set(writes["Q20"]) == {"population", "audit"}
             stored = [root]
-            for key, parent, level in [
-                ("Q10", 1, Level.regional),
-                ("Q11", 1, Level.regional),
-                ("Q20", 10, Level.municipal),
+            for key, parent, level, status in [
+                ("Q10", 1, Level.subregional, Status.active),
+                ("Q11", 1, Level.subregional, Status.active),
+                ("Q12", 1, Level.subregional, Status.dissolved),
+                ("Q14", 1, Level.subregional, Status.dissolved),
+                ("Q20", 10, Level.municipal, Status.active),
             ]:
                 record = root.records[0].model_copy(update={"key": key})
                 current = previous.model_copy(
@@ -272,16 +290,17 @@ def test_current_hierarchy() -> None:
                         "records": [record],
                         "parent_id": parent,
                         "level": level,
+                        "status": status,
                         "population": graph[key].population,
                     }
                 )
                 graph[key].existing = current
                 stored.append(current)
-            assert verify(spec, rows, stored) == 3
+            assert verify(spec, rows, stored) == 5
             with pytest.raises(RuntimeError, match="Q20"):
                 verify(spec, rows, stored[:-1])
             writes.clear()
-            assert publish(client, cache, spec, rows, resume=True) == {"present": 3}
+            assert publish(client, cache, spec, rows, resume=True) == {"present": 5}
             assert not writes
             graph["Q10"].revision += 1
             with pytest.raises(ValueError, match="Reinspect"):
@@ -348,3 +367,167 @@ def test_move_only_into_inserted_tier(
         existing["Q3"] = stored(3, "Q3", 2)
     graph["Q4"].existing = stored(4, "Q4", old_parent, code)
     assert refines(graph["Q4"], graph, existing, "Q1") is moved
+
+
+@pytest.fixture
+def tiers() -> Spec:
+    """A country of regions, counties, towns and a leaf tier of districts."""
+    return Spec.model_validate(
+        {
+            "country": "mt",
+            "kinds": {
+                "region": {
+                    "label": "R",
+                    "rigour": True,
+                    "level": "regional",
+                    "parents": ["country"],
+                },
+                "county": {
+                    "label": "C",
+                    "rigour": True,
+                    "level": "subregional",
+                    "parents": ["region"],
+                },
+                "district": {
+                    "label": "D",
+                    "rigour": True,
+                    "level": "subregional",
+                    "parents": ["county"],
+                    "leaf": True,
+                },
+                "town": {
+                    "label": "T",
+                    "rigour": True,
+                    "level": "municipal",
+                    "parents": ["county", "region"],
+                },
+            },
+            "overrides": {
+                "Q24": {
+                    "kind": "county",
+                    "status": "dissolved",
+                    "successor": "Q20",
+                    "note": "Merged",
+                }
+            },
+            "aliases": {"Q29": {"of": "Q20", "note": "Same county"}},
+        }
+    )
+
+
+def placed(qid: str, kind: str, *parents: str, status: str = "active") -> Unit:
+    issue = "" if status == "active" else status
+    unit = Unit(qid, qid, set(), {"Q233"}, set(parents), set(), None, None, None)
+    unit.kind, unit.status, unit.issue = kind, status, issue
+    return unit
+
+
+@pytest.mark.parametrize(
+    ("parents", "status", "published_under", "expected"),
+    [
+        pytest.param(["Q30"], "active", None, "Q20", id="past a leaf tier"),
+        pytest.param(["Q29"], "active", None, "Q20", id="through an alias"),
+        pytest.param(["Q24"], "active", None, "Q20", id="in a successor"),
+        pytest.param(["Q20", "Q23"], "active", None, "Q20", id="not in an ended tier"),
+        pytest.param(["Q23"], "active", None, None, id="held in an ended tier alone"),
+        pytest.param(["Q20"], "active", "Q23", "Q20", id="out of a dissolved parent"),
+        pytest.param(["Q20"], "active", "Q21", None, id="not out of one in use"),
+        pytest.param(["Q20"], "dissolved", None, "Q20", id="ended, last parent in use"),
+        pytest.param(["Q23"], "dissolved", None, "Q10", id="ended with its parent"),
+        pytest.param(
+            ["Q41"], "dissolved", None, "Q20", id="ended, merged into another"
+        ),
+        pytest.param(["Q9"], "dissolved", None, "Q233", id="ended, no parent known"),
+        pytest.param(["Q20"], "dissolved", "Q21", "Q21", id="ended, stays published"),
+    ],
+)
+def test_parent_is_the_narrowest_government_in_use(
+    tiers: Spec,
+    parents: list[str],
+    status: str,
+    published_under: str | None,
+    expected: str | None,
+) -> None:
+    units = [
+        placed("Q10", "region", "Q233"),
+        placed("Q20", "county", "Q10"),
+        placed("Q21", "county", "Q10"),
+        placed("Q23", "county", "Q10", status="dissolved"),
+        placed("Q24", "county", "Q10", status="dissolved"),
+        placed("Q30", "district", "Q20"),
+        placed("Q40", "town", *parents, status=status),
+        placed("Q41", "town", "Q20"),
+    ]
+    root = stored(1, "Q233", None, "mt")
+    ids = {"Q10": 2, "Q20": 3, "Q21": 4, "Q23": 5}
+    known = [root, stored(2, "Q10", 1)]
+    known += [stored(ids[q], q, 2) for q in ("Q20", "Q21", "Q23")]
+    if published_under:
+        known.append(stored(9, "Q40", ids[published_under]))
+    graph = {u.qid: u for u in units}
+    resolve(tiers, graph, known)
+    town = graph["Q40"]
+    assert (None if town.issue else town.parent) == expected
+
+
+@pytest.mark.parametrize(
+    ("holder", "issue"),
+    [
+        pytest.param("Q233", "shared cadre record", id="the country"),
+        pytest.param("Q21", "shared cadre record", id="another unit"),
+        pytest.param(None, "", id="none"),
+    ],
+)
+@pytest.mark.parametrize("status", ["active", "dissolved"])
+def test_unit_is_held_when_its_record_is_on_another_territory(
+    tiers: Spec, holder: str | None, issue: str, status: str
+) -> None:
+    known = {
+        "Q233": stored(1, "Q233", None, "mt"),
+        "Q10": stored(2, "Q10", 1),
+        "Q21": stored(3, "Q21", 2),
+    }
+    if holder:
+        territory = known[holder]
+        extra = territory.records[0].model_copy(update={"key": "Q22"})
+        known[holder] = territory.model_copy(
+            update={"records": [*territory.records, extra]}
+        )
+    units = [
+        placed("Q10", "region", "Q233"),
+        placed("Q20", "county", "Q10"),
+        placed("Q21", "county", "Q10"),
+        placed("Q22", "county", "Q10", status=status),
+        placed("Q24", "county", "Q10", status="dissolved"),
+    ]
+    graph = {u.qid: u for u in units}
+    resolve(tiers, graph, known.values())
+    assert graph["Q22"].issue == issue
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "order"),
+    [
+        pytest.param("regional", "municipal", ["Q40", "Q20"], id="lowered"),
+        pytest.param("municipal", "regional", ["Q20", "Q40"], id="raised"),
+    ],
+)
+def test_levels_change_without_a_child_above_its_parent(
+    tiers: Spec, old: str, new: str, order: list[str]
+) -> None:
+    units = [placed("Q20", "county", "Q10"), placed("Q40", "town", "Q20")]
+    for n, unit in enumerate(units):
+        unit.existing = stored(n, unit.qid, None).model_copy(
+            update={"level": Level(old)}
+        )
+        unit.level, unit.relevel = new, True
+    sent: list[str] = []
+
+    def capture(req: Request) -> Response:
+        assert json.loads(req.content)["level"] == new
+        sent.append(req.url.path.split("/")[-1])
+        return Response(200, json={})
+
+    with CadreClient("http://cadre", "test", transport=MockTransport(capture)) as c:
+        assert relevel(c, tiers, units) == 2
+    assert sent == order
