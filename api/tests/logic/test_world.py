@@ -8,7 +8,13 @@ from cadre.logic.operation import Operation
 from cadre.logic.person import write_person
 from cadre.logic.regime import write_rule
 from cadre.logic.territory import write_territory
-from cadre.logic.world import bump_world, cached_by_world, forget_world, read_version
+from cadre.logic.world import (
+    bump_world,
+    cached_by_world,
+    forget_world,
+    hold_world,
+    read_version,
+)
 from cadre.model import Level, Scope
 from cadre.shapes.person import PersonWrite
 from cadre.shapes.regime import RuleWrite
@@ -78,6 +84,35 @@ async def test_answers_are_kept_until_a_policy_write(
     assert await task == "p"
     await parked(conn, "p")
     assert computed[5:] == [("p", 0), ("q", 0), ("p", 0)]
+
+
+@pytest.mark.asyncio
+async def test_a_held_world_answers_from_one_version_until_released(
+    conn: AsyncConnection,
+) -> None:
+    computed: list[str] = []
+
+    @cached_by_world
+    async def predicate(conn: AsyncConnection, name: str) -> str:
+        computed.append(name)
+        return name
+
+    async with hold_world(conn):
+        await predicate(conn, "a")
+        await bump_world(conn)
+        async with hold_world(conn):
+            await predicate(conn, "a")
+        await predicate(conn, "a")
+    assert computed == ["a"]
+    await predicate(conn, "a")
+    assert computed == ["a", "a"]
+
+    with pytest.raises(RuntimeError):
+        async with hold_world(conn):
+            raise RuntimeError
+    await bump_world(conn)
+    await predicate(conn, "a")
+    assert computed == ["a", "a", "a"]
 
 
 @pytest.mark.asyncio

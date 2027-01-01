@@ -25,7 +25,7 @@ from cadre.logic.tenure.read import (
     resolve_ends,
 )
 from cadre.logic.territory import territory_chain
-from cadre.logic.world import cached_by_world
+from cadre.logic.world import cached_by_world, hold_world
 from cadre.model import (
     Level,
     Person,
@@ -480,7 +480,9 @@ async def person_exposures(
     """Return each person with their exposure and resolved tenures, in input order."""
     held = await live_tenures_of_persons(conn, [p.id for p in persons])
     tenures = [t for ts in held.values() for t in ts]
-    answered = {e.tenure: e for e in await tenure_exposures(conn, tenures, as_of)}
+    async with hold_world(conn):
+        exposures = await tenure_exposures(conn, tenures, as_of)
+    answered = {e.tenure: e for e in exposures}
     results = []
     for person in persons:
         own = [t for t in held.get(person.id, []) if t.id in answered]

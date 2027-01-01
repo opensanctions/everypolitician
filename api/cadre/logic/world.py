@@ -11,7 +11,8 @@ rows. A check inside a policy write stays uncached: it runs before the write's b
 so a cached answer would be the old world's.
 """
 
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from functools import wraps
 from typing import Any, Concatenate
 
@@ -22,6 +23,8 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from cadre.model import world_table
 
 WORLD_ID = 1
+# Where a connection keeps the version `hold_world` read for it.
+HELD = "cadre_world_version"
 # Every cache the decorator made, so that `forget_world` can clear them.
 CACHES: list[dict[tuple[Any, ...], Any]] = []
 
@@ -48,6 +51,25 @@ async def bump_world(conn: AsyncConnection) -> None:
     await conn.execute(stmt)
 
 
+@asynccontextmanager
+async def hold_world(conn: AsyncConnection) -> AsyncIterator[None]:
+    """Answer every cached predicate on this connection from one read of the version.
+
+    For a batch that asks many: each would otherwise be a round trip, which costs far
+    more than a cached answer. A policy write that commits meanwhile may go unseen until
+    the block ends, so never hold the world around a policy write.
+    """
+    info = conn.info
+    if HELD in info:
+        yield
+        return
+    info[HELD] = await read_version(conn)
+    try:
+        yield
+    finally:
+        del info[HELD]
+
+
 def cached_by_world[**P, R](
     fn: Callable[Concatenate[AsyncConnection, P], Awaitable[R]],
 ) -> Callable[Concatenate[AsyncConnection, P], Awaitable[R]]:
@@ -68,7 +90,8 @@ def cached_by_world[**P, R](
         nonlocal generation
         if kwargs:
             raise TypeError("A cached predicate takes positional arguments only")
-        version = await read_version(conn)
+        held: int | None = conn.info.get(HELD)
+        version = await read_version(conn) if held is None else held
         if version != generation:
             answers.clear()
             generation = version
