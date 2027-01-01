@@ -465,12 +465,12 @@ Q129747093,religious.staff,komminister in Appuna Parish
 Q126986864,religious.head,Pastor of the Six Mile Run Reformed Church
 Q765778,religious.staff,organist
 Q1753370,religious.staff,curate
-Q3201315,royal_household.member,Crown Prince of Japan
-Q125693554,royal_household.member,Crown Prince of Bahrain
-Q113879628,royal_household.member,Heir Apparent of the United Kingdom
+Q3201315,royal_household.senior_member,Crown Prince of Japan
+Q125693554,royal_household.senior_member,Crown Prince of Bahrain
+Q113879628,royal_household.senior_member,Heir Apparent of the United Kingdom
 Q110627307,royal_household.member,Princess of Sweden
-Q18221450,royal_household.member,Hereditary Grand Duke of Luxembourg
-Q54965863,royal_household.member,Crown Prince of Qatar
+Q18221450,royal_household.senior_member,Hereditary Grand Duke of Luxembourg
+Q54965863,royal_household.senior_member,Crown Prince of Qatar
 Q16931219,royal_household.officer,Lord Chamberlain
 Q4577691,royal_household.officer,Comptroller of the Household
 Q10728593,royal_household.officer,Master of the Horse (Sweden)

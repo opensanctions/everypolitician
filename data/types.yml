@@ -605,9 +605,18 @@ positions:
     body_type_code: royal_household
     role: member
     label: Member of a ruling family
-    description: A member of a monarch's family, holding no separate office.
+    description: >-
+      Belongs to a ruling family by birth or marriage. Its head, its heir and members with a
+      governing role in it are royal_household.senior_member.
     topics: []
-    examples: [heir to the throne, member of the Al Nahyan family]
+    examples: [member of the Al Nahyan family, Princess of Sweden]
+  - code: royal_household.senior_member
+    body_type_code: royal_household
+    role: senior
+    label: Senior member of a ruling family
+    description: The head of a ruling family, its heir, or a member with a governing role in it.
+    topics: []
+    examples: [head of the House of Windsor, Crown Prince of Bahrain, member of the Ruling Family Council]
   - code: royal_household.officer
     body_type_code: royal_household
     role: senior
