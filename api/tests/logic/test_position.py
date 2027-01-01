@@ -484,6 +484,12 @@ async def test_status_follows_the_territory_then_the_dissolution_date(
         code="su-ru", label="RSFSR", level=Level.regional, parent=ref("rigour", "suhh")
     )
     await write_territory(conn, "rigour", "su-ru", rsfsr, op)
+    waiting = PositionWrite(
+        label="Deputy",
+        territory=ref("rigour", "de"),
+        facts={"dissolutionDate": [FactWrite(value="2099")]},
+    )
+    neighbour, _ = await write_position(conn, "wikidata", "Q8", waiting, op)
     facts = {"dissolutionDate": [FactWrite(value=dissolved)]} if dissolved else {}
     data = PositionWrite(
         label="Chairman", territory=ref(*territory), status=written, facts=facts
@@ -495,6 +501,7 @@ async def test_status_follows_the_territory_then_the_dissolution_date(
     await conn.commit()
     await refresh_position_statuses(conn, datetime(2100, 1, 1, tzinfo=UTC))
     assert (await get_position(conn, created.id)).status == swept
+    assert (await get_position(conn, neighbour.id)).status == Status.dissolved
 
 
 @pytest.mark.parametrize(

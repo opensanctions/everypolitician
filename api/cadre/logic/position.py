@@ -30,6 +30,7 @@ from cadre.logic.record import (
 from cadre.logic.resource import Resource
 from cadre.logic.tenure.write import repick_tenures_of_positions, separate_tenures
 from cadre.logic.territory import (
+    cached_chain,
     derive_position_facts,
     expand_territories,
     territory_chain,
@@ -230,15 +231,13 @@ async def refresh_position(conn: AsyncConnection, position_id: int) -> None:
         await repick_tenures_of_positions(conn, [position_id])
 
 
-async def position_pick(
-    conn: AsyncConnection, position: Position, now: datetime | None = None
-) -> Pick:
-    """Bind `pick_position_columns` to a position's territory chain, as of `now`."""
+async def position_pick(conn: AsyncConnection, position: Position) -> Pick:
+    """Bind `pick_position_columns` to a position's territory chain, as of now."""
     chain = await territory_chain(conn, position.territory_id)
     return partial(
         pick_position_columns,
         historical=chain_is_historical(chain),
-        now=now or datetime.now(UTC),
+        now=datetime.now(UTC),
     )
 
 
@@ -307,9 +306,13 @@ async def refresh_position_statuses(conn: AsyncConnection, now: datetime) -> int
         positions = [Position(**row._mapping) for row in await conn.execute(stmt)]
         if not positions:
             return changed
+        historical: dict[bool, list[int]] = {True: [], False: []}
         for position in positions:
-            pick = await position_pick(conn, position, now)
-            changed += await POSITIONS.repick(conn, [position.id], pick)
+            chain = await cached_chain(conn, position.territory_id)
+            historical[chain_is_historical(chain)].append(position.id)
+        for flag, ids in historical.items():
+            pick = partial(pick_position_columns, historical=flag, now=now)
+            changed += await POSITIONS.repick(conn, ids, pick)
         await conn.commit()
         after = positions[-1].id
 
@@ -337,7 +340,7 @@ async def refresh_position_facts(conn: AsyncConnection) -> int:
         ids = list((await conn.scalars(stmt)).all())
         if not ids:
             return changed
-        changed += await derive_position_facts(conn, ids)
+        changed += await derive_position_facts(conn, ids, chain_of=cached_chain)
         await conn.commit()
         after = ids[-1]
 

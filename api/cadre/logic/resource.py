@@ -32,6 +32,7 @@ from cadre.logic.fact import (
     add_facts,
     clean_facts,
     fact_values,
+    fact_values_of,
     record_fact_values,
 )
 from cadre.logic.merge import merge_into
@@ -42,6 +43,7 @@ from cadre.logic.record import (
     delete_resource,
     get_resource,
     get_resource_by_key,
+    get_resources,
     mark_changed,
     page_resources,
     resolve_records,
@@ -283,10 +285,14 @@ class Resource[R: BaseModel]:
         A column that differs is updated and moves `changed_at`. Returns how many
         resources changed.
         """
+        if not ids:
+            return 0
         changed = 0
+        rows = await get_resources(conn, self.table, ids)
+        facts = await fact_values_of(conn, self.name, ids)
         for resource_id in ids:
-            stored = dict(await get_resource(conn, self.table, resource_id))
-            picked = pick(await fact_values(conn, self.name, resource_id), stored)
+            stored = dict(rows[resource_id])
+            picked = pick(facts[resource_id], stored)
             if differs(stored, picked):
                 values = {**picked, "changed_at": func.now()}
                 await update_resource(conn, self.table, resource_id, values)

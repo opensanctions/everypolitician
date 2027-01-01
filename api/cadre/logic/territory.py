@@ -548,7 +548,10 @@ async def derive_positions_below(
 
 
 async def derive_position_facts(
-    conn: AsyncConnection, position_ids: Sequence[int], author: int | None = None
+    conn: AsyncConnection,
+    position_ids: Sequence[int],
+    author: int | None = None,
+    chain_of: ChainRead = territory_chain,
 ) -> int:
     """Bring the derived facts of positions in line with their territory chains.
 
@@ -557,7 +560,9 @@ async def derive_position_facts(
     whose live derived facts already match is left alone; the others have them
     replaced on their `ep` record. Without an `author`, the author of a position's
     latest derived fact, live or retired, writes the new ones, and a position that
-    never had one is skipped. Returns how many positions changed.
+    never had one is skipped. A write leaves `chain_of` alone, so the facts it
+    stores come from the rows in its transaction; the sweep passes `cached_chain`.
+    Returns how many positions changed.
     """
     stmt = select(position_table.c.id, position_table.c.territory_id).where(
         position_table.c.id.in_(position_ids)
@@ -593,7 +598,7 @@ async def derive_position_facts(
     changed = 0
     for position_id, territory_id in sorted(territories.items()):
         if territory_id not in chains:
-            chains[territory_id] = await territory_chain(conn, territory_id)
+            chains[territory_id] = await chain_of(conn, territory_id)
         rows = territory_facts(chains[territory_id])
         own = RecordRef(namespace=NAMESPACE_EP, key=str(position_id))
         wanted = {
