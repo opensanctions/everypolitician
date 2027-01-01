@@ -172,6 +172,7 @@ rules:
     after_office_maximum: 0
     scope: domestic
     position_types:
+      - type: soe.chair
       - type: soe.board_member
       - type: soe.head
         note: only where the chief executive is a director of the company
@@ -543,6 +544,7 @@ rules:
     scope: foreign
     position_types:
       - type: soe.head
+      - type: soe.chair
       - type: soe.board_member
 
   - code: AU-AMLCTF-FOREIGN-PARTIES

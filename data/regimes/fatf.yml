@@ -277,6 +277,8 @@ rules:
         note: Senior politician.
       - type: state_representative
         note: Senior politician.
+      - type: soe.chair
+        note: Senior executive of a state owned corporation, read to the board.
       - type: soe.board_member
         note: Senior executive of a state owned corporation, read to the board.
       - type: party.board_member
@@ -306,6 +308,7 @@ rules:
       - type: armed_forces.deputy
       - type: legislature.office_holder
       - type: state_representative
+      - type: soe.chair
       - type: soe.board_member
       - type: party.board_member
 
@@ -333,6 +336,7 @@ rules:
       - type: armed_forces.deputy
       - type: legislature.office_holder
       - type: state_representative
+      - type: soe.chair
       - type: soe.board_member
       - type: party.board_member
 
