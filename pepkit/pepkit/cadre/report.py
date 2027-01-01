@@ -101,7 +101,7 @@ class Report:
         self.row(
             "body",
             item.qid,
-            decision,
+            decision if plan.brings_body else "known",
             item.revision_url,
             name=label(item),
             area=body.area,

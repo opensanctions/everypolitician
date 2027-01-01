@@ -1,0 +1,43 @@
+qid,use,label,reason
+Q192350,drop,ministry,Its chair or director on Wikidata is often the minister
+Q7188,drop,government,No organisation with managers
+Q35798,drop,executive branch,No organisation with managers
+Q11204,drop,legislature,Has its own jobs
+Q41487,drop,court,Judges are positions of their own
+Q772547,drop,armed forces,Commanders are positions of their own
+Q176799,drop,military unit,Commanders are positions of their own
+Q213283,drop,diplomatic mission,wd_positions files these under the sending state
+Q3917681,drop,embassy,wd_positions files these under the sending state
+Q56061,drop,administrative territorial entity,A place
+Q4164871,drop,position,An office and no body
+Q484652,drop,international organization,Of several countries; wd_io has the reviewed ones
+Q847017,drop,sports club,Clubs are no sports governing bodies
+Q12973014,drop,sports team,Clubs are no sports governing bodies
+Q2493450,drop,juvenile political organization,Not a party's governing body
+Q11744698,drop,parliamentary grouping,Not a party's governing body
+Q355844,drop,electoral list,Not a party's governing body
+Q303329,drop,shadow cabinet,Not a party's governing body
+Q40482169,drop,defunct political party,Historical
+Q2531989,drop,Volkseigener Betrieb,Historical
+Q835400,drop,combine,Historical
+Q12041652,drop,národní podnik,Historical
+Q4380220,drop,production association,Historical
+Q849866,drop,communist state,Historical
+Q35054,drop,post office,A local branch; India alone has over 150000
+Q3914,drop,school,A local facility
+Q126807,drop,kindergarten,A local facility
+Q40357,drop,prison,A local facility
+Q130285198,review,public limited company,The public limited company form does not establish state ownership
+Q124347900,review,foreign Chinese state-owned company,May belong to another country's state
+Q129989713,review,qi ye,May belong to another country's state
+Q111302220,local,établissement public local à caractère industriel ou commercial,
+Q2946028,local,regional pedagogical documentation centre,
+Q15750017,local,intercommunale,
+Q107378948,local,intergemeentelijke onroerend erfgoed dienst,
+Q1507070,local,Landesbetrieb,
+Q78068482,local,Landesbetrieb für Verkehr,
+Q1802164,local,Landesentwicklungsgesellschaft,
+Q87648631,local,azienda socio sanitaria territoriale,
+Q811979,structure,architectural structure,Owning a castle or a fort makes no body of it
+Q839954,structure,archaeological site,Owning a castle or a fort makes no body of it
+Q1081138,structure,historic site,Owning a castle or a fort makes no body of it

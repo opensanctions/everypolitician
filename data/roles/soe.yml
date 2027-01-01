@@ -1,11 +1,10 @@
-# Leadership roles of state-owned enterprises, for wd_soe.
+# Leadership roles of state-owned enterprises, for wd_leaders.
+# A type is given only where the role leaves no doubt. Aligning positions settles the rest.
 
 alignments:
   ceo: soe.head
   chair-ceo: soe.head
   cfo: soe.senior_executive
-  deputy-managing-director: soe.senior_executive
-  deputy-general-manager: soe.senior_executive
   director-general: soe.head
   chair: soe.chair
   supervisory-chair: soe.chair
@@ -13,8 +12,11 @@ alignments:
   supervisory-member: soe.board_member
   deputy-chair: soe.board_member
   executive-member: soe.senior_executive
-  managing-director: soe.senior_executive
   board-member: soe.board_member
+  director: soe.head
+# A director leads the enterprise unless someone else is named as its chief executive.
+unless:
+  director: [ceo, chair-ceo, director-general, president]
 roles:
   ceo: Chief Executive
   director: Director
@@ -32,12 +34,14 @@ roles:
   executive-member: Member of the Executive Board
   managing-director: Managing Director
   supervisory-deputy: Deputy Chair of the Supervisory Board
+  secretary-general: Secretary-General
 seats:
   P169: ceo
   P1037: director
   P488: chair
   P5052: supervisory-member
   P3320: board-member
+  P3975: secretary-general
 generic:
   Q484876: ceo  # chief executive officer
   Q428322: chair-ceo  # président-directeur général

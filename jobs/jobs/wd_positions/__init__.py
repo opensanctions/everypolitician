@@ -12,15 +12,15 @@ from pathlib import Path
 from typing import Any, TextIO
 
 from cadet import CadreClient, RecordRef, Territory
-from pepkit.cadre.facts import ORIGIN, Facts, write_record
+from pepkit.cadre.bodies import action, described, write_bodies
+from pepkit.cadre.facts import ORIGIN, write_record
 from pepkit.cadre.publish import (
-    BODY_FACTS,
     UnresolvedOffice,
     accredited,
     body_facts,
     office_record,
 )
-from pepkit.cadre.records import aliases, by_qid, lookup, wd_ref
+from pepkit.cadre.records import by_qid, lookup, wd_ref
 from pepkit.cadre.report import csv_stream
 from pepkit.cadre.session import session
 from pepkit.cadre.terms import POSITION_FACTS
@@ -28,7 +28,6 @@ from pepkit.cadre.territories import KINGDOMS, country_root
 from pepkit.llm import Inference
 from pepkit.resolve import (
     BodyMention,
-    Decision,
     OfficeMention,
     Plan,
     Resolver,
@@ -61,8 +60,6 @@ COLUMNS = [
     "reason",
 ]
 DEFAULT_MODEL = "anthropic:claude-sonnet-5-6"
-# Wikidata has names in dozens of languages, and most repeat each other.
-MAX_NAMES = 10
 SOURCE = Source(
     "wikidata",
     ORIGIN,
@@ -212,14 +209,6 @@ class Office:
     mention: OfficeMention | None = None
 
 
-def described(facts: Facts, label: str) -> dict[str, Any]:
-    """Pass on what helps to recognise a thing: its other names and its description."""
-    names = [f["value"] for prop in ("name", "alias") for f in facts.get(prop, [])]
-    notes = [f"Description: {f['value']}" for f in facts.get("description", [])]
-    others = [name for name in dict.fromkeys(names) if name != label]
-    return {"aliases": others[:MAX_NAMES], "details": notes}
-
-
 def accreditation(places: Places, ref: RecordRef) -> str:
     """Say who receives a diplomat, which tells apart what shares a sender and a name."""
     place = places.get(ref.key)
@@ -280,43 +269,6 @@ def office_mention(
     )
     mention.body.details += receives
     return mention
-
-
-def action(decision: Decision) -> str:
-    if decision.status == "found":
-        return "link" if decision.remembered else "match"
-    return "create" if decision.status == "new" else f"skip: {decision.status}"
-
-
-def write_bodies(
-    client: CadreClient,
-    author: int,
-    plan: Plan,
-    items: dict[str, Item],
-    receives: dict[str, RecordRef],
-) -> None:
-    """Create the bodies cadre lacks, untyped, and add the QID to those it matched."""
-    for decision in plan.bodies:
-        if decision.remembered or decision.thing is None:
-            continue
-        item = items[decision.wordings[0].key]
-        data: dict[str, Any] = {
-            "facts": body_facts(item, ORIGIN),
-            "same_as": aliases(item),
-        }
-        if decision.status == "found":
-            data["same_as"].append(decision.thing.ref)
-            data["audit"] = {"note": note(decision)}
-        else:
-            key = str(decision.thing.territory.id)
-            data["label"] = decision.thing.label
-            data["territory"] = RecordRef(namespace="ep", key=key)
-            if receiving := receives.get(item.qid):
-                data["receiving_territory"] = receiving
-        response, _ = write_record(
-            client, author, "bodies", wd_ref(item.qid), data, BODY_FACTS
-        )
-        decision.thing.id = response.json()["id"]
 
 
 def place(office: Office, plan: Plan) -> None:

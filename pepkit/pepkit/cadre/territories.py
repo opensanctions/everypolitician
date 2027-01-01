@@ -68,6 +68,15 @@ def with_subdivisions(root: int, territories: Iterable[Territory]) -> set[int]:
     return ids
 
 
+def countries(territories: Iterable[Territory]) -> list[str]:
+    """Return the codes of the countries in cadre, for a job that runs on all of them."""
+    return sorted(
+        t.code
+        for t in territories
+        if t.code and t.is_country and t.status.value == "active" and by_qid([t])
+    )
+
+
 def areas_for(root: str, territories: Iterable[Territory]) -> dict[str, Territory]:
     """Map the QIDs of a country and its active cadre subdivisions to territories."""
     by_id = {t.id: t for t in territories if t.status.value == "active"}

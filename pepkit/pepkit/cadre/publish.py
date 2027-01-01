@@ -43,6 +43,16 @@ class Publisher:
     territory_namespace: str = "wikidata"
 
     alignments: dict[str, str] = field(default_factory=dict)
+    # Roles that lose their type in a body that also has one of the roles named here.
+    unless: dict[str, set[str]] = field(default_factory=dict)
+    # Whether it brings in the bodies too, or only what is inside those cadre holds.
+    brings_bodies: bool = True
+
+    def alignment(self, role: str, body: Body) -> str | None:
+        """Return the position type of a role, if the body leaves no doubt about it."""
+        if self.unless.get(role, set()) & {r.key for r in body.offices}:
+            return None
+        return self.alignments.get(role)
 
     def term_ref(self, term: Appointment) -> RecordRef:
         ns = namespace(term.prop, self.seat_namespace)
@@ -129,6 +139,8 @@ def _prepare_body(client: CadreClient, job: Publisher, body: Body) -> Write:
     if len(stored) > 1:
         raise Conflict("redirect would merge bodies")
     old = next(iter(stored.values()), None)
+    if not job.brings_bodies and (not old or old.body_type_code != job.body_type):
+        raise Conflict("cadre doesn't have the body under this type")
     if old:
         if (
             old.status.value != "active"
@@ -163,7 +175,7 @@ def _prepare_position(
     positions: list[PositionDetail],
 ) -> Write:
     role = office.role
-    alignment = job.alignments.get(role.key)
+    alignment = job.alignment(role.key, body)
     origin = f"{job.source}:{role.key}"
     refs = [job.term_ref(t) for t in sorted(office.terms, key=lambda t: t.key)]
     item = office.item
@@ -349,9 +361,11 @@ class Publication:
     positions: dict[str, Write]
     people: dict[str, Write]
     tenures: list[Write]
+    brings_body: bool = True
 
     def publish(self, client: CadreClient, author: int) -> None:
-        self.body.send(client, author, "bodies")
+        if self.brings_body:
+            self.body.send(client, author, "bodies")
         for position in self.positions.values():
             position.send(client, author, "positions")
         for person in self.people.values():
@@ -369,7 +383,7 @@ def prepare(
 ) -> Publication:
     """Plan a body with its positions, people and tenures without writing anything."""
     record = _prepare_body(client, job, body)
-    plan = Publication(record, {}, {}, [])
+    plan = Publication(record, {}, {}, [], job.brings_bodies)
     known = (
         [client.get_position(p.id) for p in client.all_positions(body=record.existing)]
         if record.existing

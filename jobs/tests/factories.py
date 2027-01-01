@@ -8,7 +8,8 @@ from pepkit.wikidata import Item
 from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
-from jobs.wd_soe.discover import MUNICIPAL, SOE, Country
+from jobs.wd_bodies.country import Country
+from jobs.wd_bodies.discover import BUSINESS, MUNICIPAL, PARTY, SOE, SPORTS
 
 Row = dict[str, Any]
 NOW = "2026-03-01T00:00:00Z"
@@ -98,6 +99,13 @@ def country() -> Country:
             SOE: {SOE},
             "Q800": {SOE},
             MUNICIPAL: {MUNICIPAL},
+            PARTY: {PARTY},
+            SPORTS: {SPORTS},
+            BUSINESS: {BUSINESS},
+            "Q811979": {"Q811979"},
+            "Q192350": {"Q192350"},
+            "Q111302220": {"Q111302220"},
+            "Q130285198": {"Q130285198"},
             "Q835400": {"Q835400", SOE},
         },
         date(2026, 1, 1),

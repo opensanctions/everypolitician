@@ -15,8 +15,9 @@ in `export.md`.
 ## Jobs that bring facts in
 
 - **Scheduled crawlers of structured sources.** `lt_soe_managers` reads an XLSX from the
-  Lithuanian governance centre monthly. `wd_soe` walks Wikidata by SPARQL weekly, from
-  bodies to the seats stated on them. `wd_categories` reads Wikipedia category
+  Lithuanian governance centre monthly. `wd_bodies` finds possible state bodies, parties
+  and sports bodies on Wikidata and uploads them without a type; `wd_leaders` adds the
+  seats stated on those with a confirmed type. `wd_categories` reads Wikipedia category
   membership. `ng_chipper_peps` reads a third-party Google Sheet daily. All emit people,
   positions and occupancies.
 - **Curated imports.** `se_soe`: a person extracts the Swedish state-company annual
@@ -32,6 +33,8 @@ in `export.md`.
 
 ## Jobs that interpret what is already in
 
+- **Body alignment.** `body_alignment` gives untyped bodies a type where a model is
+  certain, before their positions are aligned.
 - **Position alignment.** Aligns each position instance to a position type, from which
   exposure and topics are derived. Prototyped as a model with web search labelling
   level, role and seniority against a codebook, a second model as vetoer, and humans
