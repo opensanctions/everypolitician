@@ -48,6 +48,15 @@ class TerritoryFields(WriteModel):
             "hand."
         ),
     )
+    dissolution_date: str | None = Field(
+        default=None,
+        examples=["2018-12-31"],
+        description=(
+            "When a `dissolved` territory ceased to exist, as YYYY, YYYY-MM or "
+            "YYYY-MM-DD. No tenure of its positions lasts longer. A write that gives "
+            "the territory another status clears it."
+        ),
+    )
     parent: RecordRef | None = Field(
         default=None,
         description="The territory above; every chain ends in a territory of rigour's.",

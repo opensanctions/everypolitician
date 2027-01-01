@@ -74,8 +74,8 @@ Tenures
   for every window, is its picked `ended_on` (`tenures.md`). A
   `current` status never keeps a window open past it: a tenure known only from a
   declaration date lapses after the minimum period while its status may still read
-  `current`. A past dissolution date of the position or its body ends a tenure with
-  or without an end date of its own.
+  `current`. A past dissolution date of the position, its body or its territory ends a
+  tenure with or without an end date of its own.
 - A tenure whose start date is after the day asked about has no windows.
 - A tenure in a historical position has no windows.
 

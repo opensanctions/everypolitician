@@ -44,6 +44,8 @@ territory_table = Table(
     Column("is_country", Boolean, nullable=False),
     Column("parent_id", Integer, ForeignKey("territory.id"), index=True),
     Column("status", Text, nullable=False),
+    # A partial ISO date, only beside the status `dissolved`.
+    Column("dissolution_date", Text),
     Column("population", Integer),
     merged_into_column("territory"),
     merged_into_index("territory"),
@@ -62,6 +64,7 @@ class Territory(BaseModel):
     is_country: bool
     parent_id: int | None
     status: Status
+    dissolution_date: str | None
     population: int | None
     created_at: datetime
     updated_at: datetime

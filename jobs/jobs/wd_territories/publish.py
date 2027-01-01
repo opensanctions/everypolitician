@@ -29,9 +29,19 @@ def amended(spec: Spec, unit: Unit) -> bool:
     """Tell whether a published unit differs from cadre in more than names, population and level."""
     old = unit.existing
     return old is not None and bool(
-        unit.refine
-        or aliases(spec, unit)
-        or (old.status.value != unit.status and not unit.rigour)
+        unit.refine or aliases(spec, unit) or (not unit.rigour and redated(unit, old))
+    )
+
+
+def redated(unit: Unit, old: Territory) -> bool:
+    """Tell whether cadre has another status or dissolution date for a unit.
+
+    A date it already has stays where the item no longer gives one.
+    """
+    if old.status.value != unit.status:
+        return True
+    return bool(unit.ended and unit.status == "dissolved") and (
+        old.dissolution_date != unit.ended
     )
 
 
@@ -62,8 +72,9 @@ def payload(
     if old and unit.refine:
         data["parent"] = client.ref("wikidata", unit.parent)
         note += f" moved into {unit.parent}"
-    if old and not unit.rigour and old.status.value != unit.status:
+    if old and not unit.rigour and redated(unit, old):
         data["status"] = unit.status
+        data["dissolution_date"] = unit.ended if unit.status == "dissolved" else None
         note += f" {unit.status} {unit.ended or ''}".rstrip()
     if not old:
         data.update(
@@ -75,8 +86,9 @@ def payload(
             note += f" {unit.evidence} {spec.membership.source}"
         if override := spec.overrides.get(unit.qid):
             note += f" {override.note}"
-        if unit.ended:
-            note += f" dissolved {unit.ended}"
+        if unit.status == "dissolved":
+            data["dissolution_date"] = unit.ended
+            note += f" dissolved {unit.ended or ''}".rstrip()
     if data:
         data["audit"] = {"note": note}
     return data
@@ -200,6 +212,7 @@ def verify(spec: Spec, rows: list[Unit], known: list[Territory]) -> int:
             or (item.parent_id != parent.id and not row.rigour)
             or item.level.value != row.level
             or item.status.value != ("active" if row.rigour else row.status)
+            or (not row.rigour and redated(row, item))
             or any(
                 index.get(q) is not item
                 for q, a in spec.aliases.items()

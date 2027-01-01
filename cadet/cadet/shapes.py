@@ -157,6 +157,7 @@ class Territory(Shape):
     is_country: bool
     parent_id: int | None
     status: Status
+    dissolution_date: str | None = None
     population: int | None
     created_at: datetime
     updated_at: datetime

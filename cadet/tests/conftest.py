@@ -26,6 +26,7 @@ def territory(id: int, code: str, parent_id: int | None = None) -> dict[str, Any
         "is_country": parent_id is None,
         "parent_id": parent_id,
         "status": "active",
+        "dissolution_date": None,
         "population": None,
         **STAMPS,
         "records": [record("ep", str(id)), record("rigour", code)],

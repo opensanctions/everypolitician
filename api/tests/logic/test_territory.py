@@ -478,3 +478,25 @@ async def test_territories_below_and_expansion_walk_the_hierarchy(
     chained = await expand_territories(conn, [ids["de-by"]], TerritoryScope.chain)
     assert chained == {ids["de"], ids["de-by"], ids["de-by-m"]}
     assert await expand_territories(conn, [], TerritoryScope.chain) == set()
+
+
+@pytest.mark.parametrize(
+    ("status", "date"),
+    [(Status.active, "2018"), (Status.dissolved, "in 2018")],
+    ids=["still in use", "not a date"],
+)
+@pytest.mark.asyncio
+async def test_a_dissolution_date_is_a_partial_date_on_a_dissolved_territory(
+    conn: AsyncConnection, op: Operation, status: Status, date: str
+) -> None:
+    await write_territory(conn, "rigour", "de", germany(), op)
+    with pytest.raises(InvalidWrite) as refused:
+        wrong = TerritoryWrite(status=status, dissolution_date=date)
+        await write_territory(conn, "rigour", "de", wrong, op)
+    assert refused.value.loc == ("body", "dissolution_date")
+    gone = TerritoryWrite(status=Status.dissolved, dissolution_date="2018-12")
+    await write_territory(conn, "rigour", "de", gone, op)
+    revived, _ = await write_territory(
+        conn, "rigour", "de", TerritoryWrite(status=Status.active), op
+    )
+    assert revived.dissolution_date is None

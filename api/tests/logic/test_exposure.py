@@ -63,6 +63,7 @@ def territory(
         is_country=False,
         parent_id=None,
         status=Status.active,
+        dissolution_date=None,
         population=population,
         created_at=STAMP,
         updated_at=STAMP,

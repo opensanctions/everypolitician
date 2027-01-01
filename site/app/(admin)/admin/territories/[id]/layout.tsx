@@ -8,6 +8,7 @@ import DetailTabs from '@/components/admin/DetailTabs';
 import { Field, Fields } from '@/components/admin/Fields';
 import Missing from '@/components/admin/Missing';
 import Num from '@/components/admin/Num';
+import PartialDate from '@/components/admin/PartialDate';
 import Refused from '@/components/admin/Refused';
 import Stamp from '@/components/admin/Stamp';
 import StatusText from '@/components/admin/StatusText';
@@ -134,6 +135,9 @@ export default async function TerritoryLayout({ params, children }: Props) {
               <StatusText status={territory.status} />
               {attributes('status')}
             </span>
+          </Field>
+          <Field label="Dissolved">
+            <PartialDate value={territory.dissolution_date} missing="no date" />
           </Field>
           <Field label="Created">
             <Stamp at={territory.created_at} />

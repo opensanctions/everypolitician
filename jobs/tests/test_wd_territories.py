@@ -270,6 +270,7 @@ def test_current_hierarchy() -> None:
             }
             assert set(writes) == {"Q10", "Q11", "Q12", "Q14", "Q20"}
             assert writes["Q12"]["status"] == "dissolved"
+            assert writes["Q14"]["dissolution_date"] == "2010-01-01"
             assert writes["Q10"]["parent"] == {"namespace": "wikidata", "key": "Q233"}
             assert writes["Q10"]["level"] == "subregional"
             assert writes["Q10"]["facts"]["name"][0]["origin"] == "wd_territories"
@@ -291,6 +292,7 @@ def test_current_hierarchy() -> None:
                         "parent_id": parent,
                         "level": level,
                         "status": status,
+                        "dissolution_date": graph[key].ended,
                         "population": graph[key].population,
                     }
                 )

@@ -18,6 +18,7 @@ function territory(
     is_country: false,
     parent_id: null,
     status: 'active',
+    dissolution_date: null,
     population: null,
     created_at: STAMP,
     updated_at: STAMP,

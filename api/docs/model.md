@@ -17,7 +17,8 @@ document says which decisions shaped each resource; the README introduces them.
 
 - **territory**: always includes all rigour rows, expanded with finer units from
   GeoNames, Wikidata and other sources. Only rigour rows have a `code`. Status
-  `dissolved` means the territory no longer exists but its holders can still matter;
+  `dissolved` means the territory no longer exists but its holders can still matter; it
+  can have a dissolution date, and either ends the tenures there (`tenures.md`);
   `historical` means it ceased before the data's temporal scope and is set by hand.
 - **regime**: issued by a territory. Its **rules** each cover position types at
   territory levels, with a minimum population, a scope relative to the issuer, and the

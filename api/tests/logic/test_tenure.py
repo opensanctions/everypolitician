@@ -42,6 +42,7 @@ from cadre.model import (
     Account,
     Level,
     Rank,
+    Status,
     Tenure,
     TenureDates,
     TenureStatus,
@@ -227,6 +228,7 @@ NOW = datetime(2026, 6, 1, tzinfo=UTC)
             TenureStatus.unknown,
             TenureStatus.current,
         ),
+        ({"territory_gone": "yes"}, TenureStatus.current, TenureStatus.ended),
     ],
     ids=[
         "no dates",
@@ -243,12 +245,15 @@ NOW = datetime(2026, 6, 1, tzinfo=UTC)
         "death to come ignored",
         "position or body dissolved",
         "dissolution to come ignored",
+        "territory dissolved on an unknown date",
     ],
 )
 def test_status_follows_dates_without_falling_back_to_unknown(
     picked: dict[str, str], stored: TenureStatus, status: TenureStatus
 ) -> None:
-    context = TenureContext(picked.get("died"), picked.get("dissolved"))
+    context = TenureContext(
+        picked.get("died"), picked.get("dissolved"), "territory_gone" in picked
+    )
     found = TenureDates(**{k: v for k, v in picked.items() if k in DATE_FACTS})
     assert tenure_status_from_dates(found, stored, NOW, context) == status
 
@@ -343,6 +348,58 @@ async def test_the_dissolution_of_the_position_or_its_own_body_ends_the_tenure(
     for tenure_key in ("T1", "T2"):
         found = await get_tenure_by_key(conn, "test", tenure_key)
         assert found.status == TenureStatus.current and found.ended_on is None
+
+
+@pytest.mark.parametrize(
+    ("dissolved", "dissolution_date", "own_end", "ended_on"),
+    [
+        ("de-x", "2018-12-31", None, "2018-12-31"),
+        ("de-x", "2018-12-31", "2012", "2012"),
+        ("de-x", "2018-12-31", "2099", "2018-12-31"),
+        ("de-x", None, None, None),
+        ("above", "2018-12-31", None, "open"),
+    ],
+    ids=[
+        "no end of its own",
+        "ended before",
+        "end after the dissolution",
+        "unknown date",
+        "territory above",
+    ],
+)
+@pytest.mark.asyncio
+async def test_the_dissolution_of_the_territory_ends_the_tenure_by_its_date(
+    conn: AsyncConnection,
+    ends: None,
+    account: Account,
+    dissolved: str,
+    dissolution_date: str | None,
+    own_end: str | None,
+    ended_on: str | None,
+    op: Operation,
+) -> None:
+    above = ref("rigour", "de")
+    for key in ("above", "de-x"):
+        place = TerritoryWrite(label=key, level=Level.municipal, parent=above)
+        await write_territory(conn, "test", key, place, op)
+        above = ref("test", key)
+    await write_position(conn, "wikidata", "Q1", PositionWrite(territory=above), op)
+    facts = dates(startDate="2010", **({"endDate": own_end} if own_end else {}))
+    data = tenure("Q10", "Q1", status="current", facts=facts)
+    before, _ = await write_tenure(conn, "test", "T1", data, op)
+    gone = TerritoryWrite(status=Status.dissolved, dissolution_date=dissolution_date)
+    await write_territory(conn, "test", dissolved, gone, op)
+    await write_tenure(conn, "test", "T2", tenure("Q11", "Q1", facts=facts), op)
+    if ended_on == "open":
+        held = await get_tenure_by_key(conn, "test", "T1")
+        assert held.status == TenureStatus.current and held.ended_on is None
+        return
+    for key in ("T1", "T2"):
+        held = await get_tenure_by_key(conn, "test", key)
+        assert held.status == TenureStatus.ended and held.ended_on == ended_on
+    back = TerritoryWrite(status=Status.active, dissolution_date=None)
+    await write_territory(conn, "test", "de-x", back, op)
+    assert (await get_tenure_by_key(conn, "test", "T1")).ended_on == before.ended_on
 
 
 @pytest.mark.parametrize(

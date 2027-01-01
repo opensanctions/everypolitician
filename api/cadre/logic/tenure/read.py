@@ -24,6 +24,7 @@ from cadre.logic.tenure.rules import TenureContext, compatible_tenures
 from cadre.logic.term import position_calendars
 from cadre.model import (
     PersonStatus,
+    Status,
     Tenure,
     TenureStatus,
     body_table,
@@ -31,6 +32,7 @@ from cadre.model import (
     position_table,
     record_table,
     tenure_table,
+    territory_table,
 )
 from cadre.shapes.common import RecordRef, SortOrder
 from cadre.shapes.tenure import TenureDetail, TenureRead, TenureSort
@@ -253,12 +255,14 @@ async def tenure_contexts(
     persons = {e.person_id for e in ends.values() if e.person_id is not None}
     positions = {e.position_id for e in ends.values() if e.position_id is not None}
     deaths = await death_dates_of(conn, sorted(persons))
-    dissolutions = await dissolution_dates_of(conn, sorted(positions))
+    dissolutions = await dissolutions_of(conn, sorted(positions))
     calendars = await position_calendars(conn, sorted(positions))
     return {
         tid: TenureContext(
             died=deaths.get(person) if person is not None else None,
-            dissolved=dissolutions.get(position) if position is not None else None,
+            dissolved=dissolutions[position].date if position is not None else None,
+            territory_gone=position is not None
+            and dissolutions[position].territory_gone,
             calendar=calendars.get(position, {}) if position is not None else {},
         )
         for tid, (person, position) in ends.items()
@@ -276,31 +280,47 @@ async def death_dates_of(
     return {person_id: deaths.get(person_id) for person_id in person_ids}
 
 
-async def dissolution_dates_of(
-    conn: AsyncConnection, position_ids: Sequence[int]
-) -> dict[int, str | None]:
-    """Map each position's id to the date it or its own body was dissolved.
+class Dissolution(NamedTuple):
+    """What ends the tenures of a position whatever their own dates say."""
 
-    The earlier of the two picked dates; every id asked for is there. A body above
-    the position's own contributes nothing.
+    # The earliest date the position, its own body or its own territory ceased.
+    date: str | None = None
+    # Whether its territory was dissolved on a date nobody knows.
+    territory_gone: bool = False
+
+
+async def dissolutions_of(
+    conn: AsyncConnection, position_ids: Sequence[int]
+) -> dict[int, Dissolution]:
+    """Map each position's id to its dissolution; every id asked for is there.
+
+    A body or a territory above the position's own contributes nothing.
     """
     stmt = (
         select(
             position_table.c.id,
             position_table.c.dissolution_date,
-            body_table.c.dissolution_date.label("body_dissolution_date"),
+            body_table.c.dissolution_date.label("body_date"),
+            territory_table.c.dissolution_date.label("territory_date"),
+            territory_table.c.status.label("territory_status"),
         )
         .select_from(position_table)
+        .join(territory_table, position_table.c.territory_id == territory_table.c.id)
         .outerjoin(body_table, position_table.c.body_id == body_table.c.id)
         .where(position_table.c.id.in_(position_ids))
     )
     found = {
-        row.id: dates.earliest(
-            d for d in (row.dissolution_date, row.body_dissolution_date) if d
+        row.id: Dissolution(
+            dates.earliest(
+                d
+                for d in (row.dissolution_date, row.body_date, row.territory_date)
+                if d
+            ),
+            row.territory_status == Status.dissolved and row.territory_date is None,
         )
         for row in await conn.execute(stmt)
     }
-    return {position_id: found.get(position_id) for position_id in position_ids}
+    return {pid: found.get(pid, Dissolution()) for pid in position_ids}
 
 
 async def read_tenures(
