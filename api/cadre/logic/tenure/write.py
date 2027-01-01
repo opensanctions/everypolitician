@@ -3,6 +3,7 @@
 from collections.abc import Sequence
 from datetime import datetime
 from functools import partial
+from itertools import batched
 from typing import Any
 
 from sqlalchemy import func, select
@@ -43,14 +44,16 @@ from cadre.logic.tenure.read import (
     pairs_with_several_tenures,
     resolve_ends,
     tenure_contexts,
+    tenure_groups,
 )
 from cadre.logic.tenure.rules import (
     TenureContext,
-    foldable_pair,
-    mutual_term_match,
+    TermMatch,
+    foldable_pairs,
     pick_tenure_columns,
     tenure_ended_on,
     tenure_status_from_dates,
+    term_matches,
 )
 from cadre.logic.term import position_calendars
 from cadre.logs import get_logger
@@ -59,7 +62,7 @@ from cadre.shapes.common import RecordRef
 from cadre.shapes.tenure import TenureSplit, TenureWrite
 
 log = get_logger(__name__)
-# How many tenures the status sweep reads and commits at once.
+# Tenures per status batch or person-position pairs per folding batch.
 SWEEP_BATCH = 100
 
 
@@ -142,13 +145,22 @@ async def fold_tenure(
     person_id, position_id = (await resolve_ends(conn, [tenure]))[tenure.id]
     if person_id is None or position_id is None:
         return None
+    for a, b in await eligible_pairs(conn, person_id, position_id):
+        if tenure.id in (a.id, b.id):
+            survivor = await fold_pair(conn, a, b, op)
+            return await get_tenure(conn, survivor)
+    return None
+
+
+async def eligible_pairs(
+    conn: AsyncConnection, person_id: int, position_id: int
+) -> list[TermMatch]:
     group = await live_tenures_of_pair(conn, person_id, position_id)
+    matches = term_matches(group)
+    if not matches:
+        return []
     apart = await distinct_pairs(conn, tenure_table.name, [t.id for t in group])
-    match = mutual_term_match(tenure, group, apart)
-    if match is None:
-        return None
-    survivor = await fold_pair(conn, match, tenure, op)
-    return await get_tenure(conn, survivor)
+    return foldable_pairs(matches, apart)
 
 
 async def fold_pair(
@@ -162,24 +174,40 @@ async def fold_pair(
     return survivor
 
 
-async def fold_duplicate_tenures(conn: AsyncConnection) -> int:
-    """Fold the live tenures of each pair the strict rule says are one term.
-
-    For `cadre reprocess`: a person or position merge brings the tenures of two
-    sources onto one pair, and nothing re-examines them until here. Commits after
-    each pair. Returns how many tenures were folded away.
-    """
+async def fold_group(
+    conn: AsyncConnection, person_id: int, position_id: int, eligible: list[TermMatch]
+) -> int:
+    """A fold can change the survivor's dates and inherited distinctions."""
     folded = 0
-    for person_id, position_id in await pairs_with_several_tenures(conn):
-        group = await live_tenures_of_pair(conn, person_id, position_id)
-        apart = await distinct_pairs(conn, tenure_table.name, [t.id for t in group])
-        while (pair := foldable_pair(group, apart)) is not None:
-            await fold_pair(conn, *pair, None)
-            folded += 1
-            group = await live_tenures_of_pair(conn, person_id, position_id)
-            ids = [t.id for t in group]
+    while eligible:
+        await fold_pair(conn, *eligible[0], None)
+        folded += 1
+        eligible = await eligible_pairs(conn, person_id, position_id)
+    return folded
+
+
+async def fold_duplicate_tenures(conn: AsyncConnection) -> int:
+    """Catch duplicates brought together by person or position merges, committing per batch."""
+    pairs = await pairs_with_several_tenures(conn)
+    folded = candidates = 0
+    for batch in batched(pairs, SWEEP_BATCH):
+        groups = await tenure_groups(conn, batch)
+        matches = {
+            ends: found
+            for ends, group in groups.items()
+            if (found := term_matches(group))
+        }
+        candidates += len(matches)
+        if matches:
+            ids = {t.id for found in matches.values() for pair in found for t in pair}
             apart = await distinct_pairs(conn, tenure_table.name, ids)
+            for (person, position), found in matches.items():
+                assert person is not None and position is not None
+                folded += await fold_group(
+                    conn, person, position, foldable_pairs(found, apart)
+                )
         await conn.commit()
+    log.info("Checked tenure groups", groups=len(pairs), candidates=candidates)
     return folded
 
 
