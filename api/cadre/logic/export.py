@@ -43,6 +43,10 @@ EXPORT_BATCH = 1000
 # How many recently emitted positions the export remembers, to skip repeats.
 POSITION_MEMORY = 100_000
 
+# Properties held for internal use, such as telling two records apart: their free text
+# is neither checked nor ours to publish.
+INTERNAL = frozenset({"notes"})
+
 PERSON = model.schemata["Person"]
 OCCUPANCY = model.schemata["Occupancy"]
 POSITION = model.schemata["Position"]
@@ -54,13 +58,14 @@ def entity_id(resource: str, resource_id: int) -> str:
 
 
 def exported_facts(schema: Schema, facts: Sequence[Fact]) -> list[Fact]:
-    """Return the facts whose values go out.
+    """Return the facts whose values go out, which those of internal properties never do.
 
     A value deprecated on the resource blocks every fact with that property and
     value, whoever wrote it and whatever its lang. A date that a more precise value
     of the same property refines is dropped, 1980 beside 1980-05-01, while one that
     disagrees stays.
     """
+    facts = [f for f in facts if f.property not in INTERNAL]
     blocked = {(f.property, f.value) for f in facts if f.rank == Rank.deprecated}
     kept = [f for f in facts if (f.property, f.value) not in blocked]
     refined: dict[str, set[str]] = {}

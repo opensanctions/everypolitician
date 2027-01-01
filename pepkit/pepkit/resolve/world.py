@@ -34,6 +34,7 @@ NAMES = ("name", "alias")
 # Facts that say what a thing is. Others, such as a phone number, only cost tokens.
 TELLING = (
     "description",
+    "notes",
     "summary",
     "classification",
     "legalForm",

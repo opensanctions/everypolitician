@@ -18,7 +18,7 @@ MAX_NAMES = 10
 def described(facts: Facts, label: str) -> dict[str, Any]:
     """Pass on what helps to recognise a thing: its other names and its description."""
     names = [f["value"] for prop in ("name", "alias") for f in facts.get(prop, [])]
-    notes = [f"Description: {f['value']}" for f in facts.get("description", [])]
+    notes = [f"Description: {f['value']}" for f in facts.get("notes", [])]
     others = [name for name in dict.fromkeys(names) if name != label]
     return {"aliases": others[:MAX_NAMES], "details": notes}
 

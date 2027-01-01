@@ -29,6 +29,7 @@ MANAGED = {
     "citizenship",
     "birthCountry",
     "middleName",
+    "notes",
     *LINKS.values(),
 }
 
@@ -57,6 +58,7 @@ def person_facts(wd: WikidataClient, item: Item) -> Facts:
     if not person.facts:
         return {}
 
+    person.labels("notes", item.descriptions)
     person.add("wikidataId", item.qid)
     if item.requested != item.qid:
         person.add("wikidataId", item.requested, rank="deprecated")

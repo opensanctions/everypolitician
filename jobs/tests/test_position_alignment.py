@@ -108,6 +108,7 @@ class Cadre:
                     fact("description", "head of the city", "eng"),
                     fact("description", "Head of the city", "eng"),
                 ],
+                "notes": [fact("notes", "elected mayor", "eng")],
             },
         }
 
@@ -225,7 +226,7 @@ def test_context_carries_live_names_english_notes_and_territory_chain() -> None:
     ctx = context(Cadre([]))
     assert ctx.ref == "src:p7"
     assert [n.value for n in ctx.names] == ["Mayor of Munich"]
-    assert ctx.notes == ["head of the city"]
+    assert ctx.notes == ["head of the city", "elected mayor"]
     assert ctx.territory == ["Munich", "Germany"]
     assert ctx.queries() == ["Oberbürgermeister", "Mayor of Munich"]
 

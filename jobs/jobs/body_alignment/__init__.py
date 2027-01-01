@@ -178,8 +178,8 @@ def run_eval(
                 label(item),
                 places[gold[qid]["country"]],
                 names=[f["value"] for f in facts.get("alias", [])],
-                details=[f"description: {f['value']}" for f in facts["description"][:2]]
-                if "description" in facts
+                details=[f"description: {f['value']}" for f in facts["notes"][:2]]
+                if "notes" in facts
                 else [],
                 token=qid,
             )

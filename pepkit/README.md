@@ -236,7 +236,8 @@ For name parts, birthplaces, descriptions, constituencies and political groups,
 each distinct source value gets one translation. English comes first, then
 Wikidata's multilingual default (`mul`), then rigour's preferred languages.
 Remaining ties use Wikidata language tag order. Reimporting a record retires
-surplus translations from the same job and account on that record.
+surplus translations from the same job and account on that record. Descriptions are
+stored as `notes`, which cadre keeps internal.
 
 Wikidata has no middle name. Given names are numbered in order: the first
 of those kept is the first name and the later ones are middle names. A second Spanish family name is a last name,

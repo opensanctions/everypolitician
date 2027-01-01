@@ -76,7 +76,9 @@ BODY_FACTS = {
     "wikidataId",
     "name",
     "alias",
+    # Never sent, so that a refresh retires any that is stored: the text is in `notes`.
     "description",
+    "notes",
     "website",
     "incorporationDate",
 }
@@ -91,7 +93,7 @@ def body_facts(item: Item, source: str) -> Facts:
     facts = FactBuilder(model["Organization"], item, source)
     facts.labels("name", item.labels)
     facts.labels("alias", item.aliases)
-    facts.labels("description", item.descriptions)
+    facts.labels("notes", item.descriptions)
     facts.add("wikidataId", item.qid)
     for old in aliases(item):
         facts.add("wikidataId", old.key, rank="deprecated")

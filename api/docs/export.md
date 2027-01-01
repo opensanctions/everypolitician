@@ -53,6 +53,7 @@ Values
 - A value deprecated on a resource blocks every fact with the same property and value
   on that resource, from any record and any author, whatever its `lang`.
 - No rank cut: every rank but `deprecated` goes out, `derived` included.
+- `notes` are internal (`facts.md`) and never go out, nor do their source URLs.
 - A date contained in a more precise value of the same property is dropped, 1980
   beside 1980-05-01; a value that disagrees stays.
 

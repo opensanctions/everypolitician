@@ -80,6 +80,14 @@ def test_a_deprecated_value_blocks_every_fact_with_it_whatever_its_lang() -> Non
     assert claims(statements(facts)) == {("name", "Scholz", None)}
 
 
+def test_notes_stay_out_with_their_source() -> None:
+    facts = [
+        fact("notes", "German politician", source_url="https://example.org/internal"),
+        fact("description", "Chancellor from 2021", id=2),
+    ]
+    assert claims(statements(facts)) == {("description", "Chancellor from 2021", None)}
+
+
 def test_a_date_contained_in_a_finer_one_is_dropped() -> None:
     facts = [
         fact("birthDate", "1980"),
