@@ -8976,8 +8976,8 @@ ng-t09038,ng-p07744,ng-independent-national-electoral-commission-resident-electo
 ng-t09039,ng-p07745,ng-independent-national-electoral-commission-resident-electoral-commissioner-delta-state,Etekamba Udo Umoren,,,,,,,,,,current,2026-12-29,,legit-83b166,
 ng-t09040,ng-p07746,ng-independent-national-electoral-commission-resident-electoral-commissioner-ebonyi-state,Onyeka Pauline Ugochi,,,,,,,,,,current,2026-12-29,,legit-83b166,
 ng-t09041,ng-p07747,ng-independent-national-electoral-commission-resident-electoral-commissioner-edo-state,Obo O. Effanga,,,,,,,,,,current,2026-12-29,,legit-83b166,
-ng-t09042,ng-p07748,ng-independent-national-electoral-commission-resident-electoral-commissioner-ekiti-state,Adeniran Rahmon Tella,,,,,,2026-12-29,,,,current,2026-12-30,,thenigerialawyer-2a8737,redeployed from Oyo State
-ng-t09043,ng-p07749,ng-independent-national-electoral-commission-resident-electoral-commissioner-ekiti-state,Bunmi Omoseyindemi,,,,,,,2026-12-29,redeployed to Oyo State,,ended,,,legit-83b166|thenigerialawyer-2a8737,
+ng-t09042,ng-p07748,ng-independent-national-electoral-commission-resident-electoral-commissioner-ekiti-state,Adeniran Rahmon Tella,,,,,,2026-12-29,,,,current,2026-12-30,,pmnewsnigeria-868e26|thenigerialawyer-2a8737,redeployed from Oyo State
+ng-t09043,ng-p07749,ng-independent-national-electoral-commission-resident-electoral-commissioner-ekiti-state,Bunmi Omoseyindemi,,,,,,,2026-12-29,redeployed to Oyo State,,ended,,,legit-83b166|pmnewsnigeria-868e26|thenigerialawyer-2a8737,
 ng-t09044,ng-p07750,ng-independent-national-electoral-commission-resident-electoral-commissioner-enugu-state,Chukwuemeka J. Chukwu,,,,,,,,,,current,2026-12-29,,legit-83b166,confirmed by the Senate on 2025-12-16
 ng-t09045,ng-p07752,ng-independent-national-electoral-commission-resident-electoral-commissioner-federal-capital-territory,Zahraddeen Basiru Sanusi,,,,,,2026-12-29,,,,current,2026-12-30,,thenigerialawyer-2a8737,"sworn in, posted to the FCT"
 ng-t09046,ng-p07751,ng-independent-national-electoral-commission-resident-electoral-commissioner-federal-capital-territory,Hale Gabriel Longpet,,,,,,,2026-12-29,replaced,,ended,,,legit-83b166,Zahraddeen Basiru Sanusi posted to the FCT on 2026-12-29
@@ -8999,9 +8999,9 @@ ng-t09061,ng-p07767,ng-independent-national-electoral-commission-resident-electo
 ng-t09062,ng-p07768,ng-independent-national-electoral-commission-resident-electoral-commissioner-ondo-state,Agboke Mutiu Olaleke,,,,,,,,,,current,2026-12-29,,legit-83b166,
 ng-t09063,ng-p07770,ng-independent-national-electoral-commission-resident-electoral-commissioner-osun-state,Samuel Akinjide Akinleye,,,,,,2026-12-29,,,,current,2026-12-30,,thenigerialawyer-2a8737,"sworn in, posted to Osun State"
 ng-t09064,ng-p07769,ng-independent-national-electoral-commission-resident-electoral-commissioner-osun-state,Oluwatoyin Babalola,,,,,,,2026-12-29,appointed National Commissioner,,ended,,,legit-83b166,
-ng-t09065,ng-p07771,ng-independent-national-electoral-commission-resident-electoral-commissioner-oyo-state,Adeniran Rahmon Tella,,,,,,2022-11-15,2025-08,end of first tenure,,ended,,,pmnewsnigeria-868e26,first of two tenures in Oyo State
-ng-t09066,ng-p07771,ng-independent-national-electoral-commission-resident-electoral-commissioner-oyo-state,Adeniran Rahmon Tella,,,,,,2025-11,2026-12-29,redeployed to Ekiti State,,ended,,,pmnewsnigeria-868e26,second of two tenures in Oyo State
-ng-t09067,ng-p07772,ng-independent-national-electoral-commission-resident-electoral-commissioner-oyo-state,Bunmi Omoseyindemi,,,,,,2026-12-29,,,,current,2026-12-30,,thenigerialawyer-2a8737,redeployed from Ekiti State
+ng-t09065,ng-p07748,ng-independent-national-electoral-commission-resident-electoral-commissioner-oyo-state,Adeniran Rahmon Tella,,,,,,2022-11-15,2025-08,end of first tenure,,ended,,,pmnewsnigeria-868e26,first of two tenures in Oyo State
+ng-t09066,ng-p07748,ng-independent-national-electoral-commission-resident-electoral-commissioner-oyo-state,Adeniran Rahmon Tella,,,,,,2025-11,2026-12-29,redeployed to Ekiti State,,ended,,,pmnewsnigeria-868e26|thenigerialawyer-2a8737,second of two tenures in Oyo State
+ng-t09067,ng-p07749,ng-independent-national-electoral-commission-resident-electoral-commissioner-oyo-state,Bunmi Omoseyindemi,,,,,,2026-12-29,,,,current,2026-12-30,,pmnewsnigeria-868e26|thenigerialawyer-2a8737,redeployed from Ekiti State
 ng-t09068,ng-p07773,ng-independent-national-electoral-commission-resident-electoral-commissioner-plateau-state,Samuel G. Egwu,,,,,,,,,,current,2026-12-29,,legit-83b166,
 ng-t09069,ng-p07774,ng-independent-national-electoral-commission-resident-electoral-commissioner-rivers-state,Johnson Alalibo,,,,,,,,,,current,2026-12-29,,legit-83b166,also Johnson Alalibo Sinikiem
 ng-t09070,ng-p07775,ng-independent-national-electoral-commission-resident-electoral-commissioner-sokoto-state,Umar Yusuf Garba,,,,,,,,,,current,2026-12-29,,legit-83b166,
@@ -25137,7 +25137,7 @@ ng-t25497,ng-p21071,ng-university-of-ilorin-member-of-the-governing-council,Bayo
 ng-t25498,ng-p21072,ng-university-of-ilorin-member-of-the-governing-council,Felix Akande,,,,,,2013-04-03,,,,unknown,,,ilorin-7dd7b1,"appointment announced, inauguration date not read"
 ng-t25499,ng-p21073,ng-university-of-ilorin-member-of-the-governing-council,S. Ogbere,,,,,,2013-04-03,,,,unknown,,,ilorin-7dd7b1,"appointment announced, inauguration date not read"
 ng-t25500,ng-p21074,ng-university-of-ilorin-pro-chancellor-and-chairman-of-the-governing-council,Abiodun Jacob Aluko,,,,,,,,,,current,2026-10-24,,thisdaylive-69fc02|thisdaylive-9b54ff,
-ng-t25501,ng-p21075,ng-university-of-ilorin-teaching-hospital-chief-medical-director,Mikhail Buhari,,,,,,,,,,unknown,,,pmnewsnigeria-943b2f,appointment reported 2026-12-08
+ng-t25501,ng-p21075,ng-university-of-ilorin-teaching-hospital-chief-medical-director,Mikhail Buhari,,,,,,2026-11-28,,,,current,2026-12-08,,pmnewsnigeria-943b2f,appointment reported 2026-12-08
 ng-t25502,ng-p21076,ng-university-of-ilorin-vice-chancellor,Wahab Egbewole,,,,,,,,,,current,2026-12-09,,pmnewsnigeria-55e79b|thisdaylive-355d5e,
 ng-t25503,ng-p21077,ng-university-of-jos-chairman-of-the-governing-council,Don Etiebet,,,,,,2013-04-03,,,,unknown,,,ilorin-7dd7b1,"appointment announced, inauguration date not read; a later source names Grace Folashade Bent in this post (2026-11-12), the end date was not read"
 ng-t25504,ng-p21078,ng-university-of-jos-member-of-the-governing-council,Adamu Jamfala,,,,,,2013-04-03,,,,unknown,,,ilorin-7dd7b1,"appointment announced, inauguration date not read"
