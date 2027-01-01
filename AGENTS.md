@@ -7,11 +7,11 @@ A database of political office-holders. This is a monorepo:
 - `site/`: everypolitician.org, public pages and `/admin` (Next.js). Rules in
   `site/AGENTS.md`.
 - `cadet/`: the Python client for cadre's API.
-- `jobs/`: the programs that write data into cadre. Rules in `jobs/AGENTS.md`. How we work
-  with them in a session is described in `jobs/RUNNING.md`, with a playbook for improving
-  one country's coverage. Update the playbook when a job is added.
+- `jobs/`: the programs that write data into cadre. Rules in `jobs/AGENTS.md`.
 - `pepkit/`: the library the jobs are built from. Rules in `pepkit/AGENTS.md`.
 - `data/`: reference data that outlives any one job.
+- `docs/`: how we work across the projects, one concept or practice per file.
+  `docs/AGENTS.md` says what each file covers: check it before running jobs or fixing data.
 
 ## Boundaries
 
