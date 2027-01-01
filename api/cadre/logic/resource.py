@@ -8,7 +8,7 @@ resource's module declares one instance and keeps its own rules as functions.
 
 from collections import defaultdict
 from collections.abc import Awaitable, Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, NamedTuple
 
 from pydantic import BaseModel
@@ -90,6 +90,8 @@ class Resource[R: BaseModel]:
     check_after: CheckAfter | None = None
     # Columns whose null is a value of its own, which a merge never fills from a loser.
     never_filled: frozenset[str] = frozenset()
+    # Column values that mean "not known", which a merge fills from a loser like a null.
+    blanks: Mapping[str, str] = field(default_factory=dict)
 
     @property
     def name(self) -> str:
@@ -168,7 +170,15 @@ class Resource[R: BaseModel]:
         if self.check_before is not None:
             await self.check_before(conn, distinct)
         for loser in losers:
-            await merge_into(conn, self.table, survivor, loser, self.never_filled, op)
+            await merge_into(
+                conn,
+                self.table,
+                survivor,
+                loser,
+                self.never_filled,
+                self.blanks,
+                op,
+            )
         if self.check_after is not None:
             await self.check_after(conn, survivor)
         return survivor

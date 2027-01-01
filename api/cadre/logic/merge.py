@@ -11,6 +11,7 @@ back. The operation behind a merge records the records it moved, the rows it rep
 and the resources it tombstoned, for the call's audit event.
 """
 
+from collections.abc import Mapping
 from typing import Any
 
 from sqlalchemy import (
@@ -48,6 +49,7 @@ async def merge_into(
     survivor: int,
     loser: int,
     never_filled: frozenset[str],
+    blanks: Mapping[str, str],
     op: Operation | None,
 ) -> None:
     resource = table.name
@@ -61,7 +63,7 @@ async def merge_into(
         .returning(record_table.c.namespace, record_table.c.key)
     )
     records = [(r.namespace, r.key) for r in await conn.execute(moved)]
-    await fill_columns(conn, table, survivor, loser, never_filled)
+    await fill_columns(conn, table, survivor, loser, never_filled, blanks)
     await repoint_references(conn, table, loser, survivor, op)
     await bury(conn, table, loser, survivor)
     await mark_changed(conn, table, [survivor])
@@ -99,8 +101,11 @@ async def fill_columns(
     survivor: int,
     loser: int,
     never_filled: frozenset[str],
+    blanks: Mapping[str, str],
 ) -> None:
-    """Fill the survivor's null columns from the loser; its own values stay.
+    """Fill what the survivor doesn't know from the loser; its own values stay.
+
+    A column is not known when it is null or holds its value in `blanks`.
 
     A unique column, a territory's code, moves rather than copies: the loser releases
     it first.
@@ -112,8 +117,8 @@ async def fill_columns(
         c.name: gone[c.name]
         for c in table.columns
         if c.name not in OWN | never_filled
-        and kept[c.name] is None
-        and gone[c.name] is not None
+        and kept[c.name] in (None, blanks.get(c.name))
+        and gone[c.name] not in (None, blanks.get(c.name))
     }
     if not fill:
         return

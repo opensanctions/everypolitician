@@ -63,7 +63,12 @@ async def check_merge(conn: AsyncConnection, ids: Sequence[int]) -> None:
             raise Conflict(msg)
 
 
-TENURES = Resource(tenure_table, Tenure, check_before=check_merge)
+TENURES = Resource(
+    tenure_table,
+    Tenure,
+    check_before=check_merge,
+    blanks={"status": TenureStatus.unknown.value},
+)
 
 
 async def get_tenure(conn: AsyncConnection, tenure_id: int) -> Tenure:
