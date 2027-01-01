@@ -626,24 +626,37 @@ async def test_country_and_area_facts_are_derived_from_the_territory(
 
 
 @pytest.mark.parametrize(
-    "change", ["retired by hand", "territory moved outside a write"]
+    ("label", "wanted_areas"),
+    [
+        (None, ["Munich", "Bavaria"]),
+        ("Bayern", ["Munich", "Bayern"]),
+        ("Munich", ["Munich"]),
+    ],
+    ids=[
+        "retired by hand",
+        "territory renamed outside a write",
+        "a region named as its town gives the name once",
+    ],
 )
 @pytest.mark.asyncio
 async def test_reprocess_brings_derived_facts_in_line_with_the_territory(
-    conn: AsyncConnection, places: None, change: str, op: Operation
+    conn: AsyncConnection,
+    places: None,
+    label: str | None,
+    wanted_areas: list[str],
+    op: Operation,
 ) -> None:
     data = PositionWrite(label="Mayor", territory=ref("geonames", "2867714"))
     written, _ = await write_position(conn, "wikidata", "Q9", data, op)
     wanted = await facts_of(conn, "position", written.id)
     bavaria = await get_territory_by_key(conn, "rigour", "de-by")
-    if change == "retired by hand":
+    if label is None:
         await retire_facts(conn, op, [wanted["subnationalArea"][0].id])
     else:
-        values = {"label": "Bayern"}
-        await update_resource(conn, territory_table, bavaria.id, values)
+        await update_resource(conn, territory_table, bavaria.id, {"label": label})
     assert await refresh_position_facts(conn) == 1
     facts = await facts_of(conn, "position", written.id)
     areas = [r.value for r in facts["subnationalArea"]]
-    assert areas == ["Munich", "Bavaria" if change == "retired by hand" else "Bayern"]
+    assert areas == wanted_areas
     assert {r.author for r in facts["subnationalArea"]} == {op.account.id}
     assert await refresh_position_facts(conn) == 0

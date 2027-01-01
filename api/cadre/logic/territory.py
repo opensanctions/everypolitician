@@ -517,9 +517,12 @@ def territory_facts(chain: Sequence[Territory]) -> list[FactRow]:
     value; every territory below it gives a `subnationalArea` with its label, nearest
     first, so a position in Munich reads `de` and Munich, Bavaria. A chain with no
     such territory gives areas only. Each row names its territory in
-    `original_value` as `territory:<id>`.
+    `original_value` as `territory:<id>`. A label that several territories on the
+    chain share, as a town and its district may, is given once, for the nearest: a
+    record holds a value once, so a second row would never be stored.
     """
     rows: list[FactRow] = []
+    labels: set[str] = set()
     for territory in chain:
         rigour = (
             None if territory.code is None else get_rigour_territory(territory.code)
@@ -527,7 +530,9 @@ def territory_facts(chain: Sequence[Territory]) -> list[FactRow]:
         if rigour is not None and rigour.is_ftm:
             rows.append(derived_row("country", rigour.code, territory))
             break
-        rows.append(derived_row("subnationalArea", territory.label, territory))
+        if territory.label not in labels:
+            labels.add(territory.label)
+            rows.append(derived_row("subnationalArea", territory.label, territory))
     return rows
 
 
