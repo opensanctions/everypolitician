@@ -11,6 +11,8 @@ describe how we tend to work, not a rulebook. Read the ones that fit your task:
   run. Read it before correcting anything in cadre.
 - `merging.md`: what to do when two records may be the same. Read it before merging, or
   changing how a job matches.
+- `source-rights.md`: what we may take from a source, and when to check. Read it before
+  adding a source or doing an IP check.
 - `royals.md`: how ruling families, their courts and their members are modelled. Read it
   before adding a royal house, its positions or its people.
 - `country-sweep.md`: the playbook for improving one country's coverage. Update it when a
