@@ -47,7 +47,9 @@ class Country:
     # The reviewed classes above each class.
     types: dict[str, set[str]]
     today: date
-    # The names of its regions, and of the places below them, as `_plain` writes them.
+    # The names of each of its places, as `_plain` writes them, then those of its
+    # regions and of the places below them.
+    names: dict[str, set[str]] = field(default_factory=dict)
     regions: set[str] = field(default_factory=set)
     towns: set[str] = field(default_factory=set)
 
@@ -72,16 +74,29 @@ class Country:
         own = names(root)
         for qid, area in country.areas.items():
             regional = area.level.value == "regional"
-            (country.regions if regional else country.towns).update(names(qid) - own)
+            country.names[qid] = names(qid) - own
+            (country.regions if regional else country.towns).update(country.names[qid])
         return country
 
-    def named_place(self, item: Item, towns: bool) -> str | None:
-        """Return the region, or also the town, that a body has in its name."""
+    def named_place(
+        self, item: Item, towns: bool, among: Iterable[str] | None = None
+    ) -> str | None:
+        """Return the region, or also the town, that a body has in its name.
+
+        `among` has the QIDs of the only places to look for.
+        """
+        wanted = (
+            self.regions | self.towns
+            if among is None
+            else {name for q in among for name in self.names.get(q, ())}
+        )
         for name in dict.fromkeys(_plain(name) for _, name in item.labels):
             for word in re.finditer(r"\w+", name):
                 rest = name[word.start() :]
                 for end in range(TOWN_NAME, len(rest) + 1):
                     part = rest[:end]
+                    if part not in wanted:
+                        continue
                     if end >= REGION_NAME and part in self.regions:
                         return part
                     if (
@@ -175,11 +190,15 @@ class Country:
             if (parent := owners.get(q))
             and orgs.types(parent, self.today, self.types) & kinds
         }
-        local = item.current_qids("P1001", self.today)
-        if PARTY in types:
-            # A federation's P131 is the town it has its office in.
-            local |= item.current_qids("P131", self.today)
-        local -= self.country_qids
+        stated = item.current_qids("P1001", self.today)
+        local = stated - self.country_qids
+        if PARTY in types and not stated:
+            # P131 is often just the place of the office, as it always is for a
+            # federation. It only counts if the party is named after that place.
+            seats = item.current_qids("P131", self.today) - self.country_qids
+            local = {q for q in seats if self.named_place(item, True, [q])}
+            if seats and not local:
+                return None, "may only have its office in " + " ".join(sorted(seats))
         if above and not local:
             return None, "branch without a territory"
         if local - self.areas.keys() or len({self.areas[q].id for q in local}) > 1:

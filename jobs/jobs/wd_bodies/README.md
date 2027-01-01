@@ -39,6 +39,8 @@ The territory decides who is screened, so a doubtful one is reported and the bod
 - A public body lies where its jurisdiction (P1001), or its owners and parents up to three
   steps above it, lead. If these are the country and its regions together, it is national.
 - A branch of a party or federation has to name its region.
+- The place a party is located in (P131) is often just where its office is. It counts if the
+  party has it in its name, and is reported otherwise.
 - The country is the fallback for a body that nothing links to a place. It is not used if the
   name has a region in it, or a town in the name of a state enterprise.
 

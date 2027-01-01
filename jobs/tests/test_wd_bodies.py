@@ -92,7 +92,7 @@ def classed(*qids: str, **claims: list[Row]) -> Item:
         (classed(PARTY, P361=[link("Q22")]), "party", "Q183"),
         (classed(PARTY, P361=[link("Q20")]), "party", None),
         (classed(PARTY, P749=[link("Q20")]), "party", None),
-        (classed(PARTY, P361=[link("Q20")], P131=[link("Q9")]), "party", "Q9"),
+        (classed(PARTY, P361=[link("Q20")], P1001=[link("Q9")]), "party", "Q9"),
         (classed(PARTY, P131=[link("Q7")]), "party", None),
         (classed(PARTY, P17=[link("Q183"), link("Q7")]), "party", None),
         (classed(SPORTS, P749=[link("Q21")]), "sports", "Q183"),
@@ -150,6 +150,52 @@ def test_a_country_and_its_regions_own_a_body_at_the_national_tier() -> None:
     assert scope.place(foreign, {"owner"}, OWNERS)[0] is None
 
 
+@pytest.fixture
+def styria() -> Country:
+    """A country with a region and a town that have names."""
+    areas = [territory("Q183", 1), territory("Q9", 2, 1), territory("Q10", 3, 1)]
+    for area, label, level in zip(
+        areas,
+        ("Österreich", "Steiermark", "Graz"),
+        ("national", "regional", "municipal"),
+    ):
+        area.label, area.level = label, type(area.level)(level)
+    return Country.from_territories(
+        "Q183", areas, {SOE: {SOE}, PARTY: {PARTY}}, date(2026, 1, 1)
+    )
+
+
+@pytest.mark.parametrize(
+    "name, claims, area",
+    [
+        ("Liste Graz", {"P131": "Q10"}, "Q10"),
+        ("Steirische Partei Steiermark", {"P131": "Q9"}, "Q9"),
+        ("Freie Partei", {"P131": "Q10"}, None),
+        ("Freie Partei Steiermark", {"P131": "Q10"}, None),
+        ("Freie Partei", {"P131": "Q183"}, "Q183"),
+        ("Freie Partei", {"P131": "Q10", "P1001": "Q183"}, "Q183"),
+        ("Freie Partei Steiermark", {"P131": "Q10", "P1001": "Q9"}, "Q9"),
+    ],
+    ids=[
+        "named-after-the-town",
+        "named-after-the-region",
+        "office-in-a-town",
+        "regional-party-with-its-office-in-a-town",
+        "located-in-the-country",
+        "national-by-jurisdiction",
+        "regional-by-jurisdiction",
+    ],
+)
+def test_the_location_of_a_party_counts_only_if_it_is_in_its_name(
+    styria: Country, name: str, claims: dict[str, str], area: str | None
+) -> None:
+    links = {p: [link(q)] for p, q in claims.items()}
+    item = Item(
+        "Q1", entity("Q1", name, P31=[link(PARTY)], P17=[link("Q183")], **links)
+    )
+    assert styria.place(item, {"party"}, {})[0] == area
+
+
 @pytest.mark.parametrize(
     "name, kind, taken",
     [
@@ -170,21 +216,11 @@ def test_a_country_and_its_regions_own_a_body_at_the_national_tier() -> None:
     ],
 )
 def test_a_place_in_the_name_rules_out_the_country_as_a_fallback(
-    name: str, kind: str, taken: bool
+    styria: Country, name: str, kind: str, taken: bool
 ) -> None:
-    areas = [territory("Q183", 1), territory("Q9", 2, 1), territory("Q10", 3, 1)]
-    for area, label, level in zip(
-        areas,
-        ("Österreich", "Steiermark", "Graz"),
-        ("national", "regional", "municipal"),
-    ):
-        area.label, area.level = label, type(area.level)(level)
-    scope = Country.from_territories(
-        "Q183", areas, {SOE: {SOE}, PARTY: {PARTY}}, date(2026, 1, 1)
-    )
     item = Item("Q1", entity("Q1", name, P31=[link(kind)], P17=[link("Q183")]))
     found_by = {"marked"} if kind == SOE else {"party"}
-    assert (scope.place(item, found_by, {})[0] is not None) == taken
+    assert (styria.place(item, found_by, {})[0] is not None) == taken
 
 
 def test_either_name_of_a_kingdom_is_the_country() -> None:
