@@ -542,14 +542,14 @@ positions:
   - code: education.head
     body_type_code: education
     role: head
-    label: Head of an educational or research institution
+    label: Head of an educational institution
     description: Leads a university, college, school or academy of sciences.
     topics: []
     examples: [President of Baruch College, Head of ETH Zürich, Vice-Chancellor of the University of Exeter]
   - code: education.deputy
     body_type_code: education
     role: deputy
-    label: Deputy head of an educational or research institution
+    label: Deputy head of an educational institution
     description: Deputy to the head of a university, college, school or academy.
     topics: []
     examples: [Prorector for Studies and Teaching, vice-rector]
@@ -557,7 +557,7 @@ positions:
     body_type_code: education
     role: junior
     label: Teaching or research staff
-    description: Teaches or researches at an educational or research institution.
+    description: Teaches or researches at an educational institution.
     topics: []
     examples: [Teacher, lecturer]
 
@@ -726,9 +726,9 @@ bodies:
     examples: [SEC, BaFin, NBTC, Texas Railroad Commission, CNIL]
   - code: agency
     label: Public agency
-    description: Departments and indirect administration, standing public commissions that decide or administer, and appeals boards and tribunals outside the judiciary; the residual type for state bodies.
+    description: Departments and indirect administration, research institutes run by the state, standing public commissions that decide or administer, and appeals boards and tribunals outside the judiciary; the residual type for state bodies.
     topics: [gov.admin]
-    examples: [U.S. Geological Survey, Oregon State Library, an Australian Commonwealth entity]
+    examples: [U.S. Geological Survey, Danish Meteorological Institute, Oregon State Library, an Australian Commonwealth entity]
   - code: advisory_body
     label: Advisory body
     description: A standing body that only advises a head of state, government, parliament, ministry or agency, and decides nothing itself.
@@ -775,8 +775,8 @@ bodies:
     topics: []
     examples: [IOC, FIFA, UEFA, Georgian Football Federation, DFB]
   - code: education
-    label: Educational or research institution
-    description: A public or private university, college, school or academy of sciences.
+    label: Educational institution
+    description: A public or private university, college, school or academy of sciences. A research institute run by the state is an agency.
     topics: []
     examples: [Baruch College, National Academy of Sciences of Ukraine]
   - code: professional_body

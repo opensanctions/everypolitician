@@ -28,8 +28,12 @@ wrong type is worse than none.
   to be a minority, or words such as "private" and "privatised". If nothing is said about who
   owns it, give no type. A privately owned newspaper or broadcaster is a `company`, and one
   that an association or foundation runs is an `ngo`.
-* An `soe` sells goods or services as a business. A public body that administers, supervises,
-  researches or runs a public service without trading is an `agency` or a more specific type,
+* An `soe` sells goods or services as a business. A public body that administers, supervises
+  or runs a public service without trading is an `agency` or a more specific type,
   also if its data calls it a state enterprise.
 * A public hospital, museum, theatre or library is an `agency`. A public broadcaster or news
   agency is `public_media`, whoever owns it, and a central bank is a `central_bank`.
+* A research institute that the state runs, owns or directs is an `agency`, also if it has the
+  form of a company. A university, college or school is `education`, and so is an academy of
+  sciences. A research institute outside the state is an `ngo`, or a `company` if it is a
+  business. If nothing shows who runs it, give no type.
