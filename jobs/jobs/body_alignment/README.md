@@ -18,8 +18,8 @@ python -m jobs.body_alignment --output /tmp/types-at.csv align at --write
   with the reason in the audit log, and only on a body that is still untyped. The rest stays
   in the report. `--batch` asks at half the price: run it again later to collect the answers.
 - `eval` replays [`data/body_gold.csv`](../../../data/body_gold.csv), whose bodies needn't be
-  in cadre. An empty type there means that none fits, as for a private company. Run it after
-  a change to the prompt or the types.
+  in cadre. An empty type there means that none fits. Run it after a change to the prompt or
+  the types.
 
 The model reads what cadre holds on a body, and its classes, legal form, owners with their
 shares, and parent organisation on Wikidata. The rules are in

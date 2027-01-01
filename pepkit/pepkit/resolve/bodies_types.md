@@ -23,6 +23,10 @@ wrong type is worse than none.
   "state-owned", a class or legal form that only state enterprises have, or a state, region,
   municipality or public body as its owner or parent. A public stake beside other owners, or
   a share of the state that isn't said to be a majority, is no such sign.
+* A business is a `company` only if there is a sign that the state doesn't control it: private
+  owners, a listing on a stock exchange without a public majority, a public stake that is shown
+  to be a minority, or words such as "private" and "privatised". If nothing is said about who
+  owns it, give no type. A private media organisation is `private_media`.
 * An `soe` sells goods or services as a business. A public body that administers, supervises,
   researches or runs a public service without trading is an `agency` or a more specific type,
   also if its data calls it a state enterprise.

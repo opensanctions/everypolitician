@@ -741,6 +741,12 @@ bodies:
     description: An enterprise controlled by the state, at any level; crown corporations included.
     topics: [gov.soe]
     examples: [Deutsche Bahn, Canada Post, Petrobras]
+  # No position in a company is in scope, so it has no position types.
+  - code: company
+    label: Company
+    description: A business that the state doesn't control, including one in which it holds a minority stake.
+    topics: []
+    examples: [Lufthansa, Renault, Nokia]
   - code: party
     label: Political party
     description: A political party.

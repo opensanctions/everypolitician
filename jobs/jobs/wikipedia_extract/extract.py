@@ -67,6 +67,7 @@ BodyType = Literal[
     "armed_forces",
     "security_service",
     "soe",
+    "company",
     "party",
     "diplomatic_mission",
     "io",
