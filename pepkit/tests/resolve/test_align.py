@@ -78,3 +78,12 @@ def test_a_type_that_is_stored_already_is_not_given_away(
     (found,) = aligner.align("positions", [known])
     assert "agency.head" not in models.prompts[-1]
     assert found.thing.type_code == "agency.head"
+
+
+def test_evidence_of_the_caller_reaches_the_model(
+    aligner: Aligner, server: Cadre, models: Models
+) -> None:
+    firm = server.add("bodies", "Firm")
+    models.place = choice("agency")
+    list(aligner.align("bodies", [firm], {str(firm): ["owned by: Germany"]}))
+    assert models.prompts[-1].endswith("owned by: Germany")

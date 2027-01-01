@@ -19,4 +19,12 @@ wrong type is worse than none.
 * A `court` belongs to the judiciary. An appeals board or tribunal outside it, such as one for
   refugees, consumers or tenders, is an `agency`.
 * A committee, section or youth wing has the type of the body it is part of.
-* A company is `soe` only if there is a sign that the state owns or controls it.
+* A company is `soe` only if there is a sign that the state owns or controls it: words such as
+  "state-owned", a class or legal form that only state enterprises have, or a state, region,
+  municipality or public body as its owner or parent. A public stake beside other owners, or
+  a share of the state that isn't said to be a majority, is no such sign.
+* An `soe` sells goods or services as a business. A public body that administers, supervises,
+  researches or runs a public service without trading is an `agency` or a more specific type,
+  also if its data calls it a state enterprise.
+* A public hospital, museum, theatre or library is an `agency`. A public broadcaster or news
+  agency is `public_media`, whoever owns it, and a central bank is a `central_bank`.
