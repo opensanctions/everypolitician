@@ -1,0 +1,217 @@
+id,name_en,name_zh,body_en,body_zh,body_qid,qid,territory,sources
+cn-politburo-member,Member of the Politburo,中央政治局委员,Politburo of the Chinese Communist Party,中国共产党中央政治局,Q1076970,Q20046316,cn,wikidata
+cn-politburo-alternate,Alternate member of the Politburo,中央政治局候补委员,Politburo of the Chinese Communist Party,中国共产党中央政治局,Q1076970,,cn,
+cn-psc-member,Member of the Politburo Standing Committee,中央政治局常务委员会委员,Politburo Standing Committee of the Chinese Communist Party,中国共产党中央政治局常务委员会,Q197542,Q42327067,cn,wikidata
+cn-general-secretary,General Secretary of the Central Committee,中央委员会总书记,Central Committee of the Chinese Communist Party,中国共产党中央委员会,Q50963,Q849418,cn,wikidata
+cn-cc-chair,Chairman of the Central Committee,中央委员会主席,Central Committee of the Chinese Communist Party,中国共产党中央委员会,Q50963,Q2708520,cn,wikidata
+cn-cc-vice-chair,Vice-Chairman of the Central Committee,中央委员会副主席,Central Committee of the Chinese Communist Party,中国共产党中央委员会,Q50963,Q4205492,cn,wikidata
+cn-secretariat-general-secretary,General Secretary of the Secretariat,中央书记处总书记,Secretariat of the Chinese Communist Party,中国共产党中央书记处,Q508283,,cn,
+cn-secretariat-secretary,Secretary of the Secretariat,中央书记处书记,Secretariat of the Chinese Communist Party,中国共产党中央书记处,Q508283,Q46404263,cn,wikidata
+cn-secretariat-alternate,Alternate secretary of the Secretariat,中央书记处候补书记,Secretariat of the Chinese Communist Party,中国共产党中央书记处,Q508283,,cn,
+cn-cmc-chair,Chairman of the Central Military Commission (party),中央军事委员会主席,Central Military Commission of the Chinese Communist Party,中国共产党中央军事委员会,Q1067152,Q20792297,cn,wikidata
+cn-cmc-vice-chair,Vice-Chairman of the Central Military Commission (party),中央军事委员会副主席,Central Military Commission of the Chinese Communist Party,中国共产党中央军事委员会,Q1067152,Q20791672,cn,wikidata
+cn-cmc-member,Member of the Central Military Commission (party),中央军事委员会委员,Central Military Commission of the Chinese Communist Party,中国共产党中央军事委员会,Q1067152,,cn,
+cn-cmc-secretary-general,Secretary-General of the Central Military Commission (party),中央军事委员会秘书长,Central Military Commission of the Chinese Communist Party,中国共产党中央军事委员会,Q1067152,,cn,
+cn-cmc-deputy-secretary-general,Deputy Secretary-General of the Central Military Commission (party),中央军事委员会副秘书长,Central Military Commission of the Chinese Communist Party,中国共产党中央军事委员会,Q1067152,,cn,
+cn-cc-member,Member of the Central Committee,中央委员会委员,Central Committee of the Chinese Communist Party,中国共产党中央委员会,Q50963,,cn,
+cn-cc-alternate,Alternate member of the Central Committee,中央委员会候补委员,Central Committee of the Chinese Communist Party,中国共产党中央委员会,Q50963,,cn,
+cn-npc-deputy,Deputy to the National People's Congress,全国人民代表大会代表,National People's Congress,全国人民代表大会,Q837333,Q10891456,cn,wikidata
+cn-president,President of China,中华人民共和国主席,,,,Q655407,cn,wikidata
+cn-vice-president,Vice President of China,中华人民共和国副主席,,,,Q553169,cn,wikidata
+cn-premier,Premier of the State Council,国务院总理,State Council of China,中华人民共和国国务院,Q59261,Q4122271,cn,wikidata
+cn-vice-premier,Vice Premier of the State Council,国务院副总理,State Council of China,中华人民共和国国务院,Q59261,Q508368,cn,wikidata
+cn-state-councillor,State Councillor,国务委员,State Council of China,中华人民共和国国务院,Q59261,Q835630,cn,wikidata
+cn-state-council-secretary-general,Secretary-General of the State Council,国务院秘书长,State Council of China,中华人民共和国国务院,Q59261,Q7143813,cn,wikidata
+cn-npcsc-chair,Chairman of the NPC Standing Committee,全国人民代表大会常务委员会委员长,Standing Committee of the National People's Congress,全国人民代表大会常务委员会,Q19214,Q3408540,cn,wikidata
+cn-npcsc-vice-chair,Vice Chairperson of the NPC Standing Committee,全国人民代表大会常务委员会副委员长,Standing Committee of the National People's Congress,全国人民代表大会常务委员会,Q19214,Q4195418,cn,wikidata
+cn-npcsc-secretary-general,Secretary-General of the NPC Standing Committee,全国人民代表大会常务委员会秘书长,Standing Committee of the National People's Congress,全国人民代表大会常务委员会,Q19214,Q10891466,cn,wikidata
+cn-supreme-court-president,President of the Supreme People's Court,最高人民法院院长,Supreme People's Court,最高人民法院,Q691994,Q10301264,cn,wikidata
+cn-procurator-general,Procurator-General of the Supreme People's Procuratorate,最高人民检察院检察长,Supreme People's Procuratorate,最高人民检察院,Q2682024,Q17279692,cn,wikidata
+cn-supervisory-commission-director,Director of the National Supervisory Commission,国家监察委员会主任,National Supervisory Commission,国家监察委员会,Q30946410,Q50120280,cn,wikidata
+cn-minister-foreign-affairs,Minister of Foreign Affairs,外交部部长,Ministry of Foreign Affairs,外交部,Q1155502,Q2664362,cn,wikidata
+cn-minister-defence,Minister of National Defense,国防部部长,Ministry of National Defense,国防部,Q1332463,Q10297096,cn,wikidata
+cn-minister-state-planning,Director of the State Planning Commission,国家计划委员会主任,State Planning Commission,国家计划委员会,Q10872014,,cn,wikidata
+cn-minister-development-planning,Director of the State Development Planning Commission,国家发展计划委员会主任,State Development Planning Commission,国家发展计划委员会,Q1186190,,cn,wikidata
+cn-minister-development-reform,Director of the National Development and Reform Commission,国家发展和改革委员会主任,National Development and Reform Commission,国家发展和改革委员会,Q1186190,Q110455978,cn,wikidata
+cn-minister-economy-trade,Director of the State Economic and Trade Commission,国家经济贸易委员会主任,State Economic and Trade Commission,国家经济贸易委员会,Q10872013,,cn,wikidata
+cn-minister-economic-restructuring,Director of the State Commission for Restructuring the Economy,国家经济体制改革委员会主任,State Commission for Restructuring the Economy,国家经济体制改革委员会,Q10872011,,cn,wikidata
+cn-minister-state-education,Director of the State Education Commission,国家教育委员会主任,State Education Commission,国家教育委员会,Q1042167,,cn,wikidata
+cn-minister-education,Minister of Education,教育部部长,Ministry of Education,教育部,Q1042167,Q56816035,cn,wikidata
+cn-minister-state-science-technology,Director of the State Science and Technology Commission,国家科学技术委员会主任,State Science and Technology Commission,国家科学技术委员会,Q839875,,cn,wikidata
+cn-minister-science-technology,Minister of Science and Technology,科学技术部部长,Ministry of Science and Technology,科学技术部,Q839875,Q56816189,cn,wikidata
+cn-minister-defence-science-industry,"Director of the Commission for Science, Technology and Industry for National Defense",国防科学技术工业委员会主任,"Commission for Science, Technology and Industry for National Defense",国防科学技术工业委员会,Q837569,,cn,wikidata
+cn-minister-industry-information,Minister of Industry and Information Technology,工业和信息化部部长,Ministry of Industry and Information Technology,工业和信息化部,Q1002010,Q110454674,cn,wikidata
+cn-minister-ethnic-affairs,Director of the National Ethnic Affairs Commission,国家民族事务委员会主任,National Ethnic Affairs Commission,国家民族事务委员会,Q907158,Q110456158,cn,wikidata
+cn-minister-public-security,Minister of Public Security,公安部部长,Ministry of Public Security,公安部,Q2346285,Q6866288,cn,wikidata
+cn-minister-state-security,Minister of State Security,国家安全部部长,Ministry of State Security,国家安全部,Q1068951,Q17279714,cn,wikidata
+cn-minister-supervision,Minister of Supervision,监察部部长,Ministry of Supervision,监察部,Q1046737,Q110454872,cn,wikidata
+cn-minister-civil-affairs,Minister of Civil Affairs,民政部部长,Ministry of Civil Affairs,民政部,Q907098,Q59137069,cn,wikidata
+cn-minister-justice,Minister of Justice,司法部部长,Ministry of Justice,司法部,Q832422,Q17279702,cn,wikidata
+cn-minister-finance,Minister of Finance,财政部部长,Ministry of Finance,财政部,Q832407,Q27826748,cn,wikidata
+cn-minister-personnel,Minister of Personnel,人事部部长,Ministry of Personnel,人事部,Q10871934,,cn,wikidata
+cn-minister-labour,Minister of Labour,劳动部部长,Ministry of Labour,劳动部,Q10871984,,cn,wikidata
+cn-minister-labour-social-security,Minister of Labour and Social Security,劳动和社会保障部部长,Ministry of Labour and Social Security,劳动和社会保障部,Q10871983,,cn,wikidata
+cn-minister-human-resources,Minister of Human Resources and Social Security,人力资源和社会保障部部长,Ministry of Human Resources and Social Security,人力资源和社会保障部,Q1002017,Q59137153,cn,wikidata
+cn-minister-geology,Minister of Geology and Mineral Resources,地质矿产部部长,Ministry of Geology and Mineral Resources,地质矿产部,Q10872021,,cn,wikidata
+cn-minister-land-resources,Minister of Land and Resources,国土资源部部长,Ministry of Land and Resources,国土资源部,Q834046,,cn,wikidata
+cn-minister-natural-resources,Minister of Natural Resources,自然资源部部长,Ministry of Natural Resources,自然资源部,Q50483797,Q110454842,cn,wikidata
+cn-minister-environmental-protection,Minister of Environmental Protection,环境保护部部长,Ministry of Environmental Protection,环境保护部,Q1536450,,cn,wikidata
+cn-minister-ecology-environment,Minister of Ecology and Environment,生态环境部部长,Ministry of Ecology and Environment,生态环境部,Q50484273,Q110454924,cn,wikidata
+cn-minister-construction,Minister of Construction,建设部部长,Ministry of Construction,建设部,Q1518079,,cn,wikidata
+cn-minister-housing,Minister of Housing and Urban-Rural Development,住房和城乡建设部部长,Ministry of Housing and Urban-Rural Development,住房和城乡建设部,Q11366945,Q59139845,cn,wikidata
+cn-minister-electric-power,Minister of Electric Power Industry,电力工业部部长,Ministry of Electric Power Industry,电力工业部,Q10872102,,cn,wikidata
+cn-minister-coal,Minister of Coal Industry,煤炭工业部部长,Ministry of Coal Industry,煤炭工业部,Q10872090,,cn,wikidata
+cn-minister-machinery,Minister of Machinery Industry,机械工业部部长,Ministry of Machinery Industry,机械工业部,Q10872071,,cn,wikidata
+cn-minister-electronics,Minister of Electronics Industry,电子工业部部长,Ministry of Electronics Industry,电子工业部,Q10872103,,cn,wikidata
+cn-minister-metallurgy,Minister of Metallurgical Industry,冶金工业部部长,Ministry of Metallurgical Industry,冶金工业部,Q10871974,Q17279091,cn,wikidata
+cn-minister-chemicals,Minister of Chemical Industry,化学工业部部长,Ministry of Chemical Industry,化学工业部,Q10871985,,cn,wikidata
+cn-minister-railways,Minister of Railways,铁道部部长,Ministry of Railways,铁道部,Q1038182,Q17279707,cn,wikidata
+cn-minister-communications,Minister of Communications,交通部部长,Ministry of Communications,交通部,Q52083871,,cn,wikidata
+cn-minister-transport,Minister of Transport,交通运输部部长,Ministry of Transport,交通运输部,Q832416,Q59139975,cn,wikidata
+cn-minister-posts-telecommunications,Minister of Posts and Telecommunications,邮电部部长,Ministry of Posts and Telecommunications,邮电部,Q10872207,,cn,wikidata
+cn-minister-information-industry,Minister of Information Industry,信息产业部部长,Ministry of Information Industry,信息产业部,Q10871945,,cn,wikidata
+cn-minister-water-resources,Minister of Water Resources,水利部部长,Ministry of Water Resources,水利部,Q907029,Q59140159,cn,wikidata
+cn-minister-agriculture,Minister of Agriculture,农业部部长,Ministry of Agriculture,农业部,Q1050095,Q17280143,cn,wikidata
+cn-minister-agriculture-rural-affairs,Minister of Agriculture and Rural Affairs,农业农村部部长,Ministry of Agriculture and Rural Affairs,农业农村部,Q50484565,Q114736850,cn,wikidata
+cn-minister-forestry,Minister of Forestry,林业部部长,Ministry of Forestry,林业部,Q52083867,,cn,wikidata
+cn-minister-internal-trade,Minister of Internal Trade,国内贸易部部长,Ministry of Internal Trade,国内贸易部,Q18384389,,cn,wikidata
+cn-minister-foreign-trade,Minister of Foreign Trade and Economic Cooperation,对外贸易经济合作部部长,Ministry of Foreign Trade and Economic Cooperation,对外贸易经济合作部,Q10872048,,cn,wikidata
+cn-minister-commerce,Minister of Commerce,商务部部长,Ministry of Commerce,商务部,Q1064994,Q17280153,cn,wikidata
+cn-minister-culture,Minister of Culture,文化部部长,Ministry of Culture,文化部,Q2607378,Q23498524,cn,wikidata
+cn-minister-culture-tourism,Minister of Culture and Tourism,文化和旅游部部长,Ministry of Culture and Tourism,文化和旅游部,Q50484620,Q114736921,cn,wikidata
+cn-minister-radio-film-television,"Minister of Radio, Film and Television",广播电影电视部部长,"Ministry of Radio, Film and Television",广播电影电视部,Q18110435,,cn,wikidata
+cn-minister-health,Minister of Health,卫生部部长,Ministry of Health,卫生部,Q2604300,Q114861128,cn,wikidata
+cn-minister-health-family-planning,Director of the National Health and Family Planning Commission,国家卫生和计划生育委员会主任,National Health and Family Planning Commission,国家卫生和计划生育委员会,Q7477846,,cn,wikidata
+cn-minister-health-commission,Director of the National Health Commission,国家卫生健康委员会主任,National Health Commission,国家卫生健康委员会,Q50839200,Q110454825,cn,wikidata
+cn-minister-sports,Director of the State Physical Culture and Sports Commission,国家体育运动委员会主任,State Physical Culture and Sports Commission,国家体育运动委员会,Q7603230,,cn,wikidata
+cn-minister-family-planning,Director of the State Family Planning Commission,国家计划生育委员会主任,State Family Planning Commission,国家计划生育委员会,Q3436007,Q114921934,cn,wikidata
+cn-minister-population,Director of the National Population and Family Planning Commission,国家人口和计划生育委员会主任,National Population and Family Planning Commission,国家人口和计划生育委员会,Q3436007,,cn,wikidata
+cn-minister-veterans,Minister of Veterans Affairs,退役军人事务部部长,Ministry of Veterans Affairs,退役军人事务部,Q50484956,Q61313667,cn,wikidata
+cn-minister-emergency,Minister of Emergency Management,应急管理部部长,Ministry of Emergency Management,应急管理部,Q65042431,Q110454941,cn,wikidata
+cn-central-bank-governor,Governor of the People's Bank of China,中国人民银行行长,People's Bank of China,中国人民银行,Q249203,Q20787785,cn,wikidata
+cn-audit-auditor-general,Auditor General of the National Audit Office,审计署审计长,National Audit Office,审计署,Q873104,Q110455631,cn,wikidata
+cn-bj-party-secretary,Secretary of the Party Committee of Beijing,中国共产党北京市委员会书记,Party Committee of Beijing,中国共产党北京市委员会,Q10873187,Q17279089,cn_bj,wikidata
+cn-bj-governor,Mayor of Beijing,北京市长,People's Government of Beijing,北京市人民政府,Q10902215,Q17279086,cn_bj,wikidata
+cn-bj-congress-chair,Chair of the Standing Committee of the People's Congress of Beijing,北京市人民代表大会常务委员会主任,Standing Committee of the People's Congress of Beijing,北京市人民代表大会常务委员会,Q97195045,,cn_bj,wikidata
+cn-bj-cppcc-chair,Chair of the CPPCC Committee of Beijing,中国人民政治协商会议北京市委员会主席,CPPCC Committee of Beijing,中国人民政治协商会议北京市委员会,Q15904828,Q17279090,cn_bj,wikidata
+cn-tj-party-secretary,Secretary of the Party Committee of Tianjin,中国共产党天津市委员会书记,Party Committee of Tianjin,中国共产党天津市委员会,Q10873195,Q17279687,cn_tj,wikidata
+cn-tj-governor,Mayor of Tianjin,天津市长,People's Government of Tianjin,天津市人民政府,Q10940073,Q17279662,cn_tj,wikidata
+cn-tj-congress-chair,Chair of the Standing Committee of the People's Congress of Tianjin,天津市人民代表大会常务委员会主任,Standing Committee of the People's Congress of Tianjin,天津市人民代表大会常务委员会,Q10940071,,cn_tj,wikidata
+cn-tj-cppcc-chair,Chair of the CPPCC Committee of Tianjin,中国人民政治协商会议天津市委员会主席,CPPCC Committee of Tianjin,中国人民政治协商会议天津市委员会,Q10872861,,cn_tj,wikidata
+cn-he-party-secretary,Secretary of the Party Committee of Hebei,中国共产党河北省委员会书记,Party Committee of Hebei,中国共产党河北省委员会,Q10873209,Q29863141,cn_he,wikidata
+cn-he-governor,Governor of Hebei,河北省长,People's Government of Hebei,河北省人民政府,Q11141349,Q17280681,cn_he,wikidata
+cn-he-congress-chair,Chair of the Standing Committee of the People's Congress of Hebei,河北省人民代表大会常务委员会主任,Standing Committee of the People's Congress of Hebei,河北省人民代表大会常务委员会,Q97300337,,cn_he,wikidata
+cn-he-cppcc-chair,Chair of the CPPCC Committee of Hebei,中国人民政治协商会议河北省委员会主席,CPPCC Committee of Hebei,中国人民政治协商会议河北省委员会,Q22100797,,cn_he,wikidata
+cn-sx-party-secretary,Secretary of the Party Committee of Shanxi,中国共产党山西省委员会书记,Party Committee of Shanxi,中国共产党山西省委员会,Q10873200,Q46316680,cn_sx,wikidata
+cn-sx-governor,Governor of Shanxi,山西省长,People's Government of Shanxi,山西省人民政府,Q11047144,,cn_sx,wikidata
+cn-sx-congress-chair,Chair of the Standing Committee of the People's Congress of Shanxi,山西省人民代表大会常务委员会主任,Standing Committee of the People's Congress of Shanxi,山西省人民代表大会常务委员会,Q97188101,,cn_sx,wikidata
+cn-sx-cppcc-chair,Chair of the CPPCC Committee of Shanxi,中国人民政治协商会议山西省委员会主席,CPPCC Committee of Shanxi,中国人民政治协商会议山西省委员会,Q15904046,,cn_sx,wikidata
+cn-nm-party-secretary,Secretary of the Party Committee of Inner Mongolia,中国共产党内蒙古自治区委员会书记,Party Committee of Inner Mongolia,中国共产党内蒙古自治区委员会,Q10873191,Q46378116,cn_nm,wikidata
+cn-nm-governor,Chairman of the Government of Inner Mongolia,内蒙古自治区人民政府主席,People's Government of Inner Mongolia,内蒙古自治区人民政府,Q10894796,,cn_nm,wikidata
+cn-nm-congress-chair,Chair of the Standing Committee of the People's Congress of Inner Mongolia,内蒙古自治区人民代表大会常务委员会主任,Standing Committee of the People's Congress of Inner Mongolia,内蒙古自治区人民代表大会常务委员会,Q97300282,,cn_nm,wikidata
+cn-nm-cppcc-chair,Chair of the CPPCC Committee of Inner Mongolia,中国人民政治协商会议内蒙古自治区委员会主席,CPPCC Committee of Inner Mongolia,中国人民政治协商会议内蒙古自治区委员会,Q109418116,,cn_nm,wikidata
+cn-ln-party-secretary,Secretary of the Party Committee of Liaoning,中国共产党辽宁省委员会书记,Party Committee of Liaoning,中国共产党辽宁省委员会,Q10873268,Q17279690,cn_ln,wikidata
+cn-ln-governor,Governor of Liaoning,辽宁省长,People's Government of Liaoning,辽宁省人民政府,Q15913205,Q17280151,cn_ln,wikidata
+cn-ln-congress-chair,Chair of the Standing Committee of the People's Congress of Liaoning,辽宁省人民代表大会常务委员会主任,Standing Committee of the People's Congress of Liaoning,辽宁省人民代表大会常务委员会,Q97189002,,cn_ln,wikidata
+cn-ln-cppcc-chair,Chair of the CPPCC Committee of Liaoning,中国人民政治协商会议辽宁省委员会主席,CPPCC Committee of Liaoning,中国人民政治协商会议辽宁省委员会,Q109346163,,cn_ln,wikidata
+cn-jl-party-secretary,Secretary of the Party Committee of Jilin,中国共产党吉林省委员会书记,Party Committee of Jilin,中国共产党吉林省委员会,Q10873190,Q17279675,cn_jl,wikidata
+cn-jl-governor,Governor of Jilin,吉林省长,People's Government of Jilin,吉林省人民政府,Q10917251,Q111592379,cn_jl,wikidata
+cn-jl-congress-chair,Chair of the Standing Committee of the People's Congress of Jilin,吉林省人民代表大会常务委员会主任,Standing Committee of the People's Congress of Jilin,吉林省人民代表大会常务委员会,Q97301221,,cn_jl,wikidata
+cn-jl-cppcc-chair,Chair of the CPPCC Committee of Jilin,中国人民政治协商会议吉林省委员会主席,CPPCC Committee of Jilin,中国人民政治协商会议吉林省委员会,Q109348196,,cn_jl,wikidata
+cn-hl-party-secretary,Secretary of the Party Committee of Heilongjiang,中国共产党黑龙江省委员会书记,Party Committee of Heilongjiang,中国共产党黑龙江省委员会,Q10873272,Q17279696,cn_hl,wikidata
+cn-hl-governor,Governor of Heilongjiang,黑龙江省长,People's Government of Heilongjiang,黑龙江省人民政府,Q11179792,,cn_hl,wikidata
+cn-hl-congress-chair,Chair of the Standing Committee of the People's Congress of Heilongjiang,黑龙江省人民代表大会常务委员会主任,Standing Committee of the People's Congress of Heilongjiang,黑龙江省人民代表大会常务委员会,Q97189438,,cn_hl,wikidata
+cn-hl-cppcc-chair,Chair of the CPPCC Committee of Heilongjiang,中国人民政治协商会议黑龙江省委员会主席,CPPCC Committee of Heilongjiang,中国人民政治协商会议黑龙江省委员会,Q109346164,,cn_hl,wikidata
+cn-sh-party-secretary,Secretary of the Party Committee of Shanghai,中国共产党上海市委员会书记,Party Committee of Shanghai,中国共产党上海市委员会,Q10873174,Q17281246,cn_sh,wikidata
+cn-sh-governor,Mayor of Shanghai,上海市长,People's Government of Shanghai,上海市人民政府,Q10867824,Q17281242,cn_sh,wikidata
+cn-sh-congress-chair,Chair of the Standing Committee of the People's Congress of Shanghai,上海市人民代表大会常务委员会主任,Standing Committee of the People's Congress of Shanghai,上海市人民代表大会常务委员会,Q10867822,,cn_sh,wikidata
+cn-sh-cppcc-chair,Chair of the CPPCC Committee of Shanghai,中国人民政治协商会议上海市委员会主席,CPPCC Committee of Shanghai,中国人民政治协商会议上海市委员会,Q18517656,,cn_sh,wikidata
+cn-js-party-secretary,Secretary of the Party Committee of Jiangsu,中国共产党江苏省委员会书记,Party Committee of Jiangsu,中国共产党江苏省委员会,Q10873207,Q46318008,cn_js,wikidata
+cn-js-governor,Governor of Jiangsu,江苏省长,People's Government of Jiangsu,江苏省人民政府,Q11134951,,cn_js,wikidata
+cn-js-congress-chair,Chair of the Standing Committee of the People's Congress of Jiangsu,江苏省人民代表大会常务委员会主任,Standing Committee of the People's Congress of Jiangsu,江苏省人民代表大会常务委员会,Q11134945,,cn_js,wikidata
+cn-js-cppcc-chair,Chair of the CPPCC Committee of Jiangsu,中国人民政治协商会议江苏省委员会主席,CPPCC Committee of Jiangsu,中国人民政治协商会议江苏省委员会,Q89186658,,cn_js,wikidata
+cn-zj-party-secretary,Secretary of the Party Committee of Zhejiang,中国共产党浙江省委员会书记,Party Committee of Zhejiang,中国共产党浙江省委员会,Q10873211,Q17280145,cn_zj,wikidata
+cn-zj-governor,Governor of Zhejiang,浙江省长,People's Government of Zhejiang,浙江省人民政府,Q11148810,,cn_zj,wikidata
+cn-zj-congress-chair,Chair of the Standing Committee of the People's Congress of Zhejiang,浙江省人民代表大会常务委员会主任,Standing Committee of the People's Congress of Zhejiang,浙江省人民代表大会常务委员会,Q97351963,,cn_zj,wikidata
+cn-zj-cppcc-chair,Chair of the CPPCC Committee of Zhejiang,中国人民政治协商会议浙江省委员会主席,CPPCC Committee of Zhejiang,中国人民政治协商会议浙江省委员会,Q67931543,,cn_zj,wikidata
+cn-ah-party-secretary,Secretary of the Party Committee of Anhui,中国共产党安徽省委员会书记,Party Committee of Anhui,中国共产党安徽省委员会,Q10873198,Q17279088,cn_ah,wikidata
+cn-ah-governor,Governor of Anhui,安徽省长,People's Government of Anhui,安徽省人民政府,Q10946808,,cn_ah,wikidata
+cn-ah-congress-chair,Chair of the Standing Committee of the People's Congress of Anhui,安徽省人民代表大会常务委员会主任,Standing Committee of the People's Congress of Anhui,安徽省人民代表大会常务委员会,Q97187993,Q17279085,cn_ah,wikidata
+cn-ah-cppcc-chair,Chair of the CPPCC Committee of Anhui,中国人民政治协商会议安徽省委员会主席,CPPCC Committee of Anhui,中国人民政治协商会议安徽省委员会,Q109343018,,cn_ah,wikidata
+cn-fj-party-secretary,Secretary of the Party Committee of Fujian,中国共产党福建省委员会书记,Party Committee of Fujian,中国共产党福建省委员会,Q10873219,Q17279093,cn_fj,wikidata
+cn-fj-governor,Governor of Fujian,福建省长,People's Government of Fujian,福建省人民政府,Q13389950,Q13389896,cn_fj,wikidata
+cn-fj-congress-chair,Chair of the Standing Committee of the People's Congress of Fujian,福建省人民代表大会常务委员会主任,Standing Committee of the People's Congress of Fujian,福建省人民代表大会常务委员会,Q97188776,,cn_fj,wikidata
+cn-fj-cppcc-chair,Chair of the CPPCC Committee of Fujian,中国人民政治协商会议福建省委员会主席,CPPCC Committee of Fujian,中国人民政治协商会议福建省委员会,Q109346166,,cn_fj,wikidata
+cn-jx-party-secretary,Secretary of the Party Committee of Jiangxi,中国共产党江西省委员会书记,Party Committee of Jiangxi,中国共产党江西省委员会,Q10873208,Q46321961,cn_jx,wikidata
+cn-jx-governor,Governor of Jiangxi,江西省长,People's Government of Jiangxi,江西省人民政府,Q6765976,,cn_jx,wikidata
+cn-jx-congress-chair,Chair of the Standing Committee of the People's Congress of Jiangxi,江西省人民代表大会常务委员会主任,Standing Committee of the People's Congress of Jiangxi,江西省人民代表大会常务委员会,Q97348645,,cn_jx,wikidata
+cn-jx-cppcc-chair,Chair of the CPPCC Committee of Jiangxi,中国人民政治协商会议江西省委员会主席,CPPCC Committee of Jiangxi,中国人民政治协商会议江西省委员会,Q16002390,,cn_jx,wikidata
+cn-sd-party-secretary,Secretary of the Party Committee of Shandong,中国共产党山东省委员会书记,Party Committee of Shandong,中国共产党山东省委员会,Q10873199,Q17280132,cn_sd,wikidata
+cn-sd-governor,Governor of Shandong,山东省长,People's Government of Shandong,山东省人民政府,Q11044121,Q17280131,cn_sd,wikidata
+cn-sd-congress-chair,Chair of the Standing Committee of the People's Congress of Shandong,山东省人民代表大会常务委员会主任,Standing Committee of the People's Congress of Shandong,山东省人民代表大会常务委员会,Q97300960,,cn_sd,wikidata
+cn-sd-cppcc-chair,Chair of the CPPCC Committee of Shandong,中国人民政治协商会议山东省委员会主席,CPPCC Committee of Shandong,中国人民政治协商会议山东省委员会,Q97301166,,cn_sd,wikidata
+cn-ha-party-secretary,Secretary of the Party Committee of Henan,中国共产党河南省委员会书记,Party Committee of Henan,中国共产党河南省委员会,Q10873210,Q17279087,cn_ha,wikidata
+cn-ha-governor,Governor of Henan,河南省长,People's Government of Henan,河南省人民政府,Q11141635,Q17280168,cn_ha,wikidata
+cn-ha-congress-chair,Chair of the Standing Committee of the People's Congress of Henan,河南省人民代表大会常务委员会主任,Standing Committee of the People's Congress of Henan,河南省人民代表大会常务委员会,Q97300401,Q17280173,cn_ha,wikidata
+cn-ha-cppcc-chair,Chair of the CPPCC Committee of Henan,中国人民政治协商会议河南省委员会主席,CPPCC Committee of Henan,中国人民政治协商会议河南省委员会,Q97301168,,cn_ha,wikidata
+cn-hb-party-secretary,Secretary of the Party Committee of Hubei,中国共产党湖北省委员会书记,Party Committee of Hubei,中国共产党湖北省委员会,Q10873215,Q42360812,cn_hb,wikidata
+cn-hb-governor,Governor of Hubei,湖北省长,People's Government of Hubei,湖北省人民政府,Q15942052,Q139379120,cn_hb,wikidata
+cn-hb-congress-chair,Chair of the Standing Committee of the People's Congress of Hubei,湖北省人民代表大会常务委员会主任,Standing Committee of the People's Congress of Hubei,湖北省人民代表大会常务委员会,Q97190917,,cn_hb,wikidata
+cn-hb-cppcc-chair,Chair of the CPPCC Committee of Hubei,中国人民政治协商会议湖北省委员会主席,CPPCC Committee of Hubei,中国人民政治协商会议湖北省委员会,Q10872864,,cn_hb,wikidata
+cn-hn-party-secretary,Secretary of the Party Committee of Hunan,中国共产党湖南省委员会书记,Party Committee of Hunan,中国共产党湖南省委员会,Q10873216,Q23373938,cn_hn,wikidata
+cn-hn-governor,Governor of Hunan,湖南省长,People's Government of Hunan,湖南省人民政府,Q15913059,,cn_hn,wikidata
+cn-hn-congress-chair,Chair of the Standing Committee of the People's Congress of Hunan,湖南省人民代表大会常务委员会主任,Standing Committee of the People's Congress of Hunan,湖南省人民代表大会常务委员会,Q15909671,,cn_hn,wikidata
+cn-hn-cppcc-chair,Chair of the CPPCC Committee of Hunan,中国人民政治协商会议湖南省委员会主席,CPPCC Committee of Hunan,中国人民政治协商会议湖南省委员会,Q10872865,,cn_hn,wikidata
+cn-gd-party-secretary,Secretary of the Party Committee of Guangdong,中国共产党广东省委员会书记,Party Committee of Guangdong,中国共产党广东省委员会,Q10873202,Q17280148,cn_gd,wikidata
+cn-gd-governor,Governor of Guangdong,广东省长,People's Government of Guangdong,广东省人民政府,Q4120334,Q30067820,cn_gd,wikidata
+cn-gd-congress-chair,Chair of the Standing Committee of the People's Congress of Guangdong,广东省人民代表大会常务委员会主任,Standing Committee of the People's Congress of Guangdong,广东省人民代表大会常务委员会,Q11061746,,cn_gd,wikidata
+cn-gd-cppcc-chair,Chair of the CPPCC Committee of Guangdong,中国人民政治协商会议广东省委员会主席,CPPCC Committee of Guangdong,中国人民政治协商会议广东省委员会,Q109346162,,cn_gd,wikidata
+cn-gx-party-secretary,Secretary of the Party Committee of Guangxi,中国共产党广西壮族自治区委员会书记,Party Committee of Guangxi,中国共产党广西壮族自治区委员会,Q10873205,Q30067872,cn_gx,wikidata
+cn-gx-governor,Chairman of the Government of Guangxi,广西壮族自治区人民政府主席,People's Government of Guangxi,广西壮族自治区人民政府,Q11062385,Q30067949,cn_gx,wikidata
+cn-gx-congress-chair,Chair of the Standing Committee of the People's Congress of Guangxi,广西壮族自治区人民代表大会常务委员会主任,Standing Committee of the People's Congress of Guangxi,广西壮族自治区人民代表大会常务委员会,Q97188149,,cn_gx,wikidata
+cn-gx-cppcc-chair,Chair of the CPPCC Committee of Guangxi,中国人民政治协商会议广西壮族自治区委员会主席,CPPCC Committee of Guangxi,中国人民政治协商会议广西壮族自治区委员会,Q109418117,,cn_gx,wikidata
+cn-hi-party-secretary,Secretary of the Party Committee of Hainan,中国共产党海南省委员会书记,Party Committee of Hainan,中国共产党海南省委员会,Q10873214,Q46321041,cn_hi,wikidata
+cn-hi-governor,Governor of Hainan,海南省长,People's Government of Hainan,海南省人民政府,Q11150069,,cn_hi,wikidata
+cn-hi-congress-chair,Chair of the Standing Committee of the People's Congress of Hainan,海南省人民代表大会常务委员会主任,Standing Committee of the People's Congress of Hainan,海南省人民代表大会常务委员会,Q86732514,,cn_hi,wikidata
+cn-hi-cppcc-chair,Chair of the CPPCC Committee of Hainan,中国人民政治协商会议海南省委员会主席,CPPCC Committee of Hainan,中国人民政治协商会议海南省委员会,Q86732434,,cn_hi,wikidata
+cn-cq-party-secretary,Secretary of the Party Committee of Chongqing,中国共产党重庆市委员会书记,Party Committee of Chongqing,中国共产党重庆市委员会,Q10873269,Q17280140,cn_cq,wikidata
+cn-cq-governor,Mayor of Chongqing,重庆市长,People's Government of Chongqing,重庆市人民政府,Q17061536,Q61760605,cn_cq,wikidata
+cn-cq-congress-chair,Chair of the Standing Committee of the People's Congress of Chongqing,重庆市人民代表大会常务委员会主任,Standing Committee of the People's Congress of Chongqing,重庆市人民代表大会常务委员会,Q97300366,,cn_cq,wikidata
+cn-cq-cppcc-chair,Chair of the CPPCC Committee of Chongqing,中国人民政治协商会议重庆市委员会主席,CPPCC Committee of Chongqing,中国人民政治协商会议重庆市委员会,Q109346167,,cn_cq,wikidata
+cn-sc-party-secretary,Secretary of the Party Committee of Sichuan,中国共产党四川省委员会书记,Party Committee of Sichuan,中国共产党四川省委员会,Q10873192,Q46375922,cn_sc,wikidata
+cn-sc-governor,Governor of Sichuan,四川省长,People's Government of Sichuan,四川省人民政府,Q10924875,,cn_sc,wikidata
+cn-sc-congress-chair,Chair of the Standing Committee of the People's Congress of Sichuan,四川省人民代表大会常务委员会主任,Standing Committee of the People's Congress of Sichuan,四川省人民代表大会常务委员会,Q97179512,,cn_sc,wikidata
+cn-sc-cppcc-chair,Chair of the CPPCC Committee of Sichuan,中国人民政治协商会议四川省委员会主席,CPPCC Committee of Sichuan,中国人民政治协商会议四川省委员会,Q30942963,,cn_sc,wikidata
+cn-gz-party-secretary,Secretary of the Party Committee of Guizhou,中国共产党贵州省委员会书记,Party Committee of Guizhou,中国共产党贵州省委员会,Q10873267,Q42155997,cn_gz,wikidata
+cn-gz-governor,Governor of Guizhou,贵州省长,People's Government of Guizhou,贵州省人民政府,Q17039387,Q42156560,cn_gz,wikidata
+cn-gz-congress-chair,Chair of the Standing Committee of the People's Congress of Guizhou,贵州省人民代表大会常务委员会主任,Standing Committee of the People's Congress of Guizhou,贵州省人民代表大会常务委员会,Q97188997,,cn_gz,wikidata
+cn-gz-cppcc-chair,Chair of the CPPCC Committee of Guizhou,中国人民政治协商会议贵州省委员会主席,CPPCC Committee of Guizhou,中国人民政治协商会议贵州省委员会,Q97350281,,cn_gz,wikidata
+cn-yn-party-secretary,Secretary of the Party Committee of Yunnan,中国共产党云南省委员会书记,Party Committee of Yunnan,中国共产党云南省委员会,Q10873184,Q17279685,cn_yn,wikidata
+cn-yn-governor,Governor of Yunnan,云南省长,People's Government of Yunnan,云南省人民政府,Q10880952,Q10881051,cn_yn,wikidata
+cn-yn-congress-chair,Chair of the Standing Committee of the People's Congress of Yunnan,云南省人民代表大会常务委员会主任,Standing Committee of the People's Congress of Yunnan,云南省人民代表大会常务委员会,Q97300276,,cn_yn,wikidata
+cn-yn-cppcc-chair,Chair of the CPPCC Committee of Yunnan,中国人民政治协商会议云南省委员会主席,CPPCC Committee of Yunnan,中国人民政治协商会议云南省委员会,Q109346165,,cn_yn,wikidata
+cn-xz-party-secretary,Secretary of the Party Committee of Tibet,中国共产党西藏自治区委员会书记,Party Committee of Tibet,中国共产党西藏自治区委员会,Q10873266,Q17280182,cn_xz,wikidata
+cn-xz-governor,Chairman of the Government of Tibet,西藏自治区人民政府主席,People's Government of Tibet,西藏自治区人民政府,Q3112606,Q861985,cn_xz,wikidata
+cn-xz-congress-chair,Chair of the Standing Committee of the People's Congress of Tibet,西藏自治区人民代表大会常务委员会主任,Standing Committee of the People's Congress of Tibet,西藏自治区人民代表大会常务委员会,Q97325027,,cn_xz,wikidata
+cn-xz-cppcc-chair,Chair of the CPPCC Committee of Tibet,中国人民政治协商会议西藏自治区委员会主席,CPPCC Committee of Tibet,中国人民政治协商会议西藏自治区委员会,Q109418118,,cn_xz,wikidata
+cn-sn-party-secretary,Secretary of the Party Committee of Shaanxi,中国共产党陕西省委员会书记,Party Committee of Shaanxi,中国共产党陕西省委员会,Q7225342,Q30060320,cn_sn,wikidata
+cn-sn-governor,Governor of Shaanxi,陕西省长,People's Government of Shaanxi,陕西省人民政府,Q15907785,Q30060380,cn_sn,wikidata
+cn-sn-congress-chair,Chair of the Standing Committee of the People's Congress of Shaanxi,陕西省人民代表大会常务委员会主任,Standing Committee of the People's Congress of Shaanxi,陕西省人民代表大会常务委员会,Q15902894,,cn_sn,wikidata
+cn-sn-cppcc-chair,Chair of the CPPCC Committee of Shaanxi,中国人民政治协商会议陕西省委员会主席,CPPCC Committee of Shaanxi,中国人民政治协商会议陕西省委员会,Q10872882,,cn_sn,wikidata
+cn-gs-party-secretary,Secretary of the Party Committee of Gansu,中国共产党甘肃省委员会书记,Party Committee of Gansu,中国共产党甘肃省委员会,Q10873218,Q46319407,cn_gs,wikidata
+cn-gs-governor,Governor of Gansu,甘肃省长,People's Government of Gansu,甘肃省人民政府,Q15913156,,cn_gs,wikidata
+cn-gs-congress-chair,Chair of the Standing Committee of the People's Congress of Gansu,甘肃省人民代表大会常务委员会主任,Standing Committee of the People's Congress of Gansu,甘肃省人民代表大会常务委员会,Q97348160,,cn_gs,wikidata
+cn-gs-cppcc-chair,Chair of the CPPCC Committee of Gansu,中国人民政治协商会议甘肃省委员会主席,CPPCC Committee of Gansu,中国人民政治协商会议甘肃省委员会,Q97350227,,cn_gs,wikidata
+cn-qh-party-secretary,Secretary of the Party Committee of Qinghai,中国共产党青海省委员会书记,Party Committee of Qinghai,中国共产党青海省委员会,Q10873270,Q46320413,cn_qh,wikidata
+cn-qh-governor,Governor of Qinghai,青海省长,People's Government of Qinghai,青海省人民政府,Q15917831,Q29863036,cn_qh,wikidata
+cn-qh-congress-chair,Chair of the Standing Committee of the People's Congress of Qinghai,青海省人民代表大会常务委员会主任,Standing Committee of the People's Congress of Qinghai,青海省人民代表大会常务委员会,Q97300369,,cn_qh,wikidata
+cn-qh-cppcc-chair,Chair of the CPPCC Committee of Qinghai,中国人民政治协商会议青海省委员会主席,CPPCC Committee of Qinghai,中国人民政治协商会议青海省委员会,Q109346161,,cn_qh,wikidata
+cn-nx-party-secretary,Secretary of the Party Committee of Ningxia,中国共产党宁夏回族自治区委员会书记,Party Committee of Ningxia,中国共产党宁夏回族自治区委员会,Q10873197,Q46376822,cn_nx,wikidata
+cn-nx-governor,Chairman of the Government of Ningxia,宁夏回族自治区人民政府主席,People's Government of Ningxia,宁夏回族自治区人民政府,Q10945857,Q23647193,cn_nx,wikidata
+cn-nx-congress-chair,Chair of the Standing Committee of the People's Congress of Ningxia,宁夏回族自治区人民代表大会常务委员会主任,Standing Committee of the People's Congress of Ningxia,宁夏回族自治区人民代表大会常务委员会,Q97185636,,cn_nx,wikidata
+cn-nx-cppcc-chair,Chair of the CPPCC Committee of Ningxia,中国人民政治协商会议宁夏回族自治区委员会主席,CPPCC Committee of Ningxia,中国人民政治协商会议宁夏回族自治区委员会,Q109346159,,cn_nx,wikidata
+cn-xj-party-secretary,Secretary of the Party Committee of Xinjiang,中国共产党新疆维吾尔自治区委员会书记,Party Committee of Xinjiang,中国共产党新疆维吾尔自治区委员会,Q10873206,Q23373250,cn_xj,wikidata
+cn-xj-governor,Chairman of the Government of Xinjiang,新疆维吾尔自治区人民政府主席,People's Government of Xinjiang,新疆维吾尔自治区人民政府,Q11083822,,cn_xj,wikidata
+cn-xj-congress-chair,Chair of the Standing Committee of the People's Congress of Xinjiang,新疆维吾尔自治区人民代表大会常务委员会主任,Standing Committee of the People's Congress of Xinjiang,新疆维吾尔自治区人民代表大会常务委员会,Q97185952,,cn_xj,wikidata
+cn-xj-cppcc-chair,Chair of the CPPCC Committee of Xinjiang,中国人民政治协商会议新疆维吾尔自治区委员会主席,CPPCC Committee of Xinjiang,中国人民政治协商会议新疆维吾尔自治区委员会,Q109418119,,cn_xj,wikidata
+cn-cppcc-chair,Chairman of the National Committee of the CPPCC,中国人民政治协商会议全国委员会主席,National Committee of the CPPCC,中国人民政治协商会议全国委员会,Q10872857,Q3400466,cn,wikidata
