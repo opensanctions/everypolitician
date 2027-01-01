@@ -57,7 +57,8 @@ from cadre.shapes.territory import (
 )
 
 RESOURCE = territory_table.name
-# Territory rows for readers that can be a few seconds behind; sized to hold them all.
+# Territory rows for readers that can be a few seconds behind. Expiry keeps it to
+# what was read lately; the size is only a backstop.
 TERRITORY_ROWS: TTLCache[int, Territory] = TTLCache(
     maxsize=100_000, ttl=settings.POLICY_TTL
 )
