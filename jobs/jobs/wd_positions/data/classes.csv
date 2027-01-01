@@ -56,7 +56,7 @@ Q23636253,government.deputy_minister,,Greek Deputy Minister
 Q115209702,government.deputy_minister,,secretary of state of Portugal
 Q486839,legislature.member,,member of parliament
 Q15686806,legislature.member,,senator
-Q708492,legislature.member,,council member
+Q708492,legislature.member,yes,council member
 Q15113603,legislature.member,yes,municipal councillor
 Q55400987,legislature.member,yes,community councillor
 Q16543547,legislature.member,yes,member of the departmental council
@@ -125,3 +125,29 @@ Q100382287,,,oppositionsråd
 Q115998099,,yes,mayor of Copenhagen Municipality
 Q7246152,,,private secretary
 Q675316,,,heir
+Q19602879,legislature.member,yes,zastupitel
+Q27830328,legislature.member,yes,regional council member (Czech Republic)
+Q108899639,legislature.member,yes,executive of a Czech municipal council
+Q112626437,legislature.member,yes,Mitglied des Ortsrats
+Q115492874,legislature.member,yes,municipal representative in Hungary
+Q131598569,legislature.member,yes,spokesperson of a municipal group
+Q111771159,legislature.member,yes,city council representative
+Q3754479,legislature.member,yes,veintiquatro
+Q1647332,legislature.head,yes,Landtagspräsident
+Q1804002,legislature.head,yes,President of the Landtag
+Q115959433,legislature.head,yes,predsednik občinskega sveta
+Q134969369,legislature.head,yes,presidente del Consiglio provinciale
+Q3911006,legislature.head,yes,president of the regional council
+Q43847346,government.deputy_head,yes,Landeshauptmann-Stellvertreter
+Q87003419,,yes,alcalde
+Q4011172,,yes,deputy mayor (Italy)
+Q99688850,,yes,provincial assessor
+Q3684723,,yes,prefectural commissioner
+Q4011165,,yes,Vice-President of an Italian regional council
+Q21705031,,yes,Provincial Deputy
+Q12139875,,yes,regional governor
+Q16331135,,yes,deputy governor
+Q138764370,,yes,island councillor
+Q3201967,,yes,municipal clerk
+Q123550213,,yes,city council member
+Q65971579,,yes,speaker of the municipal assembly

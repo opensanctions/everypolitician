@@ -437,7 +437,7 @@ def main() -> None:
                 classifier(types, above),
                 lambda item: any(
                     below_country & above.get(q, set())
-                    for q in (*item.qids("P31"), *item.qids("P279"))
+                    for q in (item.qid, *item.qids("P31"), *item.qids("P279"))
                 ),
                 args.write,
                 stream,
