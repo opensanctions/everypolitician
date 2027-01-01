@@ -23,7 +23,6 @@ from jobs.position_alignment.decide import (
     alignment,
     candidates,
     decide,
-    stubs,
 )
 from jobs.position_alignment.gold import (
     GOLD,
@@ -61,9 +60,9 @@ def gather(
     client: CadreClient, lookup: Lookup, positions: Iterable[Position], k: int
 ) -> dict[str, Case]:
     """Collect what the model needs to know about each position, by its ref."""
-    always = stubs(lookup.position_types)
+    types = lookup.position_types
     contexts = (lookup.context(position) for position in positions)
-    return {c.ref: Case(c, candidates(client, c, k, always)) for c in contexts}
+    return {c.ref: Case(c, candidates(client, c, k, types)) for c in contexts}
 
 
 def run_train(
@@ -138,10 +137,10 @@ def run_eval(
 ) -> None:
     """Replay the verdicts against the current reconcile index, prompt and model."""
     lookup = Lookup(client)
-    always = stubs(lookup.position_types)
+    types = lookup.position_types
     verdicts = {v.context.ref: v for v in read(gold)}
     cases = {
-        ref: Case(v.context, candidates(client, v.context, k, always))
+        ref: Case(v.context, candidates(client, v.context, k, types))
         for ref, v in verdicts.items()
     }
     answers = {a.id: a for a in decide(llm, task, lookup, cases.values())}

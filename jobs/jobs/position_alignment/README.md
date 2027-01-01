@@ -77,8 +77,11 @@ benefit.
 - Reconcile is the weak axis. Its scores are not normalised across types, so `soe.*` and
   `legislature.member` fill most candidate lists, and types such as `government.head`,
   `head_of_state`, `government.deputy_head` or `diplomatic_mission.head` are often
-  missing. The model then answers none, which is right for the candidates it got. A
-  prior from the body's type and the territory's level is the next thing to try.
+  missing. The model then answers none, which is right for the candidates it got. This
+  affects positions without a body, or whose body has no type. A prior from the
+  territory's level is the next thing to try.
+- A position in a body whose type is known is offered every type of that body type, whatever
+  the search found.
 - Every shortlist includes `not_a_position`, `honour`, `unclassified` and
   `other_position`. The last is for a known function outside the codebook.
   The model sees the remaining codes for reference so it can abstain if a
