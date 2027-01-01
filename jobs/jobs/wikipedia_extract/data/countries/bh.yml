@@ -1,0 +1,115 @@
+# Bahrain. English and Arabic Wikipedia each have people the other lacks.
+#
+# No category holds heads of state companies, regulators, the intelligence service or the
+# governors of the governorates. English has none for judges.
+
+languages: [en, ar]
+
+sweep:
+  # Everyone in politics
+  - category: Political office-holders in Bahrain
+    depth: 4
+  - category: Bahraini politicians
+    depth: 4
+  - category: Bahraini political people
+    depth: 3
+  - category: أصحاب مناصب سياسية في البحرين
+    lang: ar
+    depth: 4
+  - category: سياسيون بحرينيون
+    lang: ar
+    depth: 4
+
+  # The ruling family
+  - category: House of Khalifa
+    depth: 2
+    hint: member of the House of Khalifa
+  - category: آل خليفة
+    lang: ar
+    depth: 2
+    hint: member of the House of Khalifa
+
+  # Government and National Assembly
+  - article: Cabinet of Bahrain # the current government
+  - category: Government ministers of Bahrain
+    depth: 2
+    hint: minister
+  - category: وزراء بحرينيون
+    lang: ar
+    depth: 2
+    hint: minister
+  - article: List of speakers of the Council of Representatives of Bahrain
+  - category: Members of the Council of Representatives (Bahrain)
+    hint: member of the Council of Representatives
+  - category: أعضاء مجلس النواب البحريني
+    lang: ar
+    hint: member of the Council of Representatives
+  - category: Members of the Consultative Council (Bahrain)
+    hint: member of the Consultative Council
+  - category: أعضاء مجلس الشورى البحريني
+    lang: ar
+    hint: member of the Consultative Council
+
+  # Diplomats and officials of international organisations
+  - category: Bahraini diplomats
+    depth: 3
+  - category: دبلوماسيون بحرينيون
+    lang: ar
+    depth: 3
+  - category: Bahraini officials of the United Nations
+  - category: مسؤولون بحرينيون في الأمم المتحدة
+    lang: ar
+
+  # Courts, central bank, armed forces, civil service and clergy
+  - category: قضاة بحرينيون
+    lang: ar
+    depth: 2
+  - category: Governors of the Central Bank of Bahrain
+    depth: 0
+    hint: Governor of the Central Bank of Bahrain
+  - category: Bahraini military personnel
+    depth: 2
+  - category: عسكريون بحرينيون
+    lang: ar
+    depth: 2
+  - category: Bahraini civil servants
+    depth: 2
+  - category: موظفو خدمة مدنية بحرينيون
+    lang: ar
+    depth: 2
+  - category: Bahraini religious leaders
+    depth: 2
+  - category: زعماء دينيين بحرينيين
+    lang: ar
+    depth: 2
+
+ignore:
+  people:
+    Q136125748: Lucía Pozo, an Ecuadorian filed under Bahrain by mistake
+    Q136522754: Maria del Cisne Molina Coro, an Ecuadorian filed under Bahrain by mistake
+
+expect:
+  Q57352: Hamad bin Isa Al Khalifa, king
+  Q2914654: Houda Nonoo, ambassador
+  Q18647517: Rasheed Al Maraj, governor of the central bank
+  Q20402357: Khalifa bin Ahmed Al Khalifa, commander-in-chief
+  Q6967647: Nasser bin Hamad Al Khalifa, member of the ruling family
+  Q117829498: Ahmed bin Salman Al Musalam, speaker
+  Q4166605: Ali Salman, party leader
+
+notes: |
+  Bahrain is a monarchy ruled by the House of Khalifa. The ruler was the Emir until February
+  2002 and has been the King since. These are two offices. Many ministers and senior officials
+  belong to the family; an office in the state is separate from membership of the family, and
+  a title such as Sheikh or Sheikha is no office.
+  The National Assembly has two chambers. The Council of Representatives (Majlis an-nuwab) is
+  elected. The Consultative Council or Shura Council (Majlis ash-shura) is appointed by the
+  King. They are separate bodies with separate seats, and each has its own speaker or chair.
+  The National Assembly elected in 1973 was dissolved in 1975 and was a single chamber. The
+  Shura Council that existed from 1992 to 2002 was advisory, before the present one.
+  The governorates are Capital, Muharraq, Northern and Southern, each with an appointed
+  governor and a municipal council. The Central Governorate was abolished in 2014.
+  Portfolios are renamed, merged and split with most reshuffles. A renamed portfolio is a
+  new position. An undersecretary is the senior civil servant of a ministry, not a minister.
+  An adviser to the King or Prime Minister with the rank of minister is not a minister.
+  Political parties are illegal, and political societies (jam'iyya) take their place.

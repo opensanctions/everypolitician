@@ -1,0 +1,13 @@
+country: bh
+
+# https://en.wikipedia.org/wiki/Governorates_of_Bahrain
+# Four governorates, each with an appointed governor and a municipal council of its own. The
+# Central Governorate was abolished in September 2014. The councils serve the governorates,
+# so there is no municipal tier. The cities have no government.
+kinds:
+  governorate:
+    label: Muḥāfaẓa
+    level: subregional
+    parents: [country]
+    classes:
+      Q867606: governorate of Bahrain
