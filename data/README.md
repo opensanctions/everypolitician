@@ -20,3 +20,4 @@ Each entry is either curated by hand or written by one job, never both.
 | `terms.csv` | `wd_terms` | Legislative terms from Wikidata, loaded by `wd_terms.load`. |
 | `de/beteiligungskatalog_2024.csv` | hand | The 711 organisations in the Federal Ministry of Finance's holdings publications, with their stakes, sources and Wikidata match verdicts; read by `de_soe`. |
 | `cn/` | hand | Leading office-holders in China, one row per person and per tenure, with sources and external IDs. Columns and identity rules are in `cn/README.md`. |
+| `ng/` | hand | Office-holders in Nigeria at federal, state and local level, with territories, constituencies, positions, dated tenures and sources. Columns and identity rules are in `ng/README.md`. |

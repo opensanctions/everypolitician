@@ -1,0 +1,101 @@
+country: ng
+
+# Constitution of 1999, First Schedule: 36 states and 768 local government areas, and the
+# Federal Capital Territory with its six area councils.
+# https://www.constituteproject.org/constitution/Nigeria_2011
+# Checked against data/ng/territories.csv. The local council development areas that some
+# states made by splitting LGAs are left out: they have no items, and the constitution
+# doesn't know them.
+kinds:
+  state:
+    label: State
+    level: regional
+    parents: [country]
+    classes:
+      Q465842: state of Nigeria
+
+  lga:
+    label: Local government area
+    level: municipal
+    parents: [state]
+    classes:
+      Q1639634: local government area of Nigeria
+
+overrides:
+  Q5256418:
+    kind: lga
+    parent: Q337514
+    note: "Demsa has no single P131 to its state."
+  Q5000980:
+    kind: lga
+    parent: Q429908
+    note: "Buruku has no single P131 to its state."
+  Q7070734:
+    kind: lga
+    parent: Q842939
+    note: "Nwangele is an LGA but not typed as one."
+  Q16733661:
+    kind: lga
+    parent: Q464953
+    note: "Ilorin South has no single P131 to its state."
+  Q6001104:
+    kind: lga
+    parent: Q464953
+    note: "Ilorin West has no single P131 to its state."
+
+exclude:
+  Q101553460: "Awe, another item than Q11010622 for the LGA"
+  Q108695939: "Ugwueke, not an LGA in the constitution"
+  Q108794703: "Tudun Wada, another item than Q7851355 for the LGA"
+  Q111088407: "Tafa, a human settlement, not an LGA"
+  Q112172271: "Tipchi, not an LGA in the constitution"
+  Q113165279: "Ikorodu local Government, another item than Q1658159 for the LGA"
+  Q114710468: "Egbado North/Imeko-Afon, not an LGA in the constitution"
+  Q114752085: "Ifo Local Government Area, another item than Q5991216 for the LGA"
+  Q115865082: "Abakaliki, another item than Q304976 for the LGA"
+  Q127774683: "Gbatse, not an LGA in the constitution"
+  Q129388439: "Offa, another item than Q49107205 for the LGA"
+  Q130093893: "Ozoro, not an LGA in the constitution"
+  Q130493596: "Ìlú Ìbàsà Ìjegun Ẹgbà, not an LGA in the constitution"
+  Q130498564: "Òkè Ata, not an LGA in the constitution"
+  Q13140552: "Iseyin Local Government Area, another item than Q1673881 for the LGA"
+  Q134321863: "Uquo-Ibeno, not an LGA in the constitution"
+  Q134322226: "Nsit Ekpo, not an LGA in the constitution"
+  Q134323356: "Urue Ofong/Oruko, not an LGA in the constitution"
+  Q134328588: "Aniocha, not an LGA in the constitution"
+  Q134334843: "Afikpo, not an LGA in the constitution"
+  Q134335326: "Afikpo South, another item than Q4689251 for the LGA"
+  Q134347001: "Obioma-Ngwa, not an LGA in the constitution"
+  Q134380393: "Kondunga, not an LGA in the constitution"
+  Q134393881: "Ugep North, not an LGA in the constitution"
+  Q135085251: "Idemmili South, not an LGA in the constitution"
+  Q136374302: "Oke Ikpe, not an LGA in the constitution"
+  Q136533930: "Mosan-Okunola, a local council development area"
+  Q136540263: "Odi-Olowo/Ojuwoye, a local council development area"
+  Q136547061: "Oriade, a local council development area"
+  Q137426736: "Okehi, another item than Q7081917 for the LGA"
+  Q137426755: "Kotonkarfe, not an LGA in the constitution"
+  Q137426852: "Umuekene, not an LGA in the constitution"
+  Q137455721: "Basse, not an LGA in the constitution"
+  Q137455736: "Lautang north, not an LGA in the constitution"
+  Q137477112: "Muya, another item than Q6937031 for the LGA"
+  Q137542510: "Ikorodu, another item than Q1658159 for the LGA"
+  Q137542707: "Mushin, another item than Q3139881 for the LGA"
+  Q25044060: "Ijede, not an LGA in the constitution"
+  Q30600739: "Ikot Abasi, a village, not an LGA"
+  Q320704: "Benin City, a city, not an LGA"
+  Q49103723: "Gombe, another item than Q591598 for the LGA"
+  Q49106163: "Malam Maduri, not an LGA in the constitution"
+  Q5404518: "Eti-Osa East, a local council development area"
+  Q55577411: "Bursali, a ward of Nigeria, not an LGA"
+  Q574593: "Warri, a city, not an LGA"
+  Q6415076: "Kiri Kasama, not an LGA in the constitution"
+  Q65084738: "Oka Akoko, not an LGA in the constitution"
+  Q7106875: "Osisioma, not an LGA in the constitution"
+  Q844091: "Calabar, a city, not an LGA"
+  Q85768986: "Ilara-Ogudo Yewa, not an LGA in the constitution"
+  Q994096: "Makurdi, a city, not an LGA"
+  Q147975: "Zaria, the city, another item than Q49110334 for the LGA"
+  Q937487: "Katsina, the city, another item than Q49105353 for the LGA"
+  Q2017187: "Okene, the city, another item than Q49107256 for the LGA"
+  Q221436: "Maiduguri, the city, another item than Q49106133 for the LGA"
