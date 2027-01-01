@@ -11,7 +11,7 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Any, TextIO
 
-from cadet import CadreClient, RecordRef, Territory
+from cadet import CadreClient, Level, RecordRef, Territory
 from pepkit.cadre.bodies import action, described, write_bodies
 from pepkit.cadre.facts import ORIGIN, write_record
 from pepkit.cadre.publish import (
@@ -38,7 +38,7 @@ from pepkit.wikidata import QLEVER, Item, SparqlClient, WikidataClient, label
 from pepkit.wikidata.diplomacy import MISSION, SENT_BY, Diplomacy
 from pepkit.wikidata.orgs import subclasses
 
-from jobs.wd_positions.classes import class_types, classifier
+from jobs.wd_positions.classes import class_types, classifier, local_classes
 
 log = logging.getLogger("jobs.wd_positions")
 
@@ -316,6 +316,7 @@ def run(
     offices: set[str],
     diplomacy: Diplomacy,
     classify: Callable[[Item], str | None],
+    local: Callable[[Item], bool],
     write: bool,
     out: TextIO,
 ) -> Counter[str]:
@@ -337,6 +338,9 @@ def run(
                 raise UnresolvedOffice("missing on Wikidata")
             row["label"] = label(item)
             data, existing = office_record(client, item, {qid}, territories, diplomacy)
+            home = places.get(data["territory"].key) if existing is None else None
+            if home and home.level == Level.national and local(item):
+                raise UnresolvedOffice("local office that names no local jurisdiction")
         except UnresolvedOffice as exc:
             found.append({**row, "decision": f"skip: {exc}"})
             continue
@@ -420,6 +424,7 @@ def main() -> None:
         )
         types = class_types()
         above = subclasses(set(types), dump, api.wd.max_age)
+        below_country = local_classes()
         with csv_stream(args.output) as stream:
             counts = run(
                 api.client,
@@ -430,6 +435,10 @@ def main() -> None:
                 set(discovered),
                 api.diplomacy,
                 classifier(types, above),
+                lambda item: any(
+                    below_country & above.get(q, set())
+                    for q in (*item.qids("P31"), *item.qids("P279"))
+                ),
                 args.write,
                 stream,
             )

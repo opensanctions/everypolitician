@@ -512,7 +512,15 @@ def _territories(
 def _office_territory(
     client: CadreClient, item: Item, known: dict[str, int | None]
 ) -> RecordRef:
-    """Resolve an office's jurisdiction, else its country, to one cadre territory."""
+    """Resolve an office's jurisdiction, else its country, to one cadre territory.
+
+    Many mayors name their municipality only as what they direct.
+    """
+    if not item.best("P1001"):
+        directed = [c.qid for c in item.best("P2389") if c.qid]
+        refs, _ = _territories(client, directed, known)
+        if len(refs) == 1:
+            return next(iter(refs.values()))
     # A missing local jurisdiction must not turn a municipal office into a national one.
     prop = "P1001" if item.best("P1001") else "P17"
     qids = [claim.qid for claim in item.best(prop)]

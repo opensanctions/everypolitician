@@ -31,6 +31,7 @@ ITEMS = {
     "Q11": entity("Q11", "Grand Cross", P17=[link("Q183")], P361=[link("Q21")]),
     "Q12": entity("Q12", "Elector", P17=[link("Q999")]),
     "Q13": entity("Q13", "Chancellor", P17=[link("Q183")], P2389=[link("Q183")]),
+    "Q14": entity("Q14", "Mayor", P17=[link("Q183")], P279=[link("Q62")]),
     "Q183": entity("Q183", "Germany", **ORG),
     "Q20": entity("Q20", "Ministry", **ORG),
     "Q21": entity("Q21", "Order of Merit"),
@@ -287,6 +288,7 @@ def upload(
             set(offices),
             DIPLOMACY,
             CLASSIFY,
+            lambda item: "Q62" in item.qids("P279"),
             write,
             out,
         )
@@ -298,12 +300,14 @@ def test_positions_are_created_in_their_territory_with_untyped_bodies(
     write: bool, tmp_path: Path
 ) -> None:
     server = Cadre()
-    rows = upload(tmp_path, server, ["Q10", "Q11", "Q12", "Q13"], write)
+    rows = upload(tmp_path, server, ["Q10", "Q11", "Q12", "Q13", "Q14"], write)
     writes = server.writes
     assert rows["Q10"]["body_action"] == "create"
     assert rows["Q11"]["body"] == ""
     assert rows["Q13"]["body"] == ""
     assert rows["Q12"]["decision"] == "skip: unresolved P17 territory Q999"
+    nowhere = "skip: local office that names no local jurisdiction"
+    assert rows["Q14"]["decision"] == nowhere
     if not write:
         assert writes == []
         return

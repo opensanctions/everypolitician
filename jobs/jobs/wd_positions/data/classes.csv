@@ -1,127 +1,127 @@
-qid,position_type,label
-Q30185,government.head,mayor
-Q14212,government.head,prime minister
-Q889821,government.head,governor
-Q28806166,government.head,governor of a province of the Philippines
-Q1623534,government.head,Governor (Japan)
-Q1540324,government.head,head of the region (Russia)
-Q3911030,government.head,president of Italian region
-Q3911031,government.head,province president
-Q40342479,government.head,president of provincial deputation
-Q1872450,government.head,president of the general council
-Q23090507,government.head,President of the Regional Council
-Q61968143,government.head,président d'EPCI à fiscalité propre
-Q21814449,government.head,chairman of the District Executive Committee
-Q24887524,government.head,kinsei daimyō
-Q877955,government.deputy_head,deputy prime minister
-Q581817,government.deputy_head,deputy mayor
-Q21664651,government.deputy_head,mayor's adjunct
-Q33960206,government.deputy_head,first deputy mayor
-Q2529166,government.deputy_head,lieutenant governor
-Q11397973,government.deputy_head,vice-governor
-Q111233853,government.deputy_head,deputy county governor in Kenya
-Q7330070,government.minister,foreign minister
-Q7614320,government.minister,finance minister
-Q4018482,government.minister,education minister
-Q3273722,government.minister,health minister
-Q10540834,government.minister,agriculture minister
-Q2518691,government.minister,defence minister
-Q17763739,government.minister,justice minister
-Q17578116,government.minister,interior minister
-Q2621182,government.minister,minister of culture
-Q12339722,government.minister,transport minister
-Q1449973,government.minister,environment minister
-Q4115952,government.minister,commerce minister
-Q12303322,government.minister,Minister of Labour
-Q15722501,government.minister,tourism minister
-Q11812509,government.minister,industry minister
-Q7579929,government.minister,sports minister
-Q1126271,government.minister,energy minister
-Q30778264,government.minister,communications minister
-Q22690704,government.minister,minister of social affairs
-Q10714707,government.minister,science minister
-Q1937160,government.minister,minister without portfolio
-Q20899145,government.minister,minister of Spain
-Q19334526,government.minister,minister of the Netherlands
-Q23636313,government.minister,Greek minister
-Q3858501,government.minister,Italian minister
-Q21620329,government.minister,Regional Minister of the Government of Catalonia
-Q64807792,government.minister,Minister of the Government of the Balearic Islands
-Q20748682,government.minister,alderman
-Q26204040,government.deputy_minister,deputy minister
-Q3492070,government.deputy_minister,Parliamentary Under-Secretary of State
-Q3315100,government.deputy_minister,Minister of State (United Kingdom)
-Q1847103,government.deputy_minister,state secretary
-Q23636253,government.deputy_minister,Greek Deputy Minister
-Q115209702,government.deputy_minister,secretary of state of Portugal
-Q486839,legislature.member,member of parliament
-Q15686806,legislature.member,senator
-Q708492,legislature.member,council member
-Q15113603,legislature.member,municipal councillor
-Q55400987,legislature.member,community councillor
-Q16543547,legislature.member,member of the departmental council
-Q21780162,legislature.member,comarcal councillor of Catalonia
-Q1758037,legislature.head,speaker
-Q20086425,legislature.office_holder,Shadow Minister
-Q6869252,legislature.office_holder,minority leader
-Q6738431,legislature.office_holder,majority leader
-Q5460173,legislature.office_holder,floor leader
-Q1433693,legislature.office_holder,Whip (politics)
-Q248577,head_of_state,president of the Republic
-Q116,head_of_state,Monarch
-Q203184,consort,First Lady
-Q719039,consort,queen consort
-Q1888937,honour,High Sheriff
-Q1285463,state_representative,prefect
-Q371909,state_representative,Prefect
-Q16591938,state_representative,prefect
-Q23906392,state_representative,Greek prefect
-Q7239800,state_representative,prefect
-Q3382119,state_representative,sub-prefect
-Q914752,state_representative,Lord-Lieutenant
-Q3537705,state_representative,Indian state governor
-Q1970061,state_representative,Lieutenant governor of a province of Canada
-Q5551744,state_representative,civil governor
-Q42953119,state_representative,colonial governor
-Q3188089,court.president,chief justice
-Q16474031,court.president,court president
-Q13554447,court.president,chief judge
-Q55736868,court.judge_apex,national supreme court judge
-Q135398920,court.judge_apex,constitutional court judge
-Q58412251,court.judge_appeal,judge of a United States court of appeals
-Q58412318,court.judge_lower,judge of a United States district court
-Q3368517,prosecution.head,Public prosecutor general
-Q141897762,prosecution.head,Ohio county prosecutor
-Q109607046,prosecution.deputy,deputy prosecutor general
-Q121998,diplomatic_mission.head,ambassador
-Q29645880,diplomatic_mission.head,ambassador of a country
-Q29645886,diplomatic_mission.head,ambassador to a country
-Q157037,diplomatic_mission.head,nuncio
-Q7888495,diplomatic_mission.head,Permanent Representative to the United Nations
-Q3734658,diplomatic_mission.consul,consul general
-Q1144278,religious.head,diocesan bishop
-Q75178,religious.deputy,auxiliary bishop
-Q633730,religious.senior,archdeacon
-Q107363151,central_bank.head,central bank governor
-Q5097014,armed_forces.head,chief of defence
-Q1553195,party.head,party leader
-Q5261098,party.deputy,deputy party leader
-Q131728435,security_service.head,sheriffs of counties in Ohio
-Q2661677,io.board_member,European Commissioner
-Q2092585,io.representative,ambassador of the European Union
-Q39049384,audit_office.head,county auditor
-Q7603657,audit_office.head,state auditor
-Q212071,education.head,rector
-Q2420458,education.head,président d'université
-Q83307,,minister
-Q48352,,head of state
-Q15966511,,State Minister
-Q2269913,,president of the senate
-Q107037209,,Vice Lord-Lieutenant
-Q27516524,,member of the Provincial Executive
-Q1309494,,substitute
-Q100377581,,municipal commissioner in Sweden
-Q100382287,,oppositionsråd
-Q115998099,,mayor of Copenhagen Municipality
-Q7246152,,private secretary
-Q675316,,heir
+qid,position_type,local,label
+Q30185,government.head,yes,mayor
+Q14212,government.head,,prime minister
+Q889821,government.head,,governor
+Q28806166,government.head,,governor of a province of the Philippines
+Q1623534,government.head,,Governor (Japan)
+Q1540324,government.head,,head of the region (Russia)
+Q3911030,government.head,yes,president of Italian region
+Q3911031,government.head,yes,province president
+Q40342479,government.head,yes,president of provincial deputation
+Q1872450,government.head,yes,president of the general council
+Q23090507,government.head,yes,President of the Regional Council
+Q61968143,government.head,yes,président d'EPCI à fiscalité propre
+Q21814449,government.head,,chairman of the District Executive Committee
+Q24887524,government.head,,kinsei daimyō
+Q877955,government.deputy_head,,deputy prime minister
+Q581817,government.deputy_head,yes,deputy mayor
+Q21664651,government.deputy_head,yes,mayor's adjunct
+Q33960206,government.deputy_head,yes,first deputy mayor
+Q2529166,government.deputy_head,,lieutenant governor
+Q11397973,government.deputy_head,,vice-governor
+Q111233853,government.deputy_head,,deputy county governor in Kenya
+Q7330070,government.minister,,foreign minister
+Q7614320,government.minister,,finance minister
+Q4018482,government.minister,,education minister
+Q3273722,government.minister,,health minister
+Q10540834,government.minister,,agriculture minister
+Q2518691,government.minister,,defence minister
+Q17763739,government.minister,,justice minister
+Q17578116,government.minister,,interior minister
+Q2621182,government.minister,,minister of culture
+Q12339722,government.minister,,transport minister
+Q1449973,government.minister,,environment minister
+Q4115952,government.minister,,commerce minister
+Q12303322,government.minister,,Minister of Labour
+Q15722501,government.minister,,tourism minister
+Q11812509,government.minister,,industry minister
+Q7579929,government.minister,,sports minister
+Q1126271,government.minister,,energy minister
+Q30778264,government.minister,,communications minister
+Q22690704,government.minister,,minister of social affairs
+Q10714707,government.minister,,science minister
+Q1937160,government.minister,,minister without portfolio
+Q20899145,government.minister,,minister of Spain
+Q19334526,government.minister,,minister of the Netherlands
+Q23636313,government.minister,,Greek minister
+Q3858501,government.minister,,Italian minister
+Q21620329,government.minister,yes,Regional Minister of the Government of Catalonia
+Q64807792,government.minister,yes,Minister of the Government of the Balearic Islands
+Q20748682,government.minister,yes,alderman
+Q26204040,government.deputy_minister,,deputy minister
+Q3492070,government.deputy_minister,,Parliamentary Under-Secretary of State
+Q3315100,government.deputy_minister,,Minister of State (United Kingdom)
+Q1847103,government.deputy_minister,,state secretary
+Q23636253,government.deputy_minister,,Greek Deputy Minister
+Q115209702,government.deputy_minister,,secretary of state of Portugal
+Q486839,legislature.member,,member of parliament
+Q15686806,legislature.member,,senator
+Q708492,legislature.member,,council member
+Q15113603,legislature.member,yes,municipal councillor
+Q55400987,legislature.member,yes,community councillor
+Q16543547,legislature.member,yes,member of the departmental council
+Q21780162,legislature.member,yes,comarcal councillor of Catalonia
+Q1758037,legislature.head,,speaker
+Q20086425,legislature.office_holder,,Shadow Minister
+Q6869252,legislature.office_holder,,minority leader
+Q6738431,legislature.office_holder,,majority leader
+Q5460173,legislature.office_holder,,floor leader
+Q1433693,legislature.office_holder,,Whip (politics)
+Q248577,head_of_state,,president of the Republic
+Q116,head_of_state,,Monarch
+Q203184,consort,,First Lady
+Q719039,consort,,queen consort
+Q1888937,honour,,High Sheriff
+Q1285463,state_representative,yes,prefect
+Q371909,state_representative,yes,Prefect
+Q16591938,state_representative,yes,prefect
+Q23906392,state_representative,yes,Greek prefect
+Q7239800,state_representative,yes,prefect
+Q3382119,state_representative,yes,sub-prefect
+Q914752,state_representative,,Lord-Lieutenant
+Q3537705,state_representative,,Indian state governor
+Q1970061,state_representative,,Lieutenant governor of a province of Canada
+Q5551744,state_representative,yes,civil governor
+Q42953119,state_representative,,colonial governor
+Q3188089,court.president,,chief justice
+Q16474031,court.president,,court president
+Q13554447,court.president,,chief judge
+Q55736868,court.judge_apex,,national supreme court judge
+Q135398920,court.judge_apex,,constitutional court judge
+Q58412251,court.judge_appeal,,judge of a United States court of appeals
+Q58412318,court.judge_lower,,judge of a United States district court
+Q3368517,prosecution.head,,Public prosecutor general
+Q141897762,prosecution.head,,Ohio county prosecutor
+Q109607046,prosecution.deputy,,deputy prosecutor general
+Q121998,diplomatic_mission.head,,ambassador
+Q29645880,diplomatic_mission.head,,ambassador of a country
+Q29645886,diplomatic_mission.head,,ambassador to a country
+Q157037,diplomatic_mission.head,,nuncio
+Q7888495,diplomatic_mission.head,,Permanent Representative to the United Nations
+Q3734658,diplomatic_mission.consul,,consul general
+Q1144278,religious.head,,diocesan bishop
+Q75178,religious.deputy,,auxiliary bishop
+Q633730,religious.senior,,archdeacon
+Q107363151,central_bank.head,,central bank governor
+Q5097014,armed_forces.head,,chief of defence
+Q1553195,party.head,,party leader
+Q5261098,party.deputy,,deputy party leader
+Q131728435,security_service.head,,sheriffs of counties in Ohio
+Q2661677,io.board_member,,European Commissioner
+Q2092585,io.representative,,ambassador of the European Union
+Q39049384,audit_office.head,,county auditor
+Q7603657,audit_office.head,,state auditor
+Q212071,education.head,,rector
+Q2420458,education.head,,président d'université
+Q83307,,,minister
+Q48352,,,head of state
+Q15966511,,,State Minister
+Q2269913,,,president of the senate
+Q107037209,,,Vice Lord-Lieutenant
+Q27516524,,yes,member of the Provincial Executive
+Q1309494,,,substitute
+Q100377581,,yes,municipal commissioner in Sweden
+Q100382287,,,oppositionsråd
+Q115998099,,yes,mayor of Copenhagen Municipality
+Q7246152,,,private secretary
+Q675316,,,heir
