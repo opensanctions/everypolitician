@@ -19,6 +19,10 @@ through cadet, and `--refresh` to bypass the source cache. Cadre lookups are
 always live. Repeat `--body` within one country to check selected typed
 enterprises. Focused runs skip the ownership-only review queue.
 
+Positions without a Wikidata item are named by a model, in previews too. This needs
+`ANTHROPIC_API_KEY`, or the key for whichever provider `--model` names. Review rows list the
+titles that the model supplied itself.
+
 ## What gets published
 
 * The job indexes P31 and P1454 statements for state-owned enterprises and

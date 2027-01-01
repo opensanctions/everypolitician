@@ -13,6 +13,10 @@ Pass one or more of `eu`, `un`, `zz` or use `--all`. Runs preview by default;
 use `--write` after inspecting the CSV. With a single scope, repeat `--body` to
 limit a run to specific organisations.
 
+Positions without a Wikidata item are named by a model, in previews too. This needs
+`ANTHROPIC_API_KEY`, or the key for whichever provider `--model` names. Review rows list the
+titles that the model supplied itself.
+
 The reviewed organisations and their roles are in
 [`data/roles/io.yml`](../../../data/roles/io.yml), a subset of the register in
 [`data/intl_orgs.csv`](../../../data/intl_orgs.csv). To add one, check the

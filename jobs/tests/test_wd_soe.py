@@ -3,6 +3,7 @@
 import json
 from datetime import date, timedelta
 from io import StringIO
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -11,14 +12,16 @@ from httpx2 import Client, MockTransport, Request, Response
 from pepkit import Cache
 from pepkit.cadre.publish import Publisher, prepare
 from pepkit.cadre.report import Report
+from pepkit.llm import Inference
 from pepkit.wikidata import QLEVER, Item, SparqlClient, WikidataClient
-from pepkit.wikidata.positions import vocabulary
+from pepkit.wikidata.positions import GivenName, vocabulary
 from pepkit.wikidata.tenures import Body, collect
 
 from jobs.wd_soe.__main__ import run
 from jobs.wd_soe.discover import MUNICIPAL, SOE, Country, ownership, typed
 from tests.factories import (
     BASE,
+    NAMER,
     TIMES,
     cited,
     claim,
@@ -137,7 +140,9 @@ def test_discovery(monkeypatch: pytest.MonkeyPatch) -> None:
         assert paths["Q15"] == {"Q15 P127 Q14 P749 Q13 P127 Q12"}
 
 
-def test_presentation_and_publication(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_presentation_and_publication(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     monkeypatch.setattr("pepkit.requests.time.sleep", lambda delay: None)
     writes: dict[str, Any] = {}
 
@@ -191,7 +196,8 @@ def test_presentation_and_publication(monkeypatch: pytest.MonkeyPatch) -> None:
         ],
     )
     with (
-        Cache("sqlite://") as cache,
+        Cache(f"sqlite:///{tmp_path / 'cache.db'}") as cache,
+        Inference(cache, model=NAMER) as llm,
         Client(transport=MockTransport(service)) as http,
         CadreClient(transport=MockTransport(api)) as client,
     ):
@@ -218,6 +224,8 @@ def test_presentation_and_publication(monkeypatch: pytest.MonkeyPatch) -> None:
             1,
             True,
             ownership_only=True,
+            llm=llm,
+            model="test",
         )
         assert "ownership only" in queue.getvalue()
         assert "published" not in queue.getvalue()
@@ -234,6 +242,8 @@ def test_presentation_and_publication(monkeypatch: pytest.MonkeyPatch) -> None:
                 Report("de", stream),
                 1,
                 write,
+                llm=llm,
+                model="test",
             )
             assert "ownership only" in stream.getvalue()
             assert "Q201$unresolved,unknown or conflicting role" in stream.getvalue()
@@ -249,7 +259,7 @@ def test_presentation_and_publication(monkeypatch: pytest.MonkeyPatch) -> None:
     assert writes["persons/r/wikidata/Q201"]["facts"]["name"][0]["value"] == "Jones"
     office = writes["positions/r/wikidata-soe-seat/Q100-first"]
     assert office["body"] == {"namespace": "wikidata", "key": "Q100"}
-    assert office["facts"]["name"][0]["value"] == "Member of the Board, Example"
+    assert office["facts"]["name"][0]["value"] == "Member of the Board of Example"
     assert "wikidataId" not in office["facts"]
     assert office["position_type_code"] == "soe.board_member"
     assert {r["key"] for r in office["same_as"]} == {
@@ -353,6 +363,9 @@ def test_turnover_and_dedicated_office(monkeypatch: pytest.MonkeyPatch) -> None:
                 vocabulary("soe").roles,
             )
             collect(wd, SparqlClient(cache, http), {"Q100": body})
+            for office in body.offices.values():
+                if not office.item:
+                    office.name = GivenName("Chief Executive of Example", "", "")
             plan = prepare(
                 client,
                 wd,
@@ -398,6 +411,7 @@ def test_ownership_outage_keeps_typed_bodies(monkeypatch: pytest.MonkeyPatch) ->
     stream = StringIO()
     with (
         Cache("sqlite://") as cache,
+        Inference(cache, model=NAMER) as llm,
         Client(transport=MockTransport(service)) as http,
         CadreClient(transport=MockTransport(api)) as client,
     ):
@@ -414,6 +428,8 @@ def test_ownership_outage_keeps_typed_bodies(monkeypatch: pytest.MonkeyPatch) ->
             report,
             1,
             False,
+            llm=llm,
+            model="test",
         )
         assert report.counts == {"incomplete": 1, "body": 1}
         assert "ownership discovery failed" in stream.getvalue()
@@ -429,6 +445,8 @@ def test_ownership_outage_keeps_typed_bodies(monkeypatch: pytest.MonkeyPatch) ->
             1,
             True,
             ownership_only=True,
+            llm=llm,
+            model="test",
         )
         assert queue.counts == {"review": 1}
 

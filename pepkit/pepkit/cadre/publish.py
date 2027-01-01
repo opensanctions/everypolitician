@@ -1,7 +1,7 @@
 """Resolve a complete body against cadre before writing any part of it."""
 
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from cadet import (
@@ -167,6 +167,8 @@ def _prepare_position(
     origin = f"{job.source}:{role.key}"
     refs = [job.term_ref(t) for t in sorted(office.terms, key=lambda t: t.key)]
     item = office.item
+    if not item and not office.name:
+        raise Conflict("position has no name")
     if item:
         refs = [wd_ref(item.qid), *aliases(item), *refs]
     # Keep the record that carries the generated name across holder turnover.
@@ -214,7 +216,6 @@ def _prepare_position(
     elif not alignment:
         body.issue(role.key, "review position alignment")
 
-    title = f"{role.title}, {label(body.item)}"
     if item:
         ref = wd_ref(item.qid)
         facts = position_facts(item, aliases(item))
@@ -223,16 +224,19 @@ def _prepare_position(
         origin = ORIGIN
         managed = POSITION_FACTS
     else:
+        assert office.name
         ref = anchors[0] if anchors else refs[0]
         generated = FactBuilder(model["Position"], body.item, origin)
-        generated.add("name", title, lang="eng")
+        generated.add("name", office.name.value, lang="eng")
         facts = generated.facts
         managed = {"name"}
+        data["audit"] = {"note": f"{office.name.by}\n{office.name.reason}"}
     # Only replace a picked label when the existing text came from this job.
     if not old or any(
         f.origin == f"{job.source}:{role.key}" and f.value == old.label
         for f in old.facts.get("name", [])
     ):
+        title = office.name.value if office.name else ""
         data["label"] = (label(item) if item else title) or None
     data.update(facts=facts, same_as=[r for r in refs if r != ref])
     return Write(ref, data, managed, origin, old.id if old else None)
@@ -414,7 +418,7 @@ def prepare(
         if len(accepted) != len(office.terms):
             if not accepted:
                 continue
-            subset = Position(role, office.item, [t for t, _, _ in accepted])
+            subset = replace(office, terms=[t for t, _, _ in accepted])
             try:
                 position = _prepare_position(
                     client, job, body, record.existing, subset, known

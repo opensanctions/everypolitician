@@ -9,9 +9,12 @@ from pathlib import Path
 from pepkit.cadre.publish import Publisher
 from pepkit.cadre.report import Report, csv_report, publish_bodies
 from pepkit.cadre.session import Session, session
+from pepkit.llm import Inference
 from pepkit.refdata import refdata_path
 from pepkit.wikidata.positions import vocabulary
 from pepkit.wikidata.tenures import Body
+
+DEFAULT_MODEL = "anthropic:claude-sonnet-5-6"
 
 
 def discover(
@@ -55,6 +58,7 @@ def main() -> None:
     parser.add_argument("--body", action="append", metavar="QID", default=[])
     parser.add_argument("--write", action="store_true", help="Publish to cadre")
     parser.add_argument("--refresh", action="store_true")
+    parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--output", type=Path, help="Directory for a CSV per scope")
     args = parser.parse_args()
     codes = sorted({o.scope for o in vocabulary("io").bodies.values()})
@@ -68,7 +72,7 @@ def main() -> None:
     logging.getLogger("httpx2").setLevel(logging.WARNING)
     if args.output:
         args.output.mkdir(parents=True, exist_ok=True)
-    with session(args.refresh) as api:
+    with session(args.refresh) as api, Inference(api.service.cache) as llm:
         for i, code in enumerate(codes if args.all else dict.fromkeys(args.scopes)):
             with csv_report(args.output, code, i) as report:
                 job, bodies = discover(api, report, set(args.body))
@@ -82,4 +86,6 @@ def main() -> None:
                     api.author,
                     args.write,
                     require_holder=True,
+                    llm=llm,
+                    model=args.model,
                 )

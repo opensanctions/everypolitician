@@ -49,6 +49,34 @@ with Cache() as cache, Inference(cache) as llm:
 
 Each provider reads its API key from its usual variable, such as `ANTHROPIC_API_KEY`.
 
+## Names of positions
+
+`name_positions(llm, model, fragments)` in `pepkit.naming` gives positions an English name.
+Reach for it when a source only has a title in another language, or only a role and a body.
+
+```python
+from pepkit.naming import Fragments, name_positions
+
+name_positions(
+    llm,
+    model,
+    [
+        Fragments(id="a", titles=("generaldirektör för Transportstyrelsen",)),
+        Fragments(
+            id="b", titles=("Director",), generic=True, body=("Académie Française",)
+        ),
+    ],
+)
+```
+
+* `generic` says that a title is only the caller's word for a kind of role. The model may then
+  use the real title, if it is certain of it. It doesn't search the web.
+* A `basis` of `knowledge` marks a title that isn't in the source. Have a person look at those.
+* Names of bodies are translated if they describe the body, such as a ministry. Proper names
+  are kept, in Latin script.
+
+`pepkit.resolve` names new positions by the same rules.
+
 ## Wikipedia
 
 `WikipediaClient(cache, http).fetch_article("en", title)` in `pepkit.wikipedia` returns
@@ -165,6 +193,8 @@ a time by default.
   `prepare_person` and `prepare_tenure` plan one holder and one term of any office. It files
   diplomats under the state that sends them, which `pepkit.wikidata.diplomacy` tells from
   the one that receives them. A session loads that once, as `session.diplomacy`.
+* `pepkit.cadre.names` names the positions of a body that have no Wikidata item. One that gets
+  no name of its own is reported and not published.
 * `pepkit.cadre.report` researches, plans and reports a set of bodies, publishing
   them if the job was run with `--write`. `csv_stream` opens a report file, or stdout.
 * `pepkit.cadre.records` looks cadre's things up by QID.

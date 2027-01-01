@@ -13,6 +13,7 @@ from pepkit.cadre.publish import Publisher
 from pepkit.cadre.report import Report, csv_report, publish_bodies
 from pepkit.cadre.session import session
 from pepkit.cadre.territories import EU27, country_root
+from pepkit.llm import Inference
 from pepkit.wikidata import QLEVER, SparqlClient, WikidataClient, label
 from pepkit.wikidata.positions import vocabulary
 from pepkit.wikidata.tenures import Body
@@ -27,6 +28,8 @@ from jobs.wd_soe.discover import (
 )
 
 log = logging.getLogger("jobs.wd_soe")
+
+DEFAULT_MODEL = "anthropic:claude-sonnet-5-6"
 
 
 def review_dates(country: Country, body: Body) -> None:
@@ -59,6 +62,8 @@ def run(
     *,
     ownership_only: bool = False,
     focused: bool = False,
+    llm: Inference,
+    model: str,
 ) -> None:
     try:
         paths: dict[str, set[str]] = {}
@@ -127,6 +132,8 @@ def run(
         author,
         write,
         lambda body: review_dates(country, body),
+        llm=llm,
+        model=model,
     )
 
 
@@ -147,6 +154,7 @@ def main() -> None:
         help="Only generate the ownership review queue, without publishing to cadre",
     )
     parser.add_argument("--refresh", action="store_true")
+    parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--output", type=Path, help="Directory for a CSV per country")
     args = parser.parse_args()
     if bool(args.countries) == args.eu27 or set(args.countries) - set(EU27):
@@ -165,7 +173,7 @@ def main() -> None:
     if args.output:
         args.output.mkdir(parents=True, exist_ok=True)
     today = datetime.now(UTC).date()
-    with session(args.refresh) as api:
+    with session(args.refresh) as api, Inference(api.service.cache) as llm:
         client, wd, service = api.client, api.wd, api.service
         dump = SparqlClient(service.cache, service.http, QLEVER)
         territories = api.territories
@@ -195,6 +203,8 @@ def main() -> None:
                     args.write,
                     ownership_only=args.ownership_report,
                     focused=bool(args.body),
+                    llm=llm,
+                    model=args.model,
                 )
                 if report.counts["incomplete"]:
                     incomplete.append(code)

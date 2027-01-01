@@ -14,6 +14,10 @@ inspecting the CSV. With a single country, repeat `--body` to limit a run to
 specific eligible QIDs. Separate runs should use distinct output directories.
 Omit `--output` to write CSV to stdout.
 
+Positions without a Wikidata item are named by a model, in previews too. This needs
+`ANTHROPIC_API_KEY`, or the key for whichever provider `--model` names. Review rows list the
+titles that the model supplied itself.
+
 Discovery looks for parties and subclasses of Q7278. It checks current country
 and class claims and excludes dissolved parties. A domestic party branch needs a
 known local territory. Headquarters and membership of an electoral alliance do

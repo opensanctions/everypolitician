@@ -132,10 +132,22 @@ def vocabulary(kind: str) -> Vocabulary:
     return Vocabulary(data.get("alignments", {}), _roles(base), bodies)
 
 
+@dataclass(frozen=True)
+class GivenName:
+    """An English name that a model gave a position its source has no name for."""
+
+    value: str
+    # The model and prompt behind it, and its grounds, for the audit log.
+    by: str
+    reason: str
+
+
 @dataclass
 class Position:
     role: Role
     item: Item | None = None
+    # For a position without an item to take a name from.
+    name: GivenName | None = None
     terms: list[Appointment] = field(default_factory=list)
 
 

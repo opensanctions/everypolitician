@@ -11,10 +11,13 @@ from pepkit.cadre.publish import Publisher
 from pepkit.cadre.report import Report, csv_report, publish_bodies
 from pepkit.cadre.session import Session, session
 from pepkit.cadre.territories import EU27, areas_for, country_qids, country_root
+from pepkit.llm import Inference
 from pepkit.wikidata import Item, label
 from pepkit.wikidata.orgs import by_country
 from pepkit.wikidata.positions import vocabulary
 from pepkit.wikidata.tenures import Body
+
+DEFAULT_MODEL = "anthropic:claude-sonnet-5-6"
 
 
 def jurisdiction(
@@ -94,6 +97,7 @@ def main() -> None:
     parser.add_argument("--body", action="append", metavar="QID", default=[])
     parser.add_argument("--write", action="store_true", help="Publish to cadre")
     parser.add_argument("--refresh", action="store_true")
+    parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--output", type=Path, help="Directory for a CSV per scope")
     args = parser.parse_args()
     codes = sorted(EU27)
@@ -107,7 +111,7 @@ def main() -> None:
     logging.getLogger("httpx2").setLevel(logging.WARNING)
     if args.output:
         args.output.mkdir(parents=True, exist_ok=True)
-    with session(args.refresh) as api:
+    with session(args.refresh) as api, Inference(api.service.cache) as llm:
         for i, code in enumerate(codes if args.all else dict.fromkeys(args.scopes)):
             with csv_report(args.output, code, i) as report:
                 job, bodies = discover(api, report, set(args.body))
@@ -121,4 +125,6 @@ def main() -> None:
                     api.author,
                     args.write,
                     require_holder=True,
+                    llm=llm,
+                    model=args.model,
                 )

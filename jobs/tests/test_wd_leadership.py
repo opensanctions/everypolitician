@@ -83,6 +83,8 @@ def test_empty_party_is_reported_only() -> None:
         1,
         True,
         require_holder=True,
+        llm=Mock(ask_all=Mock(return_value=iter([]))),
+        model="test",
     )
     assert report.counts == {"review": 1}
     client.write.assert_not_called()

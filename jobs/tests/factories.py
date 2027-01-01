@@ -5,6 +5,8 @@ from typing import Any
 
 from cadet import Territory
 from pepkit.wikidata import Item
+from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart
+from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from jobs.wd_soe.discover import MUNICIPAL, SOE, Country
 
@@ -105,3 +107,18 @@ def country() -> Country:
 def company(**claims: list[Row]) -> Item:
     defaults = {"P31": [link(SOE)], "P17": [link("Q183")]}
     return Item("Q100", entity("Q100", "Example", **(defaults | claims)))
+
+
+def _name(messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
+    prompt = str(getattr(messages[0].parts[-1], "content", ""))
+    lines = dict(line.split(": ", 1) for line in prompt.splitlines())
+    answer = {
+        "name": f"{lines['Kind of role']} of {lines['Body']}",
+        "basis": "source",
+        "reason": "r",
+    }
+    return ModelResponse(parts=[ToolCallPart(info.output_tools[0].name, answer)])
+
+
+# Names a position by its role and body, as a model would in the simplest case.
+NAMER = FunctionModel(_name)

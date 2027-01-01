@@ -19,6 +19,7 @@ class Bodies(Step[MintedBody]):
     resource = "bodies"
     noun = "body"
     minted = MintedBody
+    mint_prompts = ("bodies_mint", "bodies_types")
 
     def search(self, wording: Wording) -> list[int]:
         territory = wording.scope.territory
