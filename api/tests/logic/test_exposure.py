@@ -48,7 +48,7 @@ from cadre.shapes.territory import TerritoryWrite
 from cadre.shapes.types import BodyTypeWrite, PositionTypeWrite
 
 STAMP = datetime(2026, 1, 1, tzinfo=UTC)
-EU, DE, BERLIN, FR, US, UN = 1, 2, 3, 4, 5, 6
+EU, DE, BERLIN, FR, US, UN, AX = 1, 2, 3, 4, 5, 6, 7
 EXPOSED, FORMER, LAPSED = WindowState
 
 
@@ -142,6 +142,7 @@ BIG_CITY = [territory(BERLIN, Level.municipal, 3_500_000), *GERMANY]
 TOWN = [territory(BERLIN, Level.municipal, 20_000), *GERMANY]
 UNCOUNTED = [territory(BERLIN, Level.municipal), *GERMANY]
 FRANCE = [territory(FR, Level.national, code="fr")]
+ALAND = [territory(AX, Level.national, code="ax")]
 AMERICA = [territory(US, Level.national, code="us")]
 IO = [territory(UN, Level.international)]
 
@@ -163,6 +164,7 @@ IO = [territory(UN, Level.international)]
         (rule(scope=Scope.domestic), EU_ISSUER, GERMANY, True),
         (rule(scope=Scope.domestic), DE_ISSUER, GERMANY, True),
         (rule(scope=Scope.domestic), EU_ISSUER, FRANCE, True),
+        (rule(scope=Scope.domestic), EU_ISSUER, ALAND, True),
         (rule(scope=Scope.domestic), EU_ISSUER, AMERICA, False),
         (rule(scope=Scope.foreign), EU_ISSUER, AMERICA, True),
         (rule(scope=Scope.foreign), EU_ISSUER, GERMANY, False),
@@ -180,6 +182,7 @@ IO = [territory(UN, Level.international)]
         "domestic within the issuer",
         "domestic is the issuer",
         "domestic by membership",
+        "domestic by a member's autonomous territory",
         "domestic outside",
         "foreign outside",
         "foreign within",

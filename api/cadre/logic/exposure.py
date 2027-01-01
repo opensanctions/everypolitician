@@ -58,10 +58,9 @@ IO_LEVELS = frozenset({Level.international, Level.supranational})
 
 # Territories that lie within an issuer for scope purposes without being below it in
 # the hierarchy. rigour links each EU member to `eu` by `see`, not `parent`, so a
-# chain never reaches `eu`; whether rigour should carry the step is undecided.
-EU_MEMBERS = (
-    "at be bg hr cy cz dk ee fi fr de gr hu ie it lv lt lu mt nl pl pt ro sk si es se"
-)
+# chain never reaches `eu`; whether rigour should carry the step is undecided. Åland
+# is a root of its own in rigour, and in the EU with Finland.
+EU_MEMBERS = "at ax be bg hr cy cz dk ee fi fr de gr hu ie it lv lt lu mt nl pl pt ro sk si es se"
 MEMBERS: dict[str, frozenset[str]] = {"eu": frozenset(EU_MEMBERS.split())}
 
 ONE_DAY = timedelta(days=1)
