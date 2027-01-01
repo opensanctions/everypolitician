@@ -28,10 +28,6 @@ document says which decisions shaped each resource; the README introduces them.
   what rules name. Their topics are the FollowTheMoney topics the export derives for
   what is aligned; their examples are names of instances.
 
-- **world**: one row holding the world version, which every write to a territory,
-  regime, rule, body type or position type moves on. Computation over the policy side
-  is cached by it (`logic.md`).
-
 The candidate types are in `data/types.yml`, the regimes and rules in `data/regimes/`.
 
 ## Instances

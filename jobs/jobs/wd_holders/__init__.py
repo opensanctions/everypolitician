@@ -30,6 +30,7 @@ from pepkit.cadre.territories import areas_for, country_root
 from pepkit.parallel import parallel_map
 from pepkit.wikidata import Item, MissingLink, SparqlClient, WikidataClient
 from pepkit.wikidata import label as label_of
+from pepkit.wikidata.dates import latest_day
 from pepkit.wikidata.people import long_gone
 from pepkit.wikidata.tenures import Appointment, holders_for, read_holders
 
@@ -86,13 +87,16 @@ def fill_gaps(terms: Iterable[Appointment], offices: Offices) -> Iterator[Appoin
 
 
 def bygone(terms: Iterable[Appointment], today: date) -> bool:
-    """Tell by their terms that someone without birth or death date is long gone."""
+    """Tell by their terms that someone is long gone whose birth and death are unknown."""
     terms = list(terms)
     holder = terms[0].holder
-    if holder.best("P569") or holder.best("P570"):
+    life = [c for p in ("P569", "P570") for c in holder.best(p)]
+    if any(latest_day(c.value) for c in life):
         return False
-    dates = [d for t in terms for p in ("P580", "P582", "P585") for d in t.dates(p)]
-    return bool(dates) and int(max(dates)[:4]) < today.year - YEARS_AFTER_TERM
+    props = ("P580", "P582", "P585")
+    limits = [s for t in terms for p in props for s in t.claim.qualifiers(p)]
+    days = [d for s in limits if (d := latest_day(s.value))]
+    return bool(days) and max(days).year < today.year - YEARS_AFTER_TERM
 
 
 def _values(facts: Facts, *props: str) -> str:

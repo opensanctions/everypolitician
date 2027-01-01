@@ -247,6 +247,24 @@ async def get_resource(
     return row._mapping
 
 
+async def get_resources(
+    conn: AsyncConnection, table: Table, ids: Sequence[int]
+) -> dict[int, RowMapping]:
+    """Read several resources in one query, refusing a missing or merged one.
+
+    For a sweep that works through a batch of ids.
+    """
+    stmt = select(table).where(table.c.id.in_(ids))
+    rows = {row.id: row._mapping for row in await conn.execute(stmt)}
+    for resource_id in ids:
+        row = rows.get(resource_id)
+        if row is None:
+            raise NotFound(f"No {noun(table)} with id {resource_id}")
+        if row["merged_into_id"] is not None:
+            raise Merged(table.name, row["merged_into_id"])
+    return rows
+
+
 async def get_resource_by_key(
     conn: AsyncConnection, table: Table, namespace: str, key: str
 ) -> RowMapping:

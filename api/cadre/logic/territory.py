@@ -1,14 +1,16 @@
 """Territories: reading, writing and merging them by record key."""
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from typing import Any, NamedTuple
 
+from cachetools import TTLCache
 from rigour.dates import prefix_interval
 from rigour.langs import LangStr
 from rigour.territories import get_territory as get_rigour_territory
 from sqlalchemy import ColumnElement, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from cadre import settings
 from cadre.exc import Conflict, InvalidWrite
 from cadre.keys import NAMESPACE_EP, NAMESPACE_RIGOUR
 from cadre.logic.fact import (
@@ -33,7 +35,6 @@ from cadre.logic.record import (
 from cadre.logic.resource import Resource
 from cadre.logic.tenure.write import repick_tenures_of_positions
 from cadre.logic.text import require_label
-from cadre.logic.world import bump_world
 from cadre.model import (
     Level,
     Rank,
@@ -56,6 +57,11 @@ from cadre.shapes.territory import (
 )
 
 RESOURCE = territory_table.name
+# Territory rows for readers that can be a few seconds behind. Expiry keeps it to
+# what was read lately; the size is only a backstop.
+TERRITORY_ROWS: TTLCache[int, Territory] = TTLCache(
+    maxsize=100_000, ttl=settings.POLICY_TTL
+)
 # From the widest level down; a territory's level is never above its parent's.
 LEVELS = list(Level)
 # A null parent marks a root, so a merge never fills it from the loser: that would move
@@ -195,7 +201,6 @@ async def write_territory(
     ):
         await repick_tenures_in(conn, territory.id)
     await index_territory(conn, territory.id)
-    await bump_world(conn)
     return Saved(territory, created)
 
 
@@ -369,7 +374,6 @@ async def delete_territory(
 ) -> None:
     """Delete a territory and its records, unless something still refers to it."""
     await TERRITORIES.delete(conn, territory_id, op)
-    await bump_world(conn)
 
 
 async def merge_territories(
@@ -379,7 +383,6 @@ async def merge_territories(
     survivor = await TERRITORIES.merge_refs(conn, refs, op)
     await repick_tenures_in(conn, survivor)
     await index_territory(conn, survivor)
-    await bump_world(conn)
     return await TERRITORIES.get(conn, survivor)
 
 
@@ -405,7 +408,6 @@ async def split_territory(
     await check_hierarchy(conn, created)
     for side in (territory_id, created):
         await index_territory(conn, side)
-    await bump_world(conn)
     return await get_territory(conn, created)
 
 
@@ -459,21 +461,53 @@ async def check_parent_not_below(
         raise InvalidWrite(msg, loc=("body", "parent"))
 
 
-async def territory_chain(conn: AsyncConnection, territory_id: int) -> list[Territory]:
-    """Return a territory and its ancestors, nearest first.
+type RowRead = Callable[[AsyncConnection, int], Awaitable[Territory]]
+type ChainRead = Callable[[AsyncConnection, int], Awaitable[list[Territory]]]
 
-    Walks cadre's own parents, since the finer units below rigour's set are unknown
-    to rigour. A repeat ends the walk, so a cycle in stored data still returns.
-    """
+
+async def walk_chain(
+    conn: AsyncConnection, territory_id: int, read: RowRead
+) -> list[Territory]:
     chain: list[Territory] = []
     seen: set[int] = set()
     next_id: int | None = territory_id
     while next_id is not None and next_id not in seen:
         seen.add(next_id)
-        territory = await get_territory(conn, next_id)
+        territory = await read(conn, next_id)
         chain.append(territory)
         next_id = territory.parent_id
     return chain
+
+
+async def territory_chain(conn: AsyncConnection, territory_id: int) -> list[Territory]:
+    """Return a territory and its ancestors, nearest first.
+
+    Walks cadre's own parents, since the finer units below rigour's set are unknown
+    to rigour. A repeat ends the walk, so a cycle in stored data still returns.
+    Reads every row from the database: the chain for a write, which stores what it
+    derives from it.
+    """
+    return await walk_chain(conn, territory_id, get_territory)
+
+
+async def cached_territory(conn: AsyncConnection, territory_id: int) -> Territory:
+    """Return a territory as this process read it at most `POLICY_TTL` seconds ago."""
+    territory = TERRITORY_ROWS.get(territory_id)
+    if territory is None:
+        territory = TERRITORY_ROWS[territory_id] = await get_territory(
+            conn, territory_id
+        )
+    return territory
+
+
+async def cached_chain(conn: AsyncConnection, territory_id: int) -> list[Territory]:
+    """Return a territory and its ancestors, nearest first, from rows kept a while.
+
+    For exposure and the sweeps, which ask for the chains of many positions in few
+    territories and only read: a territory write shows within `POLICY_TTL` seconds.
+    Every territory is kept once, whatever the number of chains through it.
+    """
+    return await walk_chain(conn, territory_id, cached_territory)
 
 
 def territory_facts(chain: Sequence[Territory]) -> list[FactRow]:
@@ -483,9 +517,12 @@ def territory_facts(chain: Sequence[Territory]) -> list[FactRow]:
     value; every territory below it gives a `subnationalArea` with its label, nearest
     first, so a position in Munich reads `de` and Munich, Bavaria. A chain with no
     such territory gives areas only. Each row names its territory in
-    `original_value` as `territory:<id>`.
+    `original_value` as `territory:<id>`. A label that several territories on the
+    chain share, as a town and its district may, is given once, for the nearest: a
+    record holds a value once, so a second row would never be stored.
     """
     rows: list[FactRow] = []
+    labels: set[str] = set()
     for territory in chain:
         rigour = (
             None if territory.code is None else get_rigour_territory(territory.code)
@@ -493,7 +530,9 @@ def territory_facts(chain: Sequence[Territory]) -> list[FactRow]:
         if rigour is not None and rigour.is_ftm:
             rows.append(derived_row("country", rigour.code, territory))
             break
-        rows.append(derived_row("subnationalArea", territory.label, territory))
+        if territory.label not in labels:
+            labels.add(territory.label)
+            rows.append(derived_row("subnationalArea", territory.label, territory))
     return rows
 
 
@@ -515,7 +554,10 @@ async def derive_positions_below(
 
 
 async def derive_position_facts(
-    conn: AsyncConnection, position_ids: Sequence[int], author: int | None = None
+    conn: AsyncConnection,
+    position_ids: Sequence[int],
+    author: int | None = None,
+    chain_of: ChainRead = territory_chain,
 ) -> int:
     """Bring the derived facts of positions in line with their territory chains.
 
@@ -524,7 +566,9 @@ async def derive_position_facts(
     whose live derived facts already match is left alone; the others have them
     replaced on their `ep` record. Without an `author`, the author of a position's
     latest derived fact, live or retired, writes the new ones, and a position that
-    never had one is skipped. Returns how many positions changed.
+    never had one is skipped. A write leaves `chain_of` alone, so the facts it
+    stores come from the rows in its transaction; the sweep passes `cached_chain`.
+    Returns how many positions changed.
     """
     stmt = select(position_table.c.id, position_table.c.territory_id).where(
         position_table.c.id.in_(position_ids)
@@ -560,7 +604,7 @@ async def derive_position_facts(
     changed = 0
     for position_id, territory_id in sorted(territories.items()):
         if territory_id not in chains:
-            chains[territory_id] = await territory_chain(conn, territory_id)
+            chains[territory_id] = await chain_of(conn, territory_id)
         rows = territory_facts(chains[territory_id])
         own = RecordRef(namespace=NAMESPACE_EP, key=str(position_id))
         wanted = {

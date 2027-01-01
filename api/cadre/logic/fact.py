@@ -310,11 +310,35 @@ async def fact_values(
     conn: AsyncConnection, resource: str, resource_id: int
 ) -> dict[str, list[LangStr]]:
     """Return the values picking works from: live facts that are not deprecated."""
-    values: dict[str, list[LangStr]] = defaultdict(list)
-    for prop, facts in (await facts_of(conn, resource, resource_id)).items():
-        for fact in facts:
-            if fact.rank != Rank.deprecated:
-                values[prop].append(LangStr(fact.value, lang=fact.lang))
+    return (await fact_values_of(conn, resource, [resource_id]))[resource_id]
+
+
+async def fact_values_of(
+    conn: AsyncConnection, resource: str, ids: Sequence[int]
+) -> dict[int, dict[str, list[LangStr]]]:
+    """Map each resource to the values picking works from, in one query.
+
+    For a sweep that picks the columns of a batch. Every id given has an entry.
+    """
+    values: dict[int, dict[str, list[LangStr]]] = {id: defaultdict(list) for id in ids}
+    stmt = (
+        select(
+            record_table.c.resource_id,
+            fact_table.c.property,
+            fact_table.c.value,
+            fact_table.c.lang,
+        )
+        .join(record_table, record_join())
+        .where(
+            record_table.c.resource == resource,
+            record_table.c.resource_id.in_(ids),
+            fact_table.c.deleted_at.is_(None),
+            fact_table.c.rank != Rank.deprecated.value,
+        )
+        .order_by(fact_table.c.property, fact_table.c.id)
+    )
+    for row in await conn.execute(stmt):
+        values[row.resource_id][row.property].append(LangStr(row.value, lang=row.lang))
     return values
 
 

@@ -7,6 +7,8 @@ from typing import Any, Self
 
 # Wikidata precision codes for year, month and day, by length of the ISO prefix.
 LENGTHS = {9: 4, 10: 7, 11: 10}
+# How many years a decade, century or millennium can reach past the year it is stored as.
+SPANS = {8: 10, 7: 100, 6: 1000}
 
 
 @dataclass(frozen=True, order=True)
@@ -56,3 +58,24 @@ class WikiDate:
 
     def __str__(self) -> str:
         return self.text
+
+
+def latest_day(value: Any) -> date | None:
+    """Return the last day a time value can mean, however vague it is or old its calendar.
+
+    For telling that something is long over, where erring late is safe. A fact takes a
+    `WikiDate`, which only reads exact Gregorian dates. Any day before the Common Era
+    is `date.min`, and one that could be any time at all is `date.max`.
+    """
+    if (day := WikiDate.parse(value)) is not None:
+        return day.last_day
+    if not isinstance(value, dict) or not isinstance(raw := value.get("time"), str):
+        return None
+    if raw.startswith("-"):
+        return date.min
+    precision = value.get("precision", 0)
+    if precision < min(SPANS):
+        return date.max
+    # A Julian day keeps only its year, as it is some days off the Gregorian one.
+    year = int(raw[1:].partition("-")[0]) + SPANS.get(precision, 0)
+    return date(min(max(year, 1), 9999), 12, 31)

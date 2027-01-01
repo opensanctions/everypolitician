@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from unittest.mock import patch
 
 import pytest
 import pytest_asyncio
@@ -7,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.exc import InvalidWrite, Merged, NotFound
 from cadre.logic.body import write_body
+from cadre.logic.distinct import distinct_pairs, mark_distinct
 from cadre.logic.fact import facts_of
 from cadre.logic.operation import Operation
 from cadre.logic.person import (
@@ -27,13 +29,16 @@ from cadre.logic.tenure.rules import (
     DATE_FACTS,
     TenureContext,
     compatible_tenures,
+    foldable_pairs,
     same_term,
     tenure_ended_on,
     tenure_status_from_dates,
+    term_matches,
 )
 from cadre.logic.tenure.write import (
     delete_tenure,
     fold_duplicate_tenures,
+    merge_tenures,
     refresh_tenures,
     write_tenure,
 )
@@ -678,6 +683,58 @@ async def test_write_folds_a_new_key_into_its_one_match(
         assert is_new
         ids.add(written.id)
     assert len(ids) == 3
+
+
+def test_only_mutual_sole_matches_fold() -> None:
+    a, b, c = [
+        dated(start_date="2020-03").model_copy(update={"id": i}) for i in range(1, 4)
+    ]
+    matches = term_matches([a, b, c])
+    assert matches == [(a, b), (a, c), (b, c)]
+    assert not foldable_pairs(matches, set())
+    apart = {frozenset((1, 3)), frozenset((2, 3))}
+    assert foldable_pairs(matches, apart) == [(a, b)]
+
+
+@pytest.mark.asyncio
+async def test_sweep_checks_distinctions_once_per_candidate_batch(
+    conn: AsyncConnection, ends: None, op: Operation, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("cadre.logic.tenure.write.SWEEP_BATCH", 2)
+    for person in ("Q10", "Q11"):
+        for position in ("Q1", "Q2"):
+            for year in ("2010", "2014"):
+                key = person + position + year
+                data = tenure(person, position, facts=dates(startDate=year + "-01"))
+                await write_tenure(conn, "test", key, data, op)
+                if person == "Q10":
+                    await write_tenure(
+                        conn, "test", key + "b", tenure(person, position), op
+                    )
+                    await write_tenure(conn, "test", key + "b", data, op)
+    with patch(
+        "cadre.logic.tenure.write.distinct_pairs", wraps=distinct_pairs
+    ) as checks:
+        assert await fold_duplicate_tenures(conn) == 4
+        # One shared lookup and one refresh after the first fold of each group.
+        assert checks.await_count == 3
+        checks.reset_mock()
+        assert await fold_duplicate_tenures(conn) == 0
+        checks.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_sweep_respects_a_distinction_inherited_from_a_merge(
+    conn: AsyncConnection, ends: None, op: Operation
+) -> None:
+    data = tenure("Q10", "Q1", facts=dates(startDate="2010-01"))
+    await write_tenure(conn, "test", "a", data, op)
+    other, _ = await write_tenure(conn, "test", "b", tenure("Q10", "Q1"), op)
+    third, _ = await write_tenure(conn, "test", "c", tenure("Q10", "Q1"), op)
+    await mark_distinct(conn, "tenure", other.id, third.id)
+    await merge_tenures(conn, [ref("test", "a"), ref("test", "b")], op)
+    await write_tenure(conn, "test", "c", data, op)
+    assert await fold_duplicate_tenures(conn) == 0
 
 
 @pytest.mark.asyncio

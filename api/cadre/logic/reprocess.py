@@ -11,7 +11,9 @@ run cut short leaves each row as consistent as a concurrent write would, and the
 run catches up.
 """
 
+from collections.abc import Callable
 from datetime import datetime
+from time import monotonic
 
 from sqlalchemy.ext.asyncio import AsyncConnection
 
@@ -26,6 +28,18 @@ from cadre.logs import get_logger
 log = get_logger(__name__)
 
 
+def stopwatch() -> Callable[[], float]:
+    """Return a function that gives the seconds since it was last called."""
+    at = monotonic()
+
+    def lap() -> float:
+        nonlocal at
+        before, at = at, monotonic()
+        return round(at - before, 1)
+
+    return lap
+
+
 async def reprocess(conn: AsyncConnection, now: datetime) -> None:
     """Run every reprocessing task, as of `now`.
 
@@ -34,21 +48,24 @@ async def reprocess(conn: AsyncConnection, now: datetime) -> None:
     tenures; person statuses after tenures and positions, since exposure reads
     both; the index last, so it sees all.
     """
+    lap = stopwatch()
     await repick_persons(conn)
-    log.info("Repicked persons")
+    log.info("Repicked persons", seconds=lap())
     bodies = await refresh_body_statuses(conn, now)
-    log.info("Refreshed body statuses", changed=bodies)
+    log.info("Refreshed body statuses", changed=bodies, seconds=lap())
     positions = await refresh_position_statuses(conn, now)
-    log.info("Refreshed position statuses", changed=positions)
+    log.info("Refreshed position statuses", changed=positions, seconds=lap())
     folded = await fold_duplicate_tenures(conn)
-    log.info("Folded duplicate tenures", folded=folded)
+    log.info("Folded duplicate tenures", folded=folded, seconds=lap())
     changed = await refresh_tenures(conn, now)
-    log.info("Refreshed tenures", changed=changed)
+    log.info("Refreshed tenures", changed=changed, seconds=lap())
     derived = await refresh_position_facts(conn)
-    log.info("Refreshed derived position facts", changed=derived)
+    log.info("Refreshed derived position facts", changed=derived, seconds=lap())
     statuses, slimmed = await refresh_person_statuses(conn, now.date())
-    log.info("Refreshed person statuses", changed=statuses, slimmed=slimmed)
+    log.info(
+        "Refreshed person statuses", changed=statuses, slimmed=slimmed, seconds=lap()
+    )
     indexed = await reindex_stale(conn)
-    log.info("Refreshed stale reconcile rows", indexed=indexed)
+    log.info("Refreshed stale reconcile rows", indexed=indexed, seconds=lap())
     await count_words(conn)
-    log.info("Counted the words of the indexes")
+    log.info("Counted the words of the indexes", seconds=lap())

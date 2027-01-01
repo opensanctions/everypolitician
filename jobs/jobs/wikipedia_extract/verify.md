@@ -18,5 +18,13 @@ articles alone, not by what you know from elsewhere.
 * `current`: the articles say that the person holds the office now. `ended`: they say or show
   that the person left it. `unknown` is always fine.
 
+Two kinds of terms in a family that rules a state are judged differently:
+
+* Member of the family: the articles place the person in it, by birth or marriage. The birth
+  date or the wedding day is the right start.
+* Senior member of the family: the articles say in words that the person carries out official
+  duties for the monarch or the family, or has a leading or influential part in its rule. A
+  title, kinship, wealth or an office outside the family is not enough.
+
 If in doubt, it is false. `reason` says in a few words what decided it. Give one verdict for
 each number.

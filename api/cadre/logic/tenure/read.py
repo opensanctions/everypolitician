@@ -4,7 +4,7 @@ from collections.abc import Sequence
 from itertools import combinations
 from typing import Any, NamedTuple
 
-from sqlalchemy import ColumnElement, func, nulls_last, select
+from sqlalchemy import ColumnElement, func, nulls_last, select, tuple_
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre.exc import Conflict
@@ -63,7 +63,12 @@ async def check_merge(conn: AsyncConnection, ids: Sequence[int]) -> None:
             raise Conflict(msg)
 
 
-TENURES = Resource(tenure_table, Tenure, check_before=check_merge)
+TENURES = Resource(
+    tenure_table,
+    Tenure,
+    check_before=check_merge,
+    blanks={"status": TenureStatus.unknown.value},
+)
 
 
 async def get_tenure(conn: AsyncConnection, tenure_id: int) -> Tenure:
@@ -164,22 +169,42 @@ async def holders_of(conn: AsyncConnection, tenure_id: int) -> set[int]:
     return set() if person_id is None else {person_id}
 
 
-async def pairs_with_several_tenures(conn: AsyncConnection) -> list[tuple[int, int]]:
-    """List the (person id, position id) pairs that more than one live tenure names."""
-    table = tenure_table
-    persons = record_table.alias("person_record")
-    positions = record_table.alias("position_record")
+_persons = record_table.alias("person_record")
+_positions = record_table.alias("position_record")
+_pair = (
+    _persons.c.resource_id.label("holder_id"),
+    _positions.c.resource_id.label("office_id"),
+)
+_live_pairs = (
+    select(*_pair)
+    .select_from(tenure_table)
+    .join(_persons, PERSON_END.join(_persons))
+    .join(_positions, POSITION_END.join(_positions))
+    .where(tenure_table.c.merged_into_id.is_(None))
+)
+
+
+async def pairs_with_several_tenures(conn: AsyncConnection) -> list[TenureEnds]:
+    """List the resolved pairs that more than one live tenure names."""
+    stmt = _live_pairs.group_by(*_pair).having(func.count() > 1).order_by(*_pair)
+    return [
+        TenureEnds(row.holder_id, row.office_id) for row in await conn.execute(stmt)
+    ]
+
+
+async def tenure_groups(
+    conn: AsyncConnection, pairs: Sequence[TenureEnds]
+) -> dict[TenureEnds, list[Tenure]]:
     stmt = (
-        select(persons.c.resource_id, positions.c.resource_id)
-        .select_from(table)
-        .join(persons, PERSON_END.join(persons))
-        .join(positions, POSITION_END.join(positions))
-        .where(table.c.merged_into_id.is_(None))
-        .group_by(persons.c.resource_id, positions.c.resource_id)
-        .having(func.count() > 1)
-        .order_by(persons.c.resource_id, positions.c.resource_id)
+        _live_pairs.add_columns(tenure_table)
+        .where(tuple_(*_pair).in_(pairs))
+        .order_by(*_pair, tenure_table.c.id)
     )
-    return [(row[0], row[1]) for row in await conn.execute(stmt)]
+    groups: dict[TenureEnds, list[Tenure]] = {}
+    for row in await conn.execute(stmt):
+        ends = TenureEnds(row.holder_id, row.office_id)
+        groups.setdefault(ends, []).append(Tenure(**row._mapping))
+    return groups
 
 
 def held_by_person(person_id: int) -> ColumnElement[bool]:

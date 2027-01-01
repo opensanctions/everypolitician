@@ -5,9 +5,10 @@ state; which regimes apply to a person; and whether the person is in scope, whic
 decides what cadre holds about them. Under each regime a tenure's window follows that
 regime's text alone, so a regime only tags a position: windows decide what is
 exported and nothing about what is stored. The policy side, which rules
-cover a type in a territory and which topics a type carries, is cached by world
-version; the instance side reads a few picked columns per tenure and person. The pure
-parts take rows and a day and no connection.
+cover a type in a territory and which topics a type carries, is answered from a
+snapshot and from territory rows that a process keeps for a few seconds; the instance
+side reads a few picked columns per tenure and person. The pure parts take rows and a
+day and no connection.
 """
 
 from collections.abc import Sequence
@@ -19,13 +20,13 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from cadre import settings
+from cadre.logic.policy import Policy, current_policy
 from cadre.logic.tenure.read import (
     live_tenures_of_person,
     live_tenures_of_persons,
     resolve_ends,
 )
-from cadre.logic.territory import territory_chain
-from cadre.logic.world import cached_by_world
+from cadre.logic.territory import cached_chain
 from cadre.model import (
     Level,
     Person,
@@ -36,12 +37,7 @@ from cadre.model import (
     Tenure,
     Territory,
     body_table,
-    body_type_table,
     position_table,
-    position_type_rule_table,
-    position_type_table,
-    regime_table,
-    rule_table,
 )
 from cadre.shapes.exposure import (
     Discard,
@@ -112,12 +108,6 @@ def until(ended_on: str | None, days: int | None) -> date | None:
     return (prefix_interval(ended_on).end + timedelta(days=days - 1)).date()
 
 
-@cached_by_world
-async def chain_of(conn: AsyncConnection, territory_id: int) -> tuple[Territory, ...]:
-    """Return a territory and its ancestors, nearest first, cached by world version."""
-    return tuple(await territory_chain(conn, territory_id))
-
-
 def within(issuer: Territory, chain: Sequence[Territory]) -> bool:
     """Tell whether a territory, given as its chain, is the issuer or lies within it."""
     if any(t.id == issuer.id for t in chain):
@@ -161,58 +151,15 @@ def rule_covers(rule: Rule, issuer: Territory, chain: Sequence[Territory]) -> bo
     return scope_holds(rule.scope, issuer, chain)
 
 
-@cached_by_world
-async def rules_for_position(
-    conn: AsyncConnection, position_type_code: str | None, territory_id: int
+def rules_for_position(
+    policy: Policy, position_type_code: str | None, chain: Sequence[Territory]
 ) -> tuple[Rule, ...]:
-    """Return the rules that apply to a position of this type in this territory.
+    """Return the rules that apply to a position of this type in a territory.
 
-    An unaligned position has none. Many positions share few (type, territory)
-    pairs, so the answer is cached by world version.
+    The territory is given as its chain. An unaligned position has none.
     """
-    if position_type_code is None:
-        return ()
-    chain = await chain_of(conn, territory_id)
-    links = position_type_rule_table
-    stmt = (
-        select(rule_table, regime_table.c.issuer_id)
-        .join(links, links.c.rule_code == rule_table.c.code)
-        .join(regime_table, regime_table.c.code == rule_table.c.regime_code)
-        .where(links.c.position_type_code == position_type_code)
-        .order_by(rule_table.c.code)
-    )
-    rules: list[Rule] = []
-    for row in await conn.execute(stmt):
-        values = dict(row._mapping)
-        issuer = (await chain_of(conn, values.pop("issuer_id")))[0]
-        rule = Rule(**values)
-        if rule_covers(rule, issuer, chain):
-            rules.append(rule)
-    return tuple(rules)
-
-
-@cached_by_world
-async def type_topics(
-    conn: AsyncConnection, position_type_code: str
-) -> tuple[str | None, tuple[str, ...]]:
-    """Return a position type's body type code and topics, cached by world version."""
-    table = position_type_table
-    stmt = select(table.c.body_type_code, table.c.topics).where(
-        table.c.code == position_type_code
-    )
-    row = (await conn.execute(stmt)).one()
-    return row.body_type_code, tuple(row.topics)
-
-
-@cached_by_world
-async def body_type_topics(
-    conn: AsyncConnection, body_type_code: str
-) -> tuple[str, ...]:
-    """Return a body type's topics, cached by world version."""
-    stmt = select(body_type_table.c.topics).where(
-        body_type_table.c.code == body_type_code
-    )
-    return tuple((await conn.execute(stmt)).scalar_one())
+    linked = policy.kind(position_type_code).rules
+    return tuple(r.rule for r in linked if rule_covers(r.rule, r.issuer, chain))
 
 
 def position_topics(
@@ -353,13 +300,13 @@ def fold_regimes(windows: Sequence[RuleWindow]) -> list[RegimeExposure]:
     return folded
 
 
-async def position_rules(conn: AsyncConnection, position: Position) -> tuple[Rule, ...]:
+def position_rules(
+    policy: Policy, position: Position, chain: Sequence[Territory]
+) -> tuple[Rule, ...]:
     """Return the rules covering a position; none when it is historical."""
     if position.status == Status.historical:
         return ()
-    return await rules_for_position(
-        conn, position.position_type_code, position.territory_id
-    )
+    return rules_for_position(policy, position.position_type_code, chain)
 
 
 async def body_type_codes(
@@ -377,32 +324,30 @@ async def position_exposures(
     conn: AsyncConnection, positions: Sequence[Position]
 ) -> dict[int, PositionExposure]:
     """Answer the policy side for several positions, one query for their bodies."""
-    types: dict[int, tuple[str | None, tuple[str, ...]]] = {}
-    for position in positions:
-        if position.position_type_code is not None:
-            types[position.id] = await type_topics(conn, position.position_type_code)
+    policy = await current_policy(conn)
+    kinds = {p.id: policy.kind(p.position_type_code) for p in positions}
     need_body = [
         p.body_id
         for p in positions
-        if p.body_id is not None and types.get(p.id, (None, ()))[0] is None
+        if p.body_id is not None and kinds[p.id].body_type_code is None
     ]
     bodies = await body_type_codes(conn, need_body)
     answers: dict[int, PositionExposure] = {}
     for position in positions:
-        body_type, topics = types.get(position.id, (None, ()))
+        kind = kinds[position.id]
+        body_type = kind.body_type_code
         if body_type is None and position.body_id is not None:
             body_type = bodies.get(position.body_id)
-        body_topics = (
-            () if body_type is None else await body_type_topics(conn, body_type)
-        )
-        level = (await chain_of(conn, position.territory_id))[0].level
-        rules = await position_rules(conn, position)
+        body_topics = policy.body_topics.get(body_type or "", ())
+        chain = await cached_chain(conn, position.territory_id)
+        level = chain[0].level
+        rules = position_rules(policy, position, chain)
         answers[position.id] = PositionExposure(
             position=position.id,
             status=position.status,
             rules=[r.code for r in rules],
             regimes=sorted({r.regime_code for r in rules}),
-            topics=position_topics(topics, body_topics, level),
+            topics=position_topics(kind.topics, body_topics, level),
             in_scope=in_scope(position, rules),
         )
     return answers
@@ -438,12 +383,15 @@ async def tenure_exposures(
     )
     positions = await positions_by_id(conn, position_ids)
     exposures = await position_exposures(conn, list(positions.values()))
+    policy = await current_policy(conn)
     answers: list[TenureExposure] = []
     for tenure in tenures:
         position_id = ends[tenure.id].position_id
         if position_id is None or position_id not in positions:
             continue
-        rules = await position_rules(conn, positions[position_id])
+        position = positions[position_id]
+        chain = await cached_chain(conn, position.territory_id)
+        rules = position_rules(policy, position, chain)
         answers.append(
             TenureExposure(
                 tenure=tenure.id,
@@ -480,7 +428,8 @@ async def person_exposures(
     """Return each person with their exposure and resolved tenures, in input order."""
     held = await live_tenures_of_persons(conn, [p.id for p in persons])
     tenures = [t for ts in held.values() for t in ts]
-    answered = {e.tenure: e for e in await tenure_exposures(conn, tenures, as_of)}
+    exposures = await tenure_exposures(conn, tenures, as_of)
+    answered = {e.tenure: e for e in exposures}
     results = []
     for person in persons:
         own = [t for t in held.get(person.id, []) if t.id in answered]

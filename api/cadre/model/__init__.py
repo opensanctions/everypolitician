@@ -41,7 +41,6 @@ from cadre.model.types import (
     body_type_table,
     position_type_table,
 )
-from cadre.model.world import world_table
 
 __all__ = [
     "DECIDED",
@@ -96,5 +95,4 @@ __all__ = [
     "term_table",
     "territory_table",
     "word_table",
-    "world_table",
 ]

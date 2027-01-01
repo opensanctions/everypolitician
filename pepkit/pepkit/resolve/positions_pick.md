@@ -13,6 +13,8 @@ group. If in doubt, keep them apart. But wording alone is no reason for doubt.
 * other words, word order, another language, or an abbreviation: "Finance Minister",
   "Minister of Finance" and "Ministru tal-Finanzi"; "MP" and "Member of Parliament";
 * with or without the name of the country, body or constituency;
+* the same role in one body under two of the body's names: "Member of the British royal
+  family" and "Member of the House of Windsor";
 * the numbered terms of one office, such as a member of the 13th parliament;
 * an acting or interim holder of an office: the office is the same.
 

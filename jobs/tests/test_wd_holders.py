@@ -11,14 +11,24 @@ import pytest
 from cadet import CadreClient, Position
 from httpx2 import MockTransport, Request, Response
 from pepkit.wikidata import Item
+from pepkit.wikidata.tenures import Appointment
 
-from jobs.wd_holders import run
-from tests.factories import Row, entity, link, when
+from jobs.wd_holders import bygone, run
+from tests.factories import Row, claim, entity, link, when
 
 TODAY = date(2026, 12, 27)
 HUMAN = [link("Q5")]
 STAMP = "2026-01-01T00:00:00Z"
 STAMPS = {"created_at": STAMP, "updated_at": STAMP, "changed_at": STAMP}
+
+
+JULIAN = "http://www.wikidata.org/entity/Q1985786"
+UNKNOWN: Row = {"mainsnak": {"snaktype": "somevalue"}, "rank": "normal"}
+
+
+def old(time: str, precision: int) -> Row:
+    """Date something in the Julian calendar, as Wikidata does before 1583."""
+    return claim({"time": time, "precision": precision, "calendarmodel": JULIAN})
 
 
 def held(key: str, qid: str, **qualifiers: Row) -> Row:
@@ -164,3 +174,48 @@ def test_dry_run_writes_nothing(
 ) -> None:
     assert import_holders(False)["Q30-first"]["decision"] == "create"
     assert not cadre[1]
+
+
+@pytest.mark.parametrize(
+    ("terms", "life", "expected"),
+    [
+        ([{"P580": when("1923-12-31")}], {}, True),
+        ([{"P580": when("1924-01-01", 9)}], {}, False),
+        ([{"P580": old("+0913-00-00T00:00:00Z", 9)}], {}, True),
+        ([{"P582": old("-1279-00-00T00:00:00Z", 9)}], {}, True),
+        ([{"P580": when("1800-01-01", 8)}], {}, True),
+        ([{"P580": when("1800-01-01", 7)}], {}, True),
+        ([{"P580": when("1900-01-01", 7)}], {}, False),
+        ([{"P580": when("1850-01-01")}, {"P585": when("1999-01-01")}], {}, False),
+        ([{"P580": when("1850-01-01"), "P582": UNKNOWN}], {}, True),
+        ([{"P580": when("1850-01-01")}], {"P569": [UNKNOWN]}, True),
+        ([{"P580": when("1850-01-01")}], {"P569": [when("1950-01-01")]}, False),
+        ([{"P582": UNKNOWN}], {}, False),
+        ([{}], {}, False),
+    ],
+    ids=[
+        "over-a-century-ago",
+        "a-year-later",
+        "julian",
+        "before-the-common-era",
+        "decade",
+        "past-century",
+        "century-that-may-reach-the-present",
+        "latest-of-two-terms",
+        "ended-unknown-when",
+        "born-unknown-when",
+        "birth-is-known",
+        "only-an-unknown-date",
+        "undated",
+    ],
+)
+def test_terms_tell_who_is_long_gone_when_birth_and_death_are_unknown(
+    terms: list[Row], life: dict[str, list[Row]], expected: bool
+) -> None:
+    claims = [held(f"Q1${i}", "Q10", **limits) for i, limits in enumerate(terms)]
+    holder = Item("Q1", entity("Q1", "Someone", P39=claims, **life))
+    found = [
+        Appointment(holder, c, holder, c.statement_id or "", "P39", Mock())
+        for c in holder.claims("P39")
+    ]
+    assert bygone(found, TODAY) is expected

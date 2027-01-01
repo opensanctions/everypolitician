@@ -35,6 +35,7 @@ from cadre.logic.territory import (
 from cadre.model import (
     Account,
     Level,
+    TenureStatus,
     person_table,
     position_page_table,
     position_table,
@@ -465,3 +466,35 @@ async def test_tenures_merge_only_with_the_same_ends_and_agreeing_dates(
     survivor = await merge_tenures(conn, [ref("test", "T5"), t1], op)
     assert survivor == await get_tenure_by_key(conn, "test", "T1")
     assert survivor.start_date == "2021-12-08" and survivor.end_date == "2025-05-06"
+
+
+@pytest.mark.parametrize(
+    ("kept", "gone", "end", "expected"),
+    [
+        (TenureStatus.unknown, TenureStatus.current, None, TenureStatus.current),
+        (TenureStatus.unknown, TenureStatus.ended, None, TenureStatus.ended),
+        (TenureStatus.current, TenureStatus.unknown, None, TenureStatus.current),
+        (TenureStatus.current, TenureStatus.ended, None, TenureStatus.current),
+        (TenureStatus.unknown, TenureStatus.current, "2021", TenureStatus.ended),
+    ],
+)
+@pytest.mark.asyncio
+async def test_a_tenure_merge_keeps_the_status_that_is_known(
+    conn: AsyncConnection,
+    chancellor: None,
+    op: Operation,
+    kept: TenureStatus,
+    gone: TenureStatus,
+    end: str | None,
+    expected: TenureStatus,
+) -> None:
+    """Between two known ones the survivor's stays, and a past end outranks both."""
+    facts = dated(endDate=end) if end is not None else {}
+    data = tenure("Q10", "Q1", status=kept, facts=facts)
+    first, _ = await write_tenure(conn, "test", "T1", data, op)
+    data = tenure("Q10", "Q1", status=gone)
+    second, _ = await write_tenure(conn, "test", "T2", data, op)
+    assert second.id != first.id
+    survivor = await merge_tenures(conn, [ref("test", "T1"), ref("test", "T2")], op)
+    assert survivor.id == first.id
+    assert survivor.status == expected

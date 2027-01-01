@@ -16,14 +16,21 @@ formal government. We model both.
 
 - `royal_household.member`: one per house, "Member of the House of Saud". Everyone a source
   places in the house holds it, by birth or by marriage. Don't work out kinship ourselves.
-- `royal_household.senior_member`: the head of the house, the heir, and seats with a say in
-  governing, such as on a ruling family council. Each is a position of its own.
+- `royal_household.senior_member`: everyone with a part in the family's rule or its official
+  duties.
+  - The head of the house, the heir, and seats on a family council are each a position of
+    their own.
+  - Working members, who carry out official duties for the monarch or the house, and members
+    with a leading or influential part in its rule share one per house, "Senior Member of the
+    House of Saud". Much power in a ruling family comes without a formal seat.
+- A senior member is also a plain member. Keep both tenures.
 - The monarch is also `head_of_state`, and a prince who is a minister also holds that
   position. Keep each as a separate tenure.
 
 Only senior members are PEPs through the house. A plain member with no other covered
-position is out of scope, and cadre deletes their details after a while. A source must name
-the role that makes someone senior: a title such as prince or sheikh is not enough.
+position is out of scope, and cadre deletes their details after a while. A source must state
+the role, duties or influence that make someone senior. A title such as prince or sheikh,
+closeness to the ruler, wealth, or an office outside the family is not enough.
 
 ## Dates
 

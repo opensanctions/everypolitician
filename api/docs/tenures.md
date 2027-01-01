@@ -1,6 +1,6 @@
 ---
 description: Tenures — one per term, identified by their ends and dates rather than by text, folded at write time and in reprocess under a strict rule, with date columns and the end they count from picked from facts.
-date: 2026-12-30
+date: 2027-01-01
 tags: [tenures, identity, merging, facts, succession, occupancy]
 ---
 
@@ -74,6 +74,8 @@ Dates
 - `status` is picked too, and dates never move it back to `unknown`: only an explicit
   write sets that. A past death of the holder ends the tenure whatever its dates say.
   Exposure uses tenures with or without dates (`exposure.md`).
+- A merge or fold keeps a known status over `unknown`, whichever tenure survives.
+  Between two known ones the survivor's stays, and the dates then decide as above.
 - `ended_on` is the date a tenure counts as over from, for its windows. A future date
   never reaches it. A declaration date or the body's legislative calendar
   (`terms.md`) may set it without ending the status.

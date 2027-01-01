@@ -19,8 +19,9 @@ dependencies = [
     "structlog >= 26.1, < 27.0",
     "click >= 8.2, < 9.0",
     "followthemoney == 4.13.0",
-    "rigour == 2.7.0",
+    "rigour == 2.7.1",
     "pyjwt[crypto] >= 2.10, < 3.0",
+    "cachetools>=8.0.5",
 ]
 
 [project.scripts]
@@ -35,6 +36,7 @@ dev = [
     "httpx2 >= 2.18, < 3.0",
     "asyncpg-stubs",
     "opensanctions-cadet",
+    "types-cachetools>=7.0.0.20260713",
 ]
 
 [tool.uv.sources]
