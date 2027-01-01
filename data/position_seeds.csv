@@ -494,15 +494,15 @@ Q65640402,public_media.head,Head of Instituto Mexicano de la Radio
 Q106844844,public_media.head,director of Catalan News Agency
 Q104160733,public_media.board_member,member of the Czech Radio Council
 Q19970453,public_media.board_member,Governor of the BBC
-Q111011783,private_media.head,Editor of The Truth Seeker
-Q120964717,private_media.head,Medi 1 radio's Editor-in-chief
-Q589298,private_media.head,editor-in-chief
-Q110609704,private_media.staff,"NRK correspondent in Washington, DC"
-Q110216386,private_media.staff,Political Editor of the BBC
-Q113979503,private_media.staff,NRK correspondent in Moskva
-Q130278325,private_media.staff,Foreign correspondent for NRK in the Middle East and Northern Africa
-Q65658848,private_media.staff,correspondent of Televisió de Catalunya in Washington
-Q61742226,private_media.staff,White House correspondent
+Q111011783,company.head,Editor of The Truth Seeker
+Q120964717,company.head,Medi 1 radio's Editor-in-chief
+Q589298,company.head,editor-in-chief
+Q110609704,public_media.staff,"NRK correspondent in Washington, DC"
+Q110216386,public_media.staff,Political Editor of the BBC
+Q113979503,public_media.staff,NRK correspondent in Moskva
+Q130278325,public_media.staff,Foreign correspondent for NRK in the Middle East and Northern Africa
+Q65658848,public_media.staff,correspondent of Televisió de Catalunya in Washington
+Q61742226,company.staff,White House correspondent
 Q134958809,union.head,President of the Canadian Auto Workers
 Q15361450,union.head,general secretary of the General Confederation of Labour
 Q17330593,union.head,Chairman of the Belarusian Independent Trade Union

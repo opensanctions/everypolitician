@@ -77,7 +77,6 @@ BodyType = Literal[
     "royal_household",
     "religious",
     "public_media",
-    "private_media",
     "union",
     "ngo",
 ]
