@@ -44,6 +44,8 @@ YEARS_OLD = 120
 # cadre takes a tenure without an end for one that goes on. Articles go out of date, so
 # not even one they call current is believed for longer than this.
 YEARS_OPEN = 7
+# Belonging to a ruling family, and roles in it, last for life unless something ends them.
+FAMILY_TYPES = {"royal_household.member", "royal_household.senior_member"}
 QUOTE_LENGTH = 200
 NOTE_LENGTH = 2000
 PERSON_FACTS = {
@@ -405,11 +407,27 @@ def is_gone(person: Person, today: datetime.date) -> bool:
     return bool(deaths) and max(deaths) < today.year - YEARS_DEAD
 
 
-def is_stale(term: Term, today: datetime.date) -> bool:
-    """Tell whether a term without an end began too long ago to still be going on."""
+def is_stale(term: Term, today: datetime.date, others: Iterable[Term] = ()) -> bool:
+    """Tell whether a term without an end began too long ago to still be going on.
+
+    Roles in a ruling family are for life. So is being head of state for someone whose
+    `others`, the terms of the same person, show them to be senior in such a family.
+    """
     if term.end or not term.start:
         return False
+    if term.row["status"] != "ended":
+        kind = term.position.position_type_code
+        if kind in FAMILY_TYPES:
+            return False
+        if kind == "head_of_state" and any(_is_senior_royal(t) for t in others):
+            return False
     return _day(term.start, "") < f"{today.year - YEARS_OPEN}-{today:%m-%d}"
+
+
+def _is_senior_royal(term: Term) -> bool:
+    kind = term.position.position_type_code
+    over = term.end or term.row["status"] == "ended"
+    return kind == "royal_household.senior_member" and not over
 
 
 def _read(path: Path) -> list[Row]:
@@ -497,7 +515,7 @@ def main() -> None:
             if is_gone(person, today):
                 _refuse(person.terms, "died or was born too long ago")
             _refuse(
-                [t for t in person.terms if is_stale(t, today)],
+                [t for t in person.terms if is_stale(t, today, person.terms)],
                 "no end, and began too long ago to be sure it goes on",
             )
         verify(llm, task, country, people)

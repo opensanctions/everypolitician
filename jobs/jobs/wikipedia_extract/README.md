@@ -83,6 +83,8 @@ row per tenure with the `decision` and `reason`.
   other for the same person and position.
 * A tenure that began over 7 years ago and has no end is left out, as cadre would take it
   to go on. That holds even if the articles call it current, since many are out of date.
+  Membership of a ruling family and senior roles in it are for life, so they are kept unless
+  the articles say they ended, and so is the reign of a monarch with such a role.
 
 Runs can be repeated. A tenure that vanishes from an article is left alone.
 

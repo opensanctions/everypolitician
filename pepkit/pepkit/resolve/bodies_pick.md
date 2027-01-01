@@ -16,13 +16,16 @@ keep them apart.
 * a bare word such as "Parliament" and the country's own parliament. Where a parliament has
   a single chamber, the chamber and the parliament are one body. Where it has two, each
   chamber is its own;
-* loose words for a country's courts as a whole, such as "judiciary".
+* loose words for a country's courts as a whole, such as "judiciary";
+* a ruling family under the name of its house and of the place it rules: "House of Windsor" and
+  "British royal family".
 
 ## Different bodies
 
 * a parent and its part, a holding and its subsidiary, a national body and its branch;
 * a court and the court system, or two courts, where the names tell them apart;
 * predecessor and successor, if the old one was split, merged or replaced;
+* a ruling family and the court or office that serves it;
 * two parties, unless one is just another name of the other. A merger makes a new party;
 * similar bodies of different territories, and the ministry or embassy for the same subject.
 

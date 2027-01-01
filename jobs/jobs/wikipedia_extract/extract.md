@@ -67,7 +67,8 @@ articles give separately. Include:
   intelligence services, and their deputies;
 * leading posts in international organisations;
 * leaders and national officers of political parties, and leaders of parliamentary groups;
-* bishops and other leaders of religious bodies.
+* bishops and other leaders of religious bodies;
+* members of a family that rules a state today. See "Ruling families" below.
 
 Leave out:
 
@@ -77,7 +78,8 @@ Leave out:
   company, such as a superintendent, a unit's commanding officer or a department manager;
 * candidacies and lost elections, party membership, private employment, academic posts and
   honours;
-* offices of other people, such as the predecessors and relatives named in the text.
+* offices of other people, such as the predecessors and relatives named in the text;
+* titles of nobility, and membership of a noble or formerly ruling family.
 
 For each tenure:
 
@@ -107,6 +109,44 @@ them in one sentence with the same dates.
 If two articles report the same period, give it once, from the more precise one. Report
 every office of a long career that belongs here, not only the highest.
 
+## Ruling families
+
+This is about the family of a reigning monarch, or of the ruler of an emirate or another
+monarchy within a state. Families that no longer rule, other nobility, and people who only
+hold a title have no tenure here.
+
+Give one tenure for belonging to the family, and one more for each senior role in it. Offices
+outside the family, such as head of state, minister, governor or chair of a state company, are
+tenures of their own beside these. A monarch is both head of state and head of the family.
+
+**Belonging.** For everyone an article places in the family, by birth or marriage, in words
+such as "a member of the House of Saud" or as a child or spouse of its ruler. Don't work out
+more distant kinship yourself.
+
+* `title`: "Member of the" and the name of the family: "Member of the House of Saud".
+* `start`: the birth date for those born into it, the wedding day for those who married in.
+  Quote the passage with that date.
+* `end`: only the date of a divorce, or of being removed from the family or renouncing it.
+  Giving up royal duties is not leaving, and a death is not an end.
+* `status`: `ended` if they left in one of these ways, `unknown` if they have died, else
+  `current`.
+
+**Senior roles.** Only where an article says so in words, and with a quote that shows it:
+
+* a rank in the family's rule: its head, the heir, a deputy heir, a regent, a deputy ruler, a
+  ruler's representative in a region. `title` is that role: "Crown Prince of Dubai", "Head of
+  the House of Saud";
+* a seat on a council of the family, such as one that decides on the succession. `title` is
+  the seat: "Member of the Allegiance Council";
+* official duties carried out for the monarch or the family, as working members and many
+  consorts do, or a leading or influential part in the family's rule. `title` is "Senior
+  Member of the" and the name of the family, once for all such duties and influence.
+
+A title such as prince or sheikh, being close to the ruler, wealth, fame, charity work of
+their own or an office outside the family do not make anyone senior. `start` is when the role
+began, if an article says so. It is the birth date only for someone it calls heir from birth.
+`status` is `unknown` for a role that death ended.
+
 ## Bodies
 
 A body is an institution in its own right, with a name of its own that is not just the
@@ -123,17 +163,23 @@ territory already say everything, there is no body: `body` is null for
 These offices do have one: members and officers of a national parliament or the European
 Parliament; the head of an intelligence service, police force or armed force; offices in a
 central bank, regulator, agency, audit office, court, prosecution service, state company,
-broadcaster, party, diocese or international organisation.
+broadcaster, party, diocese or international organisation; belonging to a ruling family and
+senior roles in it.
 
 * `name`: the institution's name as an article prints it, in the fullest form. For an
   office in a section, department, branch or youth wing, name the institution it belongs
   to. Do not make up a name: if the articles don't print one, `body` is null. A member of
   parliament always has a body: "Parliament", if no article prints a fuller name.
-* `type`: the closest type. `agency` is for state bodies that fit no other type, `ngo` for
-  non-state ones, `io` for organisations of states. `advisory_body` is for a standing body
-  that only advises, such as a council of state or a ministry's advisory council.
+  A ruling family is named as a house or family: "House of Saud", or "British royal family"
+  if no article names the house. The court or office that serves a ruler, such as a royal
+  court or a diwan, is a different body, and its staff do not belong to the family.
+* `type`: the closest type. `royal_household` is for a ruling family and for a ruler's court.
+  `agency` is for state bodies that fit no other type, `ngo` for non-state ones, `io` for
+  organisations of states. `advisory_body` is for a standing body that only advises, such as
+  a council of state or a ministry's advisory council.
 * `territory`: the area the institution is responsible for, which can differ from the
-  tenure's.
+  tenure's. For a ruling family it is the place it rules: Dubai, not the United Arab
+  Emirates, for the House of Maktoum.
 
 A territory is a place with a government, never an organisation, a church or a diocese.
 There are three special cases: "European Union" for its institutions, "United Nations" for
