@@ -267,7 +267,8 @@ def discard_reason(birth: str | None, death: str | None, as_of: date) -> Discard
     """Return the system rule that removes a person on a day, if one does.
 
     Dead for `AFTER_DEATH_YEARS`, born more than `MAX_AGE_YEARS` ago with no death
-    date, or born less than `MIN_AGE_YEARS` ago.
+    date, or possibly born less than `MIN_AGE_YEARS` ago: a birth year or month counts
+    as its last day, so nobody is taken for an adult before they must be one.
     """
     if death is not None:
         return Discard.dead if death_removal(death) <= as_of else None
@@ -275,7 +276,8 @@ def discard_reason(birth: str | None, death: str | None, as_of: date) -> Discard
         return None
     if prefix_interval(birth).end.date() <= shift_years(as_of, -MAX_AGE_YEARS):
         return Discard.aged
-    if prefix_interval(birth).start.date() > shift_years(as_of, -MIN_AGE_YEARS):
+    latest = (prefix_interval(birth).end - timedelta.resolution).date()
+    if latest > shift_years(as_of, -MIN_AGE_YEARS):
         return Discard.minor
     return None
 

@@ -319,6 +319,10 @@ def test_a_window_is_exposed_then_former_then_lapsed_by_the_rules_periods(
         ("2010", None, Discard.minor),
         ("2008-12-10", None, Discard.minor),
         ("2008-12-09", None, None),
+        ("2008", None, Discard.minor),
+        ("2008-12", None, Discard.minor),
+        ("2008-11", None, None),
+        ("2007", None, None),
     ],
     ids=[
         "alive and grown",
@@ -332,6 +336,10 @@ def test_a_window_is_exposed_then_former_then_lapsed_by_the_rules_periods(
         "a child",
         "the day after 18",
         "18 today",
+        "a birth year that may still be under 18",
+        "a birth month that may still be under 18",
+        "a birth month past 18",
+        "a birth year past 18",
     ],
 )
 def test_the_system_rules_discard_by_life_dates(
