@@ -11,8 +11,9 @@ python -m jobs.wd_positions de --write --output /tmp/positions-de.csv
 ```
 
 The job imports every held position of one country: items under Q4164871
-that someone holds (P39) and whose P17 is the country, or, without P17, whose
-P1001 lies in it. Denmark and the Netherlands include what Wikidata files under their
+that someone holds (P39) and whose P17 or P1001 is the country, or, without P17, whose
+P1001 lies in it. So the posts of Gibraltar are found although their P17 is mostly the
+United Kingdom. Denmark and the Netherlands include what Wikidata files under their
 kingdoms. Each run skips the positions that cadre already holds, so repeated runs with
 `--limit` continue the import.
 `--refresh` refetches Wikidata and refreshes the positions already in cadre.

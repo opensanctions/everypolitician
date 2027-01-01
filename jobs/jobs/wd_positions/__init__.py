@@ -78,6 +78,8 @@ def discover(service: SparqlClient, country: str, max_age: timedelta) -> list[st
     """List the held positions of a country, or with a jurisdiction in it when they name no country.
 
     A position nobody holds on Wikidata names no one to screen, so it is left out.
+    One whose jurisdiction is the country itself is listed whatever country it names, as
+    the posts of a dependent territory mostly name the sovereign state.
     Diplomats are listed for the country that sends them, not for the one that receives
     them, although their item mostly names that one.
     """
@@ -86,6 +88,8 @@ def discover(service: SparqlClient, country: str, max_age: timedelta) -> list[st
     own = " ".join(names)
     located = "\n  UNION\n  ".join(
         f"""{{ ?item wdt:P17 {name} }}
+  UNION
+  {{ ?item wdt:P1001 {name} }}
   UNION
   {{ ?item wdt:P1001 ?place . ?place wdt:P17 {name} .
      FILTER NOT EXISTS {{ ?item wdt:P17 ?other }} }}"""
