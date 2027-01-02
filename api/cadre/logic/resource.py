@@ -6,13 +6,11 @@ moving records, and read as a typed row. `Resource` holds those steps once; a
 resource's module declares one instance and keeps its own rules as functions.
 """
 
-from collections import defaultdict
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, NamedTuple
 
 from pydantic import BaseModel
-from rigour.langs import LangStr
 from sqlalchemy import ColumnElement, RowMapping, Table, func
 from sqlalchemy.ext.asyncio import AsyncConnection
 
@@ -33,6 +31,9 @@ from cadre.logic.fact import (
     clean_facts,
     fact_values,
     fact_values_of,
+    facts_kept,
+    live_facts_of,
+    pickable,
     record_fact_values,
 )
 from cadre.logic.merge import merge_into
@@ -53,7 +54,6 @@ from cadre.logic.record import (
 )
 from cadre.logic.split import check_leaving, move_records
 from cadre.logic.text import label_after_split
-from cadre.model import Rank
 from cadre.shapes.common import RecordRef
 from cadre.shapes.fact import FactsWrite
 
@@ -251,8 +251,7 @@ class Resource[R: BaseModel]:
         The facts attach to the record the write addresses, or to the `ep` record of
         a resource created without a key, and their author is the operation's
         account. With `pick`, the picked columns are computed first, from the facts
-        the resource will hold after the write, the claims this write deprecates
-        left out, and saved with the rest.
+        the resource will hold after the write, and saved with the rest.
         """
         table = self.table
         rows: list[FactRow] = []
@@ -260,20 +259,15 @@ class Resource[R: BaseModel]:
             rows = clean_facts(self.name, facts)
         if pick is not None:
             stored: Mapping[str, Any] = {}
-            values: dict[str, list[LangStr]] = defaultdict(list)
-            deprecated = {w.claim for w in rows if w.rank == Rank.deprecated}
+            held: list[FactRow] = []
             if existing_id is not None:
                 stored = dict(await get_resource(conn, table, existing_id))
-                held = await fact_values(conn, self.name, existing_id)
-                for prop, found in held.items():
-                    values[prop] = [
-                        v for v in found if (prop, v, v.lang) not in deprecated
-                    ]
-            for written in rows:
-                if written.rank != Rank.deprecated:
-                    value = LangStr(written.value, lang=written.lang)
-                    values[written.prop].append(value)
-            columns = {**columns, **pick(values, {**stored, **columns})}
+                live = await live_facts_of(conn, self.name, [existing_id])
+                held = facts_kept(
+                    live.get(existing_id, []), target.ref, rows, op.account.id
+                )
+            picked = pick(pickable([*held, *rows]), {**stored, **columns})
+            columns = {**columns, **picked}
         row, created, changed = await save_resource(
             conn, table, existing_id, columns, target
         )

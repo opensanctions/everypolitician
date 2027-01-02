@@ -6,7 +6,9 @@ import pytest_asyncio
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from cadre.authz import Authz
 from cadre.exc import InvalidWrite, Merged, NotFound
+from cadre.logic.account import create_account
 from cadre.logic.body import write_body
 from cadre.logic.distinct import distinct_pairs, mark_distinct
 from cadre.logic.fact import facts_of
@@ -45,6 +47,7 @@ from cadre.logic.tenure.write import (
 from cadre.logic.territory import write_territory
 from cadre.model import (
     Account,
+    AccountKind,
     Level,
     Rank,
     Status,
@@ -523,6 +526,70 @@ async def test_date_columns_are_picked_from_facts(
         conn, "test", "T1", tenure("Q10", "Q1", facts=deprecated), op
     )
     assert resent.end_date is None and resent.ended_on == "2025"
+
+
+@pytest.mark.parametrize("then", ["nothing", "resend", "retire", "merge"])
+@pytest.mark.asyncio
+async def test_a_deprecated_value_is_never_picked_whoever_wrote_it(
+    conn: AsyncConnection, ends: None, op: Operation, then: str
+) -> None:
+    """Only the author of the verdict lifts it, by sending the value as true again."""
+    sent = tenure("Q10", "Q1", facts=dates(startDate="2004-12-14", role="Chair"))
+    first, _ = await write_tenure(conn, "test", "T1", sent, op)
+    roles = ["data-viewer", "data-editor"]
+    other, _ = await create_account(conn, AccountKind.user, "other", None, roles)
+    reviewer = Operation(other, Authz(other), "test")
+    verdict = dates(startDate=["2004-12-14", "2014-12-14"])
+    verdict["startDate"][0].rank = Rank.deprecated
+    data = tenure("Q10", "Q1", facts=verdict)
+    await write_tenure(conn, "test", "T1", data, reviewer)
+    if then == "resend":
+        await write_tenure(conn, "test", "T1", sent, op)
+    elif then == "retire":
+        (role,) = (await facts_of(conn, "tenure", first.id))["role"]
+        await retire_facts(conn, op, [role.id])
+    elif then == "merge":
+        await write_tenure(conn, "test", "T2", tenure("Q10", "Q1"), op)
+        await merge_tenures(conn, [ref("test", "T1"), ref("test", "T2")], op)
+    assert (await get_tenure(conn, first.id)).start_date == "2014-12-14"
+
+    lifted = tenure("Q10", "Q1", facts=dates(startDate="2004-12-14"))
+    again, _ = await write_tenure(conn, "test", "T1", lifted, reviewer)
+    assert again.start_date == "2004-12-14"
+
+
+@pytest.mark.parametrize(
+    ("key", "same_as"),
+    [("T1", []), ("T2", [ref("test", "T1")]), ("T0", [ref("test", "T1")])],
+    ids=["same record", "another record", "merge into an older current tenure"],
+)
+@pytest.mark.asyncio
+async def test_a_stated_end_outlasts_a_status_sent_later(
+    conn: AsyncConnection,
+    ends: None,
+    op: Operation,
+    key: str,
+    same_as: list[RecordRef],
+) -> None:
+    current = tenure("Q10", "Q1", status="current")
+    await write_tenure(conn, "test", "T0", current, op)
+    stated = tenure("Q10", "Q1", status="current", facts=dates(status="ended"))
+    ended, _ = await write_tenure(conn, "test", "T1", stated, op)
+    assert ended.status == TenureStatus.ended
+    sent = tenure("Q10", "Q1", status="current", same_as=same_as)
+    resent, _ = await write_tenure(conn, "test", key, sent, op)
+    assert resent.status == TenureStatus.ended
+
+
+@pytest.mark.parametrize("value", ["current", "unknown", "Ended"])
+@pytest.mark.asyncio
+async def test_a_status_fact_only_states_an_end(
+    conn: AsyncConnection, ends: None, op: Operation, value: str
+) -> None:
+    with pytest.raises(InvalidWrite) as refused:
+        data = tenure("Q10", "Q1", facts=dates(status=value))
+        await write_tenure(conn, "test", "T1", data, op)
+    assert refused.value.loc == ("body", "facts", "status", 0)
 
 
 @pytest.mark.parametrize(

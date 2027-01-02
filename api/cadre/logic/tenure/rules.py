@@ -119,7 +119,9 @@ def pick_tenure_columns(
 ) -> dict[str, Any]:
     """Pick a tenure's date columns from its date facts, then `ended_on` and status.
 
-    Dates are always picked, so a date with no fact is null. Bind `context` with
+    Dates are always picked, so a date with no fact is null. A `status` fact states
+    that the tenure ended on a date nobody knows, and outranks the status column,
+    which any later write can set. The dates outrank both. Bind `context` with
     `functools.partial` to pass this as a `Pick`.
     """
     picked: dict[str, Any] = {
@@ -130,6 +132,8 @@ def pick_tenure_columns(
     now = datetime.now(UTC)
     picked["ended_on"] = tenure_ended_on(found, now, context)
     stored = TenureStatus(columns.get("status") or TenureStatus.unknown)
+    if any(value == TenureStatus.ended.value for value in facts.get("status", [])):
+        stored = TenureStatus.ended
     picked["status"] = tenure_status_from_dates(found, stored, now, context).value
     return picked
 

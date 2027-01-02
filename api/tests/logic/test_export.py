@@ -290,6 +290,23 @@ async def test_the_export_generates_the_pep_statements(
 
 
 @pytest.mark.asyncio
+async def test_a_stated_end_gives_its_source_and_the_tenure_its_status(
+    conn: AsyncConnection, minister: Person, op: Operation
+) -> None:
+    """The dates can outrank the stated end, so its own value never goes out."""
+    source = "https://example.org/left"
+    facts = {
+        "status": [FactWrite(value="ended", source_url=source)],
+        "endDate": [FactWrite(value="2099")],
+    }
+    await write_tenure(conn, "test", "T1", TenureWrite(facts=facts), op)
+    stmts = await export(conn, FORMER_ON)
+    held = [s for s in stmts if s.schema == "Occupancy"]
+    assert [s.value for s in held if s.prop == "status"] == ["current"]
+    assert [s.value for s in held if s.prop == "sourceUrl"] == [source]
+
+
+@pytest.mark.asyncio
 async def test_a_position_held_by_several_persons_goes_out_once(
     conn: AsyncConnection, minister: Person, op: Operation
 ) -> None:

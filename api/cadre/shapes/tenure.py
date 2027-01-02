@@ -19,6 +19,8 @@ ENDS_DESCRIPTION = (
 class TenureWrite(ResourceWrite):
     """A tenure's ends and status; its dates are written as Occupancy facts.
 
+    An end without a known date is a `status` fact that says `ended`, with its source.
+
     A write with a key no tenure holds creates one and folds it into the one live
     tenure of the same person and position whose start and end both fit, if only to
     the year, or whose start or end is in the same month while the other is missing.
@@ -33,7 +35,8 @@ class TenureWrite(ResourceWrite):
         default=TenureStatus.unknown,
         description=(
             "Derived from the dates where they tell; a status they don't contradict "
-            "stays."
+            "stays. A `status` fact that says `ended`, its only valid value, outranks "
+            "this field."
         ),
     )
 

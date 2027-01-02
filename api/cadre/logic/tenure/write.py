@@ -9,6 +9,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from cadre.exc import InvalidWrite
 from cadre.keys import NAMESPACE_EP
 from cadre.logic.coded import differs
 from cadre.logic.distinct import distinct_pairs
@@ -77,10 +78,16 @@ async def write_tenure(
 
     Without a key, it creates one whose only record is its `ep` record.
 
-    Each end given must name a record of an existing person or position. The
+    Each end given must name a record of an existing person or position. A `status`
+    fact may only say `ended`: what is current changes with time, and two sources that
+    state different things would need a rule for which one holds. The
     persons the tenure names before and after the write are reindexed, since the
     tenure is what links them to their positions.
     """
+    for i, fact in enumerate((data.facts or {}).get("status", [])):
+        if fact.value != TenureStatus.ended:
+            msg = f"A status fact can only say 'ended', not {fact.value!r}"
+            raise InvalidWrite(msg, loc=("body", "facts", "status", i))
     target = WriteTarget.of(namespace, key, data.same_as)
     refs = [r for r in (target.ref, *target.same_as) if r is not None]
     held = await resolve_records(conn, tenure_table.name, refs) if refs else {}
