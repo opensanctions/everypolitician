@@ -5,6 +5,8 @@ describe how we tend to work, not a rulebook. Read the ones that fit your task:
 
 - `evidence-chain.md`: how territories, bodies and positions lead to people, and why the
   order matters. Read it before deciding what to bring in next.
+- `what-to-find.md`: which details about officeholders to look for first and when to
+  move on. Read it when deciding where to spend research time.
 - `division-of-labour.md`: what jobs, cadre, agents and the user are each responsible for.
   Read it before running or changing a job.
 - `fixing-data.md`: whether to fix the job or the data, and which fixes survive the next
