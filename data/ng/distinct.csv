@@ -1,0 +1,46 @@
+id,resource,a,b,reason,sources
+ng-x0001,person,ng-p01945,ng-p01999,"One list has both as Member of the Bauchi State House of Assembly, term 2007: for Giade and for Azare.",nigeriareposit-nln-gov-3f332e
+ng-x0002,person,ng-p02747,ng-p02757,"One list has both as Member of the Borno State House of Assembly, term 2003: for Monguno and for Kukawa.",nigeriareposit-nln-gov-3f332e
+ng-x0003,person,ng-p08628,ng-p08629,"One list has both as Member of the Kaduna State House of Assembly, term 2019: for Giwa East and for Igabi West.",inec-sha-2019
+ng-x0004,person,ng-p09570,ng-p09619,"One list has both as Member of the Kogi State House of Assembly, term 2019: for Ankpa I and for Okene Town.",inec-sha-2019
+ng-x0005,person,ng-p09858,ng-p09859,"One list has both as Member of the Katsina State House of Assembly, term 2019: for Ingawa and for Rimi.",inec-sha-2019
+ng-x0006,person,ng-p12616,ng-p12617,"One list has both as Member of the Niger State House of Assembly, term 2019: for Shiroro and for Tapa.",inec-sha-2019
+ng-x0007,person,ng-p12616,ng-p12619,"One list has both as Member of the Niger State House of Assembly, term 2019: for Shiroro and for Agwara.",inec-sha-2019
+ng-x0008,person,ng-p17150,ng-p17152,"One list has both as Member of the House of Representatives, term 10: for Bunza/Birnin Kebbi/Kalgo and for Dikwa/Mafa/Konduga.",placng-2cbc4b
+ng-x0009,person,ng-p18233,ng-p18542,"One list has both as Member of the House of Representatives, term 10: for Argungu/Augie and for Tangaza/Gudu.",placng-2cbc4b
+ng-x0010,person,ng-p16059,ng-p16060,"One list has both as Member of the House of Representatives, term 4: for Chanchaga and for Jibia/Kaita.",en-wikipedia-4732a7|nigeriacongress-9a3e0c
+ng-x0011,person,ng-p16059,ng-p17695,"One list has both as Member of the House of Representatives, term 4: for Chanchaga and for Awe/Doma/Keana.",en-wikipedia-4732a7|nigeriacongress-9a3e0c
+ng-x0012,person,ng-p17575,ng-p17576,"One list has both as Member of the House of Representatives, term 5: for Akko and for Kontagora/Wushishi/Mariga/Mashegu.",en-wikipedia-6b00e5
+ng-x0013,person,ng-p18441,ng-p18451,"One list has both as Member of the House of Representatives, term 5: for Municipal and for Chikun/Kajuru.",en-wikipedia-6b00e5|nassnig-625476
+ng-x0014,person,ng-p17620,ng-p18473,"One list has both as Member of the House of Representatives, term 5: for Kware/Wamakko and for Alabasu/Gaya/Ajingi.",en-wikipedia-6b00e5
+ng-x0015,person,ng-p17611,ng-p17614,"One list has both as Member of the House of Representatives, term 6: for Gummi/Bukkuyum and for Alkaleri/Kirfi.",en-wikipedia-4278c4
+ng-x0016,person,ng-p17617,ng-p17618,"One list has both as Member of the House of Representatives, term 7: for Bunza/Birnin Kebbi/Kalgo and for Chanchaga.",wp-reps-7
+ng-x0017,person,ng-p16969,ng-p18232,"One list has both as Member of the House of Representatives, term 7: for Yamaltu/Deba and for Kaura-Namoda/Birnin Magaji.",wp-reps-7
+ng-x0018,person,ng-p16987,ng-p17581,"One list has both as Member of the House of Representatives, term 8: for Gwale and for Gamawa. Born in 1958 and in 1975.",wikidata|wp-reps-8
+ng-x0019,person,ng-p17612,ng-p18227,"One list has both as Member of the House of Representatives, term 8: for Rano/Bunkure/Kibiya and for Gumel/Maigatari/Sule Tankarkar/Gagarawa.",wp-reps-8
+ng-x0020,person,ng-p18231,ng-p18232,"One list has both as Member of the House of Representatives, term 9: for Tsanyawa/Kunchi and for Kaura-Namoda/Birnin Magaji.",wp-reps-9
+ng-x0021,person,ng-p16550,ng-p18262,"One list has both as Member of the House of Representatives, term 9: for Dange-Shuni/Bodinga/Tureta and for Birnin Gwari/Giwa.",wp-reps-9
+ng-x0022,person,ng-p20046,ng-p20094,"One list has both as Member of the Sokoto State House of Assembly, term 2007: for Goronyo and for Sokoto South I.",nigeriareposit-nln-gov-3f332e
+ng-x0023,person,ng-p20046,ng-p20135,"One list has both as Member of the Sokoto State House of Assembly, term 2007: for Goronyo and for Bodinga North.",nigeriareposit-nln-gov-3f332e
+ng-x0024,person,ng-p20783,ng-p20784,"One list has both as Member of the Taraba State House of Assembly, term 2023: for Gassol II and for Gassol I.",inec-elected-2023
+ng-x0025,person,ng-p21259,ng-p21343,"One list has both as Member of the Yobe State House of Assembly, term 2003: for Nangere and for Tarmuwa.",nigeriareposit-nln-gov-e3a091
+ng-x0026,person,ng-p21307,ng-p21336,"One list has both as Member of the Yobe State House of Assembly, term 2023: for Nguru II and for Nangere.",inec-elected-2023
+ng-x0027,person,ng-p03270,ng-p17575,Born in 1930 and in 1956.,wikidata|nigeriacongress-b386e2
+ng-x0028,person,ng-p06964,ng-p20230,Born in 1984 and in 1967.,en-wikipedia-119e5e|von-gov-96fe04
+ng-x0030,person,ng-p16042,ng-p19267,Born in 1963 and in 1946.,nigeriacongress-3d1eff|wikidata
+ng-x0031,person,ng-p10366,ng-p17593,Born in 1946 and in 1962.,wikidata|nassnig-4cd573
+ng-x0032,person,ng-p17610,ng-p17612,Wikidata says that Q111153539 is different from Q35538300.,wikidata
+ng-x0033,person,ng-p18227,ng-p19831,Wikidata says that Q35536302 is different from Q85799574.,wikidata
+ng-x0034,person,ng-p03443,ng-p16055,Wikidata says that Q4666134 is different from Q35536424.,wikidata
+ng-x0035,territory,ng-be-14,ng-na-11,Two places called Obi: in Benue State and in Nasarawa State.,constitution-1999|wikidata
+ng-x0036,territory,ng-kn-30,ng-na-09,Two places called Nasarawa: in Kano State and in Nasarawa State.,constitution-1999|wikidata
+ng-x0037,territory,ng-ko-04,ng-pl-02,Two places called Bassa: in Kogi State and in Plateau State.,constitution-1999|wikidata
+ng-x0038,territory,ng-kw-05,ng-os-16,Two places called Ifelodun: in Kwara State and in Osun State.,constitution-1999|wikidata
+ng-x0039,territory,ng-kw-05,ng-la-d02,Two places called Ifelodun: in Kwara State and in Ajeromi-Ifelodun.,constitution-1999|wikidata|newsexpress-lasiec-2025
+ng-x0040,territory,ng-os-16,ng-la-d02,Two places called Ifelodun: in Osun State and in Ajeromi-Ifelodun.,constitution-1999|wikidata|newsexpress-lasiec-2025
+ng-x0041,territory,ng-kw-09,ng-os-20,Two places called Irepodun: in Kwara State and in Osun State.,constitution-1999|wikidata
+ng-x0042,territory,ng-la-20,ng-oy-33,Two places called Surulere: in Lagos State and in Oyo State.,constitution-1999|wikidata
+ng-x0043,territory,ng-os-10,ng-la-d33,Two places called Ejigbo: in Osun State and in Oshodi-Isolo.,constitution-1999|wikidata|newsexpress-lasiec-2025
+ng-x0044,territory,ng-os-27,ng-la-d11,Two places called Olorunda: in Osun State and in Badagry.,constitution-1999|wikidata|newsexpress-lasiec-2025
+ng-x0045,territory,ng-os-28,ng-la-d08,Two places called Oriade: in Osun State and in Amuwo-Odofin.,constitution-1999|wikidata|newsexpress-lasiec-2025
+ng-x0046,person,ng-p19268,ng-p19566,"One list has both as Member of the Senate, term 8: for Sokoto East and for Sokoto South.",en-wikipedia-564a83

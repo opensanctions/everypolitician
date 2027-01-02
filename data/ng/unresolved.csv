@@ -181,7 +181,6 @@ ng-u0179,ng-p03953,Elvert Ayambem Ekom,people.csv,qid,"died 1979, in the positio
 ng-u0180,ng-p03953,Elvert Ayambem Ekom,people.csv,qid,"died 1979, in the position from 2023-06","Is this the wrong Wikidata item, or a wrong death date?",inec-elected-2023
 ng-u0181,ng-p12763,Habibu Idris Shuaibu,people.csv,qid,"born 1984-11-17, in the position from 1998-08","Is this the wrong Wikidata item, or a wrong birth date?",en-wikipedia-7383d6|en-wikipedia-d6580f|wp:List_of_governors_of_Niger_State
 ng-u0182,ng-p12763,Habibu Idris Shuaibu,people.csv,qid,"born 1984-11-17, in the position from 1996-08-22","Is this the wrong Wikidata item, or a wrong birth date?",en-wikipedia-7383d6|en-wikipedia-88b418|wp:List_of_governors_of_Plateau_State
-ng-u0183,ng-p17170,Idris Abubakar,people.csv,qid,"died 2002-01-01, in the position from 2003-06-03","Is this the wrong Wikidata item, or a wrong death date?",wikidata
 ng-u0184,ng-p19346,Aliyu Abubakar,people.csv,qid,"born 1986-09-12, in the position from 1999-05-20","Is this the wrong Wikidata item, or a wrong birth date?",en-wikipedia-40b7db|en-wikipedia-de0d8c|wikidata
 ng-u0185,ng-p01516,Rufai Garba,people.csv,qid,"born 1988-05-29, in the position from 1998-08-06","Is this the wrong Wikidata item, or a wrong birth date?",en-wikipedia-11e4c8|en-wikipedia-b8c38d|wp:List_of_governors_of_Sokoto_State
 ng-u0186,,Chris Emeka Azubogu,tenures.csv,id,"Senate, term 10, no constituency, Q111141491",The full roster of this term does not have this person in this seat. Is the other source wrong?,wikidata
@@ -675,7 +674,6 @@ ng-u0673,ng-p16440|ng-p17488,Anthony Madwate|Madwatte Lazarus,people.csv,id,"Dem
 ng-u0674,ng-p16449|ng-p17102,Archibong Edet|Henry Okon Archibong,people.csv,id,"Itu/Ibiono Ibom, term 7","Are these two spellings of one person, or successive holders of the seat?",wikidata|wp-reps-7
 ng-u0675,ng-p16516|ng-p17140,Babangida Ibrahim|Ibrahim Ida,people.csv,id,"Malumfashi/Kafur, term 7","Are these two spellings of one person, or successive holders of the seat?",wikidata|wp-reps-7
 ng-u0676,ng-p16720|ng-p18089,Dakuku Peterside|Peterside Adol,people.csv,id,"Opobo/Nkoro/Andoni, term 7","Are these two spellings of one person, or successive holders of the seat?",en-wikipedia-a55a4c|en-wikipedia-aea3b4|en-wikipedia-b31cc9|wikidata|wp-reps-7
-ng-u0677,ng-p17222|ng-p17223,Isa Hassan Jama'are|Hassan Mohammed isa,people.csv,id,"Jama'are/Itas-Gadau, term 7","Are these two spellings of one person, or successive holders of the seat?",en-wikipedia-9ba017|en-wikipedia-b31cc9|en-wikipedia-cd28d3|wikidata|wp-reps-7
 ng-u0678,ng-p17445|ng-p17444,Lawal Rabiu|Lawal Kayarda,people.csv,id,"Lere, term 7","Are these two spellings of one person, or successive holders of the seat?",wikidata|wp-reps-7
 ng-u0679,ng-p18417|ng-p18464,Udoh Micah|Umoh Micah,people.csv,id,"Ikot Abasi/Mkpat Enin/Eastern Obolo, term 7","Are these two spellings of one person, or successive holders of the seat?",wikidata|wp-reps-7
 ng-u0680,ng-p18499|ng-p16502,Uzo Azubuike|Azubuike Charles,people.csv,id,"Aba North/Aba South 60, term 7","Are these two spellings of one person, or successive holders of the seat?",wikidata|wp-reps-7
@@ -688,8 +686,6 @@ ng-u0686,ng-p16833|ng-p17092,El-Badawy Kaku|Hassan K Badawy,people.csv,id,"Bade/
 ng-u0687,ng-p17799|ng-p18115,Nomiye Oloye|Raphael Nomiye,people.csv,id,"Eseodo/Ilaje, term 7","Are these two spellings of one person, or successive holders of the seat?",wp-reps-7|en-wikipedia-b31cc9|en-wikipedia-bd1616|en-wikipedia-f4d0f3
 ng-u0688,ng-p17848|ng-p17849,Odebunmi Dokun|Odebunmi O. Dokumu,people.csv,id,"Ogo-Oluwa/Surulere, term 7","Are these two spellings of one person, or successive holders of the seat?",wp-reps-7|en-wikipedia-2143ce|en-wikipedia-b31cc9|wikidata
 ng-u0689,ng-p16049|ng-p16055,Abdullahi Gaya Mahmud|Abdullahi Mohammed,people.csv,id,"Alabasu/Gaya/Ajingi, term 8","Are these two spellings of one person, or successive holders of the seat?",wikidata|wp-reps-8
-ng-u0690,ng-p16582|ng-p16583,Bassey Ewa-Henshaw|Bassey Ewah,people.csv,id,"Yakurr/Abi, term 8","Are these two spellings of one person, or successive holders of the seat?",wikidata|wp-reps-8
-ng-u0691,ng-p17445|ng-p17674,Lawal Rabiu|Muhd Lawal,people.csv,id,"Lere, term 8","Are these two spellings of one person, or successive holders of the seat?",wikidata|wp-reps-8
 ng-u0692,ng-p16708|ng-p16709,D. Muhammad|D. Muhammad,people.csv,id,"Ngaski/Shanga/Yauri, term 8","Are these two spellings of one person, or successive holders of the seat?",en-wikipedia-e10e81|wikidata|wp-reps-8
 ng-u0693,ng-p17088|ng-p16250,Hassan Abubakar III|Ahmad Abubakar,people.csv,id,"Sokoto North/Sokoto South, term 9","Are these two spellings of one person, or successive holders of the seat?",wikidata|wp-reps-9
 ng-u0694,ng-p17656|ng-p17709,Muhammadu Gawo|Musa Muhammadu Fagen-Gawo,people.csv,id,"Babura/Garki, term 9","Are these two spellings of one person, or successive holders of the seat?",wikidata|wp-reps-9
@@ -841,14 +837,12 @@ ng-u0839,ng-p02216|ng-p21781,Muhammed Hamisu Garba|Muhammed Hamisu Garba,people.
 ng-u0840,ng-p17575|ng-p21784,Mohammed Bello|Mohammed Suleiman,people.csv,id,ng-p17575|ng-p21784,Is this the same person as Mohammed Bello? Kept apart because the names or ages do not fit.,en-wikipedia-4278c4
 ng-u0841,ng-p20284|ng-p21785,Hauwa Abubakar|Hauwa Abubakar,people.csv,id,ng-p20284|ng-p21785,Is this the same person as Hauwa Abubakar? Kept apart because the names or ages do not fit.,dailytrust-508c1b
 ng-u0842,ng-p21690|ng-p21786,Abubakar Tsafe|Aliyu Abubakar M.C. Tsafe,people.csv,id,ng-p21690|ng-p21786,Is this the same person as Abubakar Tsafe? Kept apart because the names or ages do not fit.,blueprint-d91cd1
-ng-u0843,ng-p17223|ng-p17222,Isa Mohammed|Hassan Mohammed Isa,people.csv,id,ng-p17223|ng-p21787,Is this the same person as Isa Mohammed? Kept apart because the names or ages do not fit.,wp-reps-7
 ng-u0844,ng-p10293,Yusuf Abdulwaheed Ayinde Gbenga,people.csv,birth_date,1987-06-13|age 40 in 2022,"Which is right, the birth date or the age given as a candidate? The birth date is used.",wikidata|web-archive-a6c2dc
 ng-u0845,ng-p10542,Adewale Temitope,people.csv,birth_date,1987-01-13|age 39 in 2022,"Which is right, the birth date or the age given as a candidate? The birth date is used.",wikidata|web-archive-a6c2dc
 ng-u0846,ng-p10570,Abdulkareem Jubreel Ayodeji,people.csv,birth_date,1960|age 57 in 2022,"Which is right, the birth date or the age given as a candidate? The birth date is used.",wikidata|web-archive-a6c2dc
 ng-u0847,ng-p16053,Abdullahi Mamudu,people.csv,birth_date,1965-06-26|age 60 in 2022,"Which is right, the birth date or the age given as a candidate? The birth date is used.",wikidata|web-archive-5f8660
 ng-u0848,ng-p16107,Abubakar Baba Zango,people.csv,birth_date,1979-03-16|age 58 in 2022,"The birth date does not fit the age given as a candidate, so it is left empty. Which is right?",wikidata|web-archive-5f8660
 ng-u0849,ng-p16238,Agoda John Halim Ochuko,people.csv,birth_date,1962-01-01|age 64 in 2022,"Which is right, the birth date or the age given as a candidate? The birth date is used.",nigeriacongress-56c0f8|web-archive-5f8660
-ng-u0850,ng-p16250,Ahmad Abubakar,people.csv,birth_date,1957-09-05|age 53 in 2022,"The birth date does not fit the age given as a candidate, so it is left empty. Which is right?",wikidata|web-archive-5f8660
 ng-u0851,ng-p16867,Enitan Badru,people.csv,birth_date,1953-01-30|age 67 in 2022,"Which is right, the birth date or the age given as a candidate? The birth date is used.",wikidata|web-archive-5f8660
 ng-u0852,ng-p17098,Hassan Usman Sokodabo,people.csv,birth_date,1969|age 60 in 2022,"Which is right, the birth date or the age given as a candidate? The birth date is used.",wikidata|web-archive-5f8660
 ng-u0853,ng-p17390,Karim Sunday Steve,people.csv,birth_date,1969-06-11|age 60 in 2022,"Which is right, the birth date or the age given as a candidate? The birth date is used.",wikidata|web-archive-5f8660
@@ -1028,7 +1022,6 @@ ng-u1027,ng-p15807|ng-p19592,Ignatius Datong Longjan|Ignatius Datong Longjan,peo
 ng-u1028,ng-p16387|ng-p16388,Alphonsus Uba Igbeke|Alphonsus Uba Igbeke,people.csv,id,,A rare name held by two people. Are they one person?,wikidata|nassnig-4ac3c8
 ng-u1029,ng-p16405|ng-p16406,Aminu Hamman Tukur Ribadu|Aminu Hamman Tukur Ribadu,people.csv,id,,A rare name held by two people. Are they one person?,wikidata|en-wikipedia-4278c4
 ng-u1030,ng-p16469|ng-p20052,Atiku Liman Gande|Gande Atiku Liman,people.csv,id,,A rare name held by two people. Are they one person?,en-wikipedia-54949e|dailytrust-ac16f6
-ng-u1031,ng-p16686|ng-p16895,Chukwudi Leonard Eze|Eze Chukwudi Leonard,people.csv,id,,A rare name held by two people. Are they one person?,wikidata|en-wikipedia-4278c4
 ng-u1032,ng-p16876|ng-p18416,Esio Oquong Udoh|Udoh Esio Oquong,people.csv,id,,A rare name held by two people. Are they one person?,en-wikipedia-0b3e4d|en-wikipedia-4732a7
 ng-u1033,ng-p16922|ng-p16923,Fasogbon John Olawole|Fasogbon John Olawole,people.csv,id,,A rare name held by two people. Are they one person?,en-wikipedia-43ee7e|en-wikipedia-54949e
 ng-u1034,ng-p17166|ng-p17167,Idoko Onobi David|Idoko Onobi David,people.csv,id,,A rare name held by two people. Are they one person?,wikidata|en-wikipedia-6b00e5
@@ -1041,7 +1034,7 @@ ng-u1040,ng-p17845|ng-p17846,Obuzor Victor Chukwuemele|Obuzor Victor Chukwuemele
 ng-u1041,ng-p18022|ng-p19780,Orji Uzor Kalu|Orji Uzor Kalu,people.csv,id,,A rare name held by two people. Are they one person?,en-wikipedia-54949e|blueprint-c5f58a
 ng-u1042,ng-p18082|ng-p19799,Peter Ndalikali Jiya|Peter Ndalikali Jiya,people.csv,id,,A rare name held by two people. Are they one person?,en-wikipedia-1cd516|thisdaylive-b2be39
 ng-u1043,ng-p18386|ng-p18387,Tonye Long John|Tonye Long john,people.csv,id,,A rare name held by two people. Are they one person?,en-wikipedia-6b00e5|wikidata
-ng-u1044,ng-p18409|ng-p18888,Uchechukwu Nnam-Obi|Uchechukwu Nnam Obi,people.csv,id,,A rare name held by two people. Are they one person?,wikidata|en-wikipedia-1a0655
+ng-u1044,ng-p18406|ng-p18888,Uchechukwu Nnam-Obi|Uchechukwu Nnam Obi,people.csv,id,,A rare name held by two people. Are they one person?,wikidata|en-wikipedia-1a0655
 ng-u1045,ng-p18509|ng-p19870,Wada Tawar Umbi|Tawar Umbi Wada,people.csv,id,,A rare name held by two people. Are they one person?,en-wikipedia-54949e|en-wikipedia-3b8628
 ng-u1046,ng-p18516|ng-p21345,Waya Dagari Lamarbago|Waya Dagari Lamarbago,people.csv,id,,A rare name held by two people. Are they one person?,en-wikipedia-54949e|nigeriareposit-nln-gov-e3a091
 ng-u1047,ng-p19189|ng-p19191,Felix Osaze Orunwese|Felix Osaze Orunwese,people.csv,id,,A rare name held by two people. Are they one person?,newtelegraphng-c3538c
@@ -1079,3 +1072,8 @@ ng-u1078,ng-p21315|ng-p21353,Jawa Mala Lawan|Zanna Baba Gana,tenures.csv,status,
 ng-u1079,ng-p21305|ng-p21326,Karabade Sanda|Muhammad Maimato Kabir,tenures.csv,status,unknown|current,Sources name different members for the seat Bade West in the running term. Who sits?,inec-elected-2023|en-wikipedia-3a9f82|wp-yobe-assembly
 ng-u1080,ng-p21333|ng-p21337,Sadiq Yahaya|Sanda Kyari Bade,tenures.csv,status,unknown|current,Sources name different members for the seat Bade East in the running term. Who sits?,inec-elected-2023|en-wikipedia-3a9f82|wp-yobe-assembly
 ng-u1081,ng-p21556|ng-p21615,Aliyu Usman Mahmud|Mustapha Sadauki,tenures.csv,status,unknown|current,Sources name different members for the seat Shinkafi in the running term. Who sits?,inec-elected-2023|theeagleonline-com-3dd295
+ng-u1082,ng-p18489|ng-p18490,Usman Shehu|Usman Shehu Bawa,people.csv,id,"Kaduna North, term 7|Karaye/Rogo, term 8","Is this one person who changed seats between two states, or two? Wikidata has one item, Q18618880.",wikidata|wp-reps-7|wp-reps-8
+ng-u1083,ng-p11412|ng-p17748,Sani Daura|Nasir Zangon-Daura,tenures.csv,person_id,"Zango/Baure, term 7","Did the former minister Sani Zangon Daura hold the seat in term 7, or Nasiru Sani Zangon Daura, who held it in terms 8 and 9?",wp-reps-7
+ng-u1084,ng-p16894|ng-p16895,Eze Chukwudi|Eze Chukwudi Leonard,people.csv,id,term 6,"Is Eze Chukwudi the same member as Eze Chukwudi Leonard? Wikidata has an item for each, both from the same list.",en-wikipedia-4278c4|wikidata
+ng-u1085,ng-p16534|ng-p16535,Bala Abduallahi|Bala Abdullahi,people.csv,id,Bauchi South|Misau/Dambam,"Same name and term, but Wikidata gives another seat. One person?",en-wikipedia-6b00e5|wikidata
+ng-u1086,ng-p16993|ng-p18258,Garba Shehu|Shehu Abubakar Garba,people.csv,id,term 5,Is the Garba Shehu whom Wikidata calls a member in term 5 the member for Matazu/Musawa? The birth years differ.,en-wikipedia-6b00e5|wikidata

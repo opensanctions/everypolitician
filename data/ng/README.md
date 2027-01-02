@@ -13,6 +13,7 @@ and a source for every row. All files are maintained by hand.
 | `tenures.csv` | One row per person, position and term, or per unbroken time in a position without terms. |
 | `facts.csv` | Single facts about a person, each with its source: birth dates on which sources disagree or that were found apart from a tenure, and ages given by election candidates. |
 | `sources.csv` | Every source, with its URL. The licence is named for datasets under an open one. |
+| `distinct.csv` | Pairs of people or places that look alike and are known to be two. |
 | `unresolved.csv` | Contradictions and gaps for a person to decide. |
 
 ## Scope
@@ -45,6 +46,7 @@ sources named them.
   year they began.
 - `name_listed` is the name in the source of the tenure. `name` and `aliases` in `people.csv` have
   the usual form and the other ones.
+- `other_qids` in `people.csv` has further Wikidata items about the same person as `qid`.
 - `acting` is `yes` for someone who held a position in an acting capacity.
 - `end_reason` is filled only if a source states why a tenure ended.
 - `checked` is the date of the latest source that shows the person in the position.
@@ -72,6 +74,8 @@ They are one person only if they also share a second fact:
 - a confirmed QID, or the full birth date;
 - the same specific position, or the same seat in the same term, if at least two parts of the name
   agree. A different spelling, another order or a left-out part does not matter;
+- the same chamber and term, if one of the two rows has no seat or a wrong one from Wikidata, and
+  the full list of members has only one person of that name;
 - the same state, if the name has three or more parts and is so rare that no second bearer is to be
   expected among the people here.
 
@@ -80,6 +84,11 @@ and two people named for one seat, are in `unresolved.csv`.
 
 An age given by a candidate for the 2023 elections is compared with the birth date. If the two are
 ten or more years apart, the date is left out unless it is well attested, and `facts.csv` keeps it.
+
+`distinct.csv` holds pairs for which a source shows that they are two: one list names both in
+different seats of one chamber and term, their well attested birth years are ten or more apart, or
+Wikidata says that the items differ. A mere lack of a match is no such proof, and a pair that
+`unresolved.csv` asks about is never in it.
 
 Wikidata sometimes has one item for two people of the same name. Such an item is used for only one
 of them, or for neither.

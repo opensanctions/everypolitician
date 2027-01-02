@@ -766,7 +766,7 @@ ng-ba-permanent-secretary-ministry-of-power-science-and-technology,"Permanent Se
 ng-ba-permanent-secretary-ministry-of-rural-development-and-special-duties,"Permanent Secretary, Ministry of Rural Development and Special Duties, Bauchi State",ng-ba-civil-service,ng-ba,,,agency.senior_official,1
 ng-ba-permanent-secretary-ministry-of-water-resources,"Permanent Secretary, Ministry of Water Resources, Bauchi State",ng-ba-civil-service,ng-ba,,,agency.senior_official,1
 ng-ba-permanent-secretary-ministry-of-works-and-transport,"Permanent Secretary, Ministry of Works and Transport, Bauchi State",ng-ba-civil-service,ng-ba,,,agency.senior_official,1
-ng-ba-permanent-secretary-political-research-and-economic-affairs-office-of-,"Permanent Secretary, Political Research and Economic Affairs, Office of the Secretary to the State Government, Bauchi State",ng-ba-civil-service,ng-ba,,,agency.senior_official,1
+ng-ba-permanent-secretary-political-research-and-economic-affairs-office-of,"Permanent Secretary, Political Research and Economic Affairs, Office of the Secretary to the State Government, Bauchi State",ng-ba-civil-service,ng-ba,,,agency.senior_official,1
 ng-ba-secretary-to-the-state-government,"Secretary to the State Government, Bauchi State",ng-ba-exco,ng-ba,,,government.senior_staff,1
 ng-ba-sharia-court-of-appeal-grand-kadi,Grand Kadi of the Sharia Court of Appeal of Bauchi State,ng-ba-sharia-court-of-appeal,ng-ba,,,court.president,1
 ng-ba-speaker,Speaker of the Bauchi State House of Assembly,ng-ba-assembly,ng-ba,,,legislature.head,1
@@ -1284,7 +1284,7 @@ ng-consul-general-of-nigeria-in-jeddah,Consul General of Nigeria in Jeddah,ng-di
 ng-consul-general-of-nigeria-in-johannesburg,Consul General of Nigeria in Johannesburg,ng-diplomatic-service,ng,za,,diplomatic_mission.consul,1
 ng-consul-general-of-nigeria-in-new-york,Consul General of Nigeria in New York,ng-diplomatic-service,ng,us,,diplomatic_mission.consul,1
 ng-consul-general-of-nigeria-in-shanghai,Consul General of Nigeria in Shanghai,ng-diplomatic-service,ng,cn,,diplomatic_mission.consul,1
-ng-controller-of-corrections-anambra-state-command-nigerian-correctional-,"Controller of Corrections, Anambra State Command, Nigerian Correctional Service",ng-nigerian-correctional-service,ng-an,,,security_service.commander,1
+ng-controller-of-corrections-anambra-state-command-nigerian-correctional,"Controller of Corrections, Anambra State Command, Nigerian Correctional Service",ng-nigerian-correctional-service,ng-an,,,security_service.commander,1
 ng-controller-of-corrections-bauchi-state-command-nigerian-correctional-s,"Controller of Corrections, Bauchi State Command, Nigerian Correctional Service",ng-nigerian-correctional-service,ng-ba,,,security_service.commander,1
 ng-controller-of-corrections-enugu-state-command-nigerian-correctional-se,"Controller of Corrections, Enugu State Command, Nigerian Correctional Service",ng-nigerian-correctional-service,ng-en,,,security_service.commander,1
 ng-controller-of-corrections-federal-capital-territory-command-nigerian-c,"Controller of Corrections, Federal Capital Territory Command, Nigerian Correctional Service",ng-nigerian-correctional-service,ng-fc,,,security_service.commander,1
@@ -1454,7 +1454,7 @@ ng-de-commissioner-for-energy,"Commissioner for Energy, Delta State",ng-de-exco,
 ng-de-commissioner-for-environment,"Commissioner for Environment, Delta State",ng-de-exco,ng-de,,,government.minister,1
 ng-de-commissioner-for-finance,"Commissioner for Finance, Delta State",ng-de-exco,ng-de,,,government.minister,1
 ng-de-commissioner-for-girl-child-entrepreneurship-and-development,"Commissioner for Girl Child Entrepreneurship and Development, Delta State",ng-de-exco,ng-de,,,government.minister,1
-ng-de-commissioner-for-girl-child-entrepreneurship-and-humanitarian-support-,"Commissioner for Girl Child Entrepreneurship and Humanitarian Support Services, Delta State",ng-de-exco,ng-de,,,government.minister,1
+ng-de-commissioner-for-girl-child-entrepreneurship-and-humanitarian-support,"Commissioner for Girl Child Entrepreneurship and Humanitarian Support Services, Delta State",ng-de-exco,ng-de,,,government.minister,1
 ng-de-commissioner-for-health,"Commissioner for Health, Delta State",ng-de-exco,ng-de,,,government.minister,1
 ng-de-commissioner-for-higher-education,"Commissioner for Higher Education, Delta State",ng-de-exco,ng-de,,,government.minister,1
 ng-de-commissioner-for-housing,"Commissioner for Housing, Delta State",ng-de-exco,ng-de,,,government.minister,1
@@ -1559,7 +1559,7 @@ ng-deputy-commandant-national-defence-college,"Deputy Commandant, National Defen
 ng-deputy-commandant-nigerian-defence-academy,"Deputy Commandant, Nigerian Defence Academy",ng-nigerian-defence-academy,ng,,,armed_forces.general_officer,1
 ng-deputy-comptroller-general-enforcement-inspection-and-investigation-ni,"Deputy Comptroller-General, Enforcement, Inspection and Investigation, Nigeria Customs Service",ng-nigeria-customs-service,ng,,,security_service.deputy,1
 ng-deputy-comptroller-general-excise-free-trade-zone-and-industrial-incen,"Deputy Comptroller-General, Excise, Free Trade Zone and Industrial Incentives, Nigeria Customs Service",ng-nigeria-customs-service,ng,,,security_service.deputy,1
-ng-deputy-comptroller-general-human-resource-development-nigeria-customs-,"Deputy Comptroller-General, Human Resource Development, Nigeria Customs Service",ng-nigeria-customs-service,ng,,,security_service.deputy,1
+ng-deputy-comptroller-general-human-resource-development-nigeria-customs,"Deputy Comptroller-General, Human Resource Development, Nigeria Customs Service",ng-nigeria-customs-service,ng,,,security_service.deputy,1
 ng-deputy-comptroller-general-nigeria-customs-service,"Deputy Comptroller-General, Nigeria Customs Service",ng-nigeria-customs-service,ng,,,security_service.deputy,1
 ng-deputy-comptroller-general-nigeria-immigration-service,"Deputy Comptroller-General, Nigeria Immigration Service",ng-nigeria-immigration-service,ng,,,security_service.deputy,1
 ng-deputy-comptroller-general-strategic-research-and-policy-nigeria-custo,"Deputy Comptroller-General, Strategic Research and Policy, Nigeria Customs Service",ng-nigeria-customs-service,ng,,,security_service.deputy,1
@@ -2122,11 +2122,11 @@ ng-enugu-state-local-government-service-commission-chairman,"Chairman, Enugu Sta
 ng-enugu-state-local-government-service-commission-member,"Member, Enugu State Local Government Service Commission",ng-enugu-state-local-government-service-commission,ng-en,,,agency.board_member,1
 ng-enugu-state-local-government-service-commission-secretary,"Secretary, Enugu State Local Government Service Commission",ng-enugu-state-local-government-service-commission,ng-en,,,agency.senior_official,1
 ng-enugu-state-local-government-staff-pensions-board-executive-secretary,"Executive Secretary, Enugu State Local Government Staff Pensions Board",ng-enugu-state-local-government-staff-pensions-board,ng-en,,,agency.head,2
-ng-enugu-state-management-board-for-the-protection-of-state-owned-social--chairman,"Chairman, Enugu State Management Board for the Protection of State-owned Social Homes",ng-enugu-state-management-board-for-the-protection-of-state-owned-social-,ng-en,,,agency.board_member,1
-ng-enugu-state-management-board-for-the-protection-of-state-owned-social--co-chairman,"Co-Chairman, Enugu State Management Board for the Protection of State-owned Social Homes",ng-enugu-state-management-board-for-the-protection-of-state-owned-social-,ng-en,,,agency.board_member,1
-ng-enugu-state-management-board-for-the-protection-of-state-owned-social--executive-secretary,"Executive Secretary, Enugu State Management Board for the Protection of State-owned Social Homes",ng-enugu-state-management-board-for-the-protection-of-state-owned-social-,ng-en,,,agency.head,1
-ng-enugu-state-management-board-for-the-protection-of-state-owned-social--member,"Member, Enugu State Management Board for the Protection of State-owned Social Homes",ng-enugu-state-management-board-for-the-protection-of-state-owned-social-,ng-en,,,agency.board_member,1
-ng-enugu-state-management-board-for-the-protection-of-state-owned-social--vice-chairman,"Vice Chairman, Enugu State Management Board for the Protection of State-owned Social Homes",ng-enugu-state-management-board-for-the-protection-of-state-owned-social-,ng-en,,,agency.board_member,1
+ng-enugu-state-management-board-for-the-protection-of-state-owned-social--chairman,"Chairman, Enugu State Management Board for the Protection of State-owned Social Homes",ng-enugu-state-management-board-for-the-protection-of-state-owned-social,ng-en,,,agency.board_member,1
+ng-enugu-state-management-board-for-the-protection-of-state-owned-social--co-chairman,"Co-Chairman, Enugu State Management Board for the Protection of State-owned Social Homes",ng-enugu-state-management-board-for-the-protection-of-state-owned-social,ng-en,,,agency.board_member,1
+ng-enugu-state-management-board-for-the-protection-of-state-owned-social--executive-secretary,"Executive Secretary, Enugu State Management Board for the Protection of State-owned Social Homes",ng-enugu-state-management-board-for-the-protection-of-state-owned-social,ng-en,,,agency.head,1
+ng-enugu-state-management-board-for-the-protection-of-state-owned-social--member,"Member, Enugu State Management Board for the Protection of State-owned Social Homes",ng-enugu-state-management-board-for-the-protection-of-state-owned-social,ng-en,,,agency.board_member,1
+ng-enugu-state-management-board-for-the-protection-of-state-owned-social--vice-chairman,"Vice Chairman, Enugu State Management Board for the Protection of State-owned Social Homes",ng-enugu-state-management-board-for-the-protection-of-state-owned-social,ng-en,,,agency.board_member,1
 ng-enugu-state-polytechnic-iwollo-chairman-of-the-governing-council,"Chairman of the Governing Council, Enugu State Polytechnic, Iwollo",ng-enugu-state-polytechnic-iwollo,ng-en,,,education.staff,1
 ng-enugu-state-polytechnic-iwollo-member-of-the-governing-council,"Member of the Governing Council, Enugu State Polytechnic, Iwollo",ng-enugu-state-polytechnic-iwollo,ng-en,,,education.staff,1
 ng-enugu-state-polytechnic-iwollo-rector,"Rector, Enugu State Polytechnic, Iwollo",ng-enugu-state-polytechnic-iwollo,ng-en,,,education.head,1
@@ -2773,7 +2773,7 @@ ng-institute-of-management-and-technology-enugu-member-of-the-governing-council,
 ng-interim-national-chairman-people-s-democratic-party,"Interim National Chairman, People's Democratic Party",ng-party-people-s-democratic-party,ng,,,party.senior_official,2
 ng-interim-national-secretary-people-s-democratic-party,"Interim National Secretary, People's Democratic Party",ng-party-people-s-democratic-party,ng,,,party.senior_official,2
 ng-international-aviation-college-ilorin-chairman-of-the-governing-council,"Chairman of the Governing Council, International Aviation College, Ilorin",ng-international-aviation-college-ilorin,ng-kw,,,education.staff,1
-ng-international-vocational-technical-and-entrepreneurship-college-ajase--chairman-of-the-governing-council,"Chairman of the Governing Council, International Vocational, Technical and Entrepreneurship College, Ajase-Ipo",ng-international-vocational-technical-and-entrepreneurship-college-ajase-,ng-kw,,,education.staff,1
+ng-international-vocational-technical-and-entrepreneurship-college-ajase--chairman-of-the-governing-council,"Chairman of the Governing Council, International Vocational, Technical and Entrepreneurship College, Ajase-Ipo",ng-international-vocational-technical-and-entrepreneurship-college-ajase,ng-kw,,,education.staff,1
 ng-invest-jigawa-board-member,"Board Member, Invest-Jigawa",ng-invest-jigawa,ng-ji,,,agency.board_member,1
 ng-invest-jigawa-chairman,"Chairman, Invest-Jigawa",ng-invest-jigawa,ng-ji,,,agency.board_member,1
 ng-invest-jigawa-vice-chairman,"Vice Chairman, Invest-Jigawa",ng-invest-jigawa,ng-ji,,,agency.board_member,1
@@ -3290,7 +3290,7 @@ ng-kn-permanent-secretary-administration-and-general-services-cabinet-office,"Pe
 ng-kn-permanent-secretary-administration-and-general-services-deputy-governo,"Permanent Secretary, Administration and General Services, Deputy Governor's Office, Kano State",ng-kn-civil-service,ng-kn,,,agency.senior_official,1
 ng-kn-permanent-secretary-administration-and-general-services-directorate-ca,"Permanent Secretary, Administration and General Services Directorate, Cabinet Office, Kano State",ng-kn-civil-service,ng-kn,,,agency.senior_official,1
 ng-kn-permanent-secretary-administration-and-general-services-directorate-of,"Permanent Secretary, Administration and General Services Directorate, Office of the Secretary to the State Government, Kano State",ng-kn-civil-service,ng-kn,,,agency.senior_official,1
-ng-kn-permanent-secretary-administration-and-general-services-office-of-the-,"Permanent Secretary, Administration and General Services, Office of the Secretary to the State Government, Kano State",ng-kn-civil-service,ng-kn,,,agency.senior_official,1
+ng-kn-permanent-secretary-administration-and-general-services-office-of-the,"Permanent Secretary, Administration and General Services, Office of the Secretary to the State Government, Kano State",ng-kn-civil-service,ng-kn,,,agency.senior_official,1
 ng-kn-permanent-secretary-bureau-of-land-and-physical-planning,"Permanent Secretary, Bureau of Land and Physical Planning, Kano State",ng-kn-civil-service,ng-kn,,,agency.senior_official,1
 ng-kn-permanent-secretary-civil-service-commission,"Permanent Secretary, Civil Service Commission, Kano State",ng-kn-civil-service,ng-kn,,,agency.senior_official,1
 ng-kn-permanent-secretary-council-affairs-directorate,"Permanent Secretary, Council Affairs Directorate, Kano State",ng-kn-civil-service,ng-kn,,,agency.senior_official,1
@@ -3328,7 +3328,7 @@ ng-kn-permanent-secretary-ministry-of-land-and-physical-planning,"Permanent Secr
 ng-kn-permanent-secretary-ministry-of-local-governments,"Permanent Secretary, Ministry of Local Governments, Kano State",ng-kn-civil-service,ng-kn,,,agency.senior_official,1
 ng-kn-permanent-secretary-ministry-of-local-governments-and-chieftaincy-affa,"Permanent Secretary, Ministry of Local Governments and Chieftaincy Affairs, Kano State",ng-kn-civil-service,ng-kn,,,agency.senior_official,1
 ng-kn-permanent-secretary-ministry-of-planning,"Permanent Secretary, Ministry of Planning, Kano State",ng-kn-civil-service,ng-kn,,,agency.senior_official,1
-ng-kn-permanent-secretary-ministry-of-public-procurement-project-monitoring-,"Permanent Secretary, Ministry of Public Procurement, Project Monitoring and Evaluation, Kano State",ng-kn-civil-service,ng-kn,,,agency.senior_official,1
+ng-kn-permanent-secretary-ministry-of-public-procurement-project-monitoring,"Permanent Secretary, Ministry of Public Procurement, Project Monitoring and Evaluation, Kano State",ng-kn-civil-service,ng-kn,,,agency.senior_official,1
 ng-kn-permanent-secretary-ministry-of-religious-affairs,"Permanent Secretary, Ministry of Religious Affairs, Kano State",ng-kn-civil-service,ng-kn,,,agency.senior_official,1
 ng-kn-permanent-secretary-ministry-of-rural-and-community-development,"Permanent Secretary, Ministry of Rural and Community Development, Kano State",ng-kn-civil-service,ng-kn,,,agency.senior_official,1
 ng-kn-permanent-secretary-ministry-of-science-and-technology,"Permanent Secretary, Ministry of Science and Technology, Kano State",ng-kn-civil-service,ng-kn,,,agency.senior_official,1
@@ -3351,7 +3351,7 @@ ng-kn-permanent-secretary-policy-and-strategy-directorate-government-house,"Perm
 ng-kn-permanent-secretary-policy-strategy-evaluation-and-implementation-dire,"Permanent Secretary, Policy Strategy, Evaluation and Implementation Directorate, Kano State",ng-kn-civil-service,ng-kn,,,agency.senior_official,1
 ng-kn-permanent-secretary-protocol-directorate-government-house,"Permanent Secretary, Protocol Directorate, Government House, Kano State",ng-kn-civil-service,ng-kn,,,agency.senior_official,1
 ng-kn-permanent-secretary-research-evaluation-and-political-affairs,"Permanent Secretary, Research, Evaluation and Political Affairs, Kano State",ng-kn-civil-service,ng-kn,,,agency.senior_official,1
-ng-kn-permanent-secretary-research-evaluation-and-political-affairs-cabinet-,"Permanent Secretary, Research, Evaluation and Political Affairs, Cabinet Office, Kano State",ng-kn-civil-service,ng-kn,,,agency.senior_official,1
+ng-kn-permanent-secretary-research-evaluation-and-political-affairs-cabinet,"Permanent Secretary, Research, Evaluation and Political Affairs, Cabinet Office, Kano State",ng-kn-civil-service,ng-kn,,,agency.senior_official,1
 ng-kn-permanent-secretary-salaries-and-wages,"Permanent Secretary, Salaries and Wages, Kano State",ng-kn-civil-service,ng-kn,,,agency.senior_official,1
 ng-kn-permanent-secretary-servicom,"Permanent Secretary, SERVICOM, Kano State",ng-kn-civil-service,ng-kn,,,agency.senior_official,1
 ng-kn-permanent-secretary-special-duties-cabinet-office,"Permanent Secretary, Special Duties, Cabinet Office, Kano State",ng-kn-civil-service,ng-kn,,,agency.senior_official,1
@@ -3444,7 +3444,7 @@ ng-kogi-state-civil-service-commission-executive-chairman,"Executive Chairman, K
 ng-kogi-state-climate-change-agency-director-general,"Director-General, Kogi State Climate Change Agency",ng-kogi-state-climate-change-agency,ng-ko,,,agency.head,1
 ng-kogi-state-college-of-education-ankpa-provost,"Provost, Kogi State College of Education, Ankpa",ng-kogi-state-college-of-education-ankpa,ng-ko,,,education.head,1
 ng-kogi-state-college-of-nursing-science-obangede-provost,"Provost, Kogi State College of Nursing Science, Obangede",ng-kogi-state-college-of-nursing-science-obangede,ng-ko,,,education.head,1
-ng-kogi-state-commodity-exchange-export-promotion-and-market-development--director-general,"Director-General, Kogi State Commodity Exchange, Export Promotion and Market Development Agency",ng-kogi-state-commodity-exchange-export-promotion-and-market-development-,ng-ko,,,agency.head,1
+ng-kogi-state-commodity-exchange-export-promotion-and-market-development--director-general,"Director-General, Kogi State Commodity Exchange, Export Promotion and Market Development Agency",ng-kogi-state-commodity-exchange-export-promotion-and-market-development,ng-ko,,,agency.head,1
 ng-kogi-state-drugs-management-agency-executive-secretary,"Executive Secretary, Kogi State Drugs Management Agency",ng-kogi-state-drugs-management-agency,ng-ko,,,agency.head,1
 ng-kogi-state-electricity-regulatory-commission-chairman,"Chairman, Kogi State Electricity Regulatory Commission",ng-kogi-state-electricity-regulatory-commission,ng-ko,,,regulator.board_member,1
 ng-kogi-state-emergency-management-agency-executive-secretary,"Executive Secretary, Kogi State Emergency Management Agency",ng-kogi-state-emergency-management-agency,ng-ko,,,agency.head,1
@@ -4972,7 +4972,7 @@ ng-og-permanent-secretary-ministry-of-health,"Permanent Secretary, Ministry of H
 ng-og-permanent-secretary-ministry-of-justice,"Permanent Secretary, Ministry of Justice, Ogun State",ng-og-civil-service,ng-og,,,agency.senior_official,1
 ng-og-permanent-secretary-ministry-of-local-government-and-chieftaincy-affai,"Permanent Secretary, Ministry of Local Government and Chieftaincy Affairs, Ogun State",ng-og-civil-service,ng-og,,,agency.senior_official,1
 ng-og-permanent-secretary-ministry-of-rural-development-and-water-resources,"Permanent Secretary, Ministry of Rural Development and Water Resources, Ogun State",ng-og-civil-service,ng-og,,,agency.senior_official,1
-ng-og-permanent-secretary-ministry-of-special-duties-and-inter-governmental-,"Permanent Secretary, Ministry of Special Duties and Inter-Governmental Affairs, Ogun State",ng-og-civil-service,ng-og,,,agency.senior_official,1
+ng-og-permanent-secretary-ministry-of-special-duties-and-inter-governmental,"Permanent Secretary, Ministry of Special Duties and Inter-Governmental Affairs, Ogun State",ng-og-civil-service,ng-og,,,agency.senior_official,1
 ng-og-permanent-secretary-ministry-of-transportation,"Permanent Secretary, Ministry of Transportation, Ogun State",ng-og-civil-service,ng-og,,,agency.senior_official,1
 ng-og-permanent-secretary-ministry-of-women-affairs-and-social-development,"Permanent Secretary, Ministry of Women Affairs and Social Development, Ogun State",ng-og-civil-service,ng-og,,,agency.senior_official,1
 ng-og-permanent-secretary-ministry-of-works-and-infrastructure,"Permanent Secretary, Ministry of Works and Infrastructure, Ogun State",ng-og-civil-service,ng-og,,,agency.senior_official,1
@@ -5427,11 +5427,11 @@ ng-permanent-representative-of-nigeria-to-ecowas,Permanent Representative of Nig
 ng-permanent-representative-of-nigeria-to-the-united-nations,Permanent Representative of Nigeria to the United Nations,ng-diplomatic-service,ng,un,,diplomatic_mission.head,1
 ng-permanent-secretary,Permanent Secretary,ng-civil-service,ng,,,agency.senior_official,1
 ng-permanent-secretary-bureau-of-public-service-reforms,"Permanent Secretary, Bureau of Public Service Reforms",ng-civil-service,ng,,,agency.senior_official,1
-ng-permanent-secretary-cabinet-affairs-office-office-of-the-secretary-to-,"Permanent Secretary, Cabinet Affairs Office, Office of the Secretary to the Government of the Federation",ng-civil-service,ng,,,agency.senior_official,1
+ng-permanent-secretary-cabinet-affairs-office-office-of-the-secretary-to,"Permanent Secretary, Cabinet Affairs Office, Office of the Secretary to the Government of the Federation",ng-civil-service,ng,,,agency.senior_official,1
 ng-permanent-secretary-career-management-office-office-of-the-head-of-the,"Permanent Secretary, Career Management Office, Office of the Head of the Civil Service of the Federation",ng-civil-service,ng,,,agency.senior_official,1
 ng-permanent-secretary-common-services-office-office-of-the-head-of-the-c,"Permanent Secretary, Common Services Office, Office of the Head of the Civil Service of the Federation",ng-civil-service,ng,,,agency.senior_official,1
-ng-permanent-secretary-ecological-fund-office-office-of-the-secretary-to-,"Permanent Secretary, Ecological Fund Office, Office of the Secretary to the Government of the Federation",ng-civil-service,ng,,,agency.senior_official,1
-ng-permanent-secretary-ecological-project-office-office-of-the-secretary-,"Permanent Secretary, Ecological Project Office, Office of the Secretary to the Government of the Federation",ng-civil-service,ng,,,agency.senior_official,1
+ng-permanent-secretary-ecological-fund-office-office-of-the-secretary-to,"Permanent Secretary, Ecological Fund Office, Office of the Secretary to the Government of the Federation",ng-civil-service,ng,,,agency.senior_official,1
+ng-permanent-secretary-ecological-project-office-office-of-the-secretary,"Permanent Secretary, Ecological Project Office, Office of the Secretary to the Government of the Federation",ng-civil-service,ng,,,agency.senior_official,1
 ng-permanent-secretary-economic-affairs-office-office-of-the-secretary-to,"Permanent Secretary, Economic Affairs Office, Office of the Secretary to the Government of the Federation",ng-civil-service,ng,,,agency.senior_official,1
 ng-permanent-secretary-establishment-and-records-office-office-of-the-hea,"Permanent Secretary, Establishment and Records Office, Office of the Head of the Civil Service of the Federation",ng-civil-service,ng,,,agency.senior_official,1
 ng-permanent-secretary-federal-capital-territory-administration,"Permanent Secretary, Federal Capital Territory Administration",ng-civil-service,ng,,,agency.senior_official,1
@@ -5447,7 +5447,7 @@ ng-permanent-secretary-federal-ministry-of-budget-and-national-planning,"Permane
 ng-permanent-secretary-federal-ministry-of-commerce-and-industry,"Permanent Secretary, Federal Ministry of Commerce and Industry",ng-civil-service,ng,,,agency.senior_official,1
 ng-permanent-secretary-federal-ministry-of-communications,"Permanent Secretary, Federal Ministry of Communications",ng-civil-service,ng,,,agency.senior_official,1
 ng-permanent-secretary-federal-ministry-of-communications-and-digital-eco,"Permanent Secretary, Federal Ministry of Communications and Digital Economy",ng-civil-service,ng,,,agency.senior_official,1
-ng-permanent-secretary-federal-ministry-of-communications-innovation-and-,"Permanent Secretary, Federal Ministry of Communications, Innovation and Digital Economy",ng-civil-service,ng,,,agency.senior_official,1
+ng-permanent-secretary-federal-ministry-of-communications-innovation-and,"Permanent Secretary, Federal Ministry of Communications, Innovation and Digital Economy",ng-civil-service,ng,,,agency.senior_official,1
 ng-permanent-secretary-federal-ministry-of-culture-tourism-and-national-o,"Permanent Secretary, Federal Ministry of Culture, Tourism and National Orientation",ng-civil-service,ng,,,agency.senior_official,1
 ng-permanent-secretary-federal-ministry-of-education,"Permanent Secretary, Federal Ministry of Education",ng-civil-service,ng,,,agency.senior_official,1
 ng-permanent-secretary-federal-ministry-of-environment,"Permanent Secretary, Federal Ministry of Environment",ng-civil-service,ng,,,agency.senior_official,1
@@ -5457,13 +5457,13 @@ ng-permanent-secretary-federal-ministry-of-health,"Permanent Secretary, Federal 
 ng-permanent-secretary-federal-ministry-of-health-and-social-welfare,"Permanent Secretary, Federal Ministry of Health and Social Welfare",ng-civil-service,ng,,,agency.senior_official,1
 ng-permanent-secretary-federal-ministry-of-housing-and-urban-development,"Permanent Secretary, Federal Ministry of Housing and Urban Development",ng-civil-service,ng,,,agency.senior_official,1
 ng-permanent-secretary-federal-ministry-of-humanitarian-affairs-and-pover,"Permanent Secretary, Federal Ministry of Humanitarian Affairs and Poverty Reduction",ng-civil-service,ng,,,agency.senior_official,1
-ng-permanent-secretary-federal-ministry-of-humanitarian-affairs-disaster-,"Permanent Secretary, Federal Ministry of Humanitarian Affairs, Disaster Management and Social Development",ng-civil-service,ng,,,agency.senior_official,1
+ng-permanent-secretary-federal-ministry-of-humanitarian-affairs-disaster,"Permanent Secretary, Federal Ministry of Humanitarian Affairs, Disaster Management and Social Development",ng-civil-service,ng,,,agency.senior_official,1
 ng-permanent-secretary-federal-ministry-of-industry-trade-and-investment,"Permanent Secretary, Federal Ministry of Industry, Trade and Investment",ng-civil-service,ng,,,agency.senior_official,1
 ng-permanent-secretary-federal-ministry-of-information-and-communications,"Permanent Secretary, Federal Ministry of Information and Communications",ng-civil-service,ng,,,agency.senior_official,1
 ng-permanent-secretary-federal-ministry-of-information-and-culture,"Permanent Secretary, Federal Ministry of Information and Culture",ng-civil-service,ng,,,agency.senior_official,1
 ng-permanent-secretary-federal-ministry-of-information-and-national-orien,"Permanent Secretary, Federal Ministry of Information and National Orientation",ng-civil-service,ng,,,agency.senior_official,1
 ng-permanent-secretary-federal-ministry-of-innovation-science-and-technol,"Permanent Secretary, Federal Ministry of Innovation, Science and Technology",ng-civil-service,ng,,,agency.senior_official,1
-ng-permanent-secretary-federal-ministry-of-justice-and-solicitor-general-,"Permanent Secretary, Federal Ministry of Justice and Solicitor-General of the Federation",ng-civil-service,ng,,,agency.senior_official,1
+ng-permanent-secretary-federal-ministry-of-justice-and-solicitor-general,"Permanent Secretary, Federal Ministry of Justice and Solicitor-General of the Federation",ng-civil-service,ng,,,agency.senior_official,1
 ng-permanent-secretary-federal-ministry-of-labour-and-employment,"Permanent Secretary, Federal Ministry of Labour and Employment",ng-civil-service,ng,,,agency.senior_official,1
 ng-permanent-secretary-federal-ministry-of-labour-and-productivity,"Permanent Secretary, Federal Ministry of Labour and Productivity",ng-civil-service,ng,,,agency.senior_official,1
 ng-permanent-secretary-federal-ministry-of-lands-housing-and-urban-develo,"Permanent Secretary, Federal Ministry of Lands, Housing and Urban Development",ng-civil-service,ng,,,agency.senior_official,1
@@ -5491,7 +5491,7 @@ ng-permanent-secretary-federal-ministry-of-youth-and-sports-development,"Permane
 ng-permanent-secretary-federal-ministry-of-youth-development,"Permanent Secretary, Federal Ministry of Youth Development",ng-civil-service,ng,,,agency.senior_official,1
 ng-permanent-secretary-general-services-office-office-of-the-secretary-to,"Permanent Secretary, General Services Office, Office of the Secretary to the Government of the Federation",ng-civil-service,ng,,,agency.senior_official,1
 ng-permanent-secretary-management-services-office-office-of-the-head-of-t,"Permanent Secretary, Management Services Office, Office of the Head of the Civil Service of the Federation",ng-civil-service,ng,,,agency.senior_official,1
-ng-permanent-secretary-manpower-development-office-office-of-the-head-of-,"Permanent Secretary, Manpower Development Office, Office of the Head of the Civil Service of the Federation",ng-civil-service,ng,,,agency.senior_official,1
+ng-permanent-secretary-manpower-development-office-office-of-the-head-of,"Permanent Secretary, Manpower Development Office, Office of the Head of the Civil Service of the Federation",ng-civil-service,ng,,,agency.senior_official,1
 ng-permanent-secretary-ministry-of-defence,"Permanent Secretary, Ministry of Defence",ng-civil-service,ng,,,agency.senior_official,1
 ng-permanent-secretary-ministry-of-foreign-affairs,"Permanent Secretary, Ministry of Foreign Affairs",ng-civil-service,ng,,,agency.senior_official,1
 ng-permanent-secretary-ministry-of-interior,"Permanent Secretary, Ministry of Interior",ng-civil-service,ng,,,agency.senior_official,1
@@ -5965,7 +5965,7 @@ ng-so-permanent-secretary-administration-and-general-services,"Permanent Secreta
 ng-so-permanent-secretary-agency-for-mass-education,"Permanent Secretary, Agency for Mass Education, Sokoto State",ng-so-civil-service,ng-so,,,agency.senior_official,1
 ng-so-permanent-secretary-bureau-for-public-procurement,"Permanent Secretary, Bureau for Public Procurement, Sokoto State",ng-so-civil-service,ng-so,,,agency.senior_official,1
 ng-so-permanent-secretary-cabinet-affairs-department,"Permanent Secretary, Cabinet Affairs Department, Sokoto State",ng-so-civil-service,ng-so,,,agency.senior_official,1
-ng-so-permanent-secretary-careers-and-special-services-department-office-of-,"Permanent Secretary, Careers and Special Services Department, Office of the Secretary to the State Government, Sokoto State",ng-so-civil-service,ng-so,,,agency.senior_official,1
+ng-so-permanent-secretary-careers-and-special-services-department-office-of,"Permanent Secretary, Careers and Special Services Department, Office of the Secretary to the State Government, Sokoto State",ng-so-civil-service,ng-so,,,agency.senior_official,1
 ng-so-permanent-secretary-civil-service-commission,"Permanent Secretary, Civil Service Commission, Sokoto State",ng-so-civil-service,ng-so,,,agency.senior_official,1
 ng-so-permanent-secretary-department-of-careers-and-special-services,"Permanent Secretary, Department of Careers and Special Services, Sokoto State",ng-so-civil-service,ng-so,,,agency.senior_official,1
 ng-so-permanent-secretary-department-of-security,"Permanent Secretary, Department of Security, Sokoto State",ng-so-civil-service,ng-so,,,agency.senior_official,1
@@ -6138,22 +6138,22 @@ ng-state-commandant-bauchi-state-command-nigeria-security-and-civil-defen,"State
 ng-state-commandant-benue-state-command-nigeria-security-and-civil-defenc,"State Commandant, Benue State Command, Nigeria Security and Civil Defence Corps",ng-nigeria-security-and-civil-defence-corps,ng-be,,,security_service.commander,1
 ng-state-commandant-borno-state-command-nigeria-security-and-civil-defenc,"State Commandant, Borno State Command, Nigeria Security and Civil Defence Corps",ng-nigeria-security-and-civil-defence-corps,ng-bo,,,security_service.commander,1
 ng-state-commandant-ebonyi-state-command-nigeria-security-and-civil-defen,"State Commandant, Ebonyi State Command, Nigeria Security and Civil Defence Corps",ng-nigeria-security-and-civil-defence-corps,ng-eb,,,security_service.commander,1
-ng-state-commandant-edo-state-command-nigeria-security-and-civil-defence-,"State Commandant, Edo State Command, Nigeria Security and Civil Defence Corps",ng-nigeria-security-and-civil-defence-corps,ng-ed,,,security_service.commander,1
+ng-state-commandant-edo-state-command-nigeria-security-and-civil-defence,"State Commandant, Edo State Command, Nigeria Security and Civil Defence Corps",ng-nigeria-security-and-civil-defence-corps,ng-ed,,,security_service.commander,1
 ng-state-commandant-enugu-state-command-nigeria-security-and-civil-defenc,"State Commandant, Enugu State Command, Nigeria Security and Civil Defence Corps",ng-nigeria-security-and-civil-defence-corps,ng-en,,,security_service.commander,1
 ng-state-commandant-federal-capital-territory-command-nigeria-security-an,"State Commandant, Federal Capital Territory Command, Nigeria Security and Civil Defence Corps",ng-nigeria-security-and-civil-defence-corps,ng-fc,,,security_service.commander,1
-ng-state-commandant-imo-state-command-nigeria-security-and-civil-defence-,"State Commandant, Imo State Command, Nigeria Security and Civil Defence Corps",ng-nigeria-security-and-civil-defence-corps,ng-im,,,security_service.commander,1
+ng-state-commandant-imo-state-command-nigeria-security-and-civil-defence,"State Commandant, Imo State Command, Nigeria Security and Civil Defence Corps",ng-nigeria-security-and-civil-defence-corps,ng-im,,,security_service.commander,1
 ng-state-commandant-kaduna-state-command-nigeria-security-and-civil-defen,"State Commandant, Kaduna State Command, Nigeria Security and Civil Defence Corps",ng-nigeria-security-and-civil-defence-corps,ng-kd,,,security_service.commander,1
 ng-state-commandant-katsina-state-command-nigeria-security-and-civil-defe,"State Commandant, Katsina State Command, Nigeria Security and Civil Defence Corps",ng-nigeria-security-and-civil-defence-corps,ng-kt,,,security_service.commander,1
 ng-state-commandant-kwara-state-command-nigeria-security-and-civil-defenc,"State Commandant, Kwara State Command, Nigeria Security and Civil Defence Corps",ng-nigeria-security-and-civil-defence-corps,ng-kw,,,security_service.commander,1
 ng-state-commandant-lagos-state-command-nigeria-security-and-civil-defenc,"State Commandant, Lagos State Command, Nigeria Security and Civil Defence Corps",ng-nigeria-security-and-civil-defence-corps,ng-la,,,security_service.commander,1
 ng-state-commandant-nasarawa-state-command-nigeria-security-and-civil-def,"State Commandant, Nasarawa State Command, Nigeria Security and Civil Defence Corps",ng-nigeria-security-and-civil-defence-corps,ng-na,,,security_service.commander,1
 ng-state-commandant-ondo-state-command-nigeria-security-and-civil-defence,"State Commandant, Ondo State Command, Nigeria Security and Civil Defence Corps",ng-nigeria-security-and-civil-defence-corps,ng-on,,,security_service.commander,1
-ng-state-commandant-oyo-state-command-nigeria-security-and-civil-defence-,"State Commandant, Oyo State Command, Nigeria Security and Civil Defence Corps",ng-nigeria-security-and-civil-defence-corps,ng-oy,,,security_service.commander,1
+ng-state-commandant-oyo-state-command-nigeria-security-and-civil-defence,"State Commandant, Oyo State Command, Nigeria Security and Civil Defence Corps",ng-nigeria-security-and-civil-defence-corps,ng-oy,,,security_service.commander,1
 ng-state-commandant-plateau-state-command-nigeria-security-and-civil-defe,"State Commandant, Plateau State Command, Nigeria Security and Civil Defence Corps",ng-nigeria-security-and-civil-defence-corps,ng-pl,,,security_service.commander,1
 ng-state-commandant-rivers-state-command-nigeria-security-and-civil-defen,"State Commandant, Rivers State Command, Nigeria Security and Civil Defence Corps",ng-nigeria-security-and-civil-defence-corps,ng-ri,,,security_service.commander,1
 ng-state-commandant-zamfara-state-command-nigeria-security-and-civil-defe,"State Commandant, Zamfara State Command, Nigeria Security and Civil Defence Corps",ng-nigeria-security-and-civil-defence-corps,ng-za,,,security_service.commander,1
 ng-state-commander-abia-state-command-national-drug-law-enforcement-agenc,"State Commander, Abia State Command, National Drug Law Enforcement Agency",ng-national-drug-law-enforcement-agency,ng-ab,,,security_service.commander,1
-ng-state-commander-akwa-ibom-state-command-national-drug-law-enforcement-,"State Commander, Akwa Ibom State Command, National Drug Law Enforcement Agency",ng-national-drug-law-enforcement-agency,ng-ak,,,security_service.commander,1
+ng-state-commander-akwa-ibom-state-command-national-drug-law-enforcement,"State Commander, Akwa Ibom State Command, National Drug Law Enforcement Agency",ng-national-drug-law-enforcement-agency,ng-ak,,,security_service.commander,1
 ng-state-commander-anambra-state-command-national-drug-law-enforcement-ag,"State Commander, Anambra State Command, National Drug Law Enforcement Agency",ng-national-drug-law-enforcement-agency,ng-an,,,security_service.commander,1
 ng-state-commander-bauchi-state-command-national-drug-law-enforcement-age,"State Commander, Bauchi State Command, National Drug Law Enforcement Agency",ng-national-drug-law-enforcement-agency,ng-ba,,,security_service.commander,1
 ng-state-commander-delta-state-command-national-drug-law-enforcement-agen,"State Commander, Delta State Command, National Drug Law Enforcement Agency",ng-national-drug-law-enforcement-agency,ng-de,,,security_service.commander,1
