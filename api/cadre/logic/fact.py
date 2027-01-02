@@ -9,9 +9,9 @@ some may retire only their own facts is deferred.
 """
 
 from collections import defaultdict
-from collections.abc import Callable, Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Self
 
 from followthemoney import model
 from followthemoney.property import Property
@@ -90,6 +90,19 @@ class FactRow:
     source_url: str | None = None
     origin: str | None = None
     rank: Rank = Rank.unsourced
+
+    @classmethod
+    def of(cls, row: Any) -> Self:
+        """Read the claim and support from a row of the fact table."""
+        return cls(
+            prop=row.property,
+            value=row.value,
+            lang=row.lang,
+            original_value=row.original_value,
+            source_url=row.source_url,
+            origin=row.origin,
+            rank=Rank(row.rank),
+        )
 
     @property
     def claim(self) -> tuple[str, str, str | None]:
@@ -214,15 +227,7 @@ async def add_facts(
     )
     live: dict[tuple[str, str, str | None], tuple[int, dict[str, Any]]] = {}
     for r in await conn.execute(stmt):
-        stored = FactRow(
-            prop=r.property,
-            value=r.value,
-            lang=r.lang,
-            original_value=r.original_value,
-            source_url=r.source_url,
-            origin=r.origin,
-            rank=Rank(r.rank),
-        )
+        stored = FactRow.of(r)
         live[stored.claim] = (r.id, stored.support)
     seen: set[tuple[str, str, str | None]] = set()
     bumped: set[int] = set()
@@ -306,10 +311,45 @@ def record_join() -> ColumnElement[bool]:
     )
 
 
+def pickable(facts: Iterable[FactRow]) -> dict[str, list[LangStr]]:
+    """Return the values of a resource's facts that picking works from, by property.
+
+    A value deprecated by anyone blocks every fact with that property and value,
+    whoever wrote it and whatever its lang, so that no import reinstates it.
+    """
+    facts = list(facts)
+    blocked = {(f.prop, f.value) for f in facts if f.rank == Rank.deprecated}
+    values: dict[str, list[LangStr]] = defaultdict(list)
+    for fact in facts:
+        if (fact.prop, fact.value) not in blocked:
+            values[fact.prop].append(LangStr(fact.value, lang=fact.lang))
+    return values
+
+
+def facts_kept(
+    held: Iterable[Fact], ref: RecordRef | None, rows: Iterable[FactRow], author: int
+) -> list[FactRow]:
+    """Return the facts a resource holds, less the verdicts that a write lifts.
+
+    An author who sends a claim they deprecated again replaces its rank, as
+    `add_facts` then does on the record `ref`.
+    """
+    sent = {row.claim for row in rows}
+    kept: list[FactRow] = []
+    for fact in held:
+        row = FactRow.of(fact)
+        own = fact.author == author and (fact.namespace, fact.key) == (
+            (ref.namespace, ref.key) if ref is not None else None
+        )
+        if not (own and row.rank == Rank.deprecated and row.claim in sent):
+            kept.append(row)
+    return kept
+
+
 async def fact_values(
     conn: AsyncConnection, resource: str, resource_id: int
 ) -> dict[str, list[LangStr]]:
-    """Return the values picking works from: live facts that are not deprecated."""
+    """Return the values picking works from, those of live facts nobody deprecated."""
     return (await fact_values_of(conn, resource, [resource_id]))[resource_id]
 
 
@@ -320,26 +360,20 @@ async def fact_values_of(
 
     For a sweep that picks the columns of a batch. Every id given has an entry.
     """
-    values: dict[int, dict[str, list[LangStr]]] = {id: defaultdict(list) for id in ids}
+    found: dict[int, list[FactRow]] = {id: [] for id in ids}
     stmt = (
-        select(
-            record_table.c.resource_id,
-            fact_table.c.property,
-            fact_table.c.value,
-            fact_table.c.lang,
-        )
+        select(fact_table, record_table.c.resource_id)
         .join(record_table, record_join())
         .where(
             record_table.c.resource == resource,
             record_table.c.resource_id.in_(ids),
             fact_table.c.deleted_at.is_(None),
-            fact_table.c.rank != Rank.deprecated.value,
         )
         .order_by(fact_table.c.property, fact_table.c.id)
     )
     for row in await conn.execute(stmt):
-        values[row.resource_id][row.property].append(LangStr(row.value, lang=row.lang))
-    return values
+        found[row.resource_id].append(FactRow.of(row))
+    return {id: pickable(facts) for id, facts in found.items()}
 
 
 async def record_fact_values(
@@ -351,21 +385,17 @@ async def record_fact_values(
     """
     table = fact_table
     stmt = (
-        select(table.c.property, table.c.value, table.c.lang)
+        select(table)
         .where(
             table.c.resource == resource,
             tuple_(table.c.namespace, table.c.key).in_(
                 [(ref.namespace, ref.key) for ref in refs]
             ),
             table.c.deleted_at.is_(None),
-            table.c.rank != Rank.deprecated.value,
         )
         .order_by(table.c.property, table.c.id)
     )
-    values: dict[str, list[LangStr]] = defaultdict(list)
-    for row in await conn.execute(stmt):
-        values[row.property].append(LangStr(row.value, lang=row.lang))
-    return values
+    return pickable([FactRow.of(row) for row in await conn.execute(stmt)])
 
 
 async def facts_of(conn: AsyncConnection, resource: str, resource_id: int) -> FactsRead:

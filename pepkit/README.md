@@ -3,6 +3,33 @@
 Shared research tools for EveryPolitician jobs. Each developer can run jobs with an
 empty cache. The jobs use cadet to read and publish the shared results in cadre.
 
+## Inspect cadre
+
+Run from the PepKit environment with `CADRE_API_URL` and `CADRE_API_TOKEN`.
+The commands only read cadre. Inventory prints one JSON object. Lists print
+one JSON object per line for piping to jq or redirecting to a file.
+
+```sh
+python -m pepkit inventory lu
+python -m pepkit bodies om --untyped
+python -m pepkit positions lu --untyped --exact
+python -m pepkit positions lu --type government.minister --no-current
+python -m pepkit tenures om --undated
+python -m pepkit tenures lu --open-before 2016 --status unknown
+```
+
+Use a territory code or ID. Descendants including dissolved areas are included
+unless you pass `--exact`. Bodies and positions accept `--type`, `--untyped`
+and `--status`. Limit positions by `--body ID` and tenures by `--position ID`.
+The inventory counts distinct resolved people. Its missing-holder count and
+`--no-current` cover active positions without a linked current person, including
+those without history. This does not establish a vacancy.
+
+Undated means no individual, term or declaration dates. Open includes current
+and unknown tenures whose individual start (or failing that, term start) falls
+entirely before the cutoff. Use YYYY-MM-DD or YYYY for January 1.
+Use `pepkit.cadre.inventory.Inventory` for the same queries with a caller-provided client.
+
 ## Cache
 
 Use `with Cache() as cache:` to open the local SQLite cache in

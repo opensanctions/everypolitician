@@ -180,9 +180,14 @@ def occupancy_statements(
     facts: Sequence[Fact],
     now: datetime,
 ) -> list[Statement]:
-    """Return an Occupancy's statements: its facts, its ends, status and live rules."""
+    """Return an Occupancy's statements: its facts, its ends, status and live rules.
+
+    The status is the tenure's own. A `status` fact only adds its source, since the
+    dates can outrank what it says.
+    """
     cadre_id = entity_id(tenure_table.name, tenure.id)
     stmts = fact_statements(OCCUPANCY, cadre_id, facts, tenure.created_at, now)
+    stmts = [s for s in stmts if s.prop != "status"]
     rules = [w.rule for w in exposure.windows if w.state != WindowState.lapsed]
     for prop, values in [
         ("holder", [holder]),
