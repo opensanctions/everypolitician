@@ -1,6 +1,6 @@
 ---
 description: Facts — per-attribute statements about resources with lineage and quality metadata, the decisions behind them, and how columns are picked from them.
-date: 2026-12-20
+date: 2027-01-02
 tags: [facts, statements, lineage, followthemoney, api, export]
 ---
 
@@ -45,8 +45,13 @@ routes are in the OpenAPI document; `cadre/logic/fact.py` holds the rules.
 - `rank` names the kind of source, plus the verdict `deprecated` for a value known to be
   false, kept so that no import reinstates it; the kinds are defined on `Rank` in
   `cadre/model/fact.py`. Rank is not an order of trust: it only excludes deprecated
-  values from picking. An author re-sending a value as deprecated deprecates their own
-  row and nothing else.
+  values from picking.
+- A deprecated value blocks every fact of the resource with that property and value,
+  whoever wrote it and whatever its lang, in picking as in the export. An import may
+  send the value again and keep its own row, but the value stays out. Only the author of
+  the verdict lifts it, by sending the claim again on the same record with another rank,
+  or anyone by retiring it. A verdict leaves with its record in a split, so it belongs on
+  the record that holds the false value.
 - `derived` marks the facts cadre produces from data it already holds. A derived
   fact sits on the resource's own `ep` record, is authored by the account whose write
   produced it, and is replaced by the write that changes what it follows; a merge
@@ -90,16 +95,12 @@ Rank
   is `research`, or takes the rank of the page it cites?
 - `deprecated` shares the column with the source kinds, so a deprecated value forgets
   where it came from. Does it move to a state of its own with the fact state?
-- Picking disagrees with itself on deprecation across authors: the pick in a write that
-  deprecates a value drops every author's copy of it, while a later repick, on retire or
-  tenure merge, uses the other authors' rows again. A fix for a round of its own.
 
 Fact state (deferred)
 
 - How a fact is retired beyond `DELETE`.
-- When a job re-sends a deprecated value: dropped silently, dropped and reported in the
-  response, or the write rejected; and whether deprecation attaches to (record,
-  property, value) regardless of author, or to one fact row.
+- When a job re-sends a deprecated value, it is stored and left out of the columns.
+  Should the response report it, or the write be rejected?
 
 Picking (deferred)
 
