@@ -20,3 +20,27 @@ playbook: adapt it to the country, and update it when a job is added.
 10. **Clean up** across all sources: doubles, terms that never ended, contradictory dates,
     wrong types, important positions without a holder. See `fixing-data.md` and,
     for doubles, `merging.md`.
+
+## Take stock and review gaps
+
+Run `python -m pepkit inventory lu` before and after the sweep against the same
+cadre environment. Replace `lu` with a territory code or ID. All commands include
+subdivisions by default. Add `--exact` to inspect just the named territory.
+
+Use the read-only lists during type alignment and cleanup.
+
+```sh
+python -m pepkit bodies lu --untyped
+python -m pepkit positions lu --untyped
+python -m pepkit positions lu --no-current
+python -m pepkit tenures lu --undated
+python -m pepkit tenures lu --open-before 2016
+```
+
+`--no-current` flags active positions without a recorded current holder. Check
+the roster before assuming a vacancy. `--open-before` includes current and unknown
+tenures that started before the cutoff. Choose a year or date appropriate to the
+office and review long terms before making corrections.
+
+Inventory prints JSON and the lists print JSON Lines. See the
+[PepKit CLI guide](../pepkit/README.md#inspect-cadre) for setup and filters.

@@ -8,7 +8,8 @@ grows.
 
 ## A library, not a framework
 
-- pepkit never parses argv or owns the run loop. Each job writes its own `main()`.
+- Only `pepkit.__main__` parses argv for read-only cadre inspection. Library modules
+  never own the run loop. Each job writes its own `main()`.
 - Callers create the clients (cache, Wikidata, SPARQL, cadet, LLM) and pass them in.
   There are no hidden globals, and pepkit reads no configuration beyond the env vars
   documented in the README.
